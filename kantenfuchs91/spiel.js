@@ -5,8 +5,8 @@ const LAT=19.2;      // Seitwärts-Tempo bei vollem Kippen: gleicher Wert wie in
 const FAHRER=[
  {name:'Mika',art:'ruhig und stabil',auf:5.9,ab:9.2,lat:.95,zug:.9,ende:1.045,pop:.96,weich:1.1,quer:78,halt:.8},
  {name:'Fuchs',art:'leicht und wendig',auf:9,ab:12,lat:1.07,zug:1.14,ende:.965,pop:1.07,weich:-.5,quer:68,halt:1.2}];
-// Auf dem Schwebebrett: kein Rollwiderstand, weiter Bogen, langes Nachgleiten
-const FRH=FAHRER.map(f=>Object.assign({},f,{auf:f.auf*.62,ab:f.ab*.42,lat:f.lat*1.08,ende:f.ende*1.12,zug:f.zug*1.15,pop:f.pop*1.1,weich:f.weich+2,quer:90}));
+// Auf dem Schwebebrett: lenkt genau wie das Skateboard (Nero 25.12.2026), kein Rollwiderstand, längere Flüge
+const FRH=FAHRER.map(f=>Object.assign({},f,{ende:f.ende*1.12,zug:f.zug*1.15,pop:f.pop*1.1,weich:f.weich+2,quer:90}));
 const FR=()=>(S&&S.hover?FRH:FAHRER)[CFG.fig]||FAHRER[0];
 const EV_SCHNEE=[
  {id:'session',name:'Session',sub:'Ein Spot, eine Aufgabe. Danach geht es von selbst weiter.',session:true},
@@ -35,7 +35,7 @@ const SP_SCHNEE=[
 const EV_STADT=[
  {id:'ksession',name:'Session',sub:'Ein Spot, eine Aufgabe. Danach geht es von selbst weiter.',session:true},
  {id:'frei',name:'Freeride',sub:'Die ganze Stadt gehört dir. Start wählen.',a:12,x:0},
- {id:'kline',name:'Die lange Line',sub:'Von der Höhenstrasse bis zum Überlauf. Jeder Trick zählt.',a:12,x:0,med:[600,1400,2800]},
+ {id:'kline',name:'Die lange Line',sub:'Von der Höhenstrasse bis ans Hafenende. Jeder Trick zählt.',a:12,x:0,med:[600,1400,2800]},
  {id:'hover',name:'Schwebebrett',sub:'Durch den Hafen hinaus aufs Wasser. Das Brett berührt nichts.',a:2640,x:0,hover:1,med:[300,700,1400]}];
 const SP_STADT=[
  {id:'k1',name:'Erste Rampe',t:'Über die Holzrampe und stehen',a:105,b:290,x:0,ok:hat(l=>l.T>.8)},
@@ -51,13 +51,13 @@ const SP_STADT=[
  {id:'k11',name:'Hafenkante',t:'Mindestens zwanzig Meter rutschen',a:2385,b:2510,x:-42,ok:hat(l=>l.m>=20)},
  {id:'k12',name:'Schwebebrett',t:'Übers Wasser und ein Trick in der Luft',a:2945,b:3190,x:0,hover:1,ok:hat(l=>l.bf||l.gr||l.fl||l.deg>=180)}];
 let EVENTS=EV_SCHNEE,SPOTS=SP_SCHNEE;
-function weltSetzen(w){weltWahl(w);EVENTS=SK?EV_STADT:EV_SCHNEE;SPOTS=SK?SP_STADT:SP_SCHNEE;bergBauen(V0*(CFG.diff||1))}
+function weltSetzen(w){weltWahl(w);EVENTS=SK?EV_STADT:WE==='wild'?EV_WILD:WE==='grotte'?EV_GROTTE:EV_SCHNEE;SPOTS=SK?SP_STADT:WE==='wild'?SP_WILD:WE==='grotte'?SP_GROTTE:SP_SCHNEE;bergBauen(V0*(CFG.diff||1))}
 // Auf Rollen heissen die Tricks anders
 const SKN=[['Nose Press','Nosegrind'],['Tail Press','5-0 Grind'],['Nose Butter','Nose Manual'],['Tail Butter','Manual'],['Slash','Powerslide']];
 const skn=n=>{if(SK&&n)for(const q of SKN)n=n.split(q[0]).join(q[1]);return n};
 // Brett-Flips: Drehung ums eigene Brett (r = Rollen, s = Schaufeln um die Hochachse), D = Dauer
 const BFLIP={Kickflip:{r:1,s:0,p:90},Heelflip:{r:-1,s:0,p:95},'Varial Flip':{r:1,s:.5,p:120},Hardflip:{r:1,s:-.5,p:130},'Pop Shove-it':{r:0,s:.5,p:70},'360 Shove-it':{r:0,s:1,p:125},'360 Flip':{r:1,s:1,p:160}};
-function brettFlip(nn,D){const s=S,p=whipDeg(),l=s.lean,n=nn?nn:p>9?'Hardflip':p<-9?'360 Flip':l<-.3?'Heelflip':l>.3?'Varial Flip':'Kickflip';s.bf={n:n,t:0,D:D||.5,m:1};sfx('kick')}
+function brettFlip(nn,D){const s=S,p=whipDeg(),l=s.lean,q=l*(Math.cos(psi()*Math.PI/180)<0?-1:1)*CFG.foot,n=nn?nn:p>9?(q<-.3?'Varial Flip':'Hardflip'):p<-9?'360 Flip':q>.3?'Heelflip':'Kickflip';s.bf={n:n,t:0,D:D||.5,m:1};sfx('kick')}
 let SAVE={spot:{},med:{},best:{}};
 try{SAVE=Object.assign(SAVE,JSON.parse(localStorage.getItem('kf91_save')||localStorage.getItem('kf9_save')||localStorage.getItem('kf8_save')||'{}'))}catch(e){}
 function sichern(){try{localStorage.setItem('kf91_save',JSON.stringify(SAVE))}catch(e){}}
@@ -69,7 +69,7 @@ function start(ev,at){
  const E0=EVENTS[ev];bergBauen(V0*(CFG.diff||1));if(E0.session&&at===undefined)at=0;
  const P=E0.session?SPOTS[at]:null,E=P?Object.assign({},E0,P,{id:'session',spot:P.id}):E0;let x=P?P.x:E.x;if(typeof x==='string'){const o=OBJ.find(o=>o.t==='rail'&&o.d===+x.slice(4));x=o.x}
  const a=P?P.a:at===undefined?E.a:at,vs=V0*(CFG.diff||1);
- S=null;S={ev:ev,E:E,at:at,hover:E.hover?1:0,bf:null,d0:a,ende:E.b||BERG.len-25,d:a,x:x,y:surf(x,a),vy:0,vx:0,v:P?vs*.72:4,spd:1,edge:0,lean:0,brk:1,air:false,airT:0,pk:0,claps:0,from:'',trick:null,
+ S=null;S={ev:ev,E:E,at:at,hover:E.hover||SK&&a>=2880?1:0,bf:null,d0:a,ende:E.b||(SK&&!E.hover&&a<2880?2925:BERG.len-25),d:a,x:x,y:surf(x,a),vy:0,vx:0,v:P?vs*.72:4,spd:1,edge:0,lean:0,brk:1,air:false,airT:0,pk:0,claps:0,from:'',trick:null,
   score:0,taler:0,combo:null,flow:0,mo:0,mos:0,tb:0,pr:0,safe:.8,sq:0,t:0,falls:0,toast:'',toastT:0,spin0:0,spinA:0,spinMax:0,gen:Math.random(),
   weg:new Set(),zone:null,zT:0,best:0,bestN:'',maxAir:0,count:P?1.1:1.6,gates:[],opp:[],L:{},log:[],namen:{},stilB:0};
  S.v2=S.v;FILMRING.length=0;calibrate();S.toastT=0;mode='play';show('');last=performance.now();
@@ -244,14 +244,14 @@ function upd(dt){const s=S;PIPE=pipeBei(s.d);if(s.flash>0){s.flash-=dt;dt*=.74}
    else{const g=surf(s.x,s.d,y0);
     // fällt der Schnee deutlich schneller weg als die Schwerkraft zieht, hebt er ab
     const vyA=s.gv===undefined?0:s.gv,frei=t=>s.y+vyA*t-GRAV/2*t*t-surf(s.x+s.vx*t*.7,s.d+s.v2*t,s.y);
-    const pA=plattAn(s.x,s.d,y0),kante=pA&&pA.o.rampe&&s.d<pA.o.d+Math.min(9,pA.o.len*.6); // von der Auffahrt auf die Fläche rollen, nicht abheben
+    const pA=plattAn(s.x,s.d,y0);if(pA&&s.d>pA.o.d)(s.daecher=s.daecher||new Set()).add(pA.o.d);const kante=pA&&pA.o.rampe&&s.d<pA.o.d+Math.min(9,pA.o.len*.6); // von der Auffahrt auf die Fläche rollen, nicht abheben
     if(!imPipe&&!kante&&!(s.pf>6)&&s.v2>6&&g<y0+vyA*dt-GRAV*dt*dt&&(g<y0-.9||frei(.3)>.42&&frei(.55)>.6)){s.y=y0+vyA*dt;const from='roll';const vy=vyA;hebAb(from,0);s.vy=vy}
     else s.y=g}}
   {const r=dt>0&&!s.air?klem((s.y-y0)/dt,-18,10):0,sl=(grundY(s.d+4)-grundY(s.d-4))/8*s.v2;s.gv=s.gv===undefined||s.t-(s.gvT||-9)>.1?r:s.gv+(r-s.gv)*Math.min(1,dt*7);s.gvT=s.t;s.gv=Math.min(s.gv,sl+4.6)}
   // Ansage: ein Kicker ist gleich da, das Klatschen zählt schon
   let nah=null;for(const o of KICKS)if(o.d>s.d&&o.d-s.d<7&&Math.abs(o.x-s.x)<o.hw)nah=o;if(!s.air){s.nah=nah;if(s.pop&&!nah&&!kickAn(s.x,s.d)&&!(s.popT>0)&&!imPipe)s.pop=false}}
  if(s.air||s.grind)s.gv=-6;
- stoesse(dv);if(mode!=='play')return;
+ stoesse(dv);if(mode!=='play')return;tunnelTick(dt);if(S!==s)return;
  if(s.filmT>0&&(s.filmT-=dt)<=0)s.film=FILMRING.slice();
  gegner(dt);tore(dv);lawine(dt);if(mode!=='play')return;
  if(s.d>=s.ende&&!s.air&&!s.grind)return fertig();
@@ -266,10 +266,10 @@ function stoesse(d0){const s=S,hoch=s.y-bergY(s.x,s.d);
   else if(o.t==='huette'){if(Math.abs(dd)<4*o.s&&dx<4.4*o.s&&hoch<5)crash('Hütte erwischt')}
   else if(o.t==='platt'){const u=s.d-o.d;if(u>=-rampeL(o)&&u<o.len&&dx<o.hw+.4&&s.y<plattY(o,s.d)-.95){if(!o.rampe&&d0<o.d&&dx<o.hw)crash(o.art==='scheune'?'Scheune erwischt':'Container erwischt');else{s.x=o.x+(s.x<o.x?-1:1)*(o.hw+.45);s.vx*=.3}}}
   else if(o.t==='stamm'){if(durch&&dx<o.hw){if(hoch<.45)crash('Baumstamm erwischt');else punkte(15,'Stamm',1)}}
-  else if(o.t==='taler'||o.t==='nuss'||o.t==='snack'){const gross=o.t==='nuss'?2.6:1.9;if(Math.abs(dd)<1.6&&dx<gross&&Math.abs(bergY(o.x,o.d)+o.h+.9-(s.y+.9))<gross){s.weg.add(o.i);s.taler++;
+  else if(o.t==='taler'||o.t==='nuss'||o.t==='snack'){const gross=o.t==='nuss'?2.6:o.kr?2.5:1.9;if(Math.abs(dd)<1.6&&dx<gross&&Math.abs(bergY(o.x,o.d)+o.h+.9-(s.y+.9))<gross){s.weg.add(o.i);s.taler++;
     if(o.t==='nuss'){s.score+=100;sfx('win');toast('Goldene Nuss!',1);challenge({gipfel:'gn',wald:'wn',park:'pn',dorf:'dn'}[o.z])}
     else if(o.t==='snack'){if(o.k==='pizza'){s.turbo=3.5;toast('Pizza-Turbo!');sfx('boost')}else{s.score+=s.flash>0?20:10;if(!(s.flash>0)){s.mun=(s.mun||0)+1;if(s.mun>=5){s.mun=0;s.flash=9;toast('Fress-Flash! Alles zählt doppelt',1)}}}}
-    else{s.score+=10;s.flow=Math.min(1,s.flow+.02)}}}
+    else{s.score+=10;s.kr=(s.kr||0)+1;sfx('star');s.flow=Math.min(1,s.flow+.02)}}}
   else if(o.t==='rail'&&!s.pipe){const u=s.d-o.d,F=CFG.fang||1; // F = wie stark das Rail fängt (Einstellung)
    if(s.air&&u>-8&&u<o.len-2&&dx<2.6*F)s.x+=(o.x-s.x)*Math.min(1,dtR3*F*(u>-2?5:2.4));
    else if(F>1&&!s.air&&!s.grind&&u>-11&&u<0&&dx<2.6*F)s.x+=(o.x-s.x)*Math.min(1,dtR3*6*(F-1));

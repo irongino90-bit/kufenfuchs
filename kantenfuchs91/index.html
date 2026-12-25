@@ -83,13 +83,15 @@ button.wahl{outline:4px solid #ffd24a;outline-offset:3px}
 <p><b>Rail:</b> gerade drauf ist ein 50-50, quer ein Boardslide. Wie stark das Rail dich fängt, stellst du unter Einstellungen, Steuerung ein.</p>
 <p><b>Butter:</b> Nose oder Tail drücken und dabei das Brett auf dem Schnee um 180 Grad drehen.</p></div>
 <div class="grp"><h3>Stadt: Skateboard und Schwebebrett</h3>
-<p><b>Welt wechseln:</b> im Menü auf «Welt» tippen oder mit Klatschen hinwählen. Lenken, Springen und Drehen bleiben gleich.</p>
-<p><b>Erstes Klatschen in der Luft:</b> das Brett dreht unter dir. Gerade = Kickflip, nach links gekippt Heelflip, nach rechts Varial Flip, nach vorn Hardflip, nach hinten 360 Flip.</p>
+<p><b>Welt wechseln:</b> im Menü auf «Welt» tippen (Piz Kante, Hinterland, Stadt) oder mit Klatschen hinwählen. Lenken, Springen und Drehen bleiben gleich.</p>
+<p><b>Erstes Klatschen in der Luft:</b> das Brett dreht unter dir. Gerade oder zur Fersenseite gekippt = Kickflip, zur Zehenseite Heelflip, nach vorn Hardflip, nach vorn und zur Ferse Varial Flip, nach hinten 360 Flip.</p>
 <p><b>Nochmals, während das Brett dreht:</b> doppelt oder dreifach. Es muss vor der Landung fertig drehen, sonst liegst du.</p>
-<p><b>Ohne Klatschen, mit dem Brett:</b> am Boden kurz kippen und zurück gibt einen Ollie. In der Luft ein schneller Ruck zur Seite einen Kickflip oder Heelflip, ein kurzer Dreh einen Shove-it, beides zusammen einen Varial Flip. Je schneller der Ruck, desto schneller dreht das Brett.</p>
+<p><b>Ohne Klatschen, mit dem Brett:</b> am Boden kurz kippen und zurück gibt einen Ollie. In der Luft ein schneller Ruck zur Fersenseite einen Kickflip, zur Zehenseite einen Heelflip, ein kurzer Dreh einen Shove-it, beides zusammen einen Varial Flip. Je schneller der Ruck, desto schneller dreht das Brett.</p>
 <p><b>Danach:</b> Grab, dann Backflip oder Frontflip, wie im Schnee.</p>
 <p><b>Rail und Bänke:</b> gerade 50-50, nach vorn gedrückt Nosegrind, nach hinten 5-0. Am Boden wird der Press ein Manual.</p>
-<p><b>Gras und Wasser</b> bremsen das Skateboard stark. Das Schwebebrett gleitet über beides, dreht weicher und fliegt länger.</p></div>
+<p><b>Gras und Wasser</b> bremsen das Skateboard stark. Das Schwebebrett gleitet über beides, lenkt gleich und fliegt länger.</p></div>
+<div class="grp"><h3>Geheimgänge</h3>
+<p>In jeder Welt sind Tunnel versteckt, meist weit aussen. Drei blaue Kristalle zeigen, dass du nahe bist. Im Freeride oder auf der langen Line hineinfahren, dann kommst du in die Kristallgrotte und weiter unten wieder heraus.</p></div>
 <div class="grp"><h3>Session und Stil</h3>
 <p><b>Session:</b> jeder Spot hat eine Aufgabe. Danach läuft die Wiederholung, und es geht von selbst weiter: geschafft zum nächsten Spot, sonst nochmals.</p>
 <p><b>Menü mit Klatschen:</b> einmal = nächster Knopf, zweimal = wählen, dreimal = zurück. Am Anfang musst du das Handy einmal antippen, damit das Mikrofon läuft.</p>
@@ -103,7 +105,7 @@ button.wahl{outline:4px solid #ffd24a;outline-offset:3px}
 <div class="row"><button id="next2">Weiter</button><button class="sec" id="again2">Nochmal</button><button class="sec" id="tomenu2">Menü</button></div></div>
 <div id="kl">Klatschen: 1× nächster, 2× wählen, 3× zurück</div>
 </div>
-<script>window.STAND="V9.1 · 26.12. 13:00";document.write(['berg.js','stadt.js','spiel.js','ruf.js','sinn.js','karte.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
+<script>window.STAND="V9.1 · 26.12. 15:00";document.write(['berg.js','stadt.js','wild.js','spiel.js','ruf.js','sinn.js','karte.js','kommentar.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
 <script>
 // ---- Stellschrauben ----
 const CLAP_MIN=0.07; // Grundschwelle fürs Klatschen im hohen Tonbereich (höher = unempfindlicher)
@@ -169,6 +171,7 @@ const OPT={
  fang:{l:'Rail fängt',v:[['normal',1],['stark',1.6],['sehr stark',2.2],['schwach',.55]]},
  // Whip: kurzer Kick nach hinten löst mit Rolle einen Ollie aus
  whip:{l:'Whip nach hinten',v:[['Ollie',1],['wie bisher: Butter',0]]},
+ komm:{l:'Kommentator',v:[['Stimme und Text',1],['nur Text',2],['aus',0]]},
  whs:{l:'Whip-Empfindlichkeit',v:[['normal',1],['empfindlich',2],['sehr empfindlich',3],['unempfindlich',0]]},
  // Echte Bewegungen: 0 aus, 1 Flick in der Luft und wirklich fliegendes Brett, 2 zusätzlich ein Schlag aufs Tail
  echt:{l:'Echte Ollies und Flips',v:[['an',1],['an, auch Schlag aufs Tail',2],['aus',0]]},
@@ -177,8 +180,8 @@ const OPT={
 };
 const CFG={},IDX={};
 // Gruppen im Einstellungs-Menü und eine Zeile Erklärung zu jedem Punkt
-const GROUPS=[['Fahrer und Bild',['fig','diff','foot','fmt','graf','kart','ziel','snd','mus']],['Steuerung',['fang','press','whip','whs','pdir','axis','fine','lag','inv']],['Brett-Drehung',['spin','dir','comp','ruf']],['Springen',['echt','jump','sens','jolt']]];
-const DESC={whs:'Wie klein und langsam der Kick nach hinten sein darf. Empfindlicher, falls der Ollie nicht kommt, unempfindlicher, falls er von selbst springt.',kart:'Oben der ganze Berg mit deinem Platz, links die Umgebung. Nur im Freeride und auf der langen Line.',ziel:'Der Pfeil oben zeigt, wo das Ziel liegt und wie weit es noch ist.',graf:'Automatisch beginnt scharf und geht von selbst zurück, falls das Bild ruckelt. Sparsam ohne Leuchten und mit weniger Schärfe, dafür kühler und länger mit dem Akku.',whip:'Gilt mit Rolle. Kurz nach hinten kippen und zurück ist ein Ollie. Länger hinten bleiben ist Tail Press und Butter. Auf dem Rail rastet der Press weiterhin ein.',fang:'Wie fest dich ein Rail anzieht und hält. Stark hilft, wenn du quer aufs Rail willst, schwach ist für Könner.',echt:'In der Luft kurz und schnell zur Seite rucken gibt einen Kick- oder Heelflip, kurz drehen einen Shove-it. Hebt das Brett wirklich ab, springt er mit. Schlag aufs Tail nur ohne Rolle.',ruf:'Einfach Ausrichten sagen, normal gesprochen. Klappt es bei dir nicht, unten dreimal vorsprechen.',fig:'Mika zieht ruhige Bögen, wird etwas schneller und verzeiht schiefe Landungen. Der Fuchs lenkt schneller ein, beschleunigt rascher und springt höher, muss aber sauberer landen.',mus:'Ruhiger Beat, tief genug, dass er das Klatschen nicht stört.',pdir:'Umkehren, falls Nose und Tail Press vertauscht sind.',diff:'Wie schnell er fährt. Gemütlich zum Lernen, Vollgas, wenn du es im Griff hast.',press:'Nose Press = zum Fernseher hin kippen, Tail Press = weg vom Fernseher. Mit Rolle reicht ein kurzer Impuls, ohne Rolle hält er, solange du kippst. Auf dem Rail rastet er ein.',foot:'Welcher Fuss vorne steht. Regular = links vorne.',fmt:'Fest: das Bild dreht nicht mit, wenn das Handy kippt.',snd:'Fahrgeräusch und Effekte. Aus, falls der Ton das Klatschen stört.',
+const GROUPS=[['Fahrer und Bild',['fig','diff','foot','fmt','graf','kart','ziel','snd','komm','mus']],['Steuerung',['fang','press','whip','whs','pdir','axis','fine','lag','inv']],['Brett-Drehung',['spin','dir','comp','ruf']],['Springen',['echt','jump','sens','jolt']]];
+const DESC={komm:'Spricht über deine Tricks, mit der Stimme deines Handys.',whs:'Wie klein und langsam der Kick nach hinten sein darf. Empfindlicher, falls der Ollie nicht kommt, unempfindlicher, falls er von selbst springt.',kart:'Oben der ganze Berg mit deinem Platz, links die Umgebung. Nur im Freeride und auf der langen Line.',ziel:'Der Pfeil oben zeigt, wo das Ziel liegt und wie weit es noch ist.',graf:'Automatisch beginnt scharf und geht von selbst zurück, falls das Bild ruckelt. Sparsam ohne Leuchten und mit weniger Schärfe, dafür kühler und länger mit dem Akku.',whip:'Gilt mit Rolle. Kurz nach hinten kippen und zurück ist ein Ollie. Länger hinten bleiben ist Tail Press und Butter. Auf dem Rail rastet der Press weiterhin ein.',fang:'Wie fest dich ein Rail anzieht und hält. Stark hilft, wenn du quer aufs Rail willst, schwach ist für Könner.',echt:'In der Luft kurz und schnell zur Seite rucken gibt einen Kick- oder Heelflip, kurz drehen einen Shove-it. Hebt das Brett wirklich ab, springt er mit. Schlag aufs Tail nur ohne Rolle.',ruf:'Einfach Ausrichten sagen, normal gesprochen. Klappt es bei dir nicht, unten dreimal vorsprechen.',fig:'Mika zieht ruhige Bögen, wird etwas schneller und verzeiht schiefe Landungen. Der Fuchs lenkt schneller ein, beschleunigt rascher und springt höher, muss aber sauberer landen.',mus:'Ruhiger Beat, tief genug, dass er das Klatschen nicht stört.',pdir:'Umkehren, falls Nose und Tail Press vertauscht sind.',diff:'Wie schnell er fährt. Gemütlich zum Lernen, Vollgas, wenn du es im Griff hast.',press:'Nose Press = zum Fernseher hin kippen, Tail Press = weg vom Fernseher. Mit Rolle reicht ein kurzer Impuls, ohne Rolle hält er, solange du kippst. Auf dem Rail rastet er ein.',foot:'Welcher Fuss vorne steht. Regular = links vorne.',fmt:'Fest: das Bild dreht nicht mit, wenn das Handy kippt.',snd:'Fahrgeräusch und Effekte. Aus, falls der Ton das Klatschen stört.',
  axis:'Wie das Brett vor dem Fernseher liegt.',fine:'Wie stark du kippen musst, bis er voll lenkt.',lag:'Wie schnell er auf das Kippen antwortet.',inv:'Umkehren, falls er nach links fährt, wenn du nach rechts kippst.',
  spin:'Tricks durch echtes Drehen des Bretts oder durch Zählen der Klatscher.',dir:'Umkehren, falls der Fuchs andersherum dreht als dein Brett.',comp:'Der Kompass hält geradeaus fest. Aus, falls der Fuchs von selbst wegdreht.',
  jump:'Womit du springst.',sens:'Wie laut ein Klatschen sein muss.',jolt:'Sortiert Knarzen und Schläge vom Brett aus. Stärker, falls er von selbst springt.'};
@@ -244,11 +247,14 @@ function hud(){const s=S,k=klem(H/390,.85,2);g.textBaseline='middle';
  // Aufgabe beim Start, Gebiet beim Einfahren
  if(s.E.session){const a=klem(Math.min(s.count>0?1:2.2-s.t,1),0,1);if(a>0){g.globalAlpha=a;schrift(s.E.name,W/2,H*.17,32*k,'#fff','center');schrift(s.E.t,W/2,H*.17+28*k,17*k,'#ffe0ad','center',650);g.globalAlpha=1}}
  else{if(s.zT>0&&s.zone){g.globalAlpha=klem(Math.min(s.zT,4-s.zT+.2)*2,0,1);schrift(s.zone.name,W/2,H*.27,30*k,'#fff','center');schrift(hoeheM(s.zone.a)+' m ü. M.',W/2,H*.27+26*k,15*k,'#ffe0ad','center',650);g.globalAlpha=1}
-  if(s.E.med)schrift(String(s.score),18*k,(CFG.kart?58:26)*k,24*k);if(CFG.kart&&typeof miniKarte==='function'){karteDaten();bergBand(k);miniKarte(k)}if(typeof kompass==='function')kompass(k)}
+  if(s.E.med)schrift(String(s.score),18*k,(CFG.kart?58:26)*k,24*k);if(CFG.kart&&WE!=='grotte'&&typeof miniKarte==='function'){karteDaten();bergBand(k);miniKarte(k)}if(WE!=='grotte'&&typeof kompass==='function')kompass(k)}
  // Trick-Name mit Stil
  if(s.air&&s.dreh>=180){const e=1+.35*Math.max(0,1-(s.t-s.drehT)*5);schrift(s.dreh+'°',W/2,H*.3,44*k*e,'#ffd24a','center')}
  if(s.trickT>0){g.globalAlpha=klem(s.trickT*2,0,1);schrift(skn(s.trickN),W/2,H*.86,24*k,'#fff','center');if(s.trickS){const w=150*k,y=H*.86+20*k;g.fillStyle='rgba(10,16,26,.5)';g.fillRect(W/2-w/2,y,w,4*k);g.fillStyle=s.trickS>=88?'#ffd24a':s.trickS>=72?'#8fd3a0':'#e8a23a';g.fillRect(W/2-w/2,y,w*s.trickS/100*klem((2.6-s.trickT)*3,0,1),4*k);schrift('Stil '+s.trickS,W/2+w/2+10*k,y+2*k,12*k,'#e6eef8','left',650)}g.globalAlpha=1}
  else if(s.toastT>0){g.globalAlpha=klem(s.toastT*3,0,1);schrift(skn(s.toast),W/2,H*.86,18*k,'#fff','center');g.globalAlpha=1}
+ if(WE==='grotte')schrift('Kristalle '+(s.kr||0)+' von '+KRISTALLE,W/2,(CFG.kart?58:26)*k,18*k,'#9fe8ff','center',750);
+ if(TUN){const a=TUN.t<.32?TUN.t/.3:1-(TUN.t-.32)/.55;g.globalAlpha=klem(a,0,1);g.fillStyle='#04101e';g.fillRect(0,0,W,H);g.globalAlpha=1}
+ if(typeof kommBild==='function')kommBild(k);
  if(H>W&&CFG.fmt<0)schrift('Handy quer drehen',W/2,H-80*k,16*k,'#fff','center');
 }
 const FARBE={hase:'#f4f7ff',dachs:'#8a93a8',baer:'#8b5a34'};
@@ -284,7 +290,7 @@ function loop(t){
     rufPk=Math.max(rufPk,pk);const dtR=Math.min(50,t-rufL);rufL=t; // fällt der Pegel weg, sobald die Musik leiser wird, war es die Musik und nicht du
     if(st>=.7&&ab<18&&pk>rufPk*.45){rufT+=dtR;rufAus=0}else if((rufAus+=dtR)>50)rufT=Math.max(0,rufT-dtR*4);
     const wo=(CFG.ruf||RUF.lern)&&rufHoer(fbuf,dtR,AC.sampleRate);if(RUF.meld){rufText(RUF.meld);RUF.meld=''}
-    if(CFG.ruf&&(rufT>420||wo)&&t-rufZ>1500&&mode==='play'){rufZ=t;rufT=0;calibrate();sfx('star')}}
+    if(CFG.ruf&&!koRedet()&&(rufT>420||wo)&&t-rufZ>1500&&mode==='play'){rufZ=t;rufT=0;calibrate();sfx('star')}}
    {const voiced=t>sfxMute&&vo>voiceFloor*2.2+.1*CFG.sens;if(voiced){voiceRun++;if(voiceRun===8&&CFG.jump>0){if(t-lastJolt<320)micRej=t;else clap()}}else voiceRun=0;if(CFG.jump===1)micLvl=vo}
    voiceFloor+=(vo-voiceFloor)*(vo>voiceFloor?.01:.15);
    pendE=Math.max(pendE,pendClap?e:0);if(!pendClap)pendE=0;if(pendClap&&t-pendClap>=110){if(e>pendE-.07&&e>micThr||RUF.an&&RUF.U.filter(u=>u.lo>.05&&u.lo>u.hi).length>4||lastJolt>pendClap-260&&lastJolt<pendClap+110)micRej=t;else clap();pendClap=0}
@@ -292,6 +298,7 @@ function loop(t){
   }
   wahlTick();
   if(mode==='play'){upd(dt);filmen()}
+  kommTick();
   if(mode==='end'&&S.E.session&&performance.now()-wahlT>9000&&performance.now()-endT>Math.min(9500,S.film?S.film.length/30/.5*1000+400:3600))weiter();
  }
  soundTick();musik();
@@ -356,7 +363,7 @@ function onMot(e){
  const r=e.rotationRate;if(r&&r.alpha!=null&&CFG.jolt<1e8&&Math.hypot(r.alpha,r.beta,r.gamma)>CFG.jolt*70)lastJolt=performance.now();
 }
 async function perms(){
- if(ready)return;ready=true;
+ if(ready)return;ready=true;koAn();
  try{AC=new (window.AudioContext||window.webkitAudioContext)();AC.resume();sndInit()}catch(e){}
  try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch(e){}
  try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission)await DeviceMotionEvent.requestPermission()}catch(e){}
@@ -379,13 +386,13 @@ function menuBau(){const L=$('levels');L.innerHTML='';EVENTS.forEach((E,i)=>{con
  const C=$('spots');C.innerHTML='';SPOTS.forEach((q,i)=>{const b=document.createElement('button');b.className='ev karte';b.innerHTML='<b>'+(i+1)+'. '+q.name+'</b><small>'+q.t+'</small><i>'+STERN(SAVE.spot[q.id]||0)+'</i>';b.onclick=()=>start(0,i);C.appendChild(b)});
  $('figb').textContent='Fahrer: '+OPT.fig.v[IDX.fig][0]}
 $('figb').onclick=()=>{IDX.fig=(IDX.fig+1)%2;CFG.fig=OPT.fig.v[IDX.fig][1];try{localStorage.setItem('kf91_fig',String(IDX.fig))}catch(e){}menuBau();document.querySelectorAll('#setrow button').forEach(b=>{if(b.textContent.indexOf('Fahrer:')===0)b.textContent='Fahrer: '+OPT.fig.v[IDX.fig][0]})};
-function weltTexte(){const st=WELT==='stadt';$('unter').textContent=(st?'Hangstadt, 640 Meter bis hinunter ans Wasser. Skateboard, und am Ende das Schwebebrett.':'Piz Kante, 3018 bis 1100 Meter. Snowboard.')+' Handy aufs Brett, Brett längs zum Fernseher, antippen.';$('weltb').textContent=st?'Welt: Stadt, Skateboard':'Welt: Schnee, Snowboard';
+function weltTexte(){const st=WELT==='stadt';$('unter').textContent=(WELT==='wild'?'Hinterland, 2760 Meter. Grat, Leerdorf, Sturmholz, Altes Werk und Nachtpark.':st?'Hangstadt, 640 Meter bis hinunter ans Wasser. Skateboard, und am Ende das Schwebebrett.':'Piz Kante, 3018 bis 1100 Meter. Snowboard.')+geheimText();$('weltb').textContent=st?'Welt: Stadt, Skateboard':WELT==='wild'?'Welt: Hinterland, Snowboard':'Welt: Piz Kante, Snowboard';
  const C=$('stats');C.innerHTML='';BERG.zonen.forEach((z,i)=>{const b=document.createElement('button');b.className='ev karte';b.innerHTML='<b>'+z.name+'</b><small>'+z.sub+'</small><i>'+hoeheM(z.a)+' m ü. M.</i>';b.onclick=()=>start(1,Math.max(12,z.a+(i?12:0)));C.appendChild(b)})}
-let WELT='schnee';try{if((localStorage.getItem('kf91_welt')||localStorage.getItem('kf9_welt'))==='stadt')WELT='stadt'}catch(e){}
+let WELT='schnee';try{if((localStorage.getItem('kf91_welt')||localStorage.getItem('kf9_welt'))==='stadt')WELT='stadt';else if(localStorage.getItem('kf91_welt')==='wild')WELT='wild'}catch(e){}
 function weltStart(w){WELT=w;weltSetzen(w);try{localStorage.setItem('kf91_welt',w)}catch(e){}bergBauen(V0*(CFG.diff||1));weltTexte();menuBau()}
-$('weltb').onclick=()=>{S=null;weltStart(WELT==='stadt'?'schnee':'stadt')};
+$('weltb').onclick=()=>{S=null;weltStart({schnee:'wild',wild:'stadt',stadt:'schnee'}[WELT])};
 function pause(){if(mode==='play'){mode='pause';show('pausem')}}
-function menu(){mode='menu';menuBau();show('menu')}
+function menu(){mode='menu';RUECK=TUN=null;if(WE!==WELT){S=null;weltSetzen(WELT);bergBauen(V0*(CFG.diff||1))}weltTexte();menuBau();show('menu')}
 $('pause').onclick=pause;$('resume').onclick=()=>{mode='play';show('');last=performance.now()};
 $('again1').onclick=$('again2').onclick=()=>start(S.ev,S.at);$('next2').onclick=()=>weiter();$('tomenu1').onclick=$('tomenu2').onclick=menu;
 $('recal').onclick=()=>{calibrate();mode='play';show('');last=performance.now()};

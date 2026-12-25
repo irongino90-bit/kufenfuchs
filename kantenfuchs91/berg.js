@@ -16,10 +16,10 @@ const GEF=[[-80,.05],[-10,.1],[45,.302],[1440,.302],[1560,.163],[1960,.163],[207
 const btBau=GEF=>{const n=9400,a=new Float32Array(n+1);let y=0,k=0;for(let i=0;i<=n;i++){const d=i-100;while(k<GEF.length-2&&d>GEF[k+1][0])k++;const A=GEF[k],B=GEF[k+1];a[i]=y;y-=A[1]+(B[1]-A[1])*glatt((d-A[0])/(B[0]-A[0]))}return a};let BT=btBau(GEF);
 const grundY=d=>{const q=klem(d+100,0,9399),i=Math.floor(q),f=q-i;return BT[i]*(1-f)+BT[i+1]*f};
 // Mitte und halbe Breite der präparierten Piste; oben am Gipfel gibt es keine
-const parkMix=d=>Math.max(glatt((d-2900)/90)*(1-glatt((d-4070)/90)),.8*glatt((d-5820)/90));
+const parkMix=d=>WE!=='schnee'&&!SK?WELTEN[WE].park(d):Math.max(glatt((d-2900)/90)*(1-glatt((d-4070)/90)),.8*glatt((d-5820)/90));
 const pisteX=d=>0;
-const pisteW=d=>d<5000?150:36;
-function praep(x,d){if(SK)return stadtPraep(x,d);const g=Math.max(glatt((d-2930)/60)*(1-glatt((d-4080)/60)),glatt((d-5850)/80));if(g<=0)return 0;return g*(1-glatt((Math.abs(x)-pisteW(d))/5))}
+const pisteW=d=>WE!=='schnee'&&!SK?WELTEN[WE].pisteW(d):d<5000?150:36;
+function praep(x,d){if(SK)return stadtPraep(x,d);const g=WE!=='schnee'?WELTEN[WE].praep(d):Math.max(glatt((d-2930)/60)*(1-glatt((d-4080)/60)),glatt((d-5850)/80));if(g<=0)return 0;return g*(1-glatt((Math.abs(x)-pisteW(d))/5))}
 const hoeheM=d=>Math.round(BERG.oben+grundY(d)-grundY(0));
 // Halfpipes: die grosse beginnt direkt unter der Mittelstation (Wunsch Nero: gleicher Ort wie im Skigebiet) und seit V9.1 eine weiter oben auf dem Firn. PIPE ist immer die, bei der man gerade ist
 let PIPES=[{x:-76,a:2962,b:3322,R:11,flach:4.4,tief:7},{x:70,a:1010,b:1330,R:11,flach:4.4,tief:6}],PIPE=PIPES[0];
@@ -46,7 +46,7 @@ function formY(x,d){const L=FB[Math.floor(d/FZ)+2];if(!L)return 0;let y=0;
 function spalteAn(x,d){const L=FB[Math.floor(d/FZ)+2];let t=0;if(L)for(const f of L)if(f.t==='spalte'&&d>=f.a&&d<=f.b){const q=Math.abs(x-f.x);if(q<f.hw+f.rd){const u=(d-f.c-5*Math.sin(x*.07+f.c))/3.6;t=Math.max(t,Math.max(0,1-u*u*u*u)*(q<f.hw?1:1-glatt((q-f.hw)/f.rd)))}}return t}
 function pipeY(x,d){let PIPE=null;for(const p of PIPES)if(d>=p.a&&d<=p.b&&Math.abs(x-p.x)<p.R)PIPE=p;if(!PIPE)return 0;const u=Math.abs(x-PIPE.x),e=glatt((d-PIPE.a)/30)*glatt((PIPE.b-d)/30),t=klem((u-PIPE.flach)/(PIPE.R-PIPE.flach),0,1);return -PIPE.tief*e*(1-Math.pow(t,2.1))}
 // Schnee ohne Kicker und ohne Pipe-Schnitt (ohne = fürs Bild, dort haben beide ein eigenes, feineres Netz)
-function bergY(x,d,ohne){if(SK)return stadtY(x,d,ohne);
+function bergY(x,d,ohne){if(SK)return stadtY(x,d,ohne);if(WE==='grotte')return grotteY(x,d);
  const g=praep(x,d),ax=Math.abs(x),r=1-g;let y=grundY(d);
  const pk=parkMix(d)*(1-glatt((ax-BERG.rand+31)/25)),fr=r*(1-pk*.93);
  if(fr>.01)y+=fr*((vnoise(x/34+7,d/52)-.5)*7*glatt((d-25)/60)+(vnoise(x/11+3,d/17+9)-.5)*.85+(vnoise(x/4.3,d/5.1)-.5)*.16);
@@ -68,7 +68,7 @@ const GRAV=6.6; // etwas leichter als echt, damit das Brett auf dem Board Zeit z
 let BAU='';
 const STRASSE={c:6012,hb:4.6}; // Forststrasse, über die der Gap geht
 function bergBauen(vnom){
- const key=vnom+(SK?'s':'');if(key===BAU)return;BAU=key;
+ const key=vnom+(SK?'s':WE==='schnee'?'':WE);if(key===BAU)return;BAU=key;
  VNOM=vnom;FORM=[];OBJ=[];KICKS=[];PLATT=[];const r=zufall(414),F=o=>{FORM.push(Object.assign({rd:9},o))},O=o=>{OBJ.push(o);return o},frei=[];
  const kick=(kind,x,d,hw,nat,ab)=>{const K=KICK[kind],L=d+K.dep,k=VNOM*flugT(kind,0)*.82,o=O({t:'kick',kind:kind,x:x,d:d,hw:hw,nat:!!nat});KICKS.push(o);
   if(ab!==-1){const v=ab||0;F({t:'landung',x:x,a:L+v,b:L+v+k*2,k:k,hw:hw+3,h:kind==='xl'?4.4:kind==='m'?2.4:1.2})}frei.push([x,d-45,L+VNOM*1.65*flugT(kind,1)+35,hw+5]);return o};
@@ -87,7 +87,7 @@ function bergBauen(vnom){
  const jib=(x,d,len,o)=>{kick('s',x,d,5.5);rail(x,d+8+VNOM*1.05,len,Object.assign({rh:1.15},o))}; // Kicker aufs Rail
  const spalte=(x,c,hw,h)=>{F({t:'spalte',x:x,c:c,h:h||4.5,a:c-10,b:c+10,hw:hw,rd:12});for(let i=0;i<5;i++)O({t:'fels',eis:1,x:x+(i%2?1:-1)*(hw+9+r()*9),d:c-9+r()*18,s:.8+r()*1.3})};
 
- if(SK)stadtBau({kick,rail,welle,tisch,platt,jib,O,F,frei,r});else{
+ const HB={kick,rail,welle,tisch,platt,jib,O,F,frei,r,wechte,klippe,band,grat,feld,kissen,spalte};if(SK){stadtBau(HB);tunnelBau(HB)}else if(WE==='wild')wildBau(HB);else if(WE==='grotte')grotteBau(HB);else{tunnelBau(HB);
  frei.push([0,-60,110,90]);O({t:'station',x:-46,d:22,w:1,k:0,r:13});
  // ---- Firnfeld: Bergstation, grosse Wellen, Wechten, Spalten zum Überspringen ----
  wechte(-130,430,6,52,1.1);wechte(120,540,7.5,56,1.1);wechte(-140,1080,7,55,1.1);wechte(140,1290,6,50,1.1);

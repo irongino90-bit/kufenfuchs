@@ -8,7 +8,7 @@ const WELTEN={
   {id:'alt',name:'Altstadt',a:700,b:1400,sub:'Treppen, Handläufe, Mauern und ein Dachgap'},
   {id:'beton',name:'Betonpark',a:1400,b:2250,sub:'Halfpipe, Kickerlinien, Jib-Garten, Pumptrack'},
   {id:'hafen',name:'Hafen',a:2250,b:2900,sub:'Container, Laderampen und lange Rails unter Flutlicht'},
-  {id:'kanal',name:'Überlauf',a:2900,b:3600,sub:'Der alte Wasserkanal. Hier schwebt das Brett'}],
+  {id:'kanal',name:'Überlauf',a:2900,b:3600,sub:'Der alte Wasserkanal. Hier fährst du das Schwebebrett'}],
   gef:[[-80,.04],[0,.1],[50,.2],[680,.2],[740,.178],[1380,.178],[1450,.182],[2240,.182],[2300,.165],[2880,.165],[2950,.19],[3500,.19],[3580,.06],[3800,.02],[9300,.02]],
   pipes:[{x:-43,a:1500,b:1800,R:11,flach:4.4,tief:4.6}]}};
 // Untergrund: Anteile von Gras, Asphalt, Pflaster und Beton
@@ -24,7 +24,7 @@ function stadtY(x,d,ohne){const ax=Math.abs(x),b=bodenAn(x,d);let y=grundY(d);
  if(ax>BERG.rand-6){const o=ax-BERG.rand+6;y+=o*.045+Math.max(0,o-70)*.32*(.6+.8*vnoise(x/90,d/160))}
  y+=formY(x,d);if(!ohne)y+=pipeY(x,d);return y}
 const stadtPraep=(x,d)=>{const b=bodenAn(x,d);return 1-b[0]};
-function weltWahl(w){const W=WELTEN[w];SK=w==='stadt';BERG.len=W.len;BERG.rand=W.rand;BERG.oben=W.oben;BERG.zonen=W.zonen;PIPES=W.pipes;PIPE=PIPES[0];BT=btBau(W.gef);BAU='';}
+let weltWahl=function(w){const W=WELTEN[w];SK=w==='stadt';BERG.len=W.len;BERG.rand=W.rand;BERG.oben=W.oben;BERG.zonen=W.zonen;PIPES=W.pipes;PIPE=PIPES[0];BT=btBau(W.gef);BAU='';};
 
 // Hindernisse der Stadt; H = Bauhelfer aus berg.js
 function stadtBau(H){const {kick,rail,welle,tisch,platt,jib,O,F,frei,r}=H,V=VNOM;
