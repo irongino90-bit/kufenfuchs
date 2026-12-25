@@ -173,10 +173,16 @@ function init(root,pw){
 }
 function resize(w,h,dpr){if(!rn)return;rn.setPixelRatio(Math.min(dpr,2));rn.setSize(w,h,false);cam.aspect=w/h;cam.fov=w>h?52:70;cam.updateProjectionMatrix()}
 function clearObjs(){if(objs)for(const m of objs.values())world.remove(m);objs=new Map()}
-function meshFor(o,KD){if(o.t==='tree')return treeMesh(1);if(o.t==='log')return logMesh(o);if(o.t==='kick')return kickMesh(o,KD[o.kind]);if(o.t==='star'){const m=mesh(P.starGeo,mat.gold);m.userData.star=1;return m}if(o.t==='rail')return railMesh(o);return finishMesh()}
+// Munchies: Pizzastück, Chips-Tüte oder Gummibärli statt Stern
+function snackMesh(o){const g=new T.Group(),k=Math.abs(Math.round(o.z*7+o.x*13))%3;
+ if(k===0){const sl=new T.Mesh(new T.CylinderGeometry(.42,.42,.07,3,1),M('#f2c14e',{roughness:.7}));sl.rotation.x=Math.PI/2;g.add(sl);const cr=new T.Mesh(new T.BoxGeometry(.74,.1,.1),M('#c98a3a'));cr.position.set(0,-.2,0);g.add(cr);for(const q of [[0,.12],[-.12,-.08],[.13,-.06]]){const pp=new T.Mesh(new T.CylinderGeometry(.07,.07,.09,10),M('#d6402b'));pp.rotation.x=Math.PI/2;pp.position.set(q[0],q[1],0);g.add(pp)}}
+ else if(k===1){const bag=new T.Mesh(new T.BoxGeometry(.46,.6,.16),M('#e8452c',{roughness:.5}));g.add(bag);const st=new T.Mesh(new T.BoxGeometry(.47,.16,.17),M('#f7bd24'));g.add(st);const top=new T.Mesh(new T.BoxGeometry(.5,.06,.05),M('#b8321f'));top.position.y=.32;g.add(top)}
+ else{const c=['#e8452c','#3fae5a','#f7bd24','#f08a24'][Math.abs(Math.round(o.z*3))%4],m=M(c,{roughness:.25,transparent:true,opacity:.9});g.add(new T.Mesh(new T.SphereGeometry(.2,12,10),m));const h=new T.Mesh(new T.SphereGeometry(.15,12,10),m);h.position.y=.28;g.add(h);for(const sx of [-1,1]){const e=new T.Mesh(new T.SphereGeometry(.06,8,6),m);e.position.set(sx*.11,.42,0);g.add(e);const a=new T.Mesh(new T.SphereGeometry(.07,8,6),m);a.position.set(sx*.2,.08,0);g.add(a);const l=new T.Mesh(new T.SphereGeometry(.08,8,6),m);l.position.set(sx*.1,-.2,0);g.add(l)}}
+ g.scale.setScalar(1.25);return g}
+function meshFor(o,KD){if(o.t==='tree')return treeMesh(1);if(o.t==='log')return logMesh(o);if(o.t==='kick')return kickMesh(o,KD[o.kind]);if(o.t==='star'){const m=P.munch?snackMesh(o):mesh(P.starGeo,mat.gold);m.userData.star=1;return m}if(o.t==='rail')return railMesh(o);return finishMesh()}
 // st: Zustand aus dem Spiel für dieses Bild
 function render(S,st){
- if(last.S!==S||last.gen!==S.gen){clearObjs();last.S=S;last.gen=S.gen;last.ly=0;last.gk=0;seed=(S.L.seed||1)*.37;setMode(st.open,st.pw);setTheme(st.theme);P.natural=st.theme==='back';P.park=st.theme==='park'}
+ if(last.S!==S||last.gen!==S.gen){clearObjs();last.S=S;last.gen=S.gen;last.ly=0;last.gk=0;seed=(S.L.seed||1)*.37;setMode(st.open,st.pw);setTheme(st.theme);P.natural=st.theme==='back';P.park=st.theme==='park';P.munch=!!st.munch}
  {const zm=34-D0;P.gate.visible=!!P.park&&zm>-12;if(P.gate.visible){P.gate.position.set(offX(zm),offY(zm),-zm);P.gate.children[0].scale.x=P.hw*2.1;P.gate.children[1].position.x=-P.hw*1.05;P.gate.children[2].position.x=P.hw*1.05}}
  D0=S.dist*Z;cx0=cx(D0);cxd=dv(cx,D0);cy0=cy(D0);cyd=dv(cy,D0);updRibbon();
  const seen=new Set();

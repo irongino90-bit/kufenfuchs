@@ -104,7 +104,13 @@ const LEVELS=[
   {to:.2,gap:8.6,pair:0.10,boost:1,mix:{tree:1,stars:3,curve:2,speed:2,rail:2}},
   {to:.5,gap:8,pair:0.15,boost:.9,mix:{tree:1,speed:3,log:3,rail:3,kickrail:3,gate:1,stars:1}},
   {to:.75,gap:7.4,pair:0.20,boost:.7,mix:{tree:2,speed:3,tech:2,log:2,rail:3,kickrail:3,slalom:1}},
-  {to:1,gap:7,pair:0.25,boost:.6,mix:{tree:2,tech:3,speed:2,log:2,rail:3,kickrail:3,gate:2}}]}
+  {to:1,gap:7,pair:0.25,boost:.6,mix:{tree:2,tech:3,speed:2,log:2,rail:3,kickrail:3,gate:2}}]},
+ // Munchies: statt Sternen Snacks sammeln; zwölf am Stück geben den Fress-Flash
+ {name:'Munchies',sub:'Snacks sammeln, Fress-Flash holen',len:620,v:8.6,seed:71,theme:'day',munch:true,sec:[
+  {to:.25,gap:5.2,pair:0,boost:1,mix:{stars:4,curve:4,speed:1}},
+  {to:.55,gap:5,pair:0.1,boost:1,mix:{stars:3,curve:4,speed:2,sidehit:1,gate:1}},
+  {to:.8,gap:4.8,pair:0.15,boost:.8,mix:{stars:3,curve:3,slalom:2,speed:2,rail:1,tree:1}},
+  {to:1,gap:4.6,pair:0.2,boost:.6,mix:{stars:3,curve:3,slalom:2,speed:2,kickrail:1,tree:1}}]}
 ];
 
 const cv=document.getElementById('c'),g=cv.getContext('2d');
@@ -142,6 +148,8 @@ const OPT={
  dir:{l:'Dreh-Richtung',v:[['normal',1],['umgekehrt',-1]]},
  // Modus ohne Rolle: das Brett liegt am Boden; nach vorn kippen = Nose Press, nach hinten = Tail Press
  press:{l:'Modus',v:[['mit Rolle',0],['ohne Rolle: Nose und Tail Press',1]]},
+ // Schwierigkeit: Faktor auf das Tempo aller Levels; die Abstände wachsen mit
+ diff:{l:'Schwierigkeit',v:[['sportlich',1],['Vollgas',1.25],['gemütlich',.8]]},
  inv:{l:'Lenkrichtung',v:[['normal',1],['umgekehrt',-1]]},
  // Fussstellung: regular = linker Fuss vorne, goofy = rechter Fuss vorne
  foot:{l:'Fussstellung',v:[['regular',1],['goofy',-1]]},
@@ -157,8 +165,8 @@ const OPT={
 };
 const CFG={},IDX={};
 // Gruppen im Einstellungs-Menü und eine Zeile Erklärung zu jedem Punkt
-const GROUPS=[['Fahrer und Bild',['foot','fmt','snd']],['Steuerung',['press','axis','fine','lag','inv']],['Brett-Drehung',['spin','dir','comp']],['Springen',['jump','sens','jolt']]];
-const DESC={press:'Ohne Rolle liegt das Brett am Boden: zum Fernseher hin kippen = Nose Press, weg vom Fernseher = Tail Press. Gibt Punkte, solange du hältst.',foot:'Welcher Fuss vorne steht. Regular = links vorne.',fmt:'Fest: das Bild dreht nicht mit, wenn das Handy kippt.',snd:'Fahrgeräusch und Effekte. Aus, falls der Ton das Klatschen stört.',
+const GROUPS=[['Fahrer und Bild',['diff','foot','fmt','snd']],['Steuerung',['press','axis','fine','lag','inv']],['Brett-Drehung',['spin','dir','comp']],['Springen',['jump','sens','jolt']]];
+const DESC={diff:'Wie schnell er fährt. Gemütlich zum Lernen, Vollgas, wenn du es im Griff hast.',press:'Ohne Rolle liegt das Brett am Boden: zum Fernseher hin kippen = Nose Press, weg vom Fernseher = Tail Press. Gibt Punkte, solange du hältst.',foot:'Welcher Fuss vorne steht. Regular = links vorne.',fmt:'Fest: das Bild dreht nicht mit, wenn das Handy kippt.',snd:'Fahrgeräusch und Effekte. Aus, falls der Ton das Klatschen stört.',
  axis:'Wie das Brett vor dem Fernseher liegt.',fine:'Wie stark du kippen musst, bis er voll lenkt.',lag:'Wie schnell er auf das Kippen antwortet.',inv:'Umkehren, falls er nach links fährt, wenn du nach rechts kippst.',
  spin:'Tricks durch echtes Drehen des Bretts oder durch Zählen der Klatscher.',dir:'Umkehren, falls der Fuchs andersherum dreht als dein Brett.',comp:'Der Kompass hält geradeaus fest. Aus, falls der Fuchs von selbst wegdreht.',
  jump:'Womit du springst.',sens:'Wie laut ein Klatschen sein muss.',jolt:'Sortiert Knarzen und Schläge vom Brett aus. Stärker, falls er von selbst springt.'};
@@ -293,7 +301,7 @@ function buildLane(L,seed){
 
 function show(id){for(const k of ['menu','pausem','end','setm','help'])$(k).classList.toggle('on',k===id);$('pause').style.display=(mode==='play')?'flex':'none'}
 function start(i){
- const L=LEVELS[i];
+ const L=Object.assign({},LEVELS[i]);L.v=L.v*(CFG.diff||1);
  S={i:i,L:L,obj:build(L),dist:0,v:L.v,x:0,h:0,vh:0,air:false,airT:0,claps:0,from:'',boost:false,trick:null,score:0,stars:0,toast:'',toastT:0,lean:0,tuck:.15,t:0,sw:false,spin0:0,spinA:0,brk:1,gen:Math.random()};
  calibrate();
  mode='play';show('');last=performance.now();
@@ -313,7 +321,7 @@ function fallUpd(dt){
  const dz=s.v*dt;s.dist+=dz;for(const o of s.obj)o.z-=dz;
  if(f.t>1.5)crashEnd();
 }
-function win(){S.score+=200;mode='end';$('et').textContent='Geschafft!';$('em').textContent=S.L.name+' · '+S.score+' Punkte, '+S.stars+' Sterne, Zeit '+Math.floor(S.t/60)+':'+('0'+Math.floor(S.t%60)).slice(-2)+(S.falls?', '+S.falls+(S.falls>1?' Stürze':' Sturz'):'');show('end')}
+function win(){S.score+=200;mode='end';$('et').textContent='Geschafft!';$('em').textContent=S.L.name+' · '+S.score+' Punkte, '+S.stars+(S.L.munch?' Snacks':' Sterne')+', Zeit '+Math.floor(S.t/60)+':'+('0'+Math.floor(S.t%60)).slice(-2)+(S.falls?', '+S.falls+(S.falls>1?' Stürze':' Sturz'):'');show('end')}
 function launch(kind,keep){if(!keep){S.spin0=yaw;S.spinA=0}S.air=true;S.airT=0;S.claps=0;S.from=kind;S.boost=false;S.trick=null;S.vh=kind==='speed'?1.5:kind==='boost'?1.7:1.4;}
 function land(){
  const s=S;s.h=0;s.vh=0;s.air=false;s.ramp=null;s.sq=1;
@@ -355,7 +363,8 @@ function clap(){
 }
 
 function upd(dt){
- const s=S;s.t+=dt;s.v=Math.min(s.L.v*1.35,s.v+dt*.03);
+ const s=S;if(s.flash>0){s.flash-=dt;dt*=.82} // Fress-Flash: alles läuft leicht in Zeitlupe
+ s.t+=dt;s.v=Math.min(s.L.v*1.35,s.v+dt*.03);
  let raw=clamp(steerDeg()/CFG.fine,-1,1);if(Math.abs(raw)<.04)raw=0;
  tiltSm+=(raw-tiltSm)*Math.min(1,dt*CFG.lag);
  const tilt=clamp((tiltSm+keyTilt)*CFG.inv,-1,1);
@@ -432,7 +441,7 @@ function upd(dt){
    continue;
   }
   if(o.t==='star'){
-   if(Math.abs(o.z)<.6&&dx<.16&&Math.abs(o.h-s.h)<(o.need?.5:.38)&&(!o.need||(s.air&&s.boost))){o.gone=true;s.stars++;s.score+=10}
+   if(Math.abs(o.z)<.6&&dx<.16&&Math.abs(o.h-s.h)<(o.need?.5:.38)&&(!o.need||(s.air&&s.boost))){o.gone=true;s.stars++;s.score+=s.flash>0?20:10;if(s.L.munch&&!(s.flash>0)){s.mun=(s.mun||0)+1;if(s.mun>=12){s.mun=0;s.flash=7;toast('Fress-Flash! Doppelte Punkte')}}}
   }else if(pz>0&&o.z<=0){
    if(o.t==='tree'){if(dx<.085&&s.h<.22)return crash('Tanne erwischt')}
    else if(o.t==='log'){
@@ -788,7 +797,7 @@ function fox3(){
  else if(tr&&(tr.rot==='360'||tr.rot==='720')){const pe=tr.p<.5?2*tr.p*tr.p:1-2*(1-tr.p)*(1-tr.p);th=pe*6.2832*(tr.rot==='720'?2:1)}
  let flip=null;if(tr&&tr.rot==='flip'){flip=tr.p<.5?2*tr.p*tr.p:1-2*(1-tr.p)*(1-tr.p)}
  const grab=s.air&&s.auto&&flip===null?s.auto:tr?tr.grab:null,sq=s.sq||0;if(s.sq>0)s.sq=Math.max(0,s.sq-.07);
- return {th:th,flip:flip,grab:grab,sq:sq,press:s.pr||0,KD:KD,foot:CFG.foot,spd:(s.spd||1)*s.brk*s.v/s.L.v,pw:PW,open:!!s.L.open,theme:s.L.theme||'day'};
+ return {th:th,flip:flip,grab:grab,sq:sq,munch:!!s.L.munch,flash:s.flash>0,press:s.pr||0,KD:KD,foot:CFG.foot,spd:(s.spd||1)*s.brk*s.v/s.L.v,pw:PW,open:!!s.L.open,theme:s.L.theme||'day'};
 }
 function draw(){
  if(window.R3&&R3.ok){R3.render(S,fox3());g.clearRect(0,0,W,H);hud();return}
@@ -925,5 +934,5 @@ function r3start(){try{R3.init($('root'),PW);R3.resize(W,H,DPR)}catch(e){console
 if(window.R3)r3start();else window.R3wait=r3start;
 </script>
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
-<script>const STAND="25.12. 21:10";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
+<script>const STAND="25.12. 21:40";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
 </body></html>
