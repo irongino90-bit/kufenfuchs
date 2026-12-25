@@ -3,7 +3,7 @@
 // Die Achse beginnt im Oberwasserkanal 200 m oberhalb des Kanalstegs und folgt dem Kanal, dem Unterwasser am Inseli vorbei, der Aare unter der Kettenbrücke (Pont Neuf) durch und dem rechten Arm unter dem Zurlindensteg.
 // Zwei Spots nach Neros Angaben, je eine Winde:
 //  Homespot: Winde auf dem Kanalsteg (mittlere Kanalbrücke), Seil im breiten Teil des Kanals bis zur Brücke beim Kraftwerk. Auf der Karte sind das 570 m.
-//  Pont Neuf: Winde auf der Spitze des Inseli (Vogelinseli mit der Voliere), unter der Brücke durch, 600 m bis zur Verzweigung, weiter in den rechten Arm, zusammen 1 km.
+//  Pont Neuf: Winde auf der Spitze des Inseli (Vogelinseli mit der Voliere), 300 m bis zur Brücke, 700 m bis zur Spitze der Zurlindeninsel, weiter 300 m in den rechten Arm, zusammen 1 km. Der rechte Arm liegt in gerader Linie mit dem Seil.
 // Masse der Pont Neuf: 119 m lang, 17.6 m breit, Bögen 29, 44 und 29 m, dazu zwei kleine über den Uferwegen, elliptische Ausschnitte in den Pfeilern. Sie steht 10 Grad schräg zum Fluss.
 // e = Meter flussabwärts ab Beginn der Achse, d = AL - e = Fahrstrecke flussaufwärts. Quer: xe > 0 = rechtes Ufer (Süden, Altstadt). Im Spiel ist x = -xe, weil man flussaufwärts schaut.
 const WA=()=>WE==='wake'||WE==='aare',AL=2050,AGEF=-.0005;   // Wasser fast eben: es steigt nur 1 m auf 2 km
