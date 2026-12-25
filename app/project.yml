@@ -1,0 +1,33 @@
+name: Kantenfuchs
+options: {bundleIdPrefix: ch.labornine, deploymentTarget: {iOS: "16.0"}}
+targets:
+  Kantenfuchs:
+    type: application
+    platform: iOS
+    sources:
+      - Quellen
+      - Assets.xcassets
+      - {path: spiel, type: folder, buildPhase: resources}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ch.labornine.kantenfuchs
+        MARKETING_VERSION: "9.1"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGNING_ALLOWED: "NO"
+    info:
+      path: Quellen/Info.plist
+      properties:
+        CFBundleDisplayName: Kantenfuchs
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UIStatusBarHidden: true
+        UIViewControllerBasedStatusBarAppearance: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationLandscapeRight]
+        NSMicrophoneUsageDescription: Das Spiel hört dein Klatschen und deine Rufe. Es wird nichts aufgenommen und nichts verschickt.
+        NSMotionUsageDescription: Kippen und Drehen des Balanceboards steuern das Spiel.
