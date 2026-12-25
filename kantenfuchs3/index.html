@@ -218,7 +218,10 @@ function land(){
    if(n){const deg=Math.abs(n)*180,gr=s.trick&&s.trick.rot==='grab'?' '+s.trick.grab:'',pts=({180:25,360:60,540:100,720:160}[deg]||200)+(gr?15:0);
     s.score+=pts;toast(deg+gr+' +'+pts);s.trick=null}
   }
-  s.spinA=0;calm=0;
+  // Shifty: über dem Kicker das Brett mehr als 20 Grad ausdrehen und wieder gerade landen
+  if(!n&&s.from!=='jump'&&s.from&&(s.spinMax||0)>20&&Math.abs(offDeg())<=30){
+   const gr=s.trick&&s.trick.rot==='grab'?' '+s.trick.grab:'',pts=(s.spinMax>60?25:15)+(gr?15:0);s.score+=pts;toast('Shifty'+gr+' +'+pts);if(gr)s.trick=null}
+  s.spinA=0;s.spinMax=0;calm=0;
  }
  if(s.trick){if(s.trick.p>=.7){s.score+=s.trick.pts;toast(s.trick.name+' +'+s.trick.pts)}else if(s.trick.rot!=='grab'){const n=s.trick.name;s.trick=null;return crash(n+' nicht fertig gedreht')}}
  s.trick=null;s.from='';s.boost=false;s.claps=0;
@@ -228,7 +231,7 @@ function clap(){
  const now=performance.now();if(now-lastClap<190)return;lastClap=now;
  const s=S;
  if(s.ramp){if(s.ramp.kind!=='boost'&&!s.ramp.pre){s.ramp.pre=true;toast('Schwung!')}return}
- if(!s.air){s.spin0=yaw;s.spinA=0;s.air=true;s.airT=0;s.vh=1.6;s.claps=1;s.from='jump';s.boost=false;s.trick=null;return}
+ if(!s.air){s.spin0=yaw;s.spinA=0;s.spinMax=0;s.air=true;s.airT=0;s.vh=1.6;s.claps=1;s.from='jump';s.boost=false;s.trick=null;return}
  s.claps++;
  if((s.from==='tech'||s.from==='speed')&&!s.boost&&s.airT<.55){s.boost=true;s.vh+=s.from==='speed'?1.5:1.2;toast('Schwung!');return}
  const n=s.claps,rot=CFG.spin?(n<=2?'grab':'flip'):(n<=1?'grab':n===2?'360':n===3?'flip':'720');
@@ -244,7 +247,7 @@ function upd(dt){
  const tilt=clamp((tiltSm+keyTilt)*CFG.inv,-1,1);
  s.x=clamp(s.x+tilt*1.7*(s.air?.55:1)*dt,-.92*PW,.92*PW);
  if(CFG.spin&&haveYaw){
-  if(s.air||s.ramp)s.spinA=yaw-s.spin0; // auf dem Kicker und im Flug wird nicht gebremst, das Tempo vom Absprung bleibt
+  if(s.air||s.ramp){s.spinA=yaw-s.spin0;s.spinMax=Math.max(s.spinMax||0,Math.abs(s.spinA))} // auf dem Kicker und im Flug wird nicht gebremst, das Tempo vom Absprung bleibt
   else{
    const er=offDeg(),ae=Math.abs(er);
    // Brett schräg: der Fuchs zieht in die Richtung, in die die Brettspitze im Bild zeigt
@@ -286,7 +289,7 @@ function upd(dt){
     }
    }else if(o.t==='kick'){
     if(dx<o.hw+.03){
-     if(!s.air){if(!s.ramp){s.ramp={kind:o.kind,d:0,pre:false};s.spin0=yaw;s.spinA=0;if(o.kind!=='boost')toast('Klatschen!')}}
+     if(!s.air){if(!s.ramp){s.ramp={kind:o.kind,d:0,pre:false};s.spin0=yaw;s.spinA=0;s.spinMax=0;if(o.kind!=='boost')toast('Klatschen!')}}
      else if(o.kind!=='boost'&&s.from==='jump'&&s.airT<.6){s.from=o.kind;s.boost=true;s.vh=Math.max(s.vh,o.kind==='speed'?2.3:2.0);toast('Schwung!')}
     }
    }else if(o.t==='finish'){return win()}
