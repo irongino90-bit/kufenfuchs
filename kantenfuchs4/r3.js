@@ -204,6 +204,7 @@ function render(S,st){
  if(f){const t=f.t;if(f.kind==='splat'){pitch=-Math.min(1,t*4)*.5;roll=0;drop=0}else if(t<.6){pitch=-(t/.6)*Math.PI*2.5*f.dir;foxG.position.y=fy+Math.sin(t/.6*Math.PI)*1.6}else{roll=f.dir*Math.PI/2;drop=.25;foxG.position.y=.35}}
  if(!f){roll=spr('rl',roll+(S.grind?Math.sin(S.t*9)*.06:0),150,15);pitch+=spr('pt',S.air&&st.flip===null?cl(S.vh*.08,-.2,.2):0,90,13);if(onSnow)foxG.position.y+=Math.sin(S.t*13)*.012*Math.min(1,S.v/8)}
  foxG.rotation.set(0,yaw,0);foxT.rotation.set(pitch,0,roll);
+ foxG.visible=!(S.safe>0&&Math.floor(S.t*9)%2); // nach dem Aufstehen blinkt er kurz: in dieser Zeit kann nichts passieren
  // Kauern, Strecken, Federn: in die Knie auf dem Kicker, strecken beim Absprung, anhocken im Flug, abfedern bei der Landung
  let crT=.05+Math.min(1,tk)*.3+(1-S.brk)*.12+Math.abs(vxn)*.1+(st.sq>0?.24*st.sq:0);
  if(S.ramp){const K=st.KD[S.ramp.kind];crT+=.22*Math.min(1,S.ramp.d/K.dep)}

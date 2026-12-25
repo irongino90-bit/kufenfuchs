@@ -290,8 +290,13 @@ function start(i){
  mode='play';show('');last=performance.now();
 }
 function toast(s){S.toast=s;S.toastT=1.4;if(/\+\d/.test(s))sfx('trick');else if(s==='Schwung!')sfx('boost')}
-function crash(msg){mode='fall';S.fall={t:0,msg:msg,kind:msg.indexOf('Tanne')>=0?'splat':'tumble',dir:S.lean<0?-1:1};S.trick=null;show('')}
-function crashEnd(){mode='end';$('et').textContent='Sturz';$('em').textContent=S.fall.msg+' · '+S.score+' Punkte, '+Math.round(S.dist*2)+' m';show('end')}
+function crash(msg){if(S.safe>0)return;toast(msg);mode='fall';S.fall={t:0,msg:msg,kind:msg.indexOf('Tanne')>=0?'splat':'tumble',dir:S.lean<0?-1:1};S.trick=null;show('')}
+// Nach dem Sturz steht der Fuchs auf und fährt weiter; das Level läuft weiter, es kostet nur Zeit
+function crashEnd(){const s=S;s.falls=(s.falls||0)+1;s.fall=null;
+ s.air=false;s.h=0;s.vh=0;s.ramp=null;s.grind=null;s.trick=null;s.auto=null;s.vx=0;s.brk=1;s.lean=0;s.spin0=yaw;s.spinA=0;s.spinMax=0;
+ s.v=s.L.v;s.spd=.45;s.safe=2;s.sq=1;
+ for(const o of s.obj)if((o.t==='tree'||o.t==='log')&&o.z>-2&&o.z<5&&Math.abs(o.x-s.x)<1.2)o.gone=true;
+ mode='play';show('');toast('Weiter!')}
 function fallUpd(dt){
  const s=S,f=s.fall;f.t+=dt;s.t+=dt;
  s.v=f.kind==='splat'?0:s.v*Math.max(0,1-dt*3.5);
@@ -299,7 +304,7 @@ function fallUpd(dt){
  const dz=s.v*dt;s.dist+=dz;for(const o of s.obj)o.z-=dz;
  if(f.t>1.5)crashEnd();
 }
-function win(){S.score+=200;mode='end';$('et').textContent='Geschafft!';$('em').textContent=S.L.name+' · '+S.score+' Punkte, '+S.stars+' Sterne';show('end')}
+function win(){S.score+=200;mode='end';$('et').textContent='Geschafft!';$('em').textContent=S.L.name+' · '+S.score+' Punkte, '+S.stars+' Sterne, Zeit '+Math.floor(S.t/60)+':'+('0'+Math.floor(S.t%60)).slice(-2)+(S.falls?', '+S.falls+(S.falls>1?' Stürze':' Sturz'):'');show('end')}
 function launch(kind,keep){if(!keep){S.spin0=yaw;S.spinA=0}S.air=true;S.airT=0;S.claps=0;S.from=kind;S.boost=false;S.trick=null;S.vh=kind==='speed'?1.3:kind==='boost'?1.5:1.2;}
 function land(){
  const s=S;s.h=0;s.vh=0;s.air=false;s.ramp=null;s.sq=1;
@@ -377,6 +382,7 @@ function upd(dt){
  }else s.brk=1;
  s.lean+=(tilt-s.lean)*Math.min(1,dt*8);
  if(s.toastT>0)s.toastT-=dt;
+ if(s.safe>0)s.safe-=dt;
  if(s.air){
   s.airT+=dt;s.h+=s.vh*dt/AIR;s.vh-=3.2*dt/AIR;
   if(s.trick)s.trick.p=Math.min(1,s.trick.p+dt/s.trick.dur);
@@ -903,5 +909,5 @@ function r3start(){try{R3.init($('root'),PW);R3.resize(W,H,DPR)}catch(e){console
 if(window.R3)r3start();else window.R3wait=r3start;
 </script>
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
-<script>const STAND="25.12. 19:50";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
+<script>const STAND="25.12. 20:05";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
 </body></html>
