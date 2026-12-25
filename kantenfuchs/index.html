@@ -23,7 +23,7 @@ button.lv small{font-weight:500;font-size:13px;color:#ffe3d3}
 
 <div class="ov on" id="menu">
 <h1>Kantenfuchs</h1>
-<p>Handy quer aufs Brett legen. Kippen lenkt. Klatschen: 1× Sprung oder Schwung am Kicker, 2× 360, 3× Backflip, 4× 720 (nur am blauen Kicker). Beim Trick das Brett kippen wählt den Grab: gerade Indy, links Melon, rechts Mute.</p>
+<p>Handy quer aufs Brett legen. Kippen lenkt. Klatschen: 1× Sprung oder Schwung am Kicker, 2× 360, 3× Backflip, 4× 720 (nur am blauen Kicker). Beim Trick das Brett kippen wählt den Grab: gerade Indy, links Melon, rechts Mute. Wer eine Drehung zu spät startet und sie nicht fertig bringt, stürzt.</p>
 <div class="row" id="levels"></div>
 <p>Kleiner grüner Kicker: trägt dich ohne Klatschen über den Stamm dahinter. Grosser blauer Kicker: beim Absprung klatschen, dann fliegst du hoch zu den Sternen. Oranger Kicker: beim Absprung klatschen, sonst reicht es nicht über den hohen Stamm. Tannen umfahren. Der Balken unten zeigt, was das Mikrofon hört.</p>
 <div class="row"><button class="sec" id="inv">Lenkung: normal</button><button class="sec" id="sens">Klatschen: normal</button></div>
@@ -106,7 +106,7 @@ function build(L){
    if(r()<C.boost)o.push({t:'kick',kind:'boost',x:lx+(r()*2-1)*(hw-.14),z:z-2.6,hw:.12});
   }else if(k==='speed'){
    const x=r()*1.4-.7;o.push({t:'kick',kind:'speed',x:x,z:z,hw:.2});
-   const hs=[.45,.72,.72,.45];for(let i=0;i<4;i++)o.push({t:'star',x:x,z:z+2.5+i*2.6,h:hs[i]});
+   const hs=[.5,.75,.75,.5];for(let i=0;i<4;i++)o.push({t:'star',x:x,z:z+2.5+i*2.6,h:hs[i],need:true});
   }else if(k==='tech'){
    const x=r()-.5;o.push({t:'kick',kind:'tech',x:x,z:z,hw:.17});
    o.push({t:'log',x:x,z:z+4.2,hw:.6,high:true});o.push({t:'star',x:x,z:z+4.2,h:.55});z+=4;
@@ -141,10 +141,10 @@ function start(i){
 function toast(s){S.toast=s;S.toastT=1.4}
 function crash(msg){mode='end';$('et').textContent='Sturz';$('em').textContent=msg+' · '+S.score+' Punkte, '+Math.round(S.dist*2)+' m';show('end')}
 function win(){S.score+=200;mode='end';$('et').textContent='Geschafft!';$('em').textContent=S.L.name+' · '+S.score+' Punkte, '+S.stars+' Sterne';show('end')}
-function launch(kind){S.air=true;S.airT=0;S.claps=0;S.from=kind;S.boost=false;S.trick=null;S.vh=kind==='speed'?1.2:kind==='boost'?1.5:1.0;if(kind!=='boost')toast('Klatschen!')}
+function launch(kind){S.air=true;S.airT=0;S.claps=0;S.from=kind;S.boost=false;S.trick=null;S.vh=kind==='speed'?.9:kind==='boost'?1.5:1.0;if(kind!=='boost')toast('Klatschen!')}
 function land(){
  const s=S;s.h=0;s.vh=0;s.air=false;
- if(s.trick){if(s.trick.p>=.7){s.score+=s.trick.pts;toast(s.trick.name+' +'+s.trick.pts)}else toast('Zu spät gelandet')}
+ if(s.trick){if(s.trick.p>=.7){s.score+=s.trick.pts;toast(s.trick.name+' +'+s.trick.pts)}else if(s.trick.rot!=='grab'){const n=s.trick.name;s.trick=null;return crash(n+' nicht fertig gedreht')}}
  s.trick=null;s.from='';s.boost=false;s.claps=0;
 }
 function clap(){
@@ -153,7 +153,7 @@ function clap(){
  const s=S;
  if(!s.air){s.air=true;s.airT=0;s.vh=1.6;s.claps=1;s.from='jump';s.boost=false;s.trick=null;return}
  s.claps++;
- if((s.from==='tech'||s.from==='speed')&&!s.boost&&s.airT<.55){s.boost=true;s.vh+=s.from==='speed'?1.3:1.2;toast('Schwung!');return}
+ if((s.from==='tech'||s.from==='speed')&&!s.boost&&s.airT<.55){s.boost=true;s.vh+=s.from==='speed'?1.5:1.2;toast('Schwung!');return}
  const n=s.claps,rot=n<=1?'grab':n===2?'360':n===3?'flip':'720';
  const grab=s.trick?s.trick.grab:(s.lean<-.35?'Melon':s.lean>.35?'Mute':'Indy');
  const D={grab:[.45,20],'360':[.6,50],flip:[.65,100],'720':[.8,150]}[rot];
@@ -169,7 +169,7 @@ function upd(dt){
  if(s.air){
   s.airT+=dt;s.h+=s.vh*dt;s.vh-=3.2*dt;
   if(s.trick)s.trick.p=Math.min(1,s.trick.p+dt/s.trick.dur);
-  if(s.h<=0&&s.vh<0)land();
+  if(s.h<=0&&s.vh<0){land();if(mode!=='play')return}
  }
  const dz=s.v*dt;s.dist+=dz;let crouch=false;
  for(const o of s.obj){
@@ -177,7 +177,7 @@ function upd(dt){
   const dx=Math.abs(o.x-s.x);
   if((o.t==='kick'||o.t==='log')&&o.z>0&&o.z<3.4&&dx<o.hw+.1)crouch=true;
   if(o.t==='star'){
-   if(Math.abs(o.z)<.6&&dx<.16&&Math.abs(o.h-s.h)<.38){o.gone=true;s.stars++;s.score+=10}
+   if(Math.abs(o.z)<.6&&dx<.16&&Math.abs(o.h-s.h)<(o.need?.5:.38)&&(!o.need||(s.air&&s.boost))){o.gone=true;s.stars++;s.score+=10}
   }else if(pz>0&&o.z<=0){
    if(o.t==='tree'){if(dx<.11)return crash('Tanne erwischt')}
    else if(o.t==='log'){
