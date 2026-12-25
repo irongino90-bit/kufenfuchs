@@ -138,6 +138,8 @@ function steerDeg(){
 const AIR=1.8;
 // PW: Breite der Piste gegenüber Variante 2
 const PW=1.3;
+// Kicker: Länge der Auffahrt (dep), gezeichnete Höhe der Kante (lift) und Höhe des Fuchses an der Kante (top)
+const KD={speed:{dep:6,lift:.3,top:.3},tech:{dep:4.5,lift:.24,top:.22},boost:{dep:2.6,lift:.13,top:.12}};
 function build(L){
  const r=rng(L.seed),vx=L.v*1.35;let o=[],z=30,grp=0,lastLogZ=-99,lastKickZ=-99;
  while(z<L.len-20){
@@ -155,13 +157,13 @@ function build(L){
    const c=r()*.6-.3,sp=L.v*.52,d=r()<.5?1:-1;for(let i=0;i<3;i++){o.push({t:'tree',x:c+d*(i%2?-.3:.3),z:z+i*sp});o.push({t:'star',x:c+d*(i%2?.3:-.3),z:z+i*sp,h:0})}z+=sp*2;
   }else if(k==='log'){
    const hw=.32+r()*.2,lx=(r()*2-1)*(1-hw)*.9;o.push({t:'log',x:lx,z:z,hw:hw});
-   if(r()<C.boost)o.push({t:'kick',kind:'boost',x:lx+(r()*2-1)*(hw-.14),z:z-2.6,hw:.17});
+   if(r()<C.boost)o.push({t:'kick',kind:'boost',x:lx+(r()*2-1)*(hw-.14),z:z-3.4,hw:.17});
   }else if(k==='speed'){
    const x=r()*1.4-.7;o.push({t:'kick',kind:'speed',x:x,z:z,hw:.34});
-   const hs=[.5,.75,.75,.5];for(let i=0;i<4;i++)o.push({t:'star',x:x,z:z+(2.5+i*2.6)*AIR,h:hs[i],need:true});
+   const hs=[.85,1.15,1.15,.75],ts=[.5,1.1,1.7,2.3];for(let i=0;i<4;i++)o.push({t:'star',x:x,z:z+KD.speed.dep+L.v*1.12*ts[i],h:hs[i],need:true});
   }else if(k==='tech'){
    const x=r()-.5;o.push({t:'kick',kind:'tech',x:x,z:z,hw:.27});
-   o.push({t:'log',x:x,z:z+4.2,hw:.6,high:true});o.push({t:'star',x:x,z:z+4.2,h:.55});z+=4;
+   o.push({t:'log',x:x,z:z+7,hw:.6,high:true});o.push({t:'star',x:x,z:z+7,h:.6});z+=7;
   }else if(k==='curve'){
    const c=r()*.8-.4,ph=r()*6;for(let i=0;i<6;i++)o.push({t:'star',x:clamp(c+.38*Math.sin(ph+i*.8),-.9,.9),z:z+i*1.9,h:0});z+=6;
   }else{
@@ -176,7 +178,7 @@ function build(L){
  const ks=o.filter(q=>q.t==='kick'&&q.kind!=='boost');let lastLog=-99;
  const fair=o.filter(q=>{
   if(q.t==='star'||q.t==='kick'||q.high)return true;
-  for(const k of ks){const before=q.t==='log'?vm*1.05:5,after=vm*1.7*AIR;if(q.z>k.z-before&&q.z<k.z+after)return false}
+  for(const k of ks){const before=q.t==='log'?vm*1.05:5,after=vm*1.7*AIR+6;if(q.z>k.z-before&&q.z<k.z+after)return false}
   if(q.t==='log'){if(q.z-lastLog<vm*1.1)return false;lastLog=q.z}
   return true});
  const out=fair.filter(q=>q.kind!=='boost'||fair.some(w=>w.t==='log'&&w.grp===q.grp));
@@ -203,9 +205,9 @@ function fallUpd(dt){
  if(f.t>1.5)crashEnd();
 }
 function win(){S.score+=200;mode='end';$('et').textContent='Geschafft!';$('em').textContent=S.L.name+' · '+S.score+' Punkte, '+S.stars+' Sterne';show('end')}
-function launch(kind){S.spin0=yaw;S.spinA=0;S.air=true;S.airT=0;S.claps=0;S.from=kind;S.boost=false;S.trick=null;S.vh=kind==='speed'?.9:kind==='boost'?1.5:1.0;if(kind!=='boost')toast('Klatschen!')}
+function launch(kind,keep){if(!keep){S.spin0=yaw;S.spinA=0}S.air=true;S.airT=0;S.claps=0;S.from=kind;S.boost=false;S.trick=null;S.vh=kind==='speed'?.9:kind==='boost'?1.5:1.0;}
 function land(){
- const s=S;s.h=0;s.vh=0;s.air=false;
+ const s=S;s.h=0;s.vh=0;s.air=false;s.ramp=null;
  if(CFG.spin&&haveYaw){
   const d=s.spinA,n=Math.round(d/180);
   if(Math.abs(d)>55){
@@ -222,6 +224,7 @@ function clap(){
  if(mode!=='play'||!S)return;
  const now=performance.now();if(now-lastClap<190)return;lastClap=now;
  const s=S;
+ if(s.ramp){if(s.ramp.kind!=='boost'&&!s.ramp.pre){s.ramp.pre=true;toast('Schwung!')}return}
  if(!s.air){s.spin0=yaw;s.spinA=0;s.air=true;s.airT=0;s.vh=1.6;s.claps=1;s.from='jump';s.boost=false;s.trick=null;return}
  s.claps++;
  if((s.from==='tech'||s.from==='speed')&&!s.boost&&s.airT<.55){s.boost=true;s.vh+=s.from==='speed'?1.5:1.2;toast('Schwung!');return}
@@ -238,7 +241,7 @@ function upd(dt){
  const tilt=clamp((tiltSm+keyTilt)*CFG.inv,-1,1);
  s.x=clamp(s.x+tilt*1.7*(s.air?.55:1)*dt,-.92*PW,.92*PW);
  if(CFG.spin&&haveYaw){
-  if(s.air)s.spinA=yaw-s.spin0; // im Flug wird nicht gebremst, das Tempo vom Absprung bleibt
+  if(s.air||s.ramp)s.spinA=yaw-s.spin0; // auf dem Kicker und im Flug wird nicht gebremst, das Tempo vom Absprung bleibt
   else{
    const er=offDeg(),ae=Math.abs(er);
    // Brett schräg: der Fuchs zieht in die Richtung, in die die Brettspitze im Bild zeigt
@@ -258,6 +261,10 @@ function upd(dt){
   if(s.h<=0&&s.vh<0){land();if(mode!=='play')return}
  }
  const dz=s.v*s.brk*dt;s.dist+=dz;let crouch=false;
+ if(s.ramp){ // Auffahrt: der Fuchs fährt den Kicker hoch und springt erst an der Kante ab; die Drehung darf schon hier beginnen
+  const R=s.ramp,K=KD[R.kind];R.d+=dz;s.h=K.top*Math.pow(Math.min(1,R.d/K.dep),1.6);
+  if(R.d>=K.dep){s.ramp=null;launch(R.kind,true);s.h=K.top;if(R.pre){s.boost=true;s.vh=R.kind==='speed'?2.4:2.2}}
+ }
  for(const o of s.obj){
   const pz=o.z;o.z-=dz;if(o.gone)continue;
   const dx=Math.abs(o.x-s.x);
@@ -276,13 +283,13 @@ function upd(dt){
     }
    }else if(o.t==='kick'){
     if(dx<o.hw+.03){
-     if(!s.air)launch(o.kind);
+     if(!s.air){if(!s.ramp){s.ramp={kind:o.kind,d:0,pre:false};s.spin0=yaw;s.spinA=0;if(o.kind!=='boost')toast('Klatschen!')}}
      else if(o.kind!=='boost'&&s.from==='jump'&&s.airT<.6){s.from=o.kind;s.boost=true;s.vh=Math.max(s.vh,o.kind==='speed'?2.3:2.0);toast('Schwung!')}
     }
    }else if(o.t==='finish'){return win()}
   }
  }
- s.obj=s.obj.filter(o=>o.z>-2&&!o.gone);
+ s.obj=s.obj.filter(o=>o.z>(o.t==="kick"?-7:-2)&&!o.gone);
  let tk=.14+Math.abs(s.lean)*.34+(1-s.brk)*.3+Math.sin(s.t*7)*.05;
  if(s.air)tk=s.trick?.85:(s.airT<.12?0:.45);else if(crouch)tk=.62;
  s.tuck+=(tk-s.tuck)*Math.min(1,dt*10);
@@ -358,7 +365,7 @@ function logObj(o){
 }
 function kicker(o){
  const col=o.kind==='speed'?'#2f7fc4':o.kind==='boost'?'#2f9e58':'#e8642c',lipc=o.kind==='speed'?'#2f7fc4':o.kind==='boost'?'#1f7a41':'#c2410c';
- const dep=o.kind==='speed'?2.8:o.kind==='boost'?1.1:2.0,lift=o.kind==='speed'?.3:o.kind==='boost'?.09:.2;
+ const dep=KD[o.kind].dep,lift=KD[o.kind].lift;
  const a=proj(o.x-o.hw,o.z),b=proj(o.x+o.hw,o.z),c=proj(o.x-o.hw*.86,o.z+dep),d=proj(o.x+o.hw*.86,o.z+dep);
  const ly=c.y-U*c.p*lift;
  poly([a.x,a.y,b.x,b.y,a.x-(b.x-a.x)*.5,a.y+(a.y-ly)*.25,a.x-(b.x-a.x)*.9,a.y+(a.y-ly)*.12],'rgba(111,143,194,.3)');
@@ -601,7 +608,7 @@ function hud(){
 function draw(){
  const s=S;hy=H*.3;yb=H*.84;U=W*.62;cam=s.x*.7;
  background();slope();
- const far=s.obj.filter(o=>o.z>=0&&o.z<72).sort((a,b)=>b.z-a.z),near=s.obj.filter(o=>o.z<0);
+ const far=s.obj.filter(o=>(o.z>=0||(o.t==='kick'&&o.z>-6.5))&&o.z<72).sort((a,b)=>b.z-a.z),near=s.obj.filter(o=>o.z<0&&!(o.t==='kick'&&o.z>-6.5));
  const d=o=>{if(o.t==='tree')tree(o.x,o.z,1);else if(o.t==='log')logObj(o);else if(o.t==='kick')kicker(o);else if(o.t==='star')star(o);else finish(o)};
  for(const o of far)d(o);
  const P=proj(s.x,0),k=Math.min(W,H)/592*.42,lift=s.h*U*.45;
