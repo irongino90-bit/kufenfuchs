@@ -1,0 +1,109 @@
+// Kantenfuchs 9: Oberflächen und Bildnachbearbeitung. Alles wird im Browser gerechnet, es gibt keine Bilddateien.
+import * as T from './three.module.min.js';
+const RAUSCH=`
+float o_h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y);}
+float o_n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(o_h(i),o_h(i+vec2(1,0)),f.x),mix(o_h(i+vec2(0,1)),o_h(i+vec2(1,1)),f.x),f.y);}
+float o_f(vec2 p){return o_n(p)*.55+o_n(p*2.3+7.)*.28+o_n(p*5.1+3.)*.17;}`;
+// Höhe (für das Relief) und Farbfaktor je Material; p = Lage auf der Fläche in Metern, a = Achse der Fläche
+const ART={
+ beton:`h=o_f(p*9.)*.5+step(.93,o_n(p*31.))*-.6;f=vec3(.8+.34*o_f(p*.9)+.12*o_n(p*14.));f*=1.-.16*smoothstep(.55,.8,o_n(vec2(p.x*2.6,p.y*.35)));r=.06;st=.012;`,
+ holz:`float b=floor(p.y*5.4),w=o_n(vec2(p.x*1.3+b*7.,p.y*44.));h=w*.8-smoothstep(.44,.5,abs(fract(p.y*5.4)-.5))*3.;f=vec3(.72+.4*w)*(.86+.28*o_h(vec2(b,3.)));f*=1.-.45*smoothstep(.45,.5,abs(fract(p.y*5.4)-.5))*(1.-smoothstep(.1,.5,fwidth(p.y*5.4)));st=.004;`,
+ rinde:`float w=o_n(vec2(p.x*9.,p.y*1.6));h=w*2.;f=vec3(.62+.6*w)*(.85+.3*o_n(p*4.));st=.03;`,
+ stein:`h=o_f(p*1.7)*3.+o_f(p*6.)*.9;f=vec3(.66+.55*o_f(p*2.6))*(.9+.2*o_n(p*17.));st=.09;`,
+ stahl:`float w=o_n(vec2(p.x*3.,p.y*90.));h=w*.3;f=vec3(.86+.2*w);r=(w-.5)*.2;st=.0004;`,
+ blech:`float w=o_f(p*vec2(1.6,.8));float ro=smoothstep(.6,.74,o_f(p*vec2(.9,2.2)+3.))*.75;h=ro*o_n(p*40.);f=mix(vec3(.84+.26*w),vec3(.55,.36,.25)*(.7+.6*o_n(p*22.)),ro);r=ro*.4;st=.006;`,
+ wald:`float w=o_n(p*.11)*.5+o_n(p*.031+4.)*.8;float b=smoothstep(.5,.72,w)*(.6+.4*o_n(p*.45));h=0.;f=mix(vec3(1.05)*(.8+.4*o_f(p*.05)),vec3(.3,.42,.27)*(.6+.8*o_n(p*.32)),b);st=0.;`,
+ schneewald:`float w=o_n(p*.10)*.5+o_n(p*.027+4.)*.8;float b=smoothstep(.62,.8,w)*step(.35,o_n(p*.3));h=0.;f=mix(vec3(.93+.12*o_f(p*.03)),vec3(.42,.5,.55)*(.6+.7*o_n(p*.32)),b*.7);st=0.;`,
+ berg:`vec2 q=o_P.xy+o_P.z*vec2(.7,.25);float ny=normalize(o_N).y+(o_f(q*.011)-.5)*.75+(o_f(q*vec2(.05,.03))-.5)*.55;float fe=(1.-smoothstep(.5,.6,ny))*smoothstep(10.,190.,o_P.y);h=0.;f=mix(vec3(.97+.1*o_f(q*.02)),vec3(.36,.38,.47)*(.62+.75*o_f(q*vec2(.07,.16))),fe);st=0.;`,
+ welle:`float w=sin(p.x*21.);h=w*.9;f=vec3(.9+.1*w)*(.82+.3*o_f(p*vec2(.5,.16)));r=.05;st=.03;`,
+ ziegel:`vec2 q=vec2(p.x*3.4,p.y*2.6);q.x+=step(1.,mod(q.y,2.))*.5;vec2 c=fract(q);h=(1.-c.y)*1.4+sin(c.x*3.1416)*.9;f=vec3(.72+.5*o_h(floor(q)))*(1.-.45*smoothstep(.86,1.,c.y));st=.03;`,
+ lack:`float w=o_n(p*3.);h=0.;f=vec3(.95+.08*w);r=smoothstep(.6,.8,o_f(p*1.4))*.25;st=.001;`,
+ strick:`vec2 q=vec2(atan(p.x,.12+p.y*0.)*30.,p.y*70.);h=abs(sin(p.x*110.+p.y*0.))*1.2+.4*sin(p.y*260.);f=vec3(.8+.25*abs(sin(p.x*110.)));st=.004;`,
+ fell:`h=o_n(p*60.)*.5+o_n(p*23.);f=vec3(.88+.22*o_n(p*34.));st=.006;`};
+const zusatz=(m,art,uv)=>{const vor=m.onBeforeCompile;m.onBeforeCompile=(q,rn)=>{if(vor)vor.call(m,q,rn);
+  q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 o_P,o_N;'+(uv?'varying vec2 o_U;':'')).replace('#include <begin_vertex>','#include <begin_vertex>\no_P=position;o_N=normal;'+(uv?'o_U=uv;':''));
+  q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 o_P,o_N;'+(uv?'varying vec2 o_U;':'')+'float o_r=0.;vec3 o_g=vec3(0.);'+RAUSCH+`
+void o_art(vec2 p,out float h,out vec3 f,out float r,out float st){h=0.;f=vec3(1.);r=0.;st=.01;${uv?`vec2 w=p*vec2(1.,1.);float af=1.-smoothstep(.25,.9,(fwidth(w.x)+fwidth(w.y))*380.);float k=sin((w.x+w.y)*380.)*af;h=k*.12+o_n(p*21.)*1.1+o_n(p*vec2(8.,14.))*2.;f=vec3(.9+.07*k+.16*o_n(p*vec2(7.,13.)));st=.0042;`:ART[art]}}`)
+   .replace('#include <color_fragment>',`#include <color_fragment>
+{vec3 n=abs(normalize(o_N));vec2 p=${uv?'o_U':'n.y>.7?o_P.xz:(n.x>n.z?o_P.zy:o_P.xy)'};float d=length(vViewPosition),na=1.-smoothstep(${uv?'9.,22.':'18.,60.'},d);float h,r,s,h2,h3,r2,s2;vec3 f,f2;o_art(p,h,f,r,s);diffuseColor.rgb*=${art==='wald'||art==='schneewald'||art==='berg'?'f':'mix(vec3(dot(f,vec3(.333))*.5+.5),f,.35+.65*na)'};o_r=r*na;
+if(na>.02){vec2 e=vec2(${uv?'.006':'.02'},0.);o_art(p+e.xy,h2,f2,r2,s2);o_art(p+e.yx,h3,f2,r2,s2);vec3 X=normalize(dFdx(-vViewPosition)),Y=normalize(dFdy(-vViewPosition));vec2 px=dFdx(p),py=dFdy(p);vec2 gr=vec2(h2-h,h3-h)/e.x*s;o_g=(X*dot(gr,normalize(px+1e-6))+Y*dot(gr,normalize(py+1e-6)))*na;}}`)
+   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+o_r,.04,1.);')
+   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal-o_g);')};
+ m.customProgramCacheKey=()=>'o'+art+(uv?'u':'')+(m.userData.k||'');return m};
+export const oberfl=zusatz;
+// ---- Boden der Stadt: Gras, Asphalt, Pflaster, Beton ----
+export const BU={uN:{value:0},uW:{value:0}};
+export function stadtMat(){const m=new T.MeshStandardMaterial({color:'#ffffff',roughness:.92});
+ m.onBeforeCompile=q=>{Object.assign(q.uniforms,BU);
+  q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aB;varying vec4 vB;varying vec2 vQ;varying float vSt;').replace('#include <begin_vertex>','#include <begin_vertex>\nvB=aB;vQ=uv;vSt=normal.y;');
+  q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vB;varying vec2 vQ;varying float vSt;uniform float uN;float o_r=0.;vec3 o_g=vec3(0.);'+RAUSCH+`
+float hoch(vec2 p,vec4 b,float na){float h=0.;
+ h+=b.y*(o_n(p*24.)*.0035+o_n(p*57.)*.0016);
+ {vec2 c=p/vec2(.42,.26);c.x+=step(1.,mod(c.y,2.))*.5;vec2 f=abs(fract(c)-.5);h+=b.z*(.028*(1.-smoothstep(.36,.5,max(f.x,f.y)))+.01*o_h(floor(c)));}
+ {vec2 f=abs(fract(p/3.6)-.5);h+=b.w*(-.005*smoothstep(.492,.498,max(f.x,f.y))+o_n(p*17.)*.0016);}
+ h+=b.x*(o_n(p*7.)*.09+o_n(p*21.)*.05);return h;}`)
+   .replace('#include <color_fragment>',`#include <color_fragment>
+{vec2 p=vQ;float d=length(vViewPosition),na=1.-smoothstep(9.,42.,d),mi=1.-smoothstep(90.,260.,d);vec4 b=vB/max(.001,vB.x+vB.y+vB.z+vB.w);float gr=o_f(p*.33);b=mix(b,vec4(b.x>.5+.5*(gr-.5)?1.:0.,b.y,b.z,b.w),.6);b/=max(.001,b.x+b.y+b.z+b.w);
+ float steil=1.-smoothstep(.72,.86,vSt);b=mix(b,vec4(0.,0.,0.,1.),steil*step(b.x,.5));
+ vec3 as=vec3(.118,.122,.132)*(.78+.5*o_f(p*.21))+.05*(o_n(p*46.)-.5)*na;as=mix(as,vec3(.075,.077,.085),smoothstep(.66,.7,o_n(p*vec2(.16,.07)+9.))*.75);
+ {float r=abs(o_f(p*.42+3.)-.5);as*=1.-.4*(1.-smoothstep(0.,.005,r))*na*smoothstep(.5,.62,o_n(p*.13+20.));}
+ {float ax=abs(p.x),w=p.y<690.?17.+3.*sin(p.y/90.):15.;float ab=.6+.4*smoothstep(.25,.5,o_f(p*3.));float l=(1.-smoothstep(.07,.1,ax))*step(fract(p.y/9.),.42)+(1.-smoothstep(.06,.09,abs(ax-w+.55)));if(p.y>2260.)l=(1.-smoothstep(.09,.12,abs(ax-15.)))+(1.-smoothstep(.09,.12,abs(ax-34.)));as=mix(as,p.y>2260.?vec3(.62,.43,.08):vec3(.62,.62,.6),l*ab*mi*step(.5,b.y));}
+ vec2 c=p/vec2(.42,.26);c.x+=step(1.,mod(c.y,2.))*.5;vec2 cf=abs(fract(c)-.5);float fu=smoothstep(.4,.49,max(cf.x,cf.y))*(1.-smoothstep(.15,.55,fwidth(c.x)+fwidth(p.y/.26)));vec3 pf=mix(vec3(.33,.29,.25),vec3(.44,.39,.33),mix(.5,o_h(floor(c)),na))*(.8+.4*o_f(p*.4));pf*=1.-.55*fu*na;
+ vec3 be=vec3(.45,.455,.46)*(.76+.42*o_f(p*.17))*(.94+.1*o_n(p*9.));{vec2 f=abs(fract(p/3.6)-.5);float fb=1.-smoothstep(.004,.03,fwidth(p.x/3.6)+fwidth(p.y/3.6));be*=1.-.3*smoothstep(.4925,.4965,max(f.x,f.y))*fb;be*=1.-.22*smoothstep(.6,.75,o_n(vec2(p.x*1.4,p.y*.12)));}
+ vec3 g1=mix(vec3(.055,.12,.028),vec3(.16,.22,.06),o_f(p*.24));g1*=.7+.6*mix(.5,o_n(p*13.)*.6+o_n(p*31.)*.4,na);g1=mix(g1,vec3(.24,.2,.11),smoothstep(.68,.8,o_f(p*.11+5.))*.5);
+ diffuseColor.rgb=g1*b.x+as*b.y+pf*b.z+be*b.w;o_r=-.12*b.w-.1*b.y*smoothstep(.55,.75,o_f(p*.15));
+ if(uN>.01){float li=0.;float i0=floor((p.y-2270.)/24.+.5);for(float j=-2.;j<=2.;j+=1.){float i=i0+j,sd=mod(i,2.)<.5?-1.:1.;if(i>=0.&&i<26.){vec2 q=(p-vec2(sd*27.,2270.+i*24.))/vec2(30.,17.);li+=exp(-dot(q,q)*1.4);}}diffuseColor.rgb*=mix(vec3(1.),vec3(.4,.46,.66)+vec3(1.9,1.55,1.05)*min(li,1.1),uN);}
+ if(na>.02){float e=.012,h0=hoch(p,b,na),hx=hoch(p+vec2(e,0.),b,na),hy=hoch(p+vec2(0.,e),b,na);o_g=((viewMatrix*vec4(1.,0.,0.,0.)).xyz*(hx-h0)+(viewMatrix*vec4(0.,0.,-1.,0.)).xyz*(hy-h0))/e*na*1.1;}}`)
+   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+o_r,.05,1.);')
+   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal-o_g);')};return m}
+// ---- Wasser: läuft talwärts, spiegelt den Himmel, schäumt am Rand und an den Rampen ----
+export const WU={t:{value:0}};
+export function wasserMat(){const m=new T.MeshStandardMaterial({color:'#16505a',roughness:.09,metalness:.05,envMapIntensity:1.9});m.onBeforeCompile=q=>{q.uniforms.t=WU.t;
+ q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vQ;').replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=uv;');
+ q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vQ;uniform float t;vec3 o_g=vec3(0.);float o_s=0.;'+RAUSCH+'float we(vec2 p){return o_n(p*vec2(.9,.33)-vec2(0.,t*2.4))*.6+o_n(p*vec2(2.3,.8)-vec2(t*.3,t*4.1))*.28+o_n(p*vec2(5.,2.)-vec2(-t*.4,t*6.))*.13;}')
+  .replace('#include <color_fragment>',`#include <color_fragment>
+{vec2 p=vQ;float e=.12,a=we(p),na=1.-smoothstep(40.,160.,length(vViewPosition))*.75;o_g=((viewMatrix*vec4(1.,0.,0.,0.)).xyz*(we(p+vec2(e,0.))-a)+(viewMatrix*vec4(0.,0.,-1.,0.)).xyz*(we(p+vec2(0.,e))-a))/e*.42*na;
+float r=smoothstep(20.5,25.5,abs(p.x)+1.6*o_n(p*vec2(.5,.2)-vec2(0.,t*2.)));float sc=smoothstep(.62,.8,o_n(p*vec2(1.7,.22)-vec2(0.,t*2.2)))*smoothstep(.45,.7,o_n(p*vec2(5.,1.2)-vec2(0.,t*4.)));o_s=clamp(r*(.35+.8*o_n(p*4.-vec2(0.,t*5.)))+sc*.55,0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb*(.7+.6*a),vec3(.8,.88,.9),o_s);}`)
+  .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.8,o_s);').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal-o_g);')};return m}
+// ---- Nachbearbeitung: Szene in hoher Farbtiefe, Leuchten heller Stellen, Schärfe, Farbstimmung ----
+const VS='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
+export class Film{
+ constructor(rn){this.rn=rn;this.c=new T.OrthographicCamera(-1,1,1,-1,0,1);this.q=new T.Mesh(new T.PlaneGeometry(2,2));this.q.frustumCulled=false;this.s=new T.Scene();this.s.add(this.q);
+  const mk=(fs,u)=>new T.ShaderMaterial({vertexShader:VS,fragmentShader:fs,uniforms:u,depthTest:false,depthWrite:false});
+  this.hell=mk(`varying vec2 v;uniform sampler2D a;uniform vec2 px;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.)*px;vec3 k=min(texture2D(a,v+o).rgb,vec3(14.));float l=max(k.r,max(k.g,k.b));c+=k*smoothstep(1.15,2.6,l);}gl_FragColor=vec4(c*.25,1.);}`,{a:{value:null},px:{value:new T.Vector2()}});
+  this.blur=mk(`varying vec2 v;uniform sampler2D a;uniform vec2 d;void main(){vec3 c=texture2D(a,v).rgb*.227;c+=(texture2D(a,v+d*1.385).rgb+texture2D(a,v-d*1.385).rgb)*.316;c+=(texture2D(a,v+d*3.231).rgb+texture2D(a,v-d*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}`,{a:{value:null},d:{value:new T.Vector2()}});
+  this.aus=mk(`varying vec2 v;uniform sampler2D a,b;uniform vec2 px;uniform vec3 so,sf;uniform float sr,te;
+void main(){vec3 c=texture2D(a,v).rgb;vec3 n=(texture2D(a,v+vec2(px.x,0.)).rgb+texture2D(a,v-vec2(px.x,0.)).rgb+texture2D(a,v+vec2(0.,px.y)).rgb+texture2D(a,v-vec2(0.,px.y)).rgb)*.25;c=max(c+(c-n)*.32*(1.-smoothstep(1.2,3.,max(c.r,c.g))),0.);
+c+=texture2D(b,v).rgb*.62;vec2 q=(v-so.xy)*vec2(sr,1.);c+=sf*so.z*(.1*exp(-dot(q,q)*3.2)+.07*exp(-dot(q,q)*22.));
+vec2 w=v-.5;c*=1.-dot(w,w)*.42;float l=dot(c,vec3(.21,.72,.07));c=mix(vec3(l),c,1.09);c*=mix(vec3(.965,.99,1.05),vec3(1.035,1.,.955),smoothstep(.04,.9,l));
+gl_FragColor=vec4(c,1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy+te,vec2(12.9898,78.233)))*43758.5453)-.5)*.014;}`,{a:{value:null},b:{value:null},px:{value:new T.Vector2()},so:{value:new T.Vector3()},sf:{value:new T.Color()},sr:{value:1},te:{value:0}})}
+ groesse(w,h,sm=4){w=Math.max(8,Math.round(w));h=Math.max(8,Math.round(h));if(this.w===w&&this.h===h&&this.sm===sm)return;this.sm=sm;this.w=w;this.h=h;for(const k of ['A','B','C'])if(this[k])this[k].dispose();const o={type:T.HalfFloatType,generateMipmaps:false};
+  this.A=new T.WebGLRenderTarget(w,h,Object.assign({samples:sm},o));this.B=new T.WebGLRenderTarget(w>>2||1,h>>2||1,Object.assign({depthBuffer:false},o));this.C=this.B.clone()}
+ gang(m,z){this.q.material=m;this.rn.setRenderTarget(z);this.rn.render(this.s,this.c)}
+ zeichne(sc,cam,sonne,farbe,t){const r=this.rn;r.setRenderTarget(this.A);r.render(sc,cam);this.info={triangles:r.info.render.triangles,calls:r.info.render.calls};const sh=r.shadowMap.autoUpdate;r.shadowMap.autoUpdate=false;
+  this.hell.uniforms.a.value=this.A.texture;this.hell.uniforms.px.value.set(1/this.w,1/this.h);this.gang(this.hell,this.B);const w=1/this.B.width,h=1/this.B.height,b=this.blur.uniforms;
+  for(const k of [1,2.2,4.2]){b.a.value=this.B.texture;b.d.value.set(w*k,0);this.gang(this.blur,this.C);b.a.value=this.C.texture;b.d.value.set(0,h*k);this.gang(this.blur,this.B)}
+  const u=this.aus.uniforms;u.a.value=this.A.texture;u.b.value=this.B.texture;u.px.value.set(1/this.w,1/this.h);u.sr.value=this.w/this.h;u.te.value=(t*60%61);
+  const p=this._p||(this._p=new T.Vector3());p.copy(sonne).multiplyScalar(500).add(cam.position).project(cam);const vis=p.z<1?Math.max(0,1-Math.max(Math.abs(p.x),Math.abs(p.y))*.45):0;u.so.value.set(p.x*.5+.5,p.y*.5+.5,vis);u.sf.value.copy(farbe);this.gang(this.aus,null);r.shadowMap.autoUpdate=sh}}
+// ---- Gezeichnete Texturen ----
+const canv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=T.RepeatWrapping;return t};
+const zz=s=>{let a=s;return()=>{a=(a*16807)%2147483647;return a/2147483647}};
+// Tannenast von oben gesehen: Zweige mit Nadeln, darauf Schnee
+export const astTex=schnee=>canv(512,512,(x,w,h)=>{const r=zz(schnee?77:31);x.clearRect(0,0,w,h);x.lineCap='round';
+ const zweig=(x0,y0,a,l,br)=>{const n=Math.floor(l/3.2);for(let i=0;i<n;i++){const t=i/n,px=x0+Math.cos(a)*l*t,py=y0+Math.sin(a)*l*t;for(const s of [-1,1]){const b=a+s*(.75+.35*r()),q=(1-t*.72)*br*(.7+.5*r());const g=26+r()*42;x.strokeStyle=`rgb(${g*.52|0},${g|0},${g*.62|0})`;x.lineWidth=2.1;x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.cos(b)*q,py+Math.sin(b)*q);x.stroke()}}x.strokeStyle='#3a2a1c';x.lineWidth=2.6;x.beginPath();x.moveTo(x0,y0);x.lineTo(x0+Math.cos(a)*l*.95,y0+Math.sin(a)*l*.95);x.stroke()};
+ for(let i=0;i<13;i++){const y=26+i*34,l=(1-Math.pow(Math.abs(i/12-.62)*1.25,2))*215;for(const s of [-1,1])zweig(256,y,s>0?.5+.2*r():Math.PI-.5-.2*r(),Math.max(40,l),24)}zweig(256,4,Math.PI/2,490,26);
+ if(schnee){for(let i=0;i<430;i++){const y=r()*470+12,k=1-Math.pow(Math.abs(y/512-.55)*1.7,2),q=(r()-.5)*2,px=256+q*Math.max(20,k*190),d=x.getImageData(px|0,Math.min(511,y|0),1,1).data[3];if(d<90)continue;const g=x.createRadialGradient(px,y,0,px,y,7+r()*13);const v=232+r()*23|0;g.addColorStop(0,`rgba(${v-6},${v-1},255,.97)`);g.addColorStop(.65,`rgba(${v-14},${v-6},252,.85)`);g.addColorStop(1,'rgba(214,228,248,0)');x.fillStyle=g;x.beginPath();x.arc(px,y,20,0,7);x.fill()}}});
+export const laubTex=()=>canv(512,512,(x,w,h)=>{const r=zz(911);x.clearRect(0,0,w,h);for(let i=0;i<1500;i++){const a=r()*6.283,q=Math.sqrt(r())*236*(.86+.14*Math.sin(a*5)),px=256+Math.cos(a)*q,py=256+Math.sin(a)*q,s=9+r()*12,l=(i/1500)*.7+.3*r(),b=r()*6.28;x.save();x.translate(px,py);x.rotate(b);x.fillStyle=`rgb(${44+l*62|0},${60+l*62|0},${26+l*30|0})`;x.beginPath();x.moveTo(-s,0);x.quadraticCurveTo(0,-s*.72,s,0);x.quadraticCurveTo(0,s*.72,-s,0);x.fill();x.strokeStyle='rgba(20,40,8,.25)';x.lineWidth=1;x.beginPath();x.moveTo(-s,0);x.lineTo(s,0);x.stroke();x.restore()}});
+// Fassade: vier mal vier Fenster, jedes ein wenig anders; zweite Fassung nur mit dem Licht der erleuchteten Fenster
+export const fassadeTex=(art,licht)=>canv(1024,1024,(x,w,h)=>{const r=zz(100+art*37);x.fillStyle=licht?'#000':'#fff';x.fillRect(0,0,w,h);const Z=256;
+ if(!licht){const id=x.getImageData(0,0,w,h);for(let i=0;i<id.data.length;i+=4){const v=232+r()*20;id.data[i]=id.data[i+1]=id.data[i+2]=v}x.putImageData(id,0,0);for(let i=0;i<60;i++){x.fillStyle=`rgba(90,80,70,${.02+.05*r()})`;const px=r()*w;x.fillRect(px,r()*h,6+r()*40,60+r()*260)}}
+ for(let i=0;i<4;i++)for(let j=0;j<4;j++){const X=i*Z,Y=j*Z,an=r()<.36,fw=art===2?200:art===1?128:112,fh=art===2?128:art===1?170:150,fx=X+(Z-fw)/2,fy=Y+(Z-fh)/2,ro=r();
+  if(licht){if(an){const g=x.createLinearGradient(0,fy,0,fy+fh);g.addColorStop(0,'#ffcf8a');g.addColorStop(1,'#d98a3c');x.fillStyle=g;x.fillRect(fx+6,fy+6,fw-12,fh-12);x.fillStyle='rgba(0,0,0,.6)';x.fillRect(fx+fw/2-4,fy,8,fh);if(ro<.5){x.fillStyle='rgba(120,60,20,.55)';x.fillRect(fx+6,fy+6,fw*.24,fh-12);x.fillRect(fx+fw*.74,fy+6,fw*.24,fh-12)}}continue}
+  x.fillStyle='rgba(70,64,58,.5)';x.fillRect(fx-10,fy-10,fw+20,fh+24);x.fillStyle='#e9e4da';x.fillRect(fx-8,fy-8,fw+16,fh+16);const g=x.createLinearGradient(fx,fy,fx+fw,fy+fh);g.addColorStop(0,'#40586c');g.addColorStop(.45,'#1d2a37');g.addColorStop(1,'#304658');x.fillStyle=g;x.fillRect(fx,fy,fw,fh);x.fillStyle='rgba(190,215,235,.17)';x.beginPath();x.moveTo(fx+fw*.1,fy+fh);x.lineTo(fx+fw*.5,fy);x.lineTo(fx+fw*.75,fy);x.lineTo(fx+fw*.35,fy+fh);x.fill();
+  x.fillStyle='#ded8cc';x.fillRect(fx+fw/2-4,fy,8,fh);x.fillRect(fx,fy+fh*.36,fw,6);x.fillStyle='#b9b2a6';x.fillRect(fx-16,fy+fh+8,fw+32,10);x.fillStyle='rgba(30,26,22,.35)';x.fillRect(fx-14,fy+fh+18,fw+28,7);
+  if(art===0){const c=['#5f7d6a','#7a5a48','#4e6880'][Math.floor(r()*3)];for(const s of [-1,1]){const lx=s<0?fx-10-44:fx+fw+10;x.fillStyle=c;x.fillRect(lx,fy-6,44,fh+12);x.fillStyle='rgba(0,0,0,.25)';for(let k=0;k<14;k++)x.fillRect(lx+4,fy+2+k*fh/14,36,3)}}
+  if(art===1&&ro<.55){x.strokeStyle='#2b2e33';x.lineWidth=5;x.strokeRect(fx-14,fy+fh*.62,fw+28,fh*.46);for(let k=0;k<=9;k++){x.beginPath();x.moveTo(fx-14+k*(fw+28)/9,fy+fh*.62);x.lineTo(fx-14+k*(fw+28)/9,fy+fh*1.08);x.stroke()}}}});
+export {canv,zz,RAUSCH};
