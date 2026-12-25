@@ -268,7 +268,7 @@ function render(S,st){
  P.trail.geometry.attributes.position.needsUpdate=true;
  // Schneewolke beim Bremsen und in Kurven
 const gs=!!S.grind&&!P.natural; // Funken auf Metall; im Backcountry liegt Schnee auf dem Holz, dort stäubt es
- const sp=S.grind?(gs?1:.55):(!S.air&&!f)?Math.max(1-S.brk,Math.abs(S.vx||0)*.55,(st.spd-1)*.9):0;
+ const sp=S.grind?(gs?1:.55):(!S.air&&!f)?Math.min(.8,Math.max(1-S.brk,Math.abs(S.vx||0)*.55,(st.spd-1)*.9)):0;
  puffs.forEach((p,i)=>{const ph=(S.t*1.6+i/puffs.length)%1;p.visible=sp>.08;if(p.visible){const a=yaw+Math.PI/2*(S.lean<0?-1:1);p.position.set(fx+Math.sin(i*2.4)*.5-Math.sin(yaw)*.2,.15+ph*.9*sp,1.0+ph*2.6+Math.cos(i*1.7)*.4);p.scale.setScalar((.5+ph*1.4)*(.4+sp));p.material.opacity=.8*(1-ph);p.material.color.set('#ffffff');p.material.emissive.set('#000000');if(gs){const q=(S.t*4+i*.37)%1;p.position.set(fx+Math.sin(i*5.1)*.12,fy+.12+Math.sin(i*3.3+S.t*20)*.06+q*.25,.3+q*1.6);p.scale.setScalar(.14*(1-q)+.03);p.material.color.set('#ffd24a');p.material.emissive.set('#ff9a1f');p.material.opacity=1-q}}});
  // Kamera hinter dem Fuchs, geht bei Sprüngen mit
  const fast=Math.max(0,Math.min(1,(st.spd-1)/.35))+(S.air?.25:0);last.fov=(last.fov||0)+(fast-(last.fov||0))*.05;const bf=cam.aspect>1?52:70;if(Math.abs(cam.fov-(bf+last.fov*11))>.05){cam.fov=bf+last.fov*11;cam.updateProjectionMatrix()}
