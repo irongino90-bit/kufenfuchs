@@ -37,7 +37,7 @@ button.lv small{font-weight:500;font-size:13px;color:#ffe3d3}
 <div class="ov" id="setm">
 <h2>Einstellungen</h2>
 <div class="row" id="setrow"></div>
-<p>Stand: quer heisst, das Brett liegt quer vor dem Fernseher und du kippst nach links und rechts. Längs heisst, das Brett zeigt zum Fernseher wie beim Snowboarden. Fährt der Fuchs falsch herum, stell die Lenkrichtung um. Die Anzeige unten links im Spiel zeigt, was der Sensor misst.</p>
+<p>Stand: quer heisst, das Brett liegt quer vor dem Fernseher und du kippst nach links und rechts. Längs heisst, das Brett zeigt zum Fernseher wie beim Snowboarden. Fährt der Fuchs falsch herum, stell die Lenkrichtung um. Die Anzeige unten links im Spiel zeigt, was der Sensor misst. Brett-Filter: Schläge vom Brett zählen nicht als Klatschen, der Mikrofon-Balken wird dann gelb statt rot. Springen mit Rufen: ein kurzer, lauter Ruf zählt wie ein Klatschen, zweimal rufen gibt den 360.</p>
 <div class="row"><button id="setback">Zurück</button></div>
 </div>
 
@@ -81,14 +81,18 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hash=i=>{const s=Math.sin(i*12.9898)*43758.5453;return s-Math.floor(s)};
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
-let mode='menu',S=null,last=0,tiltA=0,tiltB=0,tiltSm=0,keyTilt=0,lastClap=0,wasLoud=false,analyser=null,buf=null,fbuf=null,ready=false,micLvl=0,micFloor=.02,micThr=.1,setFrom='menu';
+let mode='menu',S=null,last=0,tiltA=0,tiltB=0,tiltSm=0,keyTilt=0,lastClap=0,wasLoud=false,analyser=null,buf=null,fbuf=null,ready=false,micLvl=0,micFloor=.02,micThr=.1,setFrom='menu',lastJolt=-1e9,pendClap=0,micRej=-1e9,prevAcc=null,voiceFloor=.03,voiceRun=0;
 // Einstellungen: jede Zeile ist ein Knopf, der durch seine Werte schaltet. Der erste Wert ist der Standard.
 const OPT={
  inv:{l:'Lenkrichtung',v:[['normal',1],['umgekehrt',-1]]},
  axis:{l:'Stand',v:[['quer zum Fernseher',0],['längs zum Fernseher',1]]},
  fine:{l:'Empfindlichkeit',v:[['normal',18],['fein, wenig kippen',10],['sehr fein',6],['grob, viel kippen',28]]},
  lag:{l:'Reaktion',v:[['normal',12],['direkt',40],['träge',5],['sehr träge',2.5]]},
- sens:{l:'Klatschen',v:[['normal',1],['empfindlich',.6],['sehr empfindlich',.35],['unempfindlich',1.6]]}
+ sens:{l:'Klatschen',v:[['normal',1],['empfindlich',.6],['sehr empfindlich',.35],['unempfindlich',1.6]]},
+ // Brett-Filter: ein Knall, der mit einem Ruck des Handys zusammenfällt, zählt nicht als Klatschen. Wert = Ruck-Schwelle in m/s² zwischen zwei Messungen
+ jolt:{l:'Brett-Filter',v:[['normal',2.2],['stark',1.2],['aus',1e9]]},
+ // Springen mit: 0 = Klatschen, 1 = Rufen (ein kurzer Ruf wie Gump, Hopp oder Spring; erkannt wird die Stimme, nicht das Wort), 2 = beides
+ jump:{l:'Springen mit',v:[['Klatschen',0],['Rufen: Gump, Hopp, Spring',1],['Klatschen und Rufen',2]]}
 };
 const CFG={},IDX={};
 for(const k in OPT){
@@ -508,7 +512,7 @@ function hud(){
  const bw=170,bx=14,by=H-40;pill(bx,by,bw,26,'#ffffff');g.fillStyle='#d5e7f5';g.fillRect(bx+16,by+10,bw-32,6);g.fillStyle='#5b7088';g.fillRect(bx+bw/2-1,by+6,2,14);
  ell(bx+bw/2+s.lean*(bw/2-22),by+13,8,8,'#e8452c');
  const mx=bx+bw+10,mw=120;pill(mx,by,mw,26,'#ffffff');g.fillStyle='#d5e7f5';g.fillRect(mx+14,by+10,mw-28,6);
- if(analyser){g.fillStyle=micLvl>micThr?'#e8452c':'#2f7fc4';g.fillRect(mx+14,by+10,(mw-28)*clamp(micLvl/.5,0,1),6);g.fillStyle='#12263a';g.fillRect(mx+14+(mw-28)*clamp(micThr/.5,0,1)-1,by+6,2,14)}
+ if(analyser){g.fillStyle=performance.now()-micRej<350?'#f7bd24':micLvl>micThr?'#e8452c':'#2f7fc4';g.fillRect(mx+14,by+10,(mw-28)*clamp(micLvl/.5,0,1),6);g.fillStyle='#12263a';g.fillRect(mx+14+(mw-28)*clamp(micThr/.5,0,1)-1,by+6,2,14)}
  else{g.font='700 11px system-ui,sans-serif';g.textAlign='center';g.fillStyle='#c2410c';g.fillText('kein Mikrofon',mx+mw/2,by+13)}
  if(s.toastT>0){g.globalAlpha=clamp(s.toastT*2,0,1);g.font='700 16px system-ui,sans-serif';g.textAlign='left';const tw=g.measureText(s.toast).width+28;pill(14,58,tw,30,'#e8642c');g.fillStyle='#fff';g.fillText(s.toast,28,74);g.globalAlpha=1}
  if(H>W){g.font='700 15px system-ui,sans-serif';g.textAlign='center';g.fillStyle='#12263a';g.fillText('Handy quer drehen',W/2,H-70)}
@@ -538,7 +542,11 @@ function loop(t){
    analyser.getByteTimeDomainData(buf);let pk=0;for(let i=0;i<buf.length;i++){const v=Math.abs(buf[i]-128)/128;if(v>pk)pk=v}
    analyser.getByteFrequencyData(fbuf);let e=0;for(let i=43;i<170;i++)e+=fbuf[i];e/=127*255;
    micLvl=e;micThr=(micFloor*CLAP_FACTOR+CLAP_MIN)*CFG.sens;
-   const loud=e>micThr&&pk>.05*CFG.sens;if(loud&&!wasLoud)clap();wasLoud=loud;
+   const loud=CFG.jump!==1&&e>micThr&&pk>.05*CFG.sens;if(loud&&!wasLoud&&!pendClap)pendClap=t;wasLoud=loud;
+   let vo=0;for(let i=4;i<27;i++)vo+=fbuf[i];vo/=23*255;
+   if(CFG.jump>0){const voiced=vo>voiceFloor*2.2+.1*CFG.sens;if(voiced){voiceRun++;if(voiceRun===5){if(t-lastJolt<220)micRej=t;else clap()}}else voiceRun=0;if(CFG.jump===1)micLvl=vo}
+   voiceFloor+=(vo-voiceFloor)*(vo>voiceFloor?.01:.15);
+   if(pendClap&&t-pendClap>=60){if(lastJolt>pendClap-160&&lastJolt<pendClap+80)micRej=t;else clap();pendClap=0}
    micFloor+=(e-micFloor)*(e>micFloor?.01:.15);
   }
   upd(dt);
@@ -552,10 +560,16 @@ function onOri(e){
  // tiltA: Kippen entlang der Bildschirm-Breite (Stand quer), tiltB: die andere Achse (Stand längs)
  if(a===90){tiltA=be;tiltB=ga}else if(a===270||a===-90){tiltA=-be;tiltB=-ga}else if(a===180){tiltA=-ga;tiltB=be}else{tiltA=ga;tiltB=-be}
 }
+function onMot(e){
+ const a=(e.acceleration&&e.acceleration.x!=null)?e.acceleration:e.accelerationIncludingGravity;if(!a||a.x==null)return;
+ if(prevAcc){const d=Math.hypot(a.x-prevAcc.x,a.y-prevAcc.y,a.z-prevAcc.z);if(d>CFG.jolt)lastJolt=performance.now()}
+ prevAcc={x:a.x,y:a.y,z:a.z};
+}
 async function perms(){
  if(ready)return;ready=true;
  try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch(e){}
- addEventListener('deviceorientation',onOri);
+ try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission)await DeviceMotionEvent.requestPermission()}catch(e){}
+ addEventListener('deviceorientation',onOri);addEventListener('devicemotion',onMot);
  try{
   const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
   const ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
