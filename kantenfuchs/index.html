@@ -4,8 +4,9 @@
 <title>Kantenfuchs</title>
 <style>
 html,body{margin:0;height:100%;background:#12263a;overflow:hidden;font-family:system-ui,-apple-system,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+#root{position:fixed;left:0;top:0;width:100%;height:100%;transform-origin:50% 50%;overflow:hidden}
 canvas{display:block;width:100%;height:100%}
-.ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(18,38,58,.88);color:#fff;text-align:center;padding:14px;box-sizing:border-box;overflow:auto}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(18,38,58,.88);color:#fff;text-align:center;padding:14px;box-sizing:border-box;overflow:auto}
 .ov.on{display:flex}
 h1{margin:0;font-size:38px}h2{margin:0;font-size:30px}
 p{margin:0;font-size:15px;color:#cfe2f2;max-width:600px;line-height:1.4}
@@ -14,10 +15,11 @@ button{font:inherit;font-size:18px;font-weight:700;padding:12px 20px;border:0;bo
 button.sec{background:#fff;color:#12263a}
 button.lv{display:flex;flex-direction:column;gap:3px;min-width:160px;align-items:center}
 button.lv small{font-weight:500;font-size:13px;color:#ffe3d3}
-#pause{position:fixed;right:14px;top:12px;width:52px;height:52px;border-radius:50%;background:#fff;padding:0;display:none;align-items:center;justify-content:center;gap:6px}
+#pause{position:absolute;right:14px;top:12px;width:52px;height:52px;border-radius:50%;background:#fff;padding:0;display:none;align-items:center;justify-content:center;gap:6px}
 #pause span{display:block;width:6px;height:20px;border-radius:3px;background:#12263a}
 </style></head>
 <body>
+<div id="root">
 <canvas id="c"></canvas>
 <button id="pause" aria-label="Pause"><span></span><span></span></button>
 
@@ -37,7 +39,7 @@ button.lv small{font-weight:500;font-size:13px;color:#ffe3d3}
 <div class="ov" id="setm">
 <h2>Einstellungen</h2>
 <div class="row" id="setrow"></div>
-<p>Stand: quer heisst, das Brett liegt quer vor dem Fernseher und du kippst nach links und rechts. Längs heisst, das Brett zeigt zum Fernseher wie beim Snowboarden. Fährt der Fuchs falsch herum, stell die Lenkrichtung um. Die Anzeige unten links im Spiel zeigt, was der Sensor misst. Brett-Filter: Schläge vom Brett zählen nicht als Klatschen, der Mikrofon-Balken wird dann gelb statt rot. Springen mit Rufen: ein kurzer, lauter Ruf zählt wie ein Klatschen, zweimal rufen gibt den 360.</p>
+<p>Bildformat fest: das Bild bleibt quer oder hoch, auch wenn das Handy auf dem Brett kippt. Steht es auf dem Kopf, nimm «andersherum». Stand: quer heisst, das Brett liegt quer vor dem Fernseher und du kippst nach links und rechts. Längs heisst, das Brett zeigt zum Fernseher wie beim Snowboarden. Fährt der Fuchs falsch herum, stell die Lenkrichtung um. Die Anzeige unten links im Spiel zeigt, was der Sensor misst. Brett-Filter: Schläge vom Brett zählen nicht als Klatschen, der Mikrofon-Balken wird dann gelb statt rot. Springen mit Rufen: ein kurzer, lauter Ruf zählt wie ein Klatschen, zweimal rufen gibt den 360.</p>
 <div class="row"><button id="setback">Zurück</button></div>
 </div>
 
@@ -47,6 +49,7 @@ button.lv small{font-weight:500;font-size:13px;color:#ffe3d3}
 <div class="row"><button id="again2">Nochmal</button><button class="sec" id="tomenu2">Menü</button></div>
 </div>
 
+</div>
 <script>
 // ---- Stellschrauben ----
 const CLAP_MIN=0.07; // Grundschwelle fürs Klatschen im hohen Tonbereich (höher = unempfindlicher)
@@ -75,8 +78,18 @@ const LEVELS=[
 const cv=document.getElementById('c'),g=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 let W=0,H=0,DPR=1;
-function rs(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);g.setTransform(DPR,0,0,DPR,0,0)}
-rs();addEventListener('resize',rs);
+let gameAngle=0;
+function vAngle(){if(screen.orientation&&typeof screen.orientation.angle==='number')return screen.orientation.angle;if(typeof window.orientation==='number')return (window.orientation+360)%360;return 0}
+// true auf Handys und Tablets, deren Grundstellung das Hochformat ist (nur dort kann das Bildformat festgehalten werden)
+function natPortrait(){const o=screen.orientation;if(o&&o.type){const a=o.angle||0;return o.type.indexOf('portrait')===0?(a===0||a===180):(a===90||a===270)}return typeof window.orientation==='number'}
+function rs(){
+ const vw=innerWidth,vh=innerHeight,T=(typeof CFG!=='undefined'&&CFG.fmt!==undefined)?CFG.fmt:-1,lock=T>=0&&natPortrait();
+ const rot=lock?(((T-vAngle())%360)+360)%360:0;gameAngle=lock?T:vAngle();
+ const sw=rot===90||rot===270;W=sw?vh:vw;H=sw?vw:vh;
+ const R=$('root');R.style.width=W+'px';R.style.height=H+'px';R.style.left=(vw-W)/2+'px';R.style.top=(vh-H)/2+'px';R.style.transform='rotate('+rot+'deg)';
+ DPR=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);g.setTransform(DPR,0,0,DPR,0,0);
+}
+addEventListener('resize',rs);addEventListener('orientationchange',()=>setTimeout(rs,60));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hash=i=>{const s=Math.sin(i*12.9898)*43758.5453;return s-Math.floor(s)};
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -84,6 +97,8 @@ function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15
 let mode='menu',S=null,last=0,tiltA=0,tiltB=0,tiltSm=0,keyTilt=0,lastClap=0,wasLoud=false,analyser=null,buf=null,fbuf=null,ready=false,micLvl=0,micFloor=.02,micThr=.1,setFrom='menu',lastJolt=-1e9,pendClap=0,micRej=-1e9,prevAcc=null,voiceFloor=.03,voiceRun=0;
 // Einstellungen: jede Zeile ist ein Knopf, der durch seine Werte schaltet. Der erste Wert ist der Standard.
 const OPT={
+ // Bildformat: fest heisst, das Bild dreht nicht mit, wenn das Handy kippt. Wert = Lage des Handys in Grad, -1 = dreht mit
+ fmt:{l:'Bildformat',v:[['quer, fest',90],['quer, fest, andersherum',270],['hoch, fest',0],['dreht mit',-1]]},
  inv:{l:'Lenkrichtung',v:[['normal',1],['umgekehrt',-1]]},
  axis:{l:'Stand',v:[['quer zum Fernseher',0],['längs zum Fernseher',1]]},
  fine:{l:'Empfindlichkeit',v:[['normal',18],['fein, wenig kippen',10],['sehr fein',6],['grob, viel kippen',28]]},
@@ -100,9 +115,10 @@ for(const k in OPT){
  IDX[k]=i;CFG[k]=OPT[k].v[i][1];
  const b=document.createElement('button');b.className='sec';
  const lab=()=>{b.textContent=OPT[k].l+': '+OPT[k].v[IDX[k]][0]};lab();
- b.onclick=()=>{IDX[k]=(IDX[k]+1)%OPT[k].v.length;CFG[k]=OPT[k].v[IDX[k]][1];try{localStorage.setItem('kf2_'+k,String(IDX[k]))}catch(e){}lab()};
+ b.onclick=()=>{IDX[k]=(IDX[k]+1)%OPT[k].v.length;CFG[k]=OPT[k].v[IDX[k]][1];try{localStorage.setItem('kf2_'+k,String(IDX[k]))}catch(e){}lab();if(k==='fmt')rs()};
  $('setrow').appendChild(b);
 }
+rs();
 
 function build(L){
  const r=rng(L.seed),vx=L.v*1.35;let o=[],z=30,grp=0,lastLogZ=-99,lastKickZ=-99;
@@ -357,8 +373,8 @@ function boardTop(path,stripes){
  stripes();g.restore();sp(path,'#c7d2e0',2.5);
 }
 // Seitenansicht (Fahrhaltung): Brett längs, Fuchs schaut nach rechts (Zehenkante rechts, Fersenkante links)
-function foxSide(tuck,lean,grab,spray,t){
- const a=.1+lean*.5,ca=Math.cos(a),sa=Math.sin(a),B=(x,y)=>[x*ca-y*sa,x*sa+y*ca],T=tuck*34;
+function foxSide(tuck,lean,grab,spray,t,aOv){
+ const a=aOv!==undefined?aOv:.1+lean*.5,ca=Math.cos(a),sa=Math.sin(a),B=(x,y)=>[x*ca-y*sa,x*sa+y*ca],T=tuck*34;
  if(spray){const f=Math.sin(t*40),m=1+Math.abs(lean)*.8;
   ell(-70,112,30*m,11*m,'rgba(255,255,255,.95)');ell(-98+f*3,98,20*m,8*m,'rgba(255,255,255,.8)');ell(-120-f*4,84,12*m,5*m,'rgba(255,255,255,.65)');ell(-48,76+f*2,16,7,'rgba(255,255,255,.7)')}
  g.save();g.rotate(a);
@@ -405,17 +421,19 @@ function crossBoard(flip){
   g.fillStyle='rgba(255,255,255,.12)';g.fillRect(-160,-30,34,60);g.fillRect(126,-30,34,60)});
 }
 // Ansicht von vorne (Brett quer, Nose rechts): linke Bildhand = hintere Hand, Zehenkante = untere Brettkante
-function foxFront(grab){
+function foxFront(grab,br){
+ br=br||0;const cb=Math.cos(br),sb=Math.sin(br),R=(x,y)=>[x*cb-y*sb,x*sb+y*cb];
+ const toeL=R(-8,20),toeR=R(8,20),heel=R(10,-22),fl=R(-60,-36),fr=R(60,-36);
  fp('M 30 -104 C 76 -150 140 -170 164 -132 C 130 -128 92 -100 52 -84 Z',FUR);
  fp('M 134 -160 C 158 -160 170 -146 164 -132 C 150 -134 138 -140 134 -160 Z',CREAM);
- if(grab==='Melon'){limb(34,-140,10,-22,-16,FUR2,16);paw(10,-22)}
- crossBoard(false);
- limb(-28,-98,-60,-36,-20,DARK,21);limb(28,-98,60,-36,20,DARK,21);
- boot(-62);boot(62);
+ if(grab==='Melon'){limb(34,-140,heel[0],heel[1],-16,FUR2,16);paw(heel[0],heel[1])}
+ g.save();g.rotate(br);crossBoard(false);g.restore();
+ limb(-28,-98,fl[0],fl[1],-20,DARK,21);limb(28,-98,fr[0],fr[1],20,DARK,21);
+ g.save();g.rotate(br);boot(-62);boot(62);g.restore();
  if(grab!=='Indy'){limb(-34,-142,-92,-180,0,FUR,16);paw(-95,-182)}
  ell(0,-122,44,46,FUR);ell(0,-112,25,31,CREAM);
- if(grab==='Indy'){limb(-34,-140,-8,20,14,FUR,16);paw(-8,20);limb(34,-142,92,-180,0,FUR,16);paw(95,-182)}
- else if(grab==='Mute'){limb(34,-140,8,20,-14,FUR,16);paw(8,20)}
+ if(grab==='Indy'){limb(-34,-140,toeL[0],toeL[1],14,FUR,16);paw(toeL[0],toeL[1]);limb(34,-142,92,-180,0,FUR,16);paw(95,-182)}
+ else if(grab==='Mute'){limb(34,-140,toeR[0],toeR[1],-14,FUR,16);paw(toeR[0],toeR[1])}
  else if(grab!=='Melon'){limb(34,-142,92,-176,0,FUR,16);paw(95,-178)}
  poly([-18,-162,-96,-150,-88,-132,-20,-148],'#177a7a');
  g.fillStyle='#1f8f8f';g.fillRect(-34,-170,68,16);
@@ -430,18 +448,20 @@ function foxFront(grab){
  g.strokeStyle='#241610';g.lineWidth=2.5;g.lineCap='round';g.beginPath();g.moveTo(-9,-172);g.quadraticCurveTo(0,-165,9,-172);g.stroke();
 }
 // Ansicht von hinten (Brett quer, Nose links): linke Bildhand = vordere Hand, Fersenkante = untere Brettkante
-function foxBack(grab){
- if(grab==='Indy'){limb(34,-140,10,-22,-16,FUR2,16);paw(10,-22)}
- if(grab==='Mute'){limb(-34,-140,-10,-22,16,FUR2,16);paw(-10,-22)}
- crossBoard(true);
- limb(-28,-98,-60,-36,-20,DARK,21);limb(28,-98,60,-36,20,DARK,21);
- boot(-62);boot(62);
+function foxBack(grab,br){
+ br=br||0;const cb=Math.cos(br),sb=Math.sin(br),R=(x,y)=>[x*cb-y*sb,x*sb+y*cb];
+ const toeR=R(10,-22),toeL=R(-10,-22),heel=R(-8,20),fl=R(-60,-36),fr=R(60,-36);
+ if(grab==='Indy'){limb(34,-140,toeR[0],toeR[1],-16,FUR2,16);paw(toeR[0],toeR[1])}
+ if(grab==='Mute'){limb(-34,-140,toeL[0],toeL[1],16,FUR2,16);paw(toeL[0],toeL[1])}
+ g.save();g.rotate(br);crossBoard(true);g.restore();
+ limb(-28,-98,fl[0],fl[1],-20,DARK,21);limb(28,-98,fr[0],fr[1],20,DARK,21);
+ g.save();g.rotate(br);boot(-62);boot(62);g.restore();
  if(grab!=='Mute'&&grab!=='Melon'){limb(-34,-142,-92,-176,0,FUR,16);paw(-95,-178)}
  if(grab!=='Indy'){limb(34,-142,92,-180,0,FUR,16);paw(95,-182)}
  ell(0,-122,44,46,FUR);
  fp('M -6 -96 C -40 -70 -96 -64 -118 -100 C -92 -96 -60 -108 -24 -128 Z',FUR);
  fp('M -96 -72 C -116 -76 -124 -90 -118 -100 C -108 -96 -100 -88 -96 -72 Z',CREAM);
- if(grab==='Melon'){limb(-34,-140,-8,20,14,FUR,16);paw(-8,20)}
+ if(grab==='Melon'){limb(-34,-140,heel[0],heel[1],14,FUR,16);paw(heel[0],heel[1])}
  poly([18,-162,96,-150,88,-132,20,-148],'#177a7a');
  g.fillStyle='#1f8f8f';g.fillRect(-34,-170,68,16);
  poly([-34,-212,-40,-256,-8,-226],FUR);poly([34,-212,40,-256,8,-226],FUR);
@@ -487,17 +507,24 @@ function fox(px,py,k){
  const s=S,tr=s.trick,grab=tr?tr.grab:null;
  g.save();g.translate(px,py);g.scale(k,k);
  if(s.fall){foxFall(k);g.restore();return}
- let view=0,sx=1,rot=s.lean*.18;
+ let view=0,sx=1,rot=s.lean*.18,d=0,spin=false;
  if(tr&&(tr.rot==='360'||tr.rot==='720')){
-  const th=tr.p*6.2832*(tr.rot==='720'?2:1),q=Math.floor(th/1.5708+.5),d=th-q*1.5708;
-  view=q%4;sx=Math.max(.28,Math.cos(d*1.7));rot=0;
+  const pe=tr.p<.5?2*tr.p*tr.p:1-2*(1-tr.p)*(1-tr.p),th=pe*6.2832*(tr.rot==='720'?2:1),q=Math.floor(th/1.5708+.5);
+  d=th-q*1.5708;view=q%4;sx=Math.max(.6,Math.cos(d*1.15));rot=Math.sin(th)*.12;spin=true;
+  // Wirbel: zwei Bögen, die mit der Drehung mitlaufen
+  g.lineCap='round';
+  for(const w of [[-40,150,40,5,.8],[-150,120,30,3.5,.5]]){g.strokeStyle='rgba(255,255,255,'+w[4]+')';g.lineWidth=w[3];g.beginPath();g.ellipse(0,w[0],w[1],w[2],0,th+.4,th+2.6);g.stroke()}
  }
- if(tr&&tr.rot==='flip'){g.translate(0,-80);g.rotate(-tr.p*6.2832);g.translate(0,80)}
+ if(tr&&tr.rot==='flip'){
+  const pe=tr.p<.5?2*tr.p*tr.p:1-2*(1-tr.p)*(1-tr.p);
+  g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=5;g.lineCap='round';g.beginPath();g.arc(0,-80,150,-pe*6.2832-1.2,-pe*6.2832+.6);g.stroke();
+  g.translate(0,-80);g.rotate(-pe*6.2832);g.translate(0,80);
+ }
  g.rotate(rot);
- if(view===0){g.scale(sx,1);foxSide(s.tuck,s.lean,grab,!s.air,s.t)}
- else if(view===2){g.scale(-sx,1);foxSide(s.tuck,-s.lean,grab,false,s.t)}
- else if(view===1){g.scale(sx*.9,.9);foxFront(grab)}
- else{g.scale(sx*.9,.9);foxBack(grab)}
+ if(view===0){g.scale(sx,1);foxSide(s.tuck,s.lean,grab,!s.air,s.t,spin?d:undefined)}
+ else if(view===2){g.scale(-sx,1);foxSide(s.tuck,-s.lean,grab,false,s.t,-d)}
+ else if(view===1){g.scale(sx*.9,.9);foxFront(grab,d)}
+ else{g.scale(sx*.9,.9);foxBack(grab,d)}
  g.restore();
 }
 
@@ -515,7 +542,7 @@ function hud(){
  if(analyser){g.fillStyle=performance.now()-micRej<350?'#f7bd24':micLvl>micThr?'#e8452c':'#2f7fc4';g.fillRect(mx+14,by+10,(mw-28)*clamp(micLvl/.5,0,1),6);g.fillStyle='#12263a';g.fillRect(mx+14+(mw-28)*clamp(micThr/.5,0,1)-1,by+6,2,14)}
  else{g.font='700 11px system-ui,sans-serif';g.textAlign='center';g.fillStyle='#c2410c';g.fillText('kein Mikrofon',mx+mw/2,by+13)}
  if(s.toastT>0){g.globalAlpha=clamp(s.toastT*2,0,1);g.font='700 16px system-ui,sans-serif';g.textAlign='left';const tw=g.measureText(s.toast).width+28;pill(14,58,tw,30,'#e8642c');g.fillStyle='#fff';g.fillText(s.toast,28,74);g.globalAlpha=1}
- if(H>W){g.font='700 15px system-ui,sans-serif';g.textAlign='center';g.fillStyle='#12263a';g.fillText('Handy quer drehen',W/2,H-70)}
+ if(H>W&&CFG.fmt<0){g.font='700 15px system-ui,sans-serif';g.textAlign='center';g.fillStyle='#12263a';g.fillText('Handy quer drehen',W/2,H-70)}
 }
 function draw(){
  const s=S;hy=H*.3;yb=H*.84;U=W*.62;cam=s.x*.7;
@@ -555,10 +582,9 @@ function loop(t){
 }
 
 function onOri(e){
- let a=0;if(screen.orientation&&typeof screen.orientation.angle==='number')a=screen.orientation.angle;else if(typeof window.orientation==='number')a=window.orientation;
- const be=e.beta||0,ga=e.gamma||0;
- // tiltA: Kippen entlang der Bildschirm-Breite (Stand quer), tiltB: die andere Achse (Stand längs)
- if(a===90){tiltA=be;tiltB=ga}else if(a===270||a===-90){tiltA=-be;tiltB=-ga}else if(a===180){tiltA=-ga;tiltB=be}else{tiltA=ga;tiltB=-be}
+ const a=gameAngle,be=e.beta||0,ga=e.gamma||0;
+ // tiltA: Kippen entlang der Bild-Breite (Stand quer), tiltB: die andere Achse (Stand längs)
+ if(a===90){tiltA=be;tiltB=ga}else if(a===270){tiltA=-be;tiltB=-ga}else if(a===180){tiltA=-ga;tiltB=be}else{tiltA=ga;tiltB=-be}
 }
 function onMot(e){
  const a=(e.acceleration&&e.acceleration.x!=null)?e.acceleration:e.accelerationIncludingGravity;if(!a||a.x==null)return;
