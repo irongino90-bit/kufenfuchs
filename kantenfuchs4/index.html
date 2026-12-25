@@ -185,14 +185,15 @@ function steerDeg(){
 // AIR: Faktor für die Flugzeit. Sprünge gleich hoch, aber so viel länger und weiter, damit Zeit bleibt, das Brett in Ruhe zu drehen
 const AIR=1.8;
 // PW: Breite der Piste gegenüber Variante 2
-let PW=1.8; // Piste 1.8, offener Berg 5 (wird beim Start des Levels gesetzt)
+let PW=2.8; // Piste 2.8, offener Berg 5 (wird beim Start des Levels gesetzt)
 const LANES=[-3.1,0,3.1],LANEW=1.45; // offener Berg: drei Linien nebeneinander, jede mit eigenen Kickern, Rails und Tannen
 // Kicker: Länge der Auffahrt (dep), gezeichnete Höhe der Kante (lift) und Höhe des Fuchses an der Kante (top)
 // top = lift/.45: der Fuchs fährt genau auf der gezeichneten Fläche hoch und nicht durch den Kicker hindurch
 const KD={speed:{dep:6,lift:.38,top:.84},tech:{dep:4.5,lift:.3,top:.67},boost:{dep:2.6,lift:.16,top:.36}};
 function build(L){
- PW=L.open?5:1.8;
- if(!L.open){const o=buildLane(L,L.seed);for(const q of o)q.x*=PW;o.push({t:'finish',x:0,z:L.len});return o}
+ PW=L.open?5:2.8;
+ // Piste: gleich viele Hindernisse wie vorher, aber auf viel mehr Breite verteilt, damit Platz zum Ausweichen bleibt
+ if(!L.open){const o=buildLane(L,L.seed);for(const q of o)q.x*=PW*.92;o.push({t:'finish',x:0,z:L.len});return o}
  let all=[];LANES.forEach((lx,li)=>{for(const q of buildLane(L,L.seed+li*101)){q.x=q.x*LANEW+lx;all.push(q)}});
  all.push({t:'finish',x:0,z:L.len});return all;
 }
@@ -232,7 +233,7 @@ function buildLane(L,seed){
    const x=r()*1.5-.75,dx=(r()-.5)*.25;for(let i=0;i<4;i++)o.push({t:'star',x:clamp(x+dx*i,-.9,.9),z:z+i*1.8,h:0});
   }
   for(const q of o)if(q.grp===undefined)q.grp=grp;grp++;
-  z+=Math.max(adv,C.gap*(.8+r()*.5));
+  z+=Math.max(adv,C.gap*(L.open?1.3:1.15)*(.8+r()*.5));
  }
  const vm=L.v*1.35,drop={};let lastK=-99;
  for(const q of o)if(q.t==='kick'&&q.kind!=='boost'){if(q.z-lastK<vm*1.75*AIR)drop[q.grp]=1;else lastK=q.z}
@@ -313,7 +314,7 @@ function upd(dt){
  // Carven: die Seitwärtsfahrt baut sich auf und klingt aus, so entstehen runde Bögen statt eckiger Wechsel
  // Kante greift: wenig Kippen gibt einen feinen Bogen, viel Kippen beisst sich fest und zieht stark
  const edge=Math.sign(tilt)*Math.pow(Math.abs(tilt),1.3);
- s.vx=(s.vx||0)+(edge*(s.L.open?3.8:2.8)*(s.air?.45:1)-(s.vx||0))*Math.min(1,dt*(s.air?2:9));
+ s.vx=(s.vx||0)+(edge*(s.L.open?3.8:3.2)*(s.air?.45:1)-(s.vx||0))*Math.min(1,dt*(s.air?2:9));
  s.x=clamp(s.x+s.vx*dt,-.92*PW,.92*PW);if(Math.abs(s.x)>=.92*PW)s.vx=0;
  if(CFG.spin&&haveYaw){
   if(s.air||s.ramp||s.grind){s.spinA=yaw-s.spin0;if(s.grind)s.grind.slide=Math.max(s.grind.slide,Math.abs(offDeg()));s.spinMax=Math.max(s.spinMax||0,Math.abs(s.spinA));
@@ -347,7 +348,9 @@ function upd(dt){
   if(s.trick)s.trick.p=Math.min(1,s.trick.p+dt/s.trick.dur);
   if(s.h<=0&&s.vh<0){land();if(mode!=='play')return}
  }
- const dz=s.v*s.brk*dt;s.dist+=dz;let crouch=false;
+ // Schuss: wer gerade fährt, wird nach und nach schneller; Bögen und Bremsen nehmen das Tempo wieder weg
+ if(!s.air&&!s.grind){const tg=(Math.abs(tilt)<.18&&s.brk>.97)?1.2:1;s.spd=(s.spd||1)+(tg-(s.spd||1))*Math.min(1,dt*(tg>1?.5:1.6))}
+ const dz=s.v*s.brk*(s.spd||1)*dt;s.dist+=dz;let crouch=false;
  if(s.grind){const o=s.grind.o;s.h+=(o.rh-s.h)*Math.min(1,dt*14);s.vh=0;s.x+=(o.x-s.x)*Math.min(1,dt*8);
   if(o.z+o.len<=0){endGrind();s.air=true;s.airT=0;s.vh=.9;s.claps=1;s.from='rail';s.boost=false;s.trick=null}}
  if(s.ramp){ // Auffahrt: der Fuchs fährt den Kicker hoch und springt erst an der Kante ab; die Drehung darf schon hier beginnen
@@ -386,7 +389,7 @@ function upd(dt){
   }
  }
  s.obj=s.obj.filter(o=>o.z>(o.t==="kick"?-7:o.t==='rail'?-o.len-2:-2)&&!o.gone);
- let tk=.14+Math.abs(s.lean)*.34+(1-s.brk)*.3+Math.sin(s.t*7)*.05;
+ let tk=.14+Math.abs(s.lean)*.34+(1-s.brk)*.3+((s.spd||1)-1)*2.2+Math.sin(s.t*7)*.05;
  if(s.air)tk=s.trick?.85:(s.airT<.12?0:.45);else if(crouch)tk=.62;
  s.tuck+=(tk-s.tuck)*Math.min(1,dt*10);
 }
