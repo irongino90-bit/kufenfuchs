@@ -358,7 +358,7 @@ function boardTop(path,stripes){
 }
 // Seitenansicht (Fahrhaltung): Brett längs, Fuchs schaut nach rechts (Zehenkante rechts, Fersenkante links)
 function foxSide(tuck,lean,grab,spray,t){
- const a=.42+lean*.26,ca=Math.cos(a),sa=Math.sin(a),B=(x,y)=>[x*ca-y*sa,x*sa+y*ca],T=tuck*34;
+ const a=.1+lean*.5,ca=Math.cos(a),sa=Math.sin(a),B=(x,y)=>[x*ca-y*sa,x*sa+y*ca],T=tuck*34;
  if(spray){const f=Math.sin(t*40),m=1+Math.abs(lean)*.8;
   ell(-70,112,30*m,11*m,'rgba(255,255,255,.95)');ell(-98+f*3,98,20*m,8*m,'rgba(255,255,255,.8)');ell(-120-f*4,84,12*m,5*m,'rgba(255,255,255,.65)');ell(-48,76+f*2,16,7,'rgba(255,255,255,.7)')}
  g.save();g.rotate(a);
