@@ -72,9 +72,10 @@ function kickMesh(o,K){
 function logMesh(o){const g=new T.Group(),r=o.high?.42:.3,len=o.hw*2*X;
  for(let i=0;i<(o.high?2:1);i++){const c=mesh(new T.CylinderGeometry(r,r,len,14),mat.wood,0,r+i*r*1.8,0);c.rotation.z=Math.PI/2;g.add(c)}
  const s=mesh(new T.CylinderGeometry(r*.9,r*.9,len*.98,14,1,false,-.9,1.8),mat.snow,0,r+(o.high?r*1.8:0)+.06,0,false);s.rotation.z=Math.PI/2;s.rotation.x=Math.PI/2;g.add(s);return g}
-function railMesh(o){const g=new T.Group(),L=o.len*Z,h=o.rh*Y,m=M('#8794ab',{roughness:.3,metalness:.7});
- const bar=mesh(new T.CylinderGeometry(.15,.15,L,12),m,0,h,-L/2);bar.rotation.x=Math.PI/2;g.add(bar);
- const n=Math.max(2,Math.round(L/4));for(let i=0;i<=n;i++)g.add(mesh(new T.CylinderGeometry(.06,.06,h,8),mat.gog,0,h/2,-L*i/n));
+// Rail aus kurzen Stücken, damit es den Kuppen und Kurven des Hangs folgt und nie im Schnee steckt
+function railMesh(o){const g=new T.Group(),L=o.len*Z,h=o.rh*Y,m=M('#8794ab',{roughness:.3,metalness:.7}),n=Math.max(3,Math.round(L/2.2)),sl=L/n;g.userData.rail=[];
+ for(let i=0;i<n;i++){const sg=new T.Group();const bar=mesh(new T.CylinderGeometry(.15,.15,sl*1.06,10),m,0,h,0);bar.rotation.x=Math.PI/2;sg.add(bar);if(i%2===0)sg.add(mesh(new T.CylinderGeometry(.06,.06,h,8),mat.gog,0,h/2,0));
+  sg.userData.dz=(i+.5)*sl;g.add(sg);g.userData.rail.push(sg)}
  const rp=mesh(new T.BoxGeometry(.5,.06,1.3),mat.red,0,h*.45,.55);rp.rotation.x=.55;g.add(rp);return g}
 function finishMesh(pw){const g=new T.Group(),w=pw*X*1.02;for(const s of [-1,1])g.add(mesh(new T.CylinderGeometry(.12,.12,5,8),mat.gog,s*w,2.5,0));
  const c=document.createElement('canvas');c.width=512;c.height=64;const x=c.getContext('2d');x.fillStyle='#e8452c';x.fillRect(0,0,512,64);x.fillStyle='#fff';x.font='700 48px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('ZIEL',256,34);
@@ -146,14 +147,16 @@ function render(S,st){
  const seen=new Set();
  for(const o of S.obj){if(o.z>230||o.gone)continue;if(o.t==='rail'&&!objs.get(o)&&o.z<0)continue;let m=objs.get(o);if(!m){m=meshFor(o,st.KD);objs.set(o,m);world.add(m)}
   seen.add(o);const zm=o.z*Z,oy=offY(zm);m.position.set(o.x*X+offX(zm),oy,-zm);
-  if(m.userData.star){m.position.y=oy+o.h*Y+1.0;m.rotation.y=S.t*2.2+o.z}else if(o.t!=='tree')m.rotation.y=head(zm)}
+  if(m.userData.star){m.position.y=oy+o.h*Y+1.0;m.rotation.y=S.t*2.2+o.z}else if(o.t==='rail'){for(const sg of m.userData.rail){const z2=zm+sg.userData.dz;sg.position.set(offX(z2)-offX(zm),offY(z2)-oy,-sg.userData.dz);sg.rotation.y=head(z2);sg.rotation.x=Math.atan((offY(z2+1)-offY(z2-1))/2)}}
+  else if(o.t!=='tree')m.rotation.y=head(zm)}
  for(const [o,m] of objs)if(!seen.has(o)){world.remove(m);objs.delete(o)}
  const dist=D0;
  for(const t of sideTrees){const zz=((t.userData.k*6.1-dist)%330+330)%330,zm=zz-25,ax=Math.abs(t.userData.x)-P.hw,bk=ax<P.hw*.25?.5+ax/(P.hw*.25)*1.7:2.2+(ax-P.hw*.25)/60*17.8;t.position.set(t.userData.x+offX(zm),offY(zm)+bk*(1+.35*Math.sin((D0+zm)/37+(t.userData.x>0?6:1)))-.3,-zm)}
  poles.forEach((p,i)=>{p.visible=false;const zz=((Math.floor(i/2)*9-dist)%180+180)%180,zm=zz-15;p.position.set((i%2?1:-1)*P.hw*1.03+offX(zm),offY(zm)+.65,-zm)});
  // Fuchs
  const fx=S.x*X,fy=S.h*Y,tk=S.tuck,f=S.fall;
- foxG.position.set(fx,fy,0);
+ last.gr=(last.gr||0)+((S.grind?.2:0)-(last.gr||0))*.3;
+ foxG.position.set(fx,fy+last.gr,0);
  const curv=(dv(cx,D0+6)-dv(cx,D0-6))/12;
  // Carven: das Brett zeigt in die Fahrtrichtung des Bogens
  const carve=(!S.air&&!S.grind)?Math.atan2((S.vx||0)*X,Math.max(4,S.v*S.brk)*Z)*.7:0;last.cv=(last.cv||0)+(carve-(last.cv||0))*.2;

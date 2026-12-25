@@ -67,17 +67,17 @@ const LEVELS=[
   {to:.34,gap:10,pair:0,boost:1,mix:{tree:2,stars:3,curve:2}},
   {to:.52,gap:9.5,pair:.1,boost:1,mix:{tree:2,speed:3,stars:2,curve:1}},
   {to:.74,gap:9,pair:.2,boost:1,mix:{tree:2,speed:4,stars:2,gate:1,rail:2}},
-  {to:1,gap:8.5,pair:.3,boost:.8,mix:{tree:3,speed:4,gate:1,stars:2,curve:1,rail:2}}]},
+  {to:1,gap:8.5,pair:.3,boost:.8,mix:{tree:3,speed:4,gate:1,stars:2,curve:1,rail:2,kickrail:2}}]},
  {name:'Kickerpark',sub:'viele Schanzen',len:540,v:9.6,seed:23,sec:[
   {to:.2,gap:8.2,pair:.3,boost:1,mix:{log:6,speed:3,tree:2,curve:1}},
   {to:.45,gap:7.6,pair:.4,boost:.9,mix:{speed:4,log:5,tree:2,gate:2,rail:5}},
-  {to:.7,gap:7.2,pair:.5,boost:.6,mix:{speed:3,tech:3,log:2,tree:2,slalom:1,rail:3}},
-  {to:1,gap:6.8,pair:.6,boost:.4,mix:{tech:4,speed:3,log:2,tree:3,gate:1,rail:3}}]},
+  {to:.7,gap:7.2,pair:.5,boost:.6,mix:{speed:3,tech:3,log:2,tree:2,slalom:1,rail:3,kickrail:3}},
+  {to:1,gap:6.8,pair:.6,boost:.4,mix:{tech:4,speed:3,log:2,tree:3,gate:1,rail:3,kickrail:3}}]},
  {name:'Abendabfahrt',sub:'schnell und eng',len:660,v:11.2,seed:37,sec:[
   {to:.2,gap:7.4,pair:.5,boost:.8,mix:{tree:5,gate:2,log:2,curve:1}},
   {to:.45,gap:6.8,pair:.6,boost:.6,mix:{tree:4,slalom:3,log:3,speed:2,rail:4}},
-  {to:.7,gap:6.4,pair:.65,boost:.4,mix:{tree:4,gate:3,log:3,tech:2,speed:2,rail:4}},
-  {to:1,gap:6,pair:.7,boost:.3,mix:{tree:5,slalom:3,log:2,tech:3,speed:1,rail:3}}]}
+  {to:.7,gap:6.4,pair:.65,boost:.4,mix:{tree:4,gate:3,log:3,tech:2,speed:2,rail:4,kickrail:3}},
+  {to:1,gap:6,pair:.7,boost:.3,mix:{tree:5,slalom:3,log:2,tech:3,speed:1,rail:3,kickrail:3}}]}
 ];
 
 const cv=document.getElementById('c'),g=cv.getContext('2d');
@@ -187,6 +187,9 @@ function buildLane(L,seed){
   }else if(k==='rail'){
    // Rail: mit einem Klatsch-Sprung draufspringen, dann rutscht der Fuchs darauf entlang
    const len=10+r()*6;o.push({t:'rail',x:r()*1.1-.55,z:z,len:len,hw:.15,rh:.3});for(let i=0;i<3;i++)o.push({t:'star',x:o[o.length-1-i].x,z:z+len*(.25+i*.25),h:.55});z+=len+3;
+  }else if(k==='kickrail'){
+   // Kombination: kleiner Kicker, der Flug endet auf einem Rail
+   const x=r()*1.0-.5,st=z+KD.boost.dep+L.v*1.25,len=L.v*1.6+7;o.push({t:'kick',kind:'boost',x:x,z:z,hw:.2});o.push({t:'rail',x:x,z:st,len:len,hw:.17,rh:.3});for(let i=0;i<3;i++)o.push({t:'star',x:x,z:st+len*(.3+i*.25),h:.55});z=st+len+3;
   }else if(k==='curve'){
    const c=r()*.8-.4,ph=r()*6;for(let i=0;i<6;i++)o.push({t:'star',x:clamp(c+.38*Math.sin(ph+i*.8),-.9,.9),z:z+i*1.9,h:0});z+=6;
   }else{
@@ -204,7 +207,7 @@ function buildLane(L,seed){
   for(const k of ks){const before=q.t==='log'?vm*1.05:5,after=vm*1.95*AIR+6;if(q.z>k.z-before&&q.z<k.z+after)return false}
   if(q.t==='log'){if(q.z-lastLog<vm*1.1)return false;lastLog=q.z}
   return true});
- const out=fair.filter(q=>q.kind!=='boost'||fair.some(w=>w.t==='log'&&w.grp===q.grp));
+ const out=fair.filter(q=>q.kind!=='boost'||fair.some(w=>(w.t==='log'||w.t==='rail')&&w.grp===q.grp));
  return out;
 }
 
@@ -318,7 +321,7 @@ function upd(dt){
   const dx=Math.abs(o.x-s.x);
   if((o.t==='kick'||o.t==='log')&&o.z>0&&o.z<3.4&&dx<o.hw+.1)crouch=true;
   if(o.t==='rail'){
-   if(s.air&&!s.grind&&s.vh<0&&o.z<=.3&&o.z+o.len>1.5&&dx<o.hw+.12&&s.h<=o.rh+.14&&s.h>o.rh-.2){s.grind={o:o,d0:Math.max(0,-o.z),slide:0};s.air=false;s.trick=null;s.auto=null;s.brk=1;sfx('land')}
+   if(s.air&&!s.grind&&s.vh<0&&o.z<=.3&&o.z+o.len>1.5&&dx<o.hw+.16&&s.h<=o.rh+.16&&s.h>o.rh-.22){s.grind={o:o,d0:Math.max(0,-o.z),slide:0};s.air=false;s.trick=null;s.auto=null;s.brk=1;sfx('land')}
    continue;
   }
   if(o.t==='star'){
