@@ -101,7 +101,7 @@ button.wahl{outline:4px solid #ffd24a;outline-offset:3px}
 <div class="row"><button id="next2">Weiter</button><button class="sec" id="again2">Nochmal</button><button class="sec" id="tomenu2">Menü</button></div></div>
 <div id="kl">Klatschen: 1× nächster, 2× wählen, 3× zurück</div>
 </div>
-<script>window.STAND="V9 · 26.12. 08:00";document.write(['berg.js','stadt.js','spiel.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
+<script>window.STAND="V9 · 26.12. 08:30";document.write(['berg.js','stadt.js','spiel.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
 <script>
 // ---- Stellschrauben ----
 const CLAP_MIN=0.07; // Grundschwelle fürs Klatschen im hohen Tonbereich (höher = unempfindlicher)
@@ -145,7 +145,8 @@ const OPT={
  // Schwierigkeit: Faktor auf das Tempo aller Levels; die Abstände wachsen mit
  diff:{l:'Schwierigkeit',v:[['sportlich',1.2],['Vollgas',1.65],['gemütlich',.8]]},
  pdir:{l:'Press-Richtung',v:[['normal',1],['umgekehrt',-1]]},
- inv:{l:'Lenkrichtung',v:[['normal',1],['umgekehrt',-1]]},
+ // Nero 25.12.2026: andersherum ist jetzt der Standard (Merkname inv2, damit alte Einstellungen nicht doppelt umkehren)
+ inv:{l:'Lenkrichtung',v:[['normal',-1],['umgekehrt',1]]},
  // Fussstellung: regular = linker Fuss vorne, goofy = rechter Fuss vorne
  foot:{l:'Fussstellung',v:[['regular',1],['goofy',-1]]},
  // Standard: Brett längs zum Fernseher wie ein Snowboard in Fahrtrichtung, seitwärts kippen lenkt
@@ -177,11 +178,11 @@ const DESC={graf:'Automatisch beginnt scharf und geht von selbst zurück, falls 
 const GEL={};for(const [t,ks] of GROUPS){const d=document.createElement('div');d.className='grp';const h=document.createElement('h3');h.textContent=t;d.appendChild(h);$('setrow').appendChild(d);for(const k of ks)GEL[k]=d}
 
 for(const k in OPT){
- let i=0;try{i=(parseInt((k=>localStorage.getItem('kf9_'+k)||localStorage.getItem('kf8_'+k)||localStorage.getItem('kf7_'+k)||localStorage.getItem('kf6_'+k)||localStorage.getItem('kf5_'+k))(k==='axis'?'axis2':k))||0)%OPT[k].v.length}catch(e){}
+ let i=0;try{i=(parseInt((k=>localStorage.getItem('kf9_'+k)||localStorage.getItem('kf8_'+k)||localStorage.getItem('kf7_'+k)||localStorage.getItem('kf6_'+k)||localStorage.getItem('kf5_'+k))({axis:'axis2',inv:'inv2'}[k]||k))||0)%OPT[k].v.length}catch(e){}
  IDX[k]=i;CFG[k]=OPT[k].v[i][1];
  const b=document.createElement('button');b.className='sec';
  const lab=()=>{b.textContent=OPT[k].l+': '+OPT[k].v[IDX[k]][0]};lab();
- b.onclick=()=>{IDX[k]=(IDX[k]+1)%OPT[k].v.length;CFG[k]=OPT[k].v[IDX[k]][1];try{localStorage.setItem('kf9_'+(k==='axis'?'axis2':k),String(IDX[k]))}catch(e){}lab();if(k==='fmt')rs();if(k==='graf')grafik()};
+ b.onclick=()=>{IDX[k]=(IDX[k]+1)%OPT[k].v.length;CFG[k]=OPT[k].v[IDX[k]][1];try{localStorage.setItem('kf9_'+({axis:'axis2',inv:'inv2'}[k]||k),String(IDX[k]))}catch(e){}lab();if(k==='fmt')rs();if(k==='graf')grafik()};
  const row=document.createElement('div');row.className='opt';const sp=document.createElement('span');sp.textContent=DESC[k]||'';row.appendChild(b);row.appendChild(sp);(GEL[k]||$('setrow')).appendChild(row);
 }
 rs();
