@@ -261,9 +261,9 @@ function buildSlope(L){
   o.push({t:'kick',kind:big?'speed':'tech',x:-sd*2.05,z:z+(big?0:KD.speed.dep-KD.tech.dep),hw:1.45});
   for(const x of [-2.05,2.05]){snack(x,z+K.dep+fl*.3,2.3);snack(x,z+K.dep+fl*.5,2.5,'bear')}
   landHill(L,'speed',z,big?3.4:2.7);z+=K.dep+fl*1.58+4;j++};
- const roll=()=>{for(let i=0;i<3;i++){L.bm.push({c:(z+4+i*13)*MZ,a:1.5,w:5.6});snack((i-1)*1.6,z+7+i*13,.75,i===1?'pizza':'bear')}z+=3*13+12};
+ const roll=()=>{for(let i=0;i<3;i++){L.bm.push({c:(z+4+i*13)*MZ,a:1.5,w:5.6});snack((i-1)*1.6,z+7+i*13,.75,i===1?'pizza':'bear')}z+=3*13+7+v*1.1};
  const plan=['jib','jump','jib','big','roll','jib','jump','big','jib','roll','big','jib','jump','big'];
- for(const q of plan){const need=q==='jib'?50:q==='roll'?55:KD.speed.dep+v*flyT('speed')*1.5+8;if(z+need>L.len-8)continue;q==='jib'?jib():q==='roll'?roll():jump(q==='big')}
+ for(const q of plan){const need=q==='jib'?50:q==='roll'?46+v*1.1:KD.speed.dep+v*flyT('speed')*1.5+8;if(z+need>L.len-8)continue;q==='jib'?jib():q==='roll'?roll():jump(q==='big')}
  L.len=Math.min(L.len,Math.round(z+14));return o}
 // Backcountry: offener Berg in Abschnitten, ohne Rails und Fahnen: Wellen, Wald mit Schneisen, Wechten zum Hinausspringen, natürliche Kicker
 function buildBack(L){
@@ -271,7 +271,7 @@ function buildBack(L){
  const snack=(x,z,h,k)=>o.push({t:'star',x:x,z:z,h:h,k:k||'bear'});
  const rock=(x,z,s)=>o.push({t:'tree',rock:s||1,x:x,z:z});
  const zone={
-  wellen(){const xs=(r()*2-1)*2;for(let i=0;i<4;i++){L.bm.push({c:(z+5+i*13)*MZ,a:1.5+r()*.5,w:5.8});snack(xs+Math.sin(i*1.4)*2,z+8+i*13,.8,i===2?'pizza':'bear')}z+=4*13+12},
+  wellen(){const xs=(r()*2-1)*2;for(let i=0;i<4;i++){L.bm.push({c:(z+5+i*13)*MZ,a:1.5+r()*.5,w:5.8});snack(xs+Math.sin(i*1.4)*2,z+8+i*13,.8,i===2?'pizza':'bear')}z+=4*13+7+v*1.1},
   wald(){const len=58,ph=r()*6,path=q=>[-3.2+1.3*Math.sin(q*.13+ph),2.6+1.5*Math.sin(q*.11+ph*1.7)];
    for(let q=0;q<len;q+=4.2){const p=path(q);for(let i=0;i<3;i++){const x=(r()*2-1)*6;if(p.every(a=>Math.abs(x-a)>1.25))r()<.16?rock(x,z+q+r()*2,1):o.push({t:'tree',x:x,z:z+q+r()*2})}}
    for(let q=5;q<len;q+=11){const p=path(q),i=Math.floor(q/11);snack(p[i%2],z+q,0,i===3?'pizza':'bear')}
@@ -285,7 +285,7 @@ function buildBack(L){
    [-4.3,0,4.3].forEach((x,i)=>{o.push({t:'kick',kind:ks[i],x:x,z:z+(K.dep-KD[ks[i]].dep),hw:1.4});snack(x,z+K.dep+fl*(.3+.1*i),2.3,i===1?'pizza':'bear')});
    landHill(L,'speed',z,3.2);z+=K.dep+fl*1.58+4}};
  const plan=['wellen','kicker','wechte','wald','kicker','wellen','wechte','wechte','wald','kicker','wechte','wellen','kicker','wald'];
- for(const q of plan){const need=q==='wellen'?64:q==='wald'?58+v*1.6:q==='wechte'?20+v*2.6:KD.speed.dep+v*flyT('speed')*1.5+4;if(z+need>L.len-8)continue;zone[q]()}
+ for(const q of plan){const need=q==='wellen'?59+v*1.1:q==='wald'?58+v*1.6:q==='wechte'?20+v*2.6:KD.speed.dep+v*flyT('speed')*1.5+4;if(z+need>L.len-8)continue;zone[q]()}
  L.len=Math.min(L.len,Math.round(z+14));return clearRunIn(L,o.filter(q=>!q.del))}
 // Park wie ein Freestyle-Park: eine Sprung-Linie und eine Jib-Linie nebeneinander, sauber hintereinander gebaut
 function buildPark(L){
@@ -1029,5 +1029,5 @@ function r3start(){try{R3.init($('root'),PW);R3.resize(W,H,DPR)}catch(e){console
 if(window.R3)r3start();else window.R3wait=r3start;
 </script>
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
-<script>const STAND="V5 · 26.12. 01:00";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
+<script>const STAND="V5 · 26.12. 01:10";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
 </body></html>
