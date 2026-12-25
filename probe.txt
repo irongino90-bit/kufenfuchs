@@ -1,0 +1,5 @@
+60.0: ["https://irongino90-bit.github.io/kufenfuchs/kantenfuchs91/","V9.1 · 26.12. 22:00",90,true,956,440,"rotate(0deg)",true,"play",700,true,true,"function",true,62] 
+110.0: ["https://irongino90-bit.github.io/kufenfuchs/kantenfuchs91/","V9.1 · 26.12. 22:00",90,true,956,440,"rotate(0deg)",true,"play",700,true,true,"function",true,62] 
+60.0: ["spiel://localhost/index.html","V9.1 · 26.12. 22:00",90,true,956,440,"rotate(0deg)",true,"play",700,true,true,"function",true,62] 
+110.0: ["spiel://localhost/index.html","V9.1 · 26.12. 22:00",90,true,956,440,"rotate(0deg)",true,"play",700,true,true,"function",true,62] 
+200.0: ["spiel://localhost/index.html","V9.1 · 26.12. 22:00",90,true,956,440,"rotate(0deg)",true,"menu",null,true,true,"function",true,62] 
