@@ -643,16 +643,18 @@ function hud(){
  if(H>W&&CFG.fmt<0){g.font='700 15px system-ui,sans-serif';g.textAlign='center';g.fillStyle='#12263a';g.fillText('Handy quer drehen',W/2,H-70)}
 }
 function draw(){
- const s=S;hy=H*.3;yb=H*.84;U=W*.62;cam=s.x*.7;
+ const s=S;hy=H*.3;yb=H*.84;cam=s.x*.7;
+ // bei hohen Sprüngen geht die Kamera zurück statt in den Himmel: alles wird etwas kleiner, die Piste bleibt im Bild
+ const zw=clamp(H*.5/(s.h*W*.62*.45+1),.75,1);s.zoom=(s.zoom||1)+(zw-(s.zoom||1))*.12;U=W*.62*s.zoom;
  // bei hohen Sprüngen fährt das Bild nach unten mit, damit der Fuchs im Bild bleibt
- const want=Math.max(0,s.h*U*.45-H*.13);s.camY=(s.camY||0)+(want-(s.camY||0))*.25;
+ const want=Math.max(0,s.h*U*.45-H*.4);s.camY=(s.camY||0)+(want-(s.camY||0))*.2;
  g.save();g.translate(0,s.camY);
  if(s.camY>0){g.fillStyle='#23467f';g.fillRect(0,-s.camY-2,W,s.camY+3)}
  background();slope();
  const far=s.obj.filter(o=>(o.z>=0||(o.t==='kick'&&o.z>-6.5))&&o.z<72).sort((a,b)=>b.z-a.z),near=s.obj.filter(o=>o.z<0&&!(o.t==='kick'&&o.z>-6.5));
  const d=o=>{if(o.t==='tree')tree(o.x,o.z,1);else if(o.t==='log')logObj(o);else if(o.t==='kick')kicker(o);else if(o.t==='star')star(o);else finish(o)};
  for(const o of far)d(o);
- const P=proj(s.x,0),k=Math.min(W,H)/592*.42,lift=s.h*U*.45;
+ const P=proj(s.x,0),k=Math.min(W,H)/592*.42*s.zoom,lift=s.h*U*.45;
  ell(P.x-50*k,P.y+38*k,90*k*(1-Math.min(.5,s.h*.5)),20*k*(1-Math.min(.5,s.h*.5)),'rgba(111,143,194,.32)');
  fox(P.x,P.y-30*k-lift,k);
  for(const o of near)d(o);
