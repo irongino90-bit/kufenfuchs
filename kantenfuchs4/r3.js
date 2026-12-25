@@ -82,7 +82,7 @@ function logMesh(o){const g=new T.Group(),r=o.high?.42:.3,len=o.hw*2*X;
  const s=mesh(new T.CylinderGeometry(r*.9,r*.9,len*.98,14,1,false,-.9,1.8),mat.snow,0,r+(o.high?r*1.8:0)+.06,0,false);s.rotation.z=Math.PI/2;s.rotation.x=Math.PI/2;g.add(s);return g}
 // Rail aus kurzen Stücken, damit es den Kuppen und Kurven des Hangs folgt und nie im Schnee steckt
 function railMesh(o){const nat=P.natural,g=new T.Group(),L=o.len*Z,h=o.rh*Y,pk=P.park,box=pk&&Math.round(o.len*10)%2===0,pc=['#f7bd24','#e8452c','#2f7fc4','#1f8f8f'][Math.round(o.len*10)%4],m=nat?mat.wood:pk?M(pc,{roughness:.4,metalness:.3}):M('#8794ab',{roughness:.3,metalness:.7}),n=Math.max(3,Math.round(L/2.2)),sl=L/n,rad=nat?.26:.19;g.userData.rail=[];
- for(let i=0;i<n;i++){const sg=new T.Group();if(box){sg.add(mesh(new T.BoxGeometry(.9,h,sl*1.04),m,0,h/2,0));sg.add(mesh(new T.BoxGeometry(.94,.07,sl*1.04),mat.snow,0,h+.02,0))}else{const bar=mesh(new T.CylinderGeometry(rad,rad,sl*1.06,12),m,0,h-(nat?.1:0),0);bar.rotation.x=Math.PI/2;sg.add(bar)}
+ for(let i=0;i<n;i++){const sg=new T.Group();if(box){sg.add(mesh(new T.BoxGeometry(.9,h,sl*1.04),m,0,h/2,0));sg.add(mesh(new T.BoxGeometry(.94,.07,sl*1.04),mat.gog,0,h+.02,0))}else{const bar=mesh(new T.CylinderGeometry(rad,rad,sl*1.06,12),m,0,h-(nat?.1:0),0);bar.rotation.x=Math.PI/2;sg.add(bar)}
   if(nat){const sn=mesh(new T.BoxGeometry(rad*1.3,.06,sl*1.04),mat.snow,0,h+rad-.12,0,false);sg.add(sn);if(i%3===0)sg.add(mesh(new T.CylinderGeometry(.2,.26,h,8),mat.wood,0,h/2-.1,0))}
   else if(i%2===0&&!box)sg.add(mesh(new T.CylinderGeometry(.06,.06,h,8),mat.gog,0,h/2,0));
   sg.userData.dz=(i+.5)*sl;g.add(sg);g.userData.rail.push(sg)}
@@ -183,30 +183,51 @@ function render(S,st){
  poles.forEach((p,i)=>{p.visible=!P.open;p.userData.flag.visible=!!P.park;p.scale.y=P.park?1.9:1;const zz=((Math.floor(i/2)*9-dist)%180+180)%180,zm=zz-15;p.position.set((i%2?1:-1)*P.hw*1.03+offX(zm),offY(zm)+.65,-zm)});
  // Fuchs
  const fx=S.x*X,fy=S.h*Y,tk=S.tuck,f=S.fall;
+ if(last.spS!==S){last.spS=S;last.sp={};last.t0=S.t;last.spA=0}
+ const dtR=Math.min(.05,Math.max(.004,S.t-last.t0));last.t0=S.t;
+ const spr=(key,tg,k,d)=>{const o=last.sp[key]||(last.sp[key]={x:tg,v:0});o.v+=((tg-o.x)*k-o.v*d)*dtR;o.x+=o.v*dtR;return o.x};
+ const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),vxn=cl((S.vx||0)*.22,-1,1),airK=S.air?Math.min(1,S.airT*5):0;
+ const spinR=cl(((S.spinA||0)-last.spA)/dtR*.002,-.6,.6);last.spA=S.spinA||0;
  last.gr=(last.gr||0)+((S.grind?.1:0)-(last.gr||0))*.3;
  foxG.position.set(fx,fy+last.gr,0);
  const curv=(dv(cx,D0+6)-dv(cx,D0-6))/12;
  // Carven: das Brett zeigt in die Fahrtrichtung des Bogens
  const carve=(!S.air&&!S.grind)?Math.atan2((S.vx||0)*X,Math.max(4,S.v*S.brk)*Z)*.7:0;last.cv=(last.cv||0)+(carve-(last.cv||0))*.2;
- let yaw=-st.th-last.cv,pitch=0,drop=0;
+ // das Brett folgt der Richtung des Hangs und des Rails, auch in der Kurve
+ const hd=S.air?0:Math.atan(dv(cx,D0));last.hd=(last.hd||0)+(hd-(last.hd||0))*.2;
+ let yaw=-st.th-last.cv-last.hd,pitch=0,drop=0;
  // Neigung: beim Lenken in die Kurve; steht das Brett quer, lehnt er sich bergwärts auf die Kante, wie ein Snowboarder beim Bremsen
  const cyw=Math.cos(yaw),syw=Math.sin(yaw),onSnow=!S.air&&!S.ramp&&!S.grind;
- let roll=(-(S.air?S.lean*.25:Math.max(-.42,Math.min(.42,(S.vx||0)*.16))+S.lean*.12)-(S.air?0:curv*9))*cyw+(onSnow?syw*(.15*Math.abs(syw)+.36*(1-S.brk)):0)*st.foot;
+ let roll=(-(S.air?S.lean*.25:Math.max(-.5,Math.min(.5,(S.vx||0)*.2))+S.lean*.12)-(S.air?0:curv*(S.grind?30:9)))*cyw+(onSnow?syw*(.15*Math.abs(syw)+.36*(1-S.brk)):0)*st.foot;
  if(S.ramp){const K=st.KD[S.ramp.kind];pitch=Math.atan2(K.top*Y,K.dep*Z)}
  if(st.flip!==null)pitch+=st.flip*Math.PI*2;
  if(f){const t=f.t;if(f.kind==='splat'){pitch=-Math.min(1,t*4)*.5;roll=0;drop=0}else if(t<.6){pitch=-(t/.6)*Math.PI*2.5*f.dir;foxG.position.y=fy+Math.sin(t/.6*Math.PI)*1.6}else{roll=f.dir*Math.PI/2;drop=.25;foxG.position.y=.35}}
+ if(!f){roll=spr('rl',roll+(S.grind?Math.sin(S.t*9)*.06:0),150,15);pitch+=spr('pt',S.air&&st.flip===null?cl(S.vh*.08,-.2,.2):0,90,13);if(onSnow)foxG.position.y+=Math.sin(S.t*13)*.012*Math.min(1,S.v/8)}
  foxG.rotation.set(0,yaw,0);foxT.rotation.set(pitch,0,roll);
- // Kauern, Strecken, Federn
- const crouch=Math.min(1,tk)*.34+(1-S.brk)*.1;P.up.position.y=-crouch;
+ // Kauern, Strecken, Federn: in die Knie auf dem Kicker, strecken beim Absprung, anhocken im Flug, abfedern bei der Landung
+ let crT=.05+Math.min(1,tk)*.3+(1-S.brk)*.12+Math.abs(vxn)*.1+(st.sq>0?.24*st.sq:0);
+ if(S.ramp){const K=st.KD[S.ramp.kind];crT+=.22*Math.min(1,S.ramp.d/K.dep)}
+ if(S.grind)crT+=.16;
+ if(S.air)crT=S.airT<.18?-.06:.14+(st.grab?.14:0)+Math.abs(spinR)*.25+Math.min(1,tk)*.2;
+ const crouch=f?0:cl(spr('cr',crT,170,15),-.07,.42);P.up.position.y=-crouch;
  let sy=1;if(st.sq>0)sy=1-.16*st.sq;else if(S.air&&S.airT<.25)sy=1+.1*Math.sin(S.airT/.25*Math.PI);foxT.scale.set(st.foot/Math.sqrt(sy),sy,1/Math.sqrt(sy)); // goofy = gespiegelt
- // Oberkörper dreht leicht talwärts, Schwanz und Schal wehen
- P.up.rotation.y=.45;P.tail.rotation.z=Math.sin(S.t*6)*.12-.1;P.tail.rotation.y=Math.sin(S.t*4.3)*.25;P.flap.rotation.y=Math.sin(S.t*9)*.35;P.head.rotation.y=1.0-Math.max(-.5,Math.min(.5,(S.vx||0)*.2*st.foot));
- const hipY=.74-crouch;
- setLimb(P.legF,.02,hipY,-.14,.02,.3,-.34);setLimb(P.legB,.02,hipY,.14,.02,.3,.34);
+ // Oberkörper: dreht in den Bogen vor, legt sich bei Tempo nach vorn, führt die Drehung im Flug an
+ const uy=spr('uy',.45-vxn*.22*st.foot+spinR*st.foot,110,14),ux=spr('ux',f?0:-(st.spd-1)*.6-crouch*.25+(S.air?.08:0),100,14),uz=spr('uz',f?0:crouch*.35,100,14);
+ P.up.rotation.set(ux,uy,uz);
+ // Schwanz und Schal ziehen nach
+ const tl=spr('tl',-vxn*.5*st.foot-spinR*.9,45,7);
+ P.tail.rotation.z=Math.sin(S.t*6)*.12-.1+airK*.45-crouch*.4;P.tail.rotation.y=Math.sin(S.t*4.3)*.22+tl;P.flap.rotation.y=Math.sin(S.t*(8+S.v*.4))*.4+tl*.6;
+ P.head.rotation.y=1.0-Math.max(-.5,Math.min(.5,(S.vx||0)*.2*st.foot))-uy+.45;
+ const hipY=.74-crouch,kn=crouch*.22;
+ setLimb(P.legF,.02+kn,hipY,-.14-kn*.5,.02,.3,-.34);setLimb(P.legB,.02+kn,hipY,.14+kn*.5,.02,.3,.34);
  // Arme: frei oder am Brett (Griff). Zehenkante = +x, Fersenkante = -x; vordere Hand = -z
  last.gk=st.grab?Math.min(1,last.gk+.1):Math.max(0,last.gk-.12);if(st.grab)last.gl=st.grab;const G=last.gk>0?last.gl:null,k=last.gk;
  const shY=1.2-crouch,sw=Math.sin(S.t*5)*.06;
- let aF=[.1,shY+.18+sw,-.72],aB=[.05,shY+.1-sw,.7];
+ // frei: Arme gehen im Bogen gegengleich, im Flug hoch, bei der Landung runter, auf dem Rail weit raus zum Ausbalancieren
+ const bal=S.grind?Math.sin(S.t*8)*.16:S.air?Math.sin(S.t*11)*.07:0;
+ const aUp=spr('au',(S.air?.3:0)-(st.sq>0?.35*st.sq:0)-(S.ramp?.18:0)+(S.grind?.12:0)+(1-S.brk)*.15,130,13);
+ const aTl=spr('at',vxn*.3*st.foot+bal+spinR*.5,130,13),aOut=spr('ao',(S.grind?.18:0)+(1-S.brk)*.2+airK*.08,110,14);
+ let aF=[.1+aOut,shY+.18+sw+aUp+aTl,-.72-aOut*.3],aB=[.05+aOut,shY+.1-sw+aUp-aTl,.7+aOut*.3];
  const toe=[.24,.12,0],heel=[-.24,.12,0],mix=(a,b)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
  if(G==='Indy')aB=mix(aB,[toe[0],toe[1],.06]);else if(G==='Stalefish')aB=mix(aB,[heel[0],heel[1],.1]);else if(G==='Mute')aF=mix(aF,[toe[0],toe[1],-.06]);else if(G==='Melon')aF=mix(aF,[heel[0],heel[1],-.1]);
  setLimb(P.armF,.02,shY,-.26,aF[0],aF[1],aF[2]);setLimb(P.armB,.02,shY,.26,aB[0],aB[1],aB[2]);P.pawF.position.set(aF[0],aF[1],aF[2]);P.pawB.position.set(aB[0],aB[1],aB[2]);
@@ -217,8 +238,9 @@ function render(S,st){
   P.trPos[o]=q.x+offX(zm)-w;P.trPos[o+1]=y;P.trPos[o+2]=-zm;P.trPos[o+3]=q.x+offX(zm)+w;P.trPos[o+4]=y;P.trPos[o+5]=-zm}
  P.trail.geometry.attributes.position.needsUpdate=true;
  // Schneewolke beim Bremsen und in Kurven
- const sp=(!S.air&&!f)?Math.max(1-S.brk,Math.abs(S.vx||0)*.55,(st.spd-1)*.9):0;
- puffs.forEach((p,i)=>{const ph=(S.t*1.6+i/puffs.length)%1;p.visible=sp>.08;if(p.visible){const a=yaw+Math.PI/2*(S.lean<0?-1:1);p.position.set(fx+Math.sin(i*2.4)*.5-Math.sin(yaw)*.2,.15+ph*.9*sp,1.0+ph*2.6+Math.cos(i*1.7)*.4);p.scale.setScalar((.5+ph*1.4)*(.4+sp));p.material.opacity=.8*(1-ph)}});
+const gs=!!S.grind&&!P.natural; // Funken auf Metall; im Backcountry liegt Schnee auf dem Holz, dort stäubt es
+ const sp=S.grind?(gs?1:.55):(!S.air&&!f)?Math.max(1-S.brk,Math.abs(S.vx||0)*.55,(st.spd-1)*.9):0;
+ puffs.forEach((p,i)=>{const ph=(S.t*1.6+i/puffs.length)%1;p.visible=sp>.08;if(p.visible){const a=yaw+Math.PI/2*(S.lean<0?-1:1);p.position.set(fx+Math.sin(i*2.4)*.5-Math.sin(yaw)*.2,.15+ph*.9*sp,1.0+ph*2.6+Math.cos(i*1.7)*.4);p.scale.setScalar((.5+ph*1.4)*(.4+sp));p.material.opacity=.8*(1-ph);p.material.color.set('#ffffff');p.material.emissive.set('#000000');if(gs){const q=(S.t*4+i*.37)%1;p.position.set(fx+Math.sin(i*5.1)*.12,fy+.12+Math.sin(i*3.3+S.t*20)*.06+q*.25,.3+q*1.6);p.scale.setScalar(.14*(1-q)+.03);p.material.color.set('#ffd24a');p.material.emissive.set('#ff9a1f');p.material.opacity=1-q}}});
  // Kamera hinter dem Fuchs, geht bei Sprüngen mit
  const fast=Math.max(0,Math.min(1,(st.spd-1)/.35))+(S.air?.25:0);last.fov=(last.fov||0)+(fast-(last.fov||0))*.05;const bf=cam.aspect>1?52:70;if(Math.abs(cam.fov-(bf+last.fov*11))>.05){cam.fov=bf+last.fov*11;cam.updateProjectionMatrix()}
  P.streaks.forEach((l,i)=>{l.visible=last.fov>.25&&!f;if(l.visible){const ph=(S.t*(1.4+i*.07)+i*.37)%1,sd=i%2?1:-1;l.position.set(fx+sd*(3+((i*7)%5)*1.6),1+((i*5)%4)*.9+fy*.5,-26+ph*34);l.material.opacity=.45*last.fov*Math.sin(ph*Math.PI)}});
