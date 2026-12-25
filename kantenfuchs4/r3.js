@@ -81,10 +81,10 @@ function logMesh(o){const g=new T.Group(),r=o.high?.42:.3,len=o.hw*2*X;
  for(let i=0;i<(o.high?2:1);i++){const c=mesh(new T.CylinderGeometry(r,r,len,14),mat.wood,0,r+i*r*1.8,0);c.rotation.z=Math.PI/2;g.add(c)}
  const s=mesh(new T.CylinderGeometry(r*.9,r*.9,len*.98,14,1,false,-.9,1.8),mat.snow,0,r+(o.high?r*1.8:0)+.06,0,false);s.rotation.z=Math.PI/2;s.rotation.x=Math.PI/2;g.add(s);return g}
 // Rail aus kurzen Stücken, damit es den Kuppen und Kurven des Hangs folgt und nie im Schnee steckt
-function railMesh(o){const nat=P.natural,g=new T.Group(),L=o.len*Z,h=o.rh*Y,m=nat?mat.wood:M('#8794ab',{roughness:.3,metalness:.7}),n=Math.max(3,Math.round(L/2.2)),sl=L/n,rad=nat?.26:.19;g.userData.rail=[];
- for(let i=0;i<n;i++){const sg=new T.Group();const bar=mesh(new T.CylinderGeometry(rad,rad,sl*1.06,12),m,0,h-(nat?.1:0),0);bar.rotation.x=Math.PI/2;sg.add(bar);
+function railMesh(o){const nat=P.natural,g=new T.Group(),L=o.len*Z,h=o.rh*Y,pk=P.park,box=pk&&Math.round(o.len*10)%2===0,pc=['#f7bd24','#e8452c','#2f7fc4','#1f8f8f'][Math.round(o.len*10)%4],m=nat?mat.wood:pk?M(pc,{roughness:.4,metalness:.3}):M('#8794ab',{roughness:.3,metalness:.7}),n=Math.max(3,Math.round(L/2.2)),sl=L/n,rad=nat?.26:.19;g.userData.rail=[];
+ for(let i=0;i<n;i++){const sg=new T.Group();if(box){sg.add(mesh(new T.BoxGeometry(.9,h,sl*1.04),m,0,h/2,0));sg.add(mesh(new T.BoxGeometry(.94,.07,sl*1.04),mat.snow,0,h+.02,0))}else{const bar=mesh(new T.CylinderGeometry(rad,rad,sl*1.06,12),m,0,h-(nat?.1:0),0);bar.rotation.x=Math.PI/2;sg.add(bar)}
   if(nat){const sn=mesh(new T.BoxGeometry(rad*1.3,.06,sl*1.04),mat.snow,0,h+rad-.12,0,false);sg.add(sn);if(i%3===0)sg.add(mesh(new T.CylinderGeometry(.2,.26,h,8),mat.wood,0,h/2-.1,0))}
-  else if(i%2===0)sg.add(mesh(new T.CylinderGeometry(.06,.06,h,8),mat.gog,0,h/2,0));
+  else if(i%2===0&&!box)sg.add(mesh(new T.CylinderGeometry(.06,.06,h,8),mat.gog,0,h/2,0));
   sg.userData.dz=(i+.5)*sl;g.add(sg);g.userData.rail.push(sg)}
  const rp=mesh(new T.BoxGeometry(.5,.06,1.3),mat.red,0,h*.45,.55);rp.rotation.x=.55;g.add(rp);return g}
 function finishMesh(){const g=new T.Group(),w=P.hw*1.02;for(const s of [-1,1])g.add(mesh(new T.CylinderGeometry(.12,.12,5,8),mat.gog,s*w,2.5,0));
@@ -151,7 +151,10 @@ function init(root,pw){
  gtex=new T.CanvasTexture(gc);gtex.wrapS=gtex.wrapT=T.RepeatWrapping;gtex.colorSpace=T.SRGBColorSpace;gtex.anisotropy=8;
  world.add(makeRibbon(pw));
  for(let i=0;i<76;i++){const t=treeMesh(.9+((i*7)%5)*.22),sd=i%2?1:-1;t.userData={sd:sd,o:((i*13)%17),k:i};world.add(t);sideTrees.push(t)}
- for(let i=0;i<40;i++){const p=mesh(new T.CylinderGeometry(.06,.06,1.3,6),mat.pole,(i%2?1:-1)*pw*X*1.03,.65,0);world.add(p);poles.push(p)}
+ for(let i=0;i<40;i++){const p=mesh(new T.CylinderGeometry(.06,.06,1.3,6),mat.pole,(i%2?1:-1)*pw*X*1.03,.65,0);const fl=mesh(new T.BoxGeometry(.03,.5,.8),M(['#e8452c','#f7bd24','#1f8f8f','#2f7fc4'][i%4],{roughness:.7}),0,.95,0,false);fl.visible=false;p.add(fl);p.userData.flag=fl;world.add(p);poles.push(p)}
+ {const g=new T.Group(),c=document.createElement('canvas');c.width=512;c.height=96;const x=c.getContext('2d');x.fillStyle='#12263a';x.fillRect(0,0,512,96);x.fillStyle='#f7bd24';x.font='700 70px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('FUCHS PARK',256,52);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
+  g.add(mesh(new T.BoxGeometry(1,2,.12),new T.MeshStandardMaterial({map:t,roughness:.8}),0,6.6,0));for(const sd of [-1,1])g.add(mesh(new T.CylinderGeometry(.2,.2,7.6,10),M('#e8452c'),sd*.5,3.8,0));g.visible=false;world.add(g);P.gate=g}
+ P.streaks=[];for(let i=0;i<14;i++){const l=mesh(new T.BoxGeometry(.03,.03,2.4),new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.5}),0,0,0,false);l.receiveShadow=false;l.visible=false;world.add(l);P.streaks.push(l)}
  for(let i=0;i<10;i++){const p=sph(.3,new T.MeshStandardMaterial({color:'#ffffff',transparent:true,opacity:.85,roughness:1}),0,0,0);p.castShadow=false;p.visible=false;world.add(p);puffs.push(p)}
  world.add(makeFox());
  {const n=44,geo=new T.BufferGeometry();P.trPos=new Float32Array(n*2*3);geo.setAttribute('position',new T.BufferAttribute(P.trPos,3));const ix=[];for(let i=0;i<n-1;i++){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}geo.setIndex(ix);
@@ -165,7 +168,8 @@ function clearObjs(){if(objs)for(const m of objs.values())world.remove(m);objs=n
 function meshFor(o,KD){if(o.t==='tree')return treeMesh(1);if(o.t==='log')return logMesh(o);if(o.t==='kick')return kickMesh(o,KD[o.kind]);if(o.t==='star'){const m=mesh(P.starGeo,mat.gold);m.userData.star=1;return m}if(o.t==='rail')return railMesh(o);return finishMesh()}
 // st: Zustand aus dem Spiel für dieses Bild
 function render(S,st){
- if(last.S!==S||last.gen!==S.gen){clearObjs();last.S=S;last.gen=S.gen;last.ly=0;last.gk=0;seed=(S.L.seed||1)*.37;setMode(st.open,st.pw);setTheme(st.theme);P.natural=st.theme==='back'}
+ if(last.S!==S||last.gen!==S.gen){clearObjs();last.S=S;last.gen=S.gen;last.ly=0;last.gk=0;seed=(S.L.seed||1)*.37;setMode(st.open,st.pw);setTheme(st.theme);P.natural=st.theme==='back';P.park=st.theme==='park'}
+ {const zm=34-D0;P.gate.visible=!!P.park&&zm>-12;if(P.gate.visible){P.gate.position.set(offX(zm),offY(zm),-zm);P.gate.children[0].scale.x=P.hw*2.1;P.gate.children[1].position.x=-P.hw*1.05;P.gate.children[2].position.x=P.hw*1.05}}
  D0=S.dist*Z;cx0=cx(D0);cxd=dv(cx,D0);cy0=cy(D0);cyd=dv(cy,D0);updRibbon();
  const seen=new Set();
  for(const o of S.obj){if(o.z>230||o.gone)continue;if(o.t==='rail'&&!objs.get(o)&&o.z<0)continue;let m=objs.get(o);if(!m){m=meshFor(o,st.KD);objs.set(o,m);world.add(m)}
@@ -176,7 +180,7 @@ function render(S,st){
  const dist=D0;
  for(const t of sideTrees){const u=t.userData,zz=((u.k*6.1-dist)%330+330)%330,zm=zz-25,x=u.sd*(P.open?P.hw*1.02+u.o*3.4:P.hw*1.25+3+u.o*4.2);
   t.position.set(x+offX(zm),offY(zm)+bankAt(Math.abs(x))*(1+.35*Math.sin((D0+zm)/37+(u.sd>0?6:1)))-.3,-zm)}
- poles.forEach((p,i)=>{p.visible=!P.open;const zz=((Math.floor(i/2)*9-dist)%180+180)%180,zm=zz-15;p.position.set((i%2?1:-1)*P.hw*1.03+offX(zm),offY(zm)+.65,-zm)});
+ poles.forEach((p,i)=>{p.visible=!P.open;p.userData.flag.visible=!!P.park;p.scale.y=P.park?1.9:1;const zz=((Math.floor(i/2)*9-dist)%180+180)%180,zm=zz-15;p.position.set((i%2?1:-1)*P.hw*1.03+offX(zm),offY(zm)+.65,-zm)});
  // Fuchs
  const fx=S.x*X,fy=S.h*Y,tk=S.tuck,f=S.fall;
  last.gr=(last.gr||0)+((S.grind?.1:0)-(last.gr||0))*.3;
@@ -187,7 +191,7 @@ function render(S,st){
  let yaw=-st.th-last.cv,pitch=0,drop=0;
  // Neigung: beim Lenken in die Kurve; steht das Brett quer, lehnt er sich bergwärts auf die Kante, wie ein Snowboarder beim Bremsen
  const cyw=Math.cos(yaw),syw=Math.sin(yaw),onSnow=!S.air&&!S.ramp&&!S.grind;
- let roll=(-(S.air?S.lean*.25:(S.vx||0)*.22+S.lean*.14)-(S.air?0:curv*9))*cyw+(onSnow?syw*(.15*Math.abs(syw)+.36*(1-S.brk)):0)*st.foot;
+ let roll=(-(S.air?S.lean*.25:Math.max(-.42,Math.min(.42,(S.vx||0)*.16))+S.lean*.12)-(S.air?0:curv*9))*cyw+(onSnow?syw*(.15*Math.abs(syw)+.36*(1-S.brk)):0)*st.foot;
  if(S.ramp){const K=st.KD[S.ramp.kind];pitch=Math.atan2(K.top*Y,K.dep*Z)}
  if(st.flip!==null)pitch+=st.flip*Math.PI*2;
  if(f){const t=f.t;if(f.kind==='splat'){pitch=-Math.min(1,t*4)*.5;roll=0;drop=0}else if(t<.6){pitch=-(t/.6)*Math.PI*2.5*f.dir;foxG.position.y=fy+Math.sin(t/.6*Math.PI)*1.6}else{roll=f.dir*Math.PI/2;drop=.25;foxG.position.y=.35}}
@@ -213,10 +217,13 @@ function render(S,st){
   P.trPos[o]=q.x+offX(zm)-w;P.trPos[o+1]=y;P.trPos[o+2]=-zm;P.trPos[o+3]=q.x+offX(zm)+w;P.trPos[o+4]=y;P.trPos[o+5]=-zm}
  P.trail.geometry.attributes.position.needsUpdate=true;
  // Schneewolke beim Bremsen und in Kurven
- const sp=(!S.air&&!f)?Math.max(1-S.brk,Math.abs(S.vx||0)*.45):0;
+ const sp=(!S.air&&!f)?Math.max(1-S.brk,Math.abs(S.vx||0)*.55,(st.spd-1)*.9):0;
  puffs.forEach((p,i)=>{const ph=(S.t*1.6+i/puffs.length)%1;p.visible=sp>.08;if(p.visible){const a=yaw+Math.PI/2*(S.lean<0?-1:1);p.position.set(fx+Math.sin(i*2.4)*.5-Math.sin(yaw)*.2,.15+ph*.9*sp,1.0+ph*2.6+Math.cos(i*1.7)*.4);p.scale.setScalar((.5+ph*1.4)*(.4+sp));p.material.opacity=.8*(1-ph)}});
  // Kamera hinter dem Fuchs, geht bei Sprüngen mit
- const camx=fx*(P.open?.9:.72),ch=fy*.62;last.ly+=(ch-last.ly)*.15;
+ const fast=Math.max(0,Math.min(1,(st.spd-1)/.35))+(S.air?.25:0);last.fov=(last.fov||0)+(fast-(last.fov||0))*.05;const bf=cam.aspect>1?52:70;if(Math.abs(cam.fov-(bf+last.fov*11))>.05){cam.fov=bf+last.fov*11;cam.updateProjectionMatrix()}
+ P.streaks.forEach((l,i)=>{l.visible=last.fov>.25&&!f;if(l.visible){const ph=(S.t*(1.4+i*.07)+i*.37)%1,sd=i%2?1:-1;l.position.set(fx+sd*(3+((i*7)%5)*1.6),1+((i*5)%4)*.9+fy*.5,-26+ph*34);l.material.opacity=.45*last.fov*Math.sin(ph*Math.PI)}});
+ last.cx=(last.cx||0)+(fx-(last.cx||0))*.12;
+ const camx=(last.cx*.55+fx*.45)*(P.open?.9:.72),ch=fy*.62;last.ly+=(ch-last.ly)*.15;
  cam.position.set(camx,4.3+last.ly,9.6+Math.min(3,fy*.35));
  const tgt=new T.Vector3(fx*(P.open?.96:.86),1.3+fy*.78,-13);world.updateMatrixWorld();cam.up.set(0,1,0);
  // Blickrichtung im Hang-Koordinatensystem
