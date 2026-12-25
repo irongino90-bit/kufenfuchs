@@ -92,7 +92,7 @@ button.wahl{outline:4px solid #ffd24a;outline-offset:3px}
 <div class="row"><button id="next2">Weiter</button><button class="sec" id="again2">Nochmal</button><button class="sec" id="tomenu2">Menü</button></div></div>
 <div id="kl">Klatschen: 1× nächster, 2× wählen, 3× zurück</div>
 </div>
-<script>window.STAND="V7 · 26.12. 05:30";document.write(['berg.js','spiel.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
+<script>window.STAND="V7 · 26.12. 05:40";document.write(['berg.js','spiel.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
 <script>
 // ---- Stellschrauben ----
 const CLAP_MIN=0.07; // Grundschwelle fürs Klatschen im hohen Tonbereich (höher = unempfindlicher)
@@ -367,7 +367,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 cv.addEventListener('touchstart',e=>{e.preventDefault();clap()},{passive:false});cv.addEventListener('mousedown',clap);
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft')keyTilt=-1;else if(e.key==='ArrowRight')keyTilt=1;else if(e.key===' ')clap();else if(e.key==='Escape'||e.key==='p')pause()});
 addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')keyTilt=0});
-$('stand').textContent='Stand '+STAND;menuBau();bergBauen(V0*(CFG.diff||1));requestAnimationFrame(loop);
+$('stand').textContent='Stand '+STAND+' · © 2026 Nero';menuBau();bergBauen(V0*(CFG.diff||1));requestAnimationFrame(loop);
 function r3start(){try{R3.init($('root'));R3.resize(W,H,DPR)}catch(e){console.error('3D nicht verfügbar',e)}}
 if(window.R3)r3start();else window.R3wait=r3start;
 </script>
