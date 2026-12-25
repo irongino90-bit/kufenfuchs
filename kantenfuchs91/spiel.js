@@ -115,7 +115,15 @@ function clap(){
  if(!s.flips)s.flipDir=pressDeg()*(Math.cos(psi()*Math.PI/180)<0?-1:1)>7?1:-1;s.flips++;sfx('kick')}
 // Kippen gegen die Fahrtrichtung in Grad, egal welches Brettende vorne ist: minus = nach hinten, weg vom Fernseher
 function whipDeg(){return pressDeg()*(Math.cos(psi()*Math.PI/180)<0?-1:1)}
-function whip(st,vor){const s=S;if(s.nah){if(!s.pop){s.pop=true;s.popG=.86;s.popP=false;sfx('boost')}return}hebAb('jump',4*FR().pop);s.vy+=.9+klem((st-11)/14,0,1)*1.5;s.sprung=SK?(vor?'Nollie':'Ollie'):'Whip-Ollie';s.whCd=.8;sfx(SK?'pop':'boost')}
+const WHIP={0:[11,70],1:[6.5,42],2:[4.5,28],3:[3.2,18]}; // je Stufe: nötiger Ausschlag in Grad und nötiges Tempo in Grad pro Sekunde
+function whipSpur(s,dt){const q=whipDeg(),W=WHIP[CFG.whs===undefined?1:CFG.whs],e=s.wp||(s.wp={b:klem(q,-10,10),l:q,v:0,k:null});if(dt<=0)return 0;
+ e.v+=((q-e.l)/dt-e.v)*.6;e.l=q;let x=q-e.b;if(Math.abs(x)<5||Math.abs(e.v)<8)e.b=klem(e.b+(q-e.b)*Math.min(1,dt/(Math.abs(x)<5?.9:2.5)),-12,12);x=q-e.b;
+ const r=x<0?-1:1;if(!e.k){if(Math.abs(x)>W[0]*.45&&e.v*r>W[1]*.5&&(SK||r<0))e.k={t:0,r:r,p:0,v:0};else return 0}
+ const k=e.k,y=x*k.r;k.t+=dt;k.p=Math.max(k.p,y);k.v=Math.max(k.v,e.v*k.r);
+ if(k.t>.6||y<W[0]*.2&&k.p<W[0]){e.k=null;return 0}
+ if(k.p>=W[0]&&k.v>=W[1]&&y<k.p*.72&&e.v*k.r<-W[1]*.35){e.k=null;return k.p*k.r}
+ return 0}
+function whip(st,vor){const s=S;if(s.nah){if(!s.pop){s.pop=true;s.popG=.86;s.popP=false;sfx('boost')}return}hebAb('jump',4*FR().pop);s.vy+=.9+klem((st-6)/14,0,1)*1.6;s.sprung=SK?(vor?'Nollie':'Ollie'):'Whip-Ollie';s.whCd=.8;sfx(SK?'pop':'boost')}
 function grabStart(){const s=S,p=pressDeg()*(Math.cos(psi()*Math.PI/180)<0?-1:1),l=s.lean;s.trickGrab=p>9?'Nosegrab':p<-9?'Tailgrab':l<-.65?'Method':l<-.25?'Melon':l>.35?'Mute':'Indy';s.grabT=0}
 function drehName(){const s=S,n=Math.round(Math.abs(s.spinA)/180)*180;if(n<180)return'';return(s.swStart?'Switch ':'')+(s.spinA*CFG.dir*CFG.foot>0?'Frontside ':'Backside ')+n}
 function land(kick){
@@ -184,14 +192,16 @@ function upd(dt){const s=S;PIPE=pipeBei(s.d);if(s.flash>0){s.flash-=dt;dt*=.74}
  if(s.air&&s.bf)s.bf.t+=dt;
  if(s.air&&s.flips>s.flipP)s.flipP=Math.min(s.flips,s.flipP+dt/1.05);
  // Nose und Tail Press wie bisher: kurzer Impuls mit Rolle, gehalten ohne Rolle, auf dem Rail rastet er ein
+ const wj=CFG.whip&&!CFG.press?whipSpur(s,dt):0;
  {const can=!s.air&&!kk,ac=!s.grind&&Math.abs(offDeg())>45,pd=can?pressDeg():0,sg=Math.sign(pd);let tg=0,held=false;if(s.impCd>0)s.impCd-=dt;if(s.whCd>0)s.whCd-=dt;if(!can||s.grind)s.wh=null;
   // auf dem Kicker zählt der Whip wie Klatschen: Absprung
-  if(CFG.whip&&!CFG.press&&kk&&!s.pop&&!s.air){const q=SK?-Math.abs(whipDeg()):whipDeg();if(q<-9)s.whK=s.t;else if(q>-5&&s.t-(s.whK||-9)<.42){s.whK=-9;s.pop=true;s.popG=1;s.popP=false;sfx('boost')}}
+  if(CFG.whip&&!CFG.press&&kk&&!s.pop&&!s.air){if(wj){s.pop=true;s.popG=1;s.popP=false;sfx('boost')}}
   if(s.grind){if(!s.grind.press&&Math.abs(pd)>9){s.grind.press=sg;s.grind.pn=pressName(sg);0}tg=s.grind.press||0}
   else if(CFG.press){tg=sg*klem((Math.abs(pd)-7)/9,0,1);held=true}
   // Whip: kurz nach hinten kippen und zurück = Ollie. Erst wer länger hinten bleibt, geht in den Tail Press und damit in den Butter
-  else if(CFG.whip&&can&&!ac&&!(s.imp>0)&&(s.wh||(SK?-Math.abs(whipDeg()):whipDeg())<-(SK?7.5:9))&&s.t-(s.landT===undefined?-9:s.landT)>.25&&!(s.whCd>0)){const w0=whipDeg(),q=SK?-Math.abs(w0):w0;if(!s.wh)s.wh={t:0,p:0,v:w0>0};s.wh.t+=dt;s.wh.p=Math.min(s.wh.p,q);
-   if(s.wh.t<.42){tg=sg*.35;if(q>-5){if(s.wh.p<-(SK?9:11))whip(-s.wh.p,s.wh.v);s.wh=null}}
+  else if(CFG.whip&&can&&!ac&&wj&&s.t-(s.landT===undefined?-9:s.landT)>.25&&!(s.whCd>0)){whip(Math.abs(wj),wj>0);s.wh=null}
+  else if(CFG.whip&&can&&!ac&&!(s.imp>0)&&(s.wh||(SK?-Math.abs(whipDeg()):whipDeg())<-9)&&s.t-(s.landT===undefined?-9:s.landT)>.25&&!(s.whCd>0)){const q=SK?-Math.abs(whipDeg()):whipDeg();if(!s.wh)s.wh={t:0};s.wh.t+=dt;
+   if(s.wh.t<.5){tg=sg*.35;if(q>-5)s.wh=null}
    else if(q<-7)tg=sg;else{s.wh=null;s.impCd=.6;s.whCd=.4}}
   else if(s.imp>0){s.imp-=dt;tg=s.impK}else if(Math.abs(pd)>(ac?14:10)&&!(s.impCd>0)){s.imp=.75;s.impK=sg;s.impCd=1.5}
   s.pr+=(tg-s.pr)*Math.min(1,dt*9);
