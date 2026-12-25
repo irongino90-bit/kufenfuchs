@@ -15,6 +15,9 @@ function sph(r,m,x,y,z,sx,sy,sz){const o=mesh(new T.SphereGeometry(r,20,14),m,x,
 function limb(m,r){const g=new T.Group(),c=mesh(new T.CapsuleGeometry(r,1,6,10),m,0,-.5,0);g.add(c);g.userData.c=c;return g} // Drehpunkt oben, zeigt nach unten, Länge über scale.y
 function setLimb(l,ax,ay,az,bx,by,bz){const d=new T.Vector3(bx-ax,by-ay,bz-az),len=d.length();l.position.set(ax,ay,az);l.scale.set(1,len,1);l.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),d.normalize())}
 
+// Arm oder Bein mit Gelenk: von a nach b, das Gelenk knickt in Richtung bend aus, wenn die Strecke kürzer ist als das Glied lang
+function setLimb2(u,l,a,b,bend,len){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],d=Math.min(len*.999,Math.hypot(dx,dy,dz)),k=Math.sqrt(Math.max(0,len*len/4-d*d/4)),bl=Math.hypot(bend[0],bend[1],bend[2])||1;
+ const m=[a[0]+dx/2+bend[0]/bl*k,a[1]+dy/2+bend[1]/bl*k,a[2]+dz/2+bend[2]/bl*k];setLimb(u,a[0],a[1],a[2],m[0],m[1],m[2]);setLimb(l,m[0],m[1],m[2],b[0],b[1],b[2]);return m}
 function makeFox(){
  foxG=new T.Group();foxT=new T.Group();foxG.add(foxT);
  // Brett: Spitze zeigt nach -z (talwärts), der Fuchs steht seitlich und schaut nach +x
@@ -29,7 +32,8 @@ function makeFox(){
  const up=new T.Group();foxT.add(up);P.up=up; // Körper ab Hüfte, senkt sich beim Kauern
  for(const m of [sph(.34,mat.fur,0,.98,0,.95,1.15,1.05),sph(.25,mat.cream,.13,.95,0,.8,1,.85)]){up.add(m);P.prim.push(m)}
  // Schwanz
- const tail=new T.Group();tail.position.set(-.25,.8,0);tail.add(sph(.2,mat.fur,-.3,.12,0,2.1,.95,.95));tail.add(sph(.15,mat.cream,-.66,.22,0,1.2,.85,.85));up.add(tail);P.tail=tail;
+ // buschig und beweglich: eine Kette aus Kugeln, die der Bewegung nachschwingt
+ const tail=new T.Group();tail.position.set(-.24,.78,0);P.tailS=[];[[.14,mat.fur],[.18,mat.fur],[.21,mat.fur],[.2,mat.fur],[.16,mat.cream],[.1,mat.cream]].forEach(q=>{const m=sph(q[0],q[1],0,0,0);tail.add(m);P.tailS.push(m)});up.add(tail);P.tail=tail;
  // Kopf
  const head=new T.Group();head.position.set(.04,1.6,0);
  head.add(sph(.33,mat.fur,0,0,0,1,.92,1.08));
@@ -44,15 +48,16 @@ function makeFox(){
  const sc=mesh(new T.TorusGeometry(.2,.075,10,24),mat.teal,.02,1.31,0);sc.rotation.x=Math.PI/2;up.add(sc);P.prim.push(sc);
  const fl=new T.Group();fl.position.set(-.16,1.3,.06);fl.add(mesh(new T.BoxGeometry(.42,.1,.04),mat.teal,-.22,0,0));up.add(fl);P.flap=fl;
  // Arme und Beine
- P.armF=limb(mat.fur,.075);P.armB=limb(mat.fur,.075);P.legF=limb(mat.dark,.095);P.legB=limb(mat.dark,.095);
- P.pawF=sph(.085,mat.dark);P.pawB=sph(.085,mat.dark);
- for(const k of ['armF','armB','legF','legB','pawF','pawB'])foxT.add(P[k]);
+ P.armF=limb(mat.fur,.085);P.armB=limb(mat.fur,.085);P.armF2=limb(mat.fur,.08);P.armB2=limb(mat.fur,.08);P.legF=limb(mat.dark,.105);P.legB=limb(mat.dark,.105);P.legF2=limb(mat.dark,.1);P.legB2=limb(mat.dark,.1);
+ P.pawF=sph(.11,mat.teal,0,0,0,1,.9,1);P.pawB=sph(.11,mat.teal,0,0,0,1,.9,1); // Fäustlinge in der Farbe des Schals
+ P.elF=sph(.085,mat.fur);P.elB=sph(.085,mat.fur);P.knF=sph(.105,mat.dark);P.knB=sph(.105,mat.dark);
+ for(const k of ['armF','armB','armF2','armB2','legF','legB','legF2','legB2','pawF','pawB','elF','elB','knF','knB'])foxT.add(P[k]);
  foxG.scale.setScalar(1.25);
  // Fuchs aus Blender laden; gelingt das nicht, bleibt der einfache Fuchs aus Grundformen
  new GLTFLoader().load('fox.glb?v='+encodeURIComponent(window.STAND||''),g=>{try{
   const get=n=>{const o=g.scene.getObjectByName(n);if(!o)throw new Error(n);o.traverse(c=>{if(c.isMesh){c.castShadow=true;c.receiveShadow=true}});o.position.set(0,0,0);o.rotation.set(0,0,0);return o};
   const B=get('KF_Board'),Tr=get('KF_Torso'),Tl=get('KF_Tail'),H=get('KF_Head');
-  P.board.clear();P.board.add(B);for(const m of P.prim)P.up.remove(m);P.up.add(Tr);P.tail.clear();P.tail.add(Tl);P.head.clear();P.head.add(H);api.model=true;
+  P.board.clear();P.board.add(B);for(const m of P.prim)P.up.remove(m);P.up.add(Tr);P.head.clear();P.head.add(H);api.model=true;
  }catch(e){console.log('Fuchs-Modell unvollständig',e)}},undefined,e=>console.log('Fuchs-Modell nicht geladen',e));
  return foxG;
 }
@@ -220,23 +225,31 @@ function render(S,st){
  const fk=spr('fk',Math.cos(st.th)<-.2?-1:1,60,13);
  const uy=spr('uy',.45*fk-vxn*.15*st.foot+spinR*st.foot,110,14),ux=spr('ux',f?0:(-Math.max(0,st.spd-1)*.5-crouch*.1)*fk,100,14),uz=spr('uz',f?0:-crouch*.25,100,14);
  P.up.rotation.set(ux,uy,uz);
- // Schwanz und Schal ziehen nach
- const tl=spr('tl',-vxn*.5*st.foot-spinR*.9,45,7);
- P.tail.rotation.z=Math.sin(S.t*6)*.12-.1+airK*.45-crouch*.4;P.tail.rotation.y=Math.sin(S.t*4.3)*.22+tl;P.flap.rotation.y=Math.sin(S.t*(8+S.v*.4))*.4+tl*.6;
- P.head.rotation.y=1.0*fk-Math.max(-.5,Math.min(.5,(S.vx||0)*.2*st.foot))-uy+.45*fk;
- const hipY=.74-crouch,kn=crouch*.22;
- setLimb(P.legF,.02+kn,hipY,-.14-kn*.5,.02,.3,-.34);setLimb(P.legB,.02+kn,hipY,.14+kn*.5,.02,.3,.34);
+ // Schwanz: schwingt Glied für Glied nach, hebt sich im Flug, wedelt leicht
+ {let px=0,py=0,pz=0;const base=[-.1,.25,.55,.85,1.05,1.2];
+  P.tailS.forEach((m,i)=>{const lag=spr('tl'+i,-vxn*.7*st.foot-spinR*1.3,70-i*9,9-i),w=(i+1)/6,
+    pit=base[i]+airK*.35*w-crouch*.8*w+Math.sin(S.t*5-i*.7)*.1*w,yw=lag*w*1.2+Math.sin(S.t*3.7-i*.8)*.22*w,ln=i?.15:0;
+   px-=Math.cos(pit)*Math.cos(yw)*ln;py+=Math.sin(pit)*ln;pz+=Math.sin(yw)*ln;m.position.set(px,py,pz)})}
+ P.flap.rotation.y=Math.sin(S.t*(8+S.v*.4))*.4-vxn*.4*st.foot;
+ // Kopf: grösser und beweglich, schaut in den Bogen, neigt sich mit, nickt bei der Landung
+ P.head.scale.setScalar(1.13);P.head.position.y=1.63;
+ P.head.rotation.set(spr('hx',-vxn*.14*st.foot,90,13),1.0*fk-Math.max(-.5,Math.min(.5,(S.vx||0)*.2*st.foot))-uy+.45*fk,spr('hz',(st.sq>0?-.3*st.sq:0)+(S.air?.12:0)-crouch*.3,120,12));
+ // Beine mit Knien: die Knie gehen über die Zehen nach vorn
+ const hipY=.74-crouch;
+ const kF=setLimb2(P.legF,P.legF2,[.0,hipY,-.15],[.02,.3,-.34],[1,.1,-.25],.6),kB=setLimb2(P.legB,P.legB2,[.0,hipY,.15],[.02,.3,.34],[1,.1,.25],.6);
+ P.knF.position.set(kF[0],kF[1],kF[2]);P.knB.position.set(kB[0],kB[1],kB[2]);
  // Arme: frei oder am Brett (Griff). Zehenkante = +x, Fersenkante = -x; vordere Hand = -z
  last.gk=st.grab?Math.min(1,last.gk+.1):Math.max(0,last.gk-.12);if(st.grab)last.gl=st.grab;const G=last.gk>0?last.gl:null,k=last.gk;
- const shY=1.2-crouch,sw=Math.sin(S.t*5)*.06;
- // frei: Arme gehen im Bogen gegengleich, im Flug hoch, bei der Landung runter, auf dem Rail weit raus zum Ausbalancieren
+ const shY=1.2-crouch,sw=Math.sin(S.t*5)*.04;
+ // frei: locker und tief wie ein Rider, vordere Hand zeigt talwärts; im Bogen gegengleich, im Flug hoch, bei der Landung runter, auf dem Rail weit raus
  const bal=S.grind?Math.sin(S.t*8)*.16:S.air?Math.sin(S.t*11)*.07:0;
- const aUp=spr('au',(S.air?.3:0)-(st.sq>0?.35*st.sq:0)-(S.ramp?.18:0)+(S.grind?.12:0)+(1-S.brk)*.15,130,13);
- const aTl=spr('at',vxn*.3*st.foot+bal+spinR*.5,130,13),aOut=spr('ao',(S.grind?.18:0)+(1-S.brk)*.2+airK*.08,110,14);
- let aF=[.1+aOut,shY+.18+sw+aUp+aTl,-.72-aOut*.3],aB=[.05+aOut,shY+.1-sw+aUp-aTl,.7+aOut*.3];
+ const aUp=spr('au',(S.air?.34:0)-(st.sq>0?.2*st.sq:0)-(S.ramp?.1:0)+(S.grind?.22:0)+(1-S.brk)*.2,130,13);
+ const aTl=spr('at',vxn*.26*st.foot+bal+spinR*.5,130,13),aOut=spr('ao',(S.grind?.2:0)+(1-S.brk)*.16+airK*.14,110,14);
+ let aF=[.2+aOut*.4,shY-.3+sw+aUp+aTl,-.5-aOut],aB=[.1+aOut*.3,shY-.34-sw+aUp-aTl,.48+aOut];
  const toe=[.24,.12,0],heel=[-.24,.12,0],mix=(a,b)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
  if(G==='Indy')aB=mix(aB,[toe[0],toe[1],.06]);else if(G==='Stalefish')aB=mix(aB,[heel[0],heel[1],.1]);else if(G==='Mute')aF=mix(aF,[toe[0],toe[1],-.06]);else if(G==='Melon')aF=mix(aF,[heel[0],heel[1],-.1]);
- setLimb(P.armF,.02,shY,-.26,aF[0],aF[1],aF[2]);setLimb(P.armB,.02,shY,.26,aB[0],aB[1],aB[2]);P.pawF.position.set(aF[0],aF[1],aF[2]);P.pawB.position.set(aB[0],aB[1],aB[2]);
+ const eF=setLimb2(P.armF,P.armF2,[.02,shY,-.27],aF,[-.5,-.5,-.7],.66),eB=setLimb2(P.armB,P.armB2,[.02,shY,.27],aB,[-.5,-.5,.7],.66);
+ P.elF.position.set(eF[0],eF[1],eF[2]);P.elB.position.set(eB[0],eB[1],eB[2]);P.pawF.position.set(aF[0],aF[1],aF[2]);P.pawB.position.set(aB[0],aB[1],aB[2]);
  // Spur: wo das Brett den Schnee berührt hat
  if(!last.trS||last.trS!==S){P.tr=[];last.trS=S}
  if(!P.tr.length||D0-P.tr[0].d>.7){P.tr.unshift({d:D0,x:fx,on:!S.air&&!S.grind&&!f,w:.16+Math.min(.5,Math.abs(S.vx||0)*.22+(1-S.brk)*.5)});if(P.tr.length>44)P.tr.pop()}
