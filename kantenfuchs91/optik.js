@@ -58,12 +58,18 @@ float hoch(vec2 p,vec4 b,float na){float h=0.;
    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal-o_g);')};return m}
 // ---- Wasser: läuft talwärts, spiegelt den Himmel, schäumt am Rand und an den Rampen ----
 export const WU={t:{value:0}};
-export function wasserMat(){const m=new T.MeshStandardMaterial({color:'#16505a',roughness:.09,metalness:.05,envMapIntensity:1.9});m.onBeforeCompile=q=>{q.uniforms.t=WU.t;
+// Wellen und Schaum einmal vorgerechnet: rot und grün = Neigung, blau = Höhe, alpha = Schaummuster. Im Bild sind es nur noch drei Textur-Zugriffe
+let WT=null;function wellTex(){if(WT)return WT;const N=256,H=new Float32Array(N*N),A=new Float32Array(N*N),D=new Uint8Array(N*N*4);const ok=(Z,f,g,s)=>{const w=new Float32Array(f*f);for(let i=0;i<f*f;i++){const q=Math.sin(i*12.9898+s*78.233)*43758.5453;w[i]=q-Math.floor(q)}for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=x/N*f,v=y/N*f,i=Math.floor(u),j=Math.floor(v);let a=u-i,b=v-j;a=a*a*(3-2*a);b=b*b*(3-2*b);const k=(p,q)=>w[(q%f)*f+p%f];Z[y*N+x]+=g*((k(i,j)*(1-a)+k(i+1,j)*a)*(1-b)+(k(i,j+1)*(1-a)+k(i+1,j+1)*a)*b)}};
+ ok(H,8,.55,1);ok(H,18,.28,2);ok(H,40,.17,3);ok(A,14,.6,4);ok(A,34,.4,5);const c=v=>Math.max(0,Math.min(255,Math.round(v*255)));
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const k=y*N+x,dx=H[y*N+(x+1)%N]-H[y*N+(x+N-1)%N],dy=H[((y+1)%N)*N+x]-H[((y+N-1)%N)*N+x];D[k*4]=c(.5+dx*4);D[k*4+1]=c(.5+dy*4);D[k*4+2]=c(H[k]);D[k*4+3]=c(A[k])}
+ WT=new T.DataTexture(D,N,N,T.RGBAFormat);WT.wrapS=WT.wrapT=T.RepeatWrapping;WT.minFilter=T.LinearMipmapLinearFilter;WT.magFilter=T.LinearFilter;WT.generateMipmaps=true;WT.anisotropy=2;WT.needsUpdate=true;return WT}
+export function wasserMat(){const m=new T.MeshStandardMaterial({color:'#16505a',roughness:.09,metalness:.05,envMapIntensity:1.9});m.onBeforeCompile=q=>{q.uniforms.t=WU.t;q.uniforms.wt={value:wellTex()};
  q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vQ;').replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=uv;');
- q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vQ;uniform float t;vec3 o_g=vec3(0.);float o_s=0.;'+RAUSCH+'float we(vec2 p){return o_n(p*vec2(.9,.33)-vec2(0.,t*2.4))*.6+o_n(p*vec2(2.3,.8)-vec2(t*.3,t*4.1))*.28+o_n(p*vec2(5.,2.)-vec2(-t*.4,t*6.))*.13;}')
+ q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vQ;uniform float t;uniform sampler2D wt;vec3 o_g=vec3(0.);float o_s=0.;')
   .replace('#include <color_fragment>',`#include <color_fragment>
-{vec2 p=vQ;float e=.12,a=we(p),na=1.-smoothstep(40.,160.,length(vViewPosition))*.75;o_g=((viewMatrix*vec4(1.,0.,0.,0.)).xyz*(we(p+vec2(e,0.))-a)+(viewMatrix*vec4(0.,0.,-1.,0.)).xyz*(we(p+vec2(0.,e))-a))/e*.42*na;
-float r=smoothstep(20.5,25.5,abs(p.x)+1.6*o_n(p*vec2(.5,.2)-vec2(0.,t*2.)));float sc=smoothstep(.62,.8,o_n(p*vec2(1.7,.22)-vec2(0.,t*2.2)))*smoothstep(.45,.7,o_n(p*vec2(5.,1.2)-vec2(0.,t*4.)));o_s=clamp(r*(.35+.8*o_n(p*4.-vec2(0.,t*5.)))+sc*.55,0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb*(.7+.6*a),vec3(.8,.88,.9),o_s);}`)
+{vec2 p=vQ;vec4 A=texture2D(wt,p*vec2(.11,.04)-vec2(0.,fract(t*.29))),C=texture2D(wt,p*vec2(.29,.1)+vec2(.37-fract(t*.03),-fract(t*.51))),S=texture2D(wt,p*vec2(.12,.018)-vec2(0.,fract(t*.16)));
+float a=A.b*.6+C.b*.4,na=1.-smoothstep(40.,160.,length(vViewPosition))*.75;vec2 gr=((A.rg-.5)*.62+(C.rg-.5)*.5)*vec2(1.,.5)*na;o_g=(viewMatrix*vec4(gr.x,0.,-gr.y,0.)).xyz;
+o_s=clamp(smoothstep(.6,.76,S.a)*smoothstep(.42,.66,C.a)*.6,0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb*(.7+.6*a),vec3(.8,.88,.9),o_s);}`)
   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.8,o_s);').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal-o_g);')};return m}
 // ---- Nachbearbeitung: Szene in hoher Farbtiefe, Leuchten heller Stellen, Schärfe, Farbstimmung ----
 const VS='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';

@@ -83,7 +83,7 @@ button.wahl{outline:4px solid #ffd24a;outline-offset:3px}
 <p><b>Rail:</b> gerade drauf ist ein 50-50, quer ein Boardslide. Wie stark das Rail dich fängt, stellst du unter Einstellungen, Steuerung ein.</p>
 <p><b>Butter:</b> Nose oder Tail drücken und dabei das Brett auf dem Schnee um 180 Grad drehen.</p></div>
 <div class="grp"><h3>Stadt: Skateboard und Schwebebrett</h3>
-<p><b>Welt wechseln:</b> im Menü auf «Welt» tippen (Piz Kante, Hinterland, Stadt, Wakepark, Aare) oder mit Klatschen hinwählen. Lenken, Springen und Drehen bleiben gleich.</p>
+<p><b>Welt wechseln:</b> im Menü auf «Welt» tippen (Piz Kante, Schräglage, Hinterland, Stadt, Wakepark, Aare) oder mit Klatschen hinwählen. Lenken, Springen und Drehen bleiben gleich.</p>
 <p><b>Erstes Klatschen in der Luft:</b> das Brett dreht unter dir. Gerade oder zur Fersenseite gekippt = Kickflip, zur Zehenseite Heelflip, nach vorn Hardflip, nach vorn und zur Ferse Varial Flip, nach hinten 360 Flip.</p>
 <p><b>Nochmals, während das Brett dreht:</b> doppelt oder dreifach. Es muss vor der Landung fertig drehen, sonst liegst du.</p>
 <p><b>Ohne Klatschen, mit dem Brett:</b> am Boden kurz kippen und zurück gibt einen Ollie. In der Luft ein schneller Ruck zur Fersenseite einen Kickflip, zur Zehenseite einen Heelflip, ein kurzer Dreh einen Shove-it, beides zusammen einen Varial Flip. Je schneller der Ruck, desto schneller dreht das Brett.</p>
@@ -92,7 +92,7 @@ button.wahl{outline:4px solid #ffd24a;outline-offset:3px}
 <p><b>Gras und Wasser</b> bremsen das Skateboard stark. Das Schwebebrett gleitet über beides, lenkt gleich und fliegt länger.</p></div>
 <div class="grp"><h3>Wakepark und Aare</h3>
 <p><b>Wakepark:</b> Die Seilbahn zieht dich über den See. Lenken, Springen und Tricks sind wie auf dem Snowboard.</p>
-<p><b>Aare, Winchsurfen:</b> Eine Winde am Ufer zieht dich. Kommst du bei ihr an, lässt du das Seil los, gleitest weiter und nimmst das nächste.</p></div>
+<p><b>Aare, Winchsurfen:</b> Eine Winde zieht dich gegen die Strömung. Am Homespot steht sie auf der mittleren Kanalbrücke, bei der Pont Neuf auf dem Vogelinseli. Dort ist die Fahrt fertig.</p></div>
 <div class="grp"><h3>Sterne und Münzen</h3>
 <p>Jeder Trick und jede Münze füllt den Balken rechts oben. Mit jedem Stern springt der Fahrer höher und dreht schneller. Ab dem zweiten Stern sind doppelte Flips frei, ab dem dritten Tweaks beim langen Grab, ab dem vierten dreifache und ab dem fünften vierfache Flips. Unter Einstellungen kannst du auch alles sofort freigeben.</p></div>
 <div class="grp"><h3>Geheimgänge</h3>
@@ -110,7 +110,7 @@ button.wahl{outline:4px solid #ffd24a;outline-offset:3px}
 <div class="row"><button id="next2">Weiter</button><button class="sec" id="again2">Nochmal</button><button class="sec" id="tomenu2">Menü</button></div></div>
 <div id="kl">Klatschen: 1× nächster, 2× wählen, 3× zurück</div>
 </div>
-<script>window.STAND="V9.1 · 26.12. 19:00";document.write(['berg.js','stadt.js','wild.js','aare.js','wake.js','fortschritt.js','spiel.js','ruf.js','sinn.js','karte.js','kommentar.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
+<script>window.STAND="V9.1 · 26.12. 21:00";document.write(['berg.js','stadt.js','wild.js','form.js','aare.js','wake.js','fortschritt.js','spiel.js','ruf.js','sinn.js','karte.js','kommentar.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
 <script>
 // ---- Stellschrauben ----
 const CLAP_MIN=0.07; // Grundschwelle fürs Klatschen im hohen Tonbereich (höher = unempfindlicher)
@@ -394,11 +394,11 @@ function menuBau(){const L=$('levels');L.innerHTML='';EVENTS.forEach((E,i)=>{con
  const C=$('spots');C.innerHTML='';SPOTS.forEach((q,i)=>{const b=document.createElement('button');b.className='ev karte';b.innerHTML='<b>'+(i+1)+'. '+q.name+'</b><small>'+q.t+'</small><i>'+STERN(SAVE.spot[q.id]||0)+'</i>';b.onclick=()=>start(0,i);C.appendChild(b)});
  $('figb').textContent='Fahrer: '+OPT.fig.v[IDX.fig][0]}
 $('figb').onclick=()=>{IDX.fig=(IDX.fig+1)%2;CFG.fig=OPT.fig.v[IDX.fig][1];try{localStorage.setItem('kf91_fig',String(IDX.fig))}catch(e){}menuBau();document.querySelectorAll('#setrow button').forEach(b=>{if(b.textContent.indexOf('Fahrer:')===0)b.textContent='Fahrer: '+OPT.fig.v[IDX.fig][0]})};
-function weltTexte(){const st=WELT==='stadt';$('unter').textContent=(WELT==='aare'?'Aare bei Aarau. Winchsurfen vom Homespot im Kanal bis nach Biberstein.':WELT==='wake'?'Wakepark am Bergsee. Das Seil zieht, du springst.':WELT==='wild'?'Hinterland, 2760 Meter. Grat, Leerdorf, Sturmholz, Altes Werk und Nachtpark.':st?'Hangstadt, 640 Meter bis hinunter ans Wasser. Skateboard, und am Ende das Schwebebrett.':'Piz Kante, 3018 bis 1100 Meter. Snowboard.')+geheimText()+(alleFrei()?'':' '+sternText());$('weltb').textContent=st?'Welt: Stadt, Skateboard':WELT==='aare'?'Welt: Aare, Winchsurfen':WELT==='wake'?'Welt: Wakepark, Wakeboard':WELT==='wild'?'Welt: Hinterland, Snowboard':'Welt: Piz Kante, Snowboard';
+function weltTexte(){const st=WELT==='stadt';$('unter').textContent=(WELT==='form'?'Schräglage. Ein Park mit Hüften, Vulkanen, krummen Rails, Trampolinen und Reifen.':WELT==='aare'?'Aare bei Aarau. Zwei Spots, je eine Winde, ein Kilometer Seil: Homespot im Kanal und Pont Neuf.':WELT==='wake'?'Wakepark am Bergsee. Das Seil zieht, du springst.':WELT==='wild'?'Hinterland, 2760 Meter. Grat, Leerdorf, Sturmholz, Altes Werk und Nachtpark.':st?'Hangstadt, 640 Meter bis hinunter ans Wasser. Skateboard, und am Ende das Schwebebrett.':'Piz Kante, 3018 bis 1100 Meter. Snowboard.')+geheimText()+(alleFrei()?'':' '+sternText());$('weltb').textContent=st?'Welt: Stadt, Skateboard':WELT==='form'?'Welt: Schräglage, Snowboard':WELT==='aare'?'Welt: Aare, Winchsurfen':WELT==='wake'?'Welt: Wakepark, Wakeboard':WELT==='wild'?'Welt: Hinterland, Snowboard':'Welt: Piz Kante, Snowboard';
  const C=$('stats');C.innerHTML='';BERG.zonen.forEach((z,i)=>{const b=document.createElement('button');b.className='ev karte';b.innerHTML='<b>'+z.name+'</b><small>'+z.sub+'</small><i>'+hoeheM(z.a)+' m ü. M.</i>';b.onclick=()=>start(1,Math.max(12,z.a+(i?12:0)));C.appendChild(b)})}
-let WELT='schnee';try{if((localStorage.getItem('kf91_welt')||localStorage.getItem('kf9_welt'))==='stadt')WELT='stadt';else{const w=localStorage.getItem('kf91_welt');if(w==='wild'||w==='wake'||w==='aare')WELT=w}}catch(e){}
+let WELT='schnee';try{if((localStorage.getItem('kf91_welt')||localStorage.getItem('kf9_welt'))==='stadt')WELT='stadt';else{const w=localStorage.getItem('kf91_welt');if(w==='wild'||w==='wake'||w==='aare'||w==='form')WELT=w}}catch(e){}
 function weltStart(w){WELT=w;weltSetzen(w);try{localStorage.setItem('kf91_welt',w)}catch(e){}bergBauen(V0*(CFG.diff||1));weltTexte();menuBau()}
-$('weltb').onclick=()=>{S=null;weltStart({schnee:'wild',wild:'stadt',stadt:'wake',wake:'aare',aare:'schnee'}[WELT])};
+$('weltb').onclick=()=>{S=null;weltStart({schnee:'form',form:'wild',wild:'stadt',stadt:'wake',wake:'aare',aare:'schnee'}[WELT])};
 function pause(){if(mode==='play'){mode='pause';show('pausem')}}
 function menu(){sichern();mode='menu';RUECK=TUN=null;if(WE!==WELT){S=null;weltSetzen(WELT);bergBauen(V0*(CFG.diff||1))}weltTexte();menuBau();show('menu')}
 $('pause').onclick=pause;$('resume').onclick=()=>{mode='play';show('');last=performance.now()};

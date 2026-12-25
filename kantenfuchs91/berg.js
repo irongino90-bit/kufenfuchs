@@ -40,6 +40,7 @@ function formY(x,d){const L=FB[Math.floor(d/FZ)+2];if(!L)return 0;let y=0;
   else if(f.t==='grat'){const e=glatt((d-f.a)/50)*glatt((f.b-d)/50);y+=e*f.h*(1-glatt(q/(f.hw+f.rd)))}
   else if(f.t==='treppe'){const u=d-f.c;y+=w*f.h*(u<0?glatt((u+58)/52):1-klem(u/f.l,0,1))}
   else if(f.t==='landung'){const u=d-f.a;y+=w*f.h*glatt((u-3)/(f.k*.8-3))*(1-glatt((u-f.k)/(f.k*.95)))}
+  else if(f.t==='vulkan'){const q2=Math.hypot(x-f.x,d-f.c);if(q2<f.R)y+=f.h*(1-glatt((q2-f.kr)/(f.R-f.kr)))-(q2<f.kr?f.h*.34*(1-(q2/f.kr)**2):0)}
   else if(f.t==='rinne'){const e=glatt((d-f.a)/60)*glatt((f.b-d)/60);y-=(1-glatt(q/(f.hw+f.rd)))*f.h*e}}
  return y}
 // Tiefe der Gletscherspalten an einer Stelle, für die blaue Farbe
@@ -53,7 +54,7 @@ function bergY(x,d,ohne){if(SK)return WA()?wakeY(x,d):stadtY(x,d,ohne);if(WE==='
  if(ax>BERG.rand-22){const o=ax-BERG.rand+22;const w=Math.max(0,o-55),hoch=o<55?o*o*.0085:25.7+190*(1-Math.exp(-w/230))+w*.12,tief=Math.min(o,22)**2*.0085-Math.max(0,o-26)*.36,m=glatt((d-3300)/1500);y+=tief+(hoch-tief)*m;if(o>8){const e=Math.min(1,(o-8)/150);y+=e*((1-Math.abs(vnoise(x/150+3,d/210+8)*2-1))*75-30+(vnoise(x/46,d/70+40)-.5)*34)}} // Flanken: hier geht es nicht mehr weiter
  y+=formY(x,d);if(!ohne)y+=pipeY(x,d);return y}
 // Höhe des Kickers an einer Stelle; gibt auch den Kicker selbst zurück
-function kickAn(x,d){for(const o of KICKS){const u=d-o.d,K=KICK[o.kind];if(u<0||u>K.dep)continue;if(Math.abs(x-o.x)<o.hw)return{o:o,h:K.top*KV(u/K.dep)}}return null}
+function kickAn(x,d){for(const o of KICKS){const u=d-o.d,K=KICK[o.kind];if(u<0||u>K.dep)continue;if(Math.abs(x-kickX(o,u/K.dep))<o.hw)return{o:o,h:K.top*KV(u/K.dep)*(o.q?1-.16*Math.sign(o.q)*klem((x-kickX(o,u/K.dep))/o.hw,-1,1)*u/K.dep:1)}}return null}
 // Fahrbare Flächen über dem Schnee (Container, Dach, Mauer): gerade Linie von vorne nach hinten
 let PLATT=[];
 // Auffahrt: gleich lang, wie sie gezeichnet ist (r3.js nimmt denselben Wert)
@@ -87,7 +88,7 @@ function bergBauen(vnom){
  const jib=(x,d,len,o)=>{kick('s',x,d,5.5);rail(x,d+8+VNOM*1.05,len,Object.assign({rh:1.15},o))}; // Kicker aufs Rail
  const spalte=(x,c,hw,h)=>{F({t:'spalte',x:x,c:c,h:h||4.5,a:c-10,b:c+10,hw:hw,rd:12});for(let i=0;i<5;i++)O({t:'fels',eis:1,x:x+(i%2?1:-1)*(hw+9+r()*9),d:c-9+r()*18,s:.8+r()*1.3})};
 
- const HB={kick,rail,welle,tisch,platt,jib,O,F,frei,r,wechte,klippe,band,grat,feld,kissen,spalte};if(WE==='aare')aareBau(HB);else if(WA()){wakeBau(HB);wakeSpots()}else if(SK){stadtBau(HB);tunnelBau(HB)}else if(WE==='wild')wildBau(HB);else if(WE==='grotte')grotteBau(HB);else{tunnelBau(HB);
+ const HB={nach:[],kick,rail,welle,tisch,platt,jib,O,F,frei,r,wechte,klippe,band,grat,feld,kissen,spalte};if(WE==='aare')aareBau(HB);else if(WA()){wakeBau(HB);wakeSpots()}else if(SK){stadtBau(HB);tunnelBau(HB)}else if(WE==='wild')wildBau(HB);else if(WE==='form')formBau(HB);else if(WE==='grotte')grotteBau(HB);else{tunnelBau(HB);
  frei.push([0,-60,110,90]);O({t:'station',x:-46,d:22,w:1,k:0,r:13});
  // ---- Firnfeld: Bergstation, grosse Wellen, Wechten, Spalten zum Überspringen ----
  wechte(-130,430,6,52,1.1);wechte(120,540,7.5,56,1.1);wechte(-140,1080,7,55,1.1);wechte(140,1290,6,50,1.1);
@@ -151,6 +152,7 @@ function bergBauen(vnom){
  }
  FB=[];FORM.forEach(f=>{for(let i=Math.floor(f.a/FZ);i<=Math.floor(f.b/FZ);i++)(FB[i+2]=FB[i+2]||[]).push(f)});
  for(const p of PLATT){p.y0=bergY(p.x,p.d)+p.h;p.y1=bergY(p.x,p.d+p.len)+p.h2}
+ HB.nach.forEach(f=>f());
  if(typeof muenzenBau==='function')muenzenBau(o=>OBJ.push(o));
  OB=[];OBJ.forEach((o,i)=>{o.i=i;const a=Math.max(-2,Math.floor(o.d/FZ)),b=Math.floor((o.d+(o.len||0))/FZ);for(let k=a;k<=b;k++)(OB[k+2]=OB[k+2]||[]).push(o)});
 }

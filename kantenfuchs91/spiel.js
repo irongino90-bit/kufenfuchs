@@ -51,7 +51,7 @@ const SP_STADT=[
  {id:'k11',name:'Hafenkante',t:'Mindestens zwanzig Meter rutschen',a:2385,b:2510,x:-42,ok:hat(l=>l.m>=20)},
  {id:'k12',name:'Schwebebrett',t:'Übers Wasser und ein Trick in der Luft',a:2945,b:3190,x:0,hover:1,ok:hat(l=>l.bf||l.gr||l.fl||l.deg>=180)}];
 let EVENTS=EV_SCHNEE,SPOTS=SP_SCHNEE;
-function weltSetzen(w){weltWahl(w);EVENTS=WE==='aare'?EV_AARE:WA()?EV_WAKE:SK?EV_STADT:WE==='wild'?EV_WILD:WE==='grotte'?EV_GROTTE:EV_SCHNEE;SPOTS=WE==='aare'?SP_AARE:WA()?SP_WAKE:SK?SP_STADT:WE==='wild'?SP_WILD:WE==='grotte'?SP_GROTTE:SP_SCHNEE;bergBauen(V0*(CFG.diff||1))}
+function weltSetzen(w){weltWahl(w);EVENTS=WE==='form'?EV_FORM:WE==='aare'?EV_AARE:WA()?EV_WAKE:SK?EV_STADT:WE==='wild'?EV_WILD:WE==='grotte'?EV_GROTTE:EV_SCHNEE;SPOTS=WE==='form'?SP_FORM:WE==='aare'?SP_AARE:WA()?SP_WAKE:SK?SP_STADT:WE==='wild'?SP_WILD:WE==='grotte'?SP_GROTTE:SP_SCHNEE;bergBauen(V0*(CFG.diff||1))}
 // Auf Rollen heissen die Tricks anders
 const SKN=[['Nose Press','Nosegrind'],['Tail Press','5-0 Grind'],['Nose Butter','Nose Manual'],['Tail Butter','Manual'],['Slash','Powerslide']];
 const skn=n=>{if(SB()&&n)for(const q of SKN)n=n.split(q[0]).join(q[1]);return n};
@@ -68,8 +68,8 @@ const surf=(x,d,y)=>{const k=kickAn(x,d),g=bergY(x,d)+(k?k.h:0),p=plattAn(x,d,y)
 function start(ev,at){
  const E0=EVENTS[ev];bergBauen(V0*(CFG.diff||1));if(E0.session&&at===undefined)at=0;
  const P=E0.session?SPOTS[at]:null,E=P?Object.assign({},E0,P,{id:'session',spot:P.id}):E0;let x=P?P.x:E.x;if(typeof x==='string'){const o=OBJ.find(o=>o.t==='rail'&&o.d===+x.slice(4));x=o.x}
- const a=P?P.a:at===undefined?E.a:at,vs=V0*(CFG.diff||1);
- S=null;S={ev:ev,E:E,at:at,hover:WA()||E.hover||SK&&a>=2880?1:0,bf:null,d0:a,ende:E.b||(WE==='stadt'&&!E.hover&&a<2880?2925:BERG.len-25),d:a,x:x,y:surf(x,a),vy:0,vx:0,v:P?vs*.72:4,spd:1,edge:0,lean:0,brk:1,air:false,airT:0,pk:0,claps:0,from:'',trick:null,
+ const a=(typeof aareStart==='function'?aareStart:q=>q)(P?P.a:at===undefined?E.a:at),vs=V0*(CFG.diff||1);
+ S=null;S={ev:ev,E:E,at:at,hover:WA()||E.hover||SK&&a>=2880?1:0,bf:null,d0:a,ende:E.b||(WE==='aare'?aareEnde(a):WE==='stadt'&&!E.hover&&a<2880?2925:BERG.len-25),d:a,x:x,y:surf(x,a),vy:0,vx:0,v:P?vs*.72:4,spd:1,edge:0,lean:0,brk:1,air:false,airT:0,pk:0,claps:0,from:'',trick:null,
   score:0,taler:0,combo:null,flow:0,mo:0,mos:0,tb:0,pr:0,safe:.8,sq:0,t:0,falls:0,toast:'',toastT:0,spin0:0,spinA:0,spinMax:0,gen:Math.random(),
   weg:new Set(),zone:null,zT:0,best:0,bestN:'',maxAir:0,count:P?1.1:1.6,gates:[],opp:[],L:{},log:[],namen:{},stilB:0};
  S.v2=S.v;FILMRING.length=0;calibrate();S.toastT=0;mode='play';show('');last=performance.now();
@@ -229,27 +229,27 @@ function upd(dt){const s=S;PIPE=pipeBei(s.d);if(s.flash>0){s.flash-=dt;dt*=.74}
  const dz=s.v2*dt,x0=s.x,y0=s.y,dv=s.d;s.x+=s.vx*dt;s.d+=dz;
  {const R=randAn(s.d,s.x);if(Math.abs(s.x)>R){s.x=Math.sign(s.x)*R;if(s.vx*s.x>0)s.vx=0}}
  // Schienen
- if(s.grind){const o=s.grind.o;s.x+=(o.x-s.x)*Math.min(1,dt*14);s.vx=0;const u=s.d-o.d;s.y=bergY(o.x,s.d)+rhAt(o,u)*klem((u+2.2)/2.2,0,1);if(s.grind.of===undefined)s.grind.of=klem(y0-s.y,-.25,1);s.grind.of*=Math.exp(-dt*13);s.y+=s.grind.of;if(u>=o.len)endGrind()}
+ if(s.grind){const o=s.grind.o,rx=railX(o,s.d);s.x+=(rx-s.x)*Math.min(1,dt*(o.kr?30:14));s.vx=0;const u=s.d-o.d;s.y=bergY(rx,s.d)+rhAt(o,u)*klem((u+2.2)/2.2,0,1);if(s.grind.of===undefined)s.grind.of=klem(y0-s.y,-.25,1);s.grind.of*=Math.exp(-dt*13);s.y+=s.grind.of;if(u>=o.len)endGrind()}
  else if(s.pipe){ // Flug über dem Rand der Halfpipe: hinauf, kurz hinaus und wieder hinein
   const p=s.pipe;s.airT+=dt;s.vy-=GRAV*dt;s.y+=s.vy*dt;const f=klem(s.airT/p.T,0,1);s.x=PIPE.x+p.s*(PIPE.R+.4*Math.sin(Math.min(1,f*1.6)*Math.PI)-2.2*f*f);s.vx=-p.s*2;if(s.vy<0&&s.y<=surf(s.x,s.d)){s.y=surf(s.x,s.d);const sg=p.s;land();if(mode==='play')s.vx=-sg*9}}
  else if(s.air){s.airT+=dt;s.vy-=GRAV*dt;if(s.from==='roll'&&s.pf>6)s.vy-=14*dt;s.y+=s.vy*dt;const g=surf(s.x,s.d,s.y);s.pk=Math.max(s.pk,s.y-g);
   if(s.y<=g&&(s.vy<0||s.y<g-.5)){s.y=g;const k2=kickAn(s.x,s.d);land(k2);if(mode!=='play')return}}
  else{ // am Boden: Kicker-Kante, Pipe-Rand, natürliches Abheben
   const u=s.x-PIPE.x;
-  if(kk&&s.d>=kk.o.d+KICK[kk.o.kind].dep){const o=kk.o,K=KICK[o.kind];s.y=bergY(s.x,o.d+K.dep)+K.top;const pop=s.pop;hebAb(o.kind,(pop?K.vh[0]+(K.vh[1]-K.vh[0])*(s.popG||1):K.vh[0])*FR().pop,true);s.pop=pop;s.nah=null;sfx('kick')}
-  else if(kk){s.x=klem(s.x,kk.o.x-kk.o.hw*.95,kk.o.x+kk.o.hw*.95);s.y=surf(s.x,s.d)}
+  if(kk&&s.d>=kk.o.d+KICK[kk.o.kind].dep){const o=kk.o,K=KICK[o.kind];s.y=bergY(s.x,o.d+K.dep)+K.top;if(o.q)s.vx=s.vx*.4+o.q;const pop=s.pop;hebAb(o.kind,(pop?K.vh[0]+(K.vh[1]-K.vh[0])*(s.popG||1):K.vh[0])*FR().pop,true);s.pop=pop;s.nah=null;sfx('kick')}
+  else if(kk){const X=kickX(kk.o,(s.d-kk.o.d)/KICK[kk.o.kind].dep);if(kk.o.sk)s.x+=X-kickX(kk.o,Math.max(0,(s.d-dz-kk.o.d)/KICK[kk.o.kind].dep));s.x=klem(s.x,X-kk.o.hw*.95,X+kk.o.hw*.95);s.y=surf(s.x,s.d)}
   else{const k2=kickAn(s.x,s.d);
    if(k2&&k2.h>1.1){s.x=x0+(x0<k2.o.x?-.2:.2);s.vx*=-.2} // Seitenwand
    else if(k2){s.spin0=yaw;s.spinA=0;s.spinMax=0;s.nah=null;}
    const inP=s.d>PIPE.a+18&&s.d<PIPE.b-22;
-   if(inP&&Math.abs(u)>=PIPE.R-.35&&Math.abs(x0-PIPE.x)<PIPE.R-.3&&u*s.vx>0&&Math.abs(s.vx)>5){const sg=Math.sign(u),vh=klem(Math.abs(s.vx)*.3,2.5,5.6)+(s.pop?2.6:0)+s.flow;s.x=PIPE.x+sg*(PIPE.R-.2);s.y=surf(s.x,s.d);hebAb('pipe',vh);s.pipe={s:sg,T:2*vh/GRAV+.35};s.pop=false;sfx('kick')}
+   if(inP&&Math.abs(u)>=PIPE.R-.35&&Math.abs(x0-PIPE.x)<PIPE.R-.3&&u*s.vx>0&&Math.abs(s.vx)>5){const sg=Math.sign(u),vh=klem(Math.abs(s.vx)*.3,2.5,5.6)*(PIPE.tief>8?1.22:1)+(s.pop?2.6:0)+s.flow;s.x=PIPE.x+sg*(PIPE.R-.2);s.y=surf(s.x,s.d);hebAb('pipe',vh);s.pipe={s:sg,T:2*vh/GRAV+.35};s.pop=false;sfx('kick')}
    else{const g=surf(s.x,s.d,y0);
     // fällt der Schnee deutlich schneller weg als die Schwerkraft zieht, hebt er ab
     const vyA=s.gv===undefined?0:s.gv,frei=t=>s.y+vyA*t-GRAV/2*t*t-surf(s.x+s.vx*t*.7,s.d+s.v2*t,s.y);
     const pA=plattAn(s.x,s.d,y0);if(pA&&s.d>pA.o.d)(s.daecher=s.daecher||new Set()).add(pA.o.d);const kante=pA&&pA.o.rampe&&s.d<pA.o.d+Math.min(9,pA.o.len*.6); // von der Auffahrt auf die Fläche rollen, nicht abheben
     if(!imPipe&&!kante&&!(s.pf>6)&&s.v2>6&&g<y0+vyA*dt-GRAV*dt*dt&&(g<y0-.9||frei(.3)>.42&&frei(.55)>.6)){s.y=y0+vyA*dt;const from='roll';const vy=vyA;hebAb(from,0);s.vy=vy}
     else s.y=g}}
-  {const r=dt>0&&!s.air?klem((s.y-y0)/dt,-18,10):0,sl=(grundY(s.d+4)-grundY(s.d-4))/8*s.v2;s.gv=s.gv===undefined||s.t-(s.gvT||-9)>.1?r:s.gv+(r-s.gv)*Math.min(1,dt*7);s.gvT=s.t;s.gv=Math.min(s.gv,sl+4.6)}
+  {const r=dt>0&&!s.air?klem((s.y-y0)/dt,-18,10):0,sl=(grundY(s.d+4)-grundY(s.d-4))/8*s.v2;s.gv=s.gv===undefined||s.t-(s.gvT||-9)>.1?r:s.gv+(r-s.gv)*Math.min(1,dt*7);s.gvT=s.t;s.gv=Math.min(s.gv,sl+(WE==='form'?6.4:4.6))}
   // Ansage: ein Kicker ist gleich da, das Klatschen zählt schon
   let nah=null;for(const o of KICKS)if(o.d>s.d&&o.d-s.d<7&&Math.abs(o.x-s.x)<o.hw)nah=o;if(!s.air){s.nah=nah;if(s.pop&&!nah&&!kickAn(s.x,s.d)&&!(s.popT>0)&&!imPipe)s.pop=false}}
  if(s.air||s.grind)s.gv=-6;
@@ -260,13 +260,14 @@ function upd(dt){const s=S;PIPE=pipeBei(s.d);if(s.flash>0){s.flash-=dt;dt*=.74}
  s.tuck=.15+(s.spd-1)*2.2+Math.abs(s.lean)*.34;
 }
 function stoesse(d0){const s=S,hoch=s.y-bergY(s.x,s.d);
- inDerNaehe(s.d,o=>{if(mode!=='play'||s.weg.has(o.i))return;const dx=Math.abs(o.x-s.x),dd=o.d-s.d,durch=o.d>d0&&o.d<=s.d;
+ inDerNaehe(s.d,o=>{if(mode!=='play'||s.weg.has(o.i))return;const X=o.t==='rail'?railX(o,s.d):o.x,dx=Math.abs(X-s.x),dd=o.d-s.d,durch=o.d>d0&&o.d<=s.d;if(spezial(o,s,dx,dd,durch,hoch))return;
   if(o.t==='baum'){if(durch&&dx<.62&&hoch<4*o.s)crash(SK?'Baum erwischt':'Tanne erwischt')}
   else if(o.t==='haus'){if(o.z<4&&Math.abs(dd)<o.b/2&&dx<o.b*.5&&hoch<o.h)crash('Haus erwischt')}
   else if(o.nk){if(Math.abs(dd)<2.3&&dx<1.25&&hoch<1.5)crash('Auto erwischt')}
   else if(o.t==='fels'){if(durch&&dx<1.05*o.s&&hoch<.75*o.s)crash('Felsen erwischt')}
   else if(o.t==='huette'){if(Math.abs(dd)<4*o.s&&dx<4.4*o.s&&hoch<5)crash('Hütte erwischt')}
   else if(o.t==='platt'){const u=s.d-o.d;if(u>=-rampeL(o)&&u<o.len&&dx<o.hw+.4&&s.y<plattY(o,s.d)-.95){if(!o.rampe&&d0<o.d&&dx<o.hw)crash(o.art==='scheune'?'Scheune erwischt':'Container erwischt');else{s.x=o.x+(s.x<o.x?-1:1)*(o.hw+.45);s.vx*=.3}}}
+  else if(o.t==='pfeiler'){if(Math.abs(dd)<8.6&&dx<o.r&&hoch<9){s.x=o.x+(s.x<o.x?-1:1)*(o.r+.05);s.vx*=.3}}
   else if(o.t==='stamm'){if(durch&&dx<o.hw){if(hoch<.45)crash('Baumstamm erwischt');else punkte(15,'Stamm',1)}}
   else if(o.t==='taler'||o.t==='nuss'||o.t==='snack'){const gross=o.t==='nuss'?2.6:o.kr?2.5:1.9;if(Math.abs(dd)<1.6&&dx<gross&&Math.abs(bergY(o.x,o.d)+o.h+.9-(s.y+.9))<gross){s.weg.add(o.i);s.taler++;
     if(o.t==='nuss'){s.score+=100;sfx('win');toast('Goldene Nuss!',1);challenge({gipfel:'gn',wald:'wn',park:'pn',dorf:'dn'}[o.z])}
@@ -274,10 +275,10 @@ function stoesse(d0){const s=S,hoch=s.y-bergY(s.x,s.d);
     else if(o.mz){s.mz=(s.mz||0)+1;xpPlus(10);sfx('coin')}
     else{s.score+=10;s.kr=(s.kr||0)+1;sfx('coin');s.flow=Math.min(1,s.flow+.02)}}}
   else if(o.t==='rail'&&!s.pipe){const u=s.d-o.d,F=CFG.fang||1; // F = wie stark das Rail fängt (Einstellung)
-   if(s.air&&u>-8&&u<o.len-2&&dx<2.6*F)s.x+=(o.x-s.x)*Math.min(1,dtR3*F*(u>-2?5:2.4));
-   else if(F>1&&!s.air&&!s.grind&&u>-11&&u<0&&dx<2.6*F)s.x+=(o.x-s.x)*Math.min(1,dtR3*6*(F-1));
+   if(s.air&&u>-8&&u<o.len-2&&dx<2.6*F)s.x+=(X-s.x)*Math.min(1,dtR3*F*(u>-2?5:2.4));
+   else if(F>1&&!s.air&&!s.grind&&u>-11&&u<0&&dx<2.6*F)s.x+=(X-s.x)*Math.min(1,dtR3*6*(F-1));
    if(!s.grind&&!s.air&&!s.ramp&&u>=-2.2&&u<0&&dx<2.4*F){s.spin0=yaw;s.spinA=0;s.spinMax=0;s.grind={o:o,d0:o.d,slide:0};s.vx=0;sfx('land')}
-   else if(!s.grind&&!s.air&&u>=0&&u<o.len&&dx<1){s.x=o.x+(s.x<o.x?-1:1)*1;s.vx*=.3}
+   else if(!s.grind&&!s.air&&u>=0&&u<o.len&&dx<1){s.x=X+(s.x<X?-1:1)*1;s.vx*=.3}
    else if(s.air&&!s.grind&&s.airT>.12&&u>-.6&&u<o.len-2&&dx<1.7*F&&s.vy<1.5&&hoch<rhAt(o,u)+.8*F&&hoch>rhAt(o,u)-.75*Math.min(F,1.6)){const dreh=s.spinA,dn=drehName();s.grind={o:o,d0:Math.max(o.d,s.d),slide:0,luft:1};if(dn||s.flips){if(s.flips&&s.flipP<s.flips-.14){s.grind=null;return}punkte(80,(dn||'Flip')+' auf');s.trickN=(dn||'Flip')+' aufs Rail';s.trickS=0;s.trickT=1.6}s.air=false;s.trickGrab=null;s.auto=null;s.flips=0;s.flipP=0;s.brk=1;s.vx=0;s.vy=0;sfx('land')}}
  })}
 const dtR3=1/60;
