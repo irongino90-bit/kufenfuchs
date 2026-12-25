@@ -166,7 +166,7 @@ const OPT={
 const CFG={},IDX={};
 // Gruppen im Einstellungs-Menü und eine Zeile Erklärung zu jedem Punkt
 const GROUPS=[['Fahrer und Bild',['diff','foot','fmt','snd']],['Steuerung',['press','axis','fine','lag','inv']],['Brett-Drehung',['spin','dir','comp']],['Springen',['jump','sens','jolt']]];
-const DESC={diff:'Wie schnell er fährt. Gemütlich zum Lernen, Vollgas, wenn du es im Griff hast.',press:'Ohne Rolle liegt das Brett am Boden: zum Fernseher hin kippen = Nose Press, weg vom Fernseher = Tail Press. Gibt Punkte, solange du hältst.',foot:'Welcher Fuss vorne steht. Regular = links vorne.',fmt:'Fest: das Bild dreht nicht mit, wenn das Handy kippt.',snd:'Fahrgeräusch und Effekte. Aus, falls der Ton das Klatschen stört.',
+const DESC={diff:'Wie schnell er fährt. Gemütlich zum Lernen, Vollgas, wenn du es im Griff hast.',press:'Nose Press = zum Fernseher hin kippen, Tail Press = weg vom Fernseher. Mit Rolle reicht ein kurzer Impuls, ohne Rolle hält er, solange du kippst. Auf dem Rail rastet er ein.',foot:'Welcher Fuss vorne steht. Regular = links vorne.',fmt:'Fest: das Bild dreht nicht mit, wenn das Handy kippt.',snd:'Fahrgeräusch und Effekte. Aus, falls der Ton das Klatschen stört.',
  axis:'Wie das Brett vor dem Fernseher liegt.',fine:'Wie stark du kippen musst, bis er voll lenkt.',lag:'Wie schnell er auf das Kippen antwortet.',inv:'Umkehren, falls er nach links fährt, wenn du nach rechts kippst.',
  spin:'Tricks durch echtes Drehen des Bretts oder durch Zählen der Klatscher.',dir:'Umkehren, falls der Fuchs andersherum dreht als dein Brett.',comp:'Der Kompass hält geradeaus fest. Aus, falls der Fuchs von selbst wegdreht.',
  jump:'Womit du springst.',sens:'Wie laut ein Klatschen sein muss.',jolt:'Sortiert Knarzen und Schläge vom Brett aus. Stärker, falls er von selbst springt.'};
@@ -345,7 +345,7 @@ function land(){
 function endGrind(){
  const s=S,gr=s.grind;if(!gr)return;s.grind=null;
  const frac=clamp((Math.min(gr.o.len,-gr.o.z)-gr.d0)/gr.o.len,0,1),sl=gr.slide>45;
- const pts=Math.max(5,Math.round((sl?70:35)*frac/5)*5);s.score+=pts;toast((sl?'Boardslide':'50-50')+' +'+pts);
+ const pr=gr.press,pts=Math.max(5,Math.round((sl?70:pr?55:35)*frac/5)*5);s.score+=pts;toast((sl?'Boardslide':pr?(pr>0?'Nose Press':'Tail Press'):'50-50')+' +'+pts);
 }
 function clap(){
  if(mode!=='play'||!S)return;
@@ -406,10 +406,14 @@ function upd(dt){
   }
  }else s.brk=1;
  s.lean+=(tilt-s.lean)*Math.min(1,dt*8);
- // Nose Press und Tail Press (nur im Modus ohne Rolle, am Boden, Brett ungefähr in Fahrtrichtung)
- {const ok=CFG.press&&!s.air&&!s.ramp&&!s.grind&&Math.abs(offDeg())<35,pd=ok?pressDeg():0,tg=ok?Math.sign(pd)*clamp((Math.abs(pd)-7)/9,0,1):0;
+ // Nose Press und Tail Press: ohne Rolle solange man kippt, mit Rolle als kurzer Impuls, auf dem Rail rastet er bis zum Ende ein
+ {const can=!s.air&&!s.ramp&&(s.grind||Math.abs(offDeg())<35),pd=can?pressDeg():0,sg=Math.sign(pd);let tg=0,held=false;
+  if(s.impCd>0)s.impCd-=dt;
+  if(s.grind){if(!s.grind.press&&Math.abs(pd)>9){s.grind.press=sg;toast((sg>0?'Nose':'Tail')+' Press eingerastet')}tg=s.grind.press||0}
+  else if(CFG.press){tg=sg*clamp((Math.abs(pd)-7)/9,0,1);held=true}
+  else{if(s.imp>0){s.imp-=dt;tg=s.impK}else if(Math.abs(pd)>10&&!(s.impCd>0)){s.imp=.55;s.impK=sg;s.impCd=1.5;s.score+=10;toast((sg>0?'Nose':'Tail')+' Press +10')}}
   s.pr=(s.pr||0)+(tg-(s.pr||0))*Math.min(1,dt*9);
-  if(Math.abs(s.pr)>.45){s.prT=(s.prT||0)+dt;s.prK=s.pr>0?1:-1}
+  if(held&&Math.abs(s.pr)>.45){s.prT=(s.prT||0)+dt;s.prK=s.pr>0?1:-1}
   else if(s.prT>0&&Math.abs(s.pr)<.25){if(s.prT>.4){const pts=Math.min(80,Math.round(s.prT*12/5)*5+5);s.score+=pts;toast((s.prK>0?'Nose':'Tail')+' Press +'+pts)}s.prT=0}}
  if(s.toastT>0)s.toastT-=dt;
  if(s.safe>0)s.safe-=dt;
@@ -419,8 +423,8 @@ function upd(dt){
   if(s.h<=0&&s.vh<0){land();if(mode!=='play')return}
  }
  // Schuss: wer gerade fährt, wird nach und nach schneller; Bögen und Bremsen nehmen das Tempo wieder weg
- // Carven kostet Tempo, geradeaus wird er schneller; im Pulver bremst der Schnee etwas mehr
- if(!s.air&&!s.grind){const ae2=Math.abs(s.edge||0),tg=(s.brk>.97?1.25:1)-.4*Math.min(1,ae2*ae2*1.2)-(s.L.open?.06:0);s.spd=(s.spd||1)+(tg-(s.spd||1))*Math.min(1,dt*(tg>(s.spd||1)?.5:1.4))}
+ // Carven auf der Piste bringt Tempo (sauber auf der Kante ziehen), im Pulver des Backcountry deutlich weniger
+ if(!s.air&&!s.grind){const ae2=Math.min(1,Math.abs(s.edge||0)),fast=s.brk>.97,tg=(fast?1.12:1)+(fast?(s.L.open?.06:.24)*ae2:0);s.spd=(s.spd||1)+(tg-(s.spd||1))*Math.min(1,dt*(tg>(s.spd||1)?.6:1.4))}
  const dz=s.v*s.brk*(s.spd||1)*dt;s.dist+=dz;let crouch=false;
  if(s.grind){const o=s.grind.o;if(o.z>0)s.h=o.rh*clamp(1-o.z/RAILIN,0,1);else s.h+=(o.rh-s.h)*Math.min(1,dt*14);s.vh=0;s.x+=(o.x-s.x)*Math.min(1,dt*14);
   if(o.z+o.len<=0){endGrind();s.air=true;s.airT=0;s.vh=.9;s.claps=1;s.from='rail';s.boost=false;s.trick=null}}
@@ -942,5 +946,5 @@ function r3start(){try{R3.init($('root'),PW);R3.resize(W,H,DPR)}catch(e){console
 if(window.R3)r3start();else window.R3wait=r3start;
 </script>
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
-<script>const STAND="V5 · 25.12. 22:00";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
+<script>const STAND="V5 · 25.12. 22:20";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
 </body></html>
