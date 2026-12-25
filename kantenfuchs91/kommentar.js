@@ -15,6 +15,7 @@ const KOS={
  xl:['Das ist der grosse. Oh oh.','Der ist riesig. Und er bremst nicht.'],
  fall:['Autsch. Das hat man bis ins Tal gehört.','Und weg ist er. Aufstehen, weiter.','Der Schnee hat gewonnen.','Nichts passiert. Glaube ich.','Das üben wir nochmals.'],
  fallS:['Autsch. Asphalt ist härter, als er aussieht.','Und weg ist er. Aufstehen, weiter.','Das Brett wollte nicht mit.','Das üben wir nochmals.'],
+ fallW:['Platsch! Das war kalt.','Und weg ist er. Auftauchen, weiter.','Seil verloren, Würde auch.','Das Wasser hat gewonnen.'],
  geheim:['Moment, wo ist er hin? Ein Geheimgang!','Der kennt Wege, die kenne nicht einmal ich.'],
  pipe:['Hinauf an der Wand und wieder hinein. Schön.','Über die Kante, sauber.'],
  drop:['Er lässt sich einfach fallen. Schön gestanden.','Runter geht immer.'],
@@ -23,7 +24,7 @@ const KOS={
  ende:['Unten. Das war eine Ansage.','Fertig. Und gleich nochmals, oder?']};
 const koName=n=>skn(n).replace(/50-50/g,'Fifty-Fifty').replace(/5-0/g,'Five-O').replace(/\b(180|360|540|720|900|1080)\b/g,m=>({180:'Hundertachtziger',360:'Dreisechziger',540:'Fünfvierziger',720:'Siebenzwanziger',900:'Neunhunderter',1080:'Tausendachtziger'}[m]));
 function kommTick(){const s=S;if(!CFG.komm||!s)return;if(KO.gen!==s.gen){KO.gen=s.gen;KO.n=s.log.length;KO.kick=null;KO.rail=null;if(s.t<.1&&WE!=='grotte')sag(KOS.start)}
- if(mode!==KO.mode){const m=KO.mode;KO.mode=mode;if(mode==='fall')sag(SK?KOS.fallS:KOS.fall,true);else if(mode==='end'&&m==='play'&&!s.E.session)sag(KOS.ende,true)}
+ if(mode!==KO.mode){const m=KO.mode;KO.mode=mode;if(mode==='fall')sag(WE==='wake'?KOS.fallW:SK?KOS.fallS:KOS.fall,true);else if(mode==='end'&&m==='play'&&!s.E.session)sag(KOS.ende,true)}
  if(mode!=='play')return;
  if(WE==='grotte'&&KO.zone!=='g'){KO.zone='g';sag(KOS.geheim,true)}else if(WE!=='grotte')KO.zone=null;
  // Gelandet: Name des Tricks und ein Urteil

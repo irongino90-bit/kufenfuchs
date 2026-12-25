@@ -18,10 +18,10 @@ function sinnMot(e,t){const r=e.rotationRate;if(!r||r.alpha==null)return;const d
  const kickSeite=s=>(Math.abs(SI.rk||0)>4?s*Math.sign(SI.rk):-s)*CFG.foot<0;
  if(!CFG.echt||mode!=='play'||!S||S.count>0||S.grind)return;const s=S,neu=t-SI.letzt>450;
  // Brett wirklich in der Luft, oder ein Schlag aufs Tail: Ollie
- if(!s.air&&!kickAn(s.x,s.d)&&neu&&(SI.frei>65||CFG.echt>1&&t-SI.pt<110&&SI.stoss>13)){const h=SI.frei>65;SI.letzt=t;SI.log.push(h?'frei':'pop');hebAb('jump',4.6*FR().pop);s.sprung=h?'Echter Ollie':SK?'Ollie':'Tail-Pop';s.echt=h;lastJolt=t;sfx('pop')}
+ if(!s.air&&!kickAn(s.x,s.d)&&neu&&(SI.frei>65||CFG.echt>1&&t-SI.pt<110&&SI.stoss>13)){const h=SI.frei>65;SI.letzt=t;SI.log.push(h?'frei':'pop');hebAb('jump',4.6*FR().pop);s.sprung=h?'Echter Ollie':SB()?'Ollie':'Tail-Pop';s.echt=h;lastJolt=t;sfx('pop')}
  // Ganze Umdrehung um die lange Achse: ein echter Flip
  if(R&&!R.voll&&Math.abs(R.w)>235){R.voll=R.done=1;SI.log.push('flip');if(!s.air){hebAb('jump',4.6*FR().pop);s.sprung='Echter Ollie';s.echt=true}toast(kickSeite(R.s)?'Echter Kickflip!':'Echter Heelflip!',true);if(!s.bf)brettFlip(kickSeite(R.s)?'Kickflip':'Heelflip',.42);s.bf.echt=1;return}
- if(!SK||!s.air||s.airT<.1||s.trickGrab)return;
+ if(!SB()||!s.air||s.airT<.1||s.trickGrab)return;
  // Flick: kurzer, schneller Ruck in der Luft. Rollen gibt Kick- oder Heelflip, Drehen einen Shove-it, beides zusammen Varial oder Hardflip
  const rf=R&&!R.done&&R.p>150&&Math.abs(R.w)>9?R:null,df=D&&!D.done&&D.p>185&&Math.abs(D.w)>14?D:null;
  const fertigR=rf&&(rf.zu||t-rf.t>150),fertigD=df&&df.zu&&Math.abs(df.w)<115;if(!fertigR&&!fertigD)return;if(rf&&D&&!D.zu&&D.p>185&&t-D.t<200)return;if(fertigD&&R&&!R.zu&&R.p>150)return;

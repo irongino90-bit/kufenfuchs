@@ -51,10 +51,10 @@ const SP_STADT=[
  {id:'k11',name:'Hafenkante',t:'Mindestens zwanzig Meter rutschen',a:2385,b:2510,x:-42,ok:hat(l=>l.m>=20)},
  {id:'k12',name:'Schwebebrett',t:'Übers Wasser und ein Trick in der Luft',a:2945,b:3190,x:0,hover:1,ok:hat(l=>l.bf||l.gr||l.fl||l.deg>=180)}];
 let EVENTS=EV_SCHNEE,SPOTS=SP_SCHNEE;
-function weltSetzen(w){weltWahl(w);EVENTS=SK?EV_STADT:WE==='wild'?EV_WILD:WE==='grotte'?EV_GROTTE:EV_SCHNEE;SPOTS=SK?SP_STADT:WE==='wild'?SP_WILD:WE==='grotte'?SP_GROTTE:SP_SCHNEE;bergBauen(V0*(CFG.diff||1))}
+function weltSetzen(w){weltWahl(w);EVENTS=WE==='wake'?EV_WAKE:SK?EV_STADT:WE==='wild'?EV_WILD:WE==='grotte'?EV_GROTTE:EV_SCHNEE;SPOTS=WE==='wake'?SP_WAKE:SK?SP_STADT:WE==='wild'?SP_WILD:WE==='grotte'?SP_GROTTE:SP_SCHNEE;bergBauen(V0*(CFG.diff||1))}
 // Auf Rollen heissen die Tricks anders
 const SKN=[['Nose Press','Nosegrind'],['Tail Press','5-0 Grind'],['Nose Butter','Nose Manual'],['Tail Butter','Manual'],['Slash','Powerslide']];
-const skn=n=>{if(SK&&n)for(const q of SKN)n=n.split(q[0]).join(q[1]);return n};
+const skn=n=>{if(SB()&&n)for(const q of SKN)n=n.split(q[0]).join(q[1]);return n};
 // Brett-Flips: Drehung ums eigene Brett (r = Rollen, s = Schaufeln um die Hochachse), D = Dauer
 const BFLIP={Kickflip:{r:1,s:0,p:90},Heelflip:{r:-1,s:0,p:95},'Varial Flip':{r:1,s:.5,p:120},Hardflip:{r:1,s:-.5,p:130},'Pop Shove-it':{r:0,s:.5,p:70},'360 Shove-it':{r:0,s:1,p:125},'360 Flip':{r:1,s:1,p:160}};
 function brettFlip(nn,D){const s=S,p=whipDeg(),l=s.lean,q=l*(Math.cos(psi()*Math.PI/180)<0?-1:1)*CFG.foot,n=nn?nn:p>9?(q<-.3?'Varial Flip':'Hardflip'):p<-9?'360 Flip':q>.3?'Heelflip':'Kickflip';s.bf={n:n,t:0,D:D||.5,m:1};sfx('kick')}
@@ -69,7 +69,7 @@ function start(ev,at){
  const E0=EVENTS[ev];bergBauen(V0*(CFG.diff||1));if(E0.session&&at===undefined)at=0;
  const P=E0.session?SPOTS[at]:null,E=P?Object.assign({},E0,P,{id:'session',spot:P.id}):E0;let x=P?P.x:E.x;if(typeof x==='string'){const o=OBJ.find(o=>o.t==='rail'&&o.d===+x.slice(4));x=o.x}
  const a=P?P.a:at===undefined?E.a:at,vs=V0*(CFG.diff||1);
- S=null;S={ev:ev,E:E,at:at,hover:E.hover||SK&&a>=2880?1:0,bf:null,d0:a,ende:E.b||(SK&&!E.hover&&a<2880?2925:BERG.len-25),d:a,x:x,y:surf(x,a),vy:0,vx:0,v:P?vs*.72:4,spd:1,edge:0,lean:0,brk:1,air:false,airT:0,pk:0,claps:0,from:'',trick:null,
+ S=null;S={ev:ev,E:E,at:at,hover:WE==='wake'||E.hover||SK&&a>=2880?1:0,bf:null,d0:a,ende:E.b||(WE==='stadt'&&!E.hover&&a<2880?2925:BERG.len-25),d:a,x:x,y:surf(x,a),vy:0,vx:0,v:P?vs*.72:4,spd:1,edge:0,lean:0,brk:1,air:false,airT:0,pk:0,claps:0,from:'',trick:null,
   score:0,taler:0,combo:null,flow:0,mo:0,mos:0,tb:0,pr:0,safe:.8,sq:0,t:0,falls:0,toast:'',toastT:0,spin0:0,spinA:0,spinMax:0,gen:Math.random(),
   weg:new Set(),zone:null,zT:0,best:0,bestN:'',maxAir:0,count:P?1.1:1.6,gates:[],opp:[],L:{},log:[],namen:{},stilB:0};
  S.v2=S.v;FILMRING.length=0;calibrate();S.toastT=0;mode='play';show('');last=performance.now();
@@ -108,7 +108,7 @@ function clap(){
  s.claps++;
  if(s.claps===1&&s.airT<.5&&s.from!=='jump'&&s.from!=='rail'&&s.from!=='roll'&&s.from!=='pipe'&&!s.pop){s.pop=true;const K=KICK[s.from];if(K)s.vy+=K.vh[1]-K.vh[0];s.claps=0;s.popP=false;sfx('boost');return}
  // Skate: zuerst dreht das Brett unter den Füssen, erst danach kommt der Griff
- if(SK&&!s.trickGrab){const rz=restZeit();if(!s.bf&&rz>.55){brettFlip();return}if(s.bf&&s.bf.t<s.bf.D&&s.bf.m<3&&rz>s.bf.D-s.bf.t+.5){s.bf.m++;s.bf.D+=.42;sfx('kick');return}if(s.bf&&s.bf.t<s.bf.D||rz<.35)return}
+ if(SB()&&!s.trickGrab){const rz=restZeit();if(!s.bf&&rz>.55){brettFlip();return}if(s.bf&&s.bf.t<s.bf.D&&s.bf.m<3&&rz>s.bf.D-s.bf.t+.5){s.bf.m++;s.bf.D+=.42;sfx('kick');return}if(s.bf&&s.bf.t<s.bf.D||rz<.35)return}
  if(!s.trickGrab){grabStart();return}
  // jedes weitere Klatschen ist ein Flip, aber nur, wenn die Höhe noch reicht
  const dreh=1.05,rest=restZeit(),offen=s.flips-(s.flipP||0);if(rest<(offen+1)*dreh*.94){toast('Zu wenig Höhe für den Flip');return}
@@ -118,12 +118,12 @@ function whipDeg(){return pressDeg()*(Math.cos(psi()*Math.PI/180)<0?-1:1)}
 const WHIP={0:[11,70],1:[6.5,42],2:[4.5,28],3:[3.2,18]}; // je Stufe: nötiger Ausschlag in Grad und nötiges Tempo in Grad pro Sekunde
 function whipSpur(s,dt){const q=whipDeg(),W=WHIP[CFG.whs===undefined?1:CFG.whs],e=s.wp||(s.wp={b:klem(q,-10,10),l:q,v:0,k:null});if(dt<=0)return 0;
  e.v+=((q-e.l)/dt-e.v)*.6;e.l=q;let x=q-e.b;if(Math.abs(x)<5||Math.abs(e.v)<8)e.b=klem(e.b+(q-e.b)*Math.min(1,dt/(Math.abs(x)<5?.9:2.5)),-12,12);x=q-e.b;
- const r=x<0?-1:1;if(!e.k){if(Math.abs(x)>W[0]*.45&&e.v*r>W[1]*.5&&(SK||r<0))e.k={t:0,r:r,p:0,v:0};else return 0}
+ const r=x<0?-1:1;if(!e.k){if(Math.abs(x)>W[0]*.45&&e.v*r>W[1]*.5&&(SB()||r<0))e.k={t:0,r:r,p:0,v:0};else return 0}
  const k=e.k,y=x*k.r;k.t+=dt;k.p=Math.max(k.p,y);k.v=Math.max(k.v,e.v*k.r);
  if(k.t>.6||y<W[0]*.2&&k.p<W[0]){e.k=null;return 0}
  if(k.p>=W[0]&&k.v>=W[1]&&y<k.p*.72&&e.v*k.r<-W[1]*.35){e.k=null;return k.p*k.r}
  return 0}
-function whip(st,vor){const s=S;if(s.nah){if(!s.pop){s.pop=true;s.popG=.86;s.popP=false;sfx('boost')}return}hebAb('jump',4*FR().pop);s.vy+=.9+klem((st-6)/14,0,1)*1.6;s.sprung=SK?(vor?'Nollie':'Ollie'):'Whip-Ollie';s.whCd=.8;sfx(SK?'pop':'boost')}
+function whip(st,vor){const s=S;if(s.nah){if(!s.pop){s.pop=true;s.popG=.86;s.popP=false;sfx('boost')}return}hebAb('jump',4*FR().pop);s.vy+=.9+klem((st-6)/14,0,1)*1.6;s.sprung=SB()?(vor?'Nollie':'Ollie'):'Whip-Ollie';s.whCd=.8;sfx(SK?'pop':'boost')}
 function grabStart(){const s=S,p=pressDeg()*(Math.cos(psi()*Math.PI/180)<0?-1:1),l=s.lean;s.trickGrab=p>9?'Nosegrab':p<-9?'Tailgrab':l<-.65?'Method':l<-.25?'Melon':l>.35?'Mute':'Indy';s.grabT=0}
 function drehName(){const s=S,n=Math.round(Math.abs(s.spinA)/180)*180;if(n<180)return'';return(s.swStart?'Switch ':'')+(s.spinA*CFG.dir*CFG.foot>0?'Frontside ':'Backside ')+n}
 function land(kick){
@@ -144,7 +144,7 @@ function land(kick){
  if(!fl&&!dn&&s.auto&&s.spinMax>24&&off<30){name.push('Shifty');p+=45}
  if(gr){name.push(gr);p+=40}
  if(s.sprung&&s.sprung!=='Ollie'){name.unshift(s.sprung);p+=20}
- if(!name.length&&SK&&s.from==='jump'){name.push(s.sprung||'Ollie');p+=s.echt?60:15}
+ if(!name.length&&SB()&&s.from==='jump'){name.push(s.sprung||'Ollie');p+=s.echt?60:15}
  if(!name.length&&T>1.1){name.push(s.from==='roll'?'Drop':'Straight Air');p+=20}
  // Stil: weich landen, Brett gerade, Grab lange halten, Absprung im richtigen Moment
  const halt=gr?klem(s.grabT/Math.max(.6,T-.5),0,1):0,stil=Math.round(klem(34+(weich?22:22-(imp-4)*4)+(off<10?14:off<22?8:off<38?2:-14)+halt*20+(s.popP?10:0)+(s.stomp?8:0)+(T>1.6?5:0),5,100));
@@ -200,7 +200,7 @@ function upd(dt){const s=S;PIPE=pipeBei(s.d);if(s.flash>0){s.flash-=dt;dt*=.74}
   else if(CFG.press){tg=sg*klem((Math.abs(pd)-7)/9,0,1);held=true}
   // Whip: kurz nach hinten kippen und zurück = Ollie. Erst wer länger hinten bleibt, geht in den Tail Press und damit in den Butter
   else if(CFG.whip&&can&&!ac&&wj&&s.t-(s.landT===undefined?-9:s.landT)>.25&&!(s.whCd>0)){whip(Math.abs(wj),wj>0);s.wh=null}
-  else if(CFG.whip&&can&&!ac&&!(s.imp>0)&&(s.wh||(SK?-Math.abs(whipDeg()):whipDeg())<-9)&&s.t-(s.landT===undefined?-9:s.landT)>.25&&!(s.whCd>0)){const q=SK?-Math.abs(whipDeg()):whipDeg();if(!s.wh)s.wh={t:0};s.wh.t+=dt;
+  else if(CFG.whip&&can&&!ac&&!(s.imp>0)&&(s.wh||(SB()?-Math.abs(whipDeg()):whipDeg())<-9)&&s.t-(s.landT===undefined?-9:s.landT)>.25&&!(s.whCd>0)){const q=SB()?-Math.abs(whipDeg()):whipDeg();if(!s.wh)s.wh={t:0};s.wh.t+=dt;
    if(s.wh.t<.5){tg=sg*.35;if(q>-5)s.wh=null}
    else if(q<-7)tg=sg;else{s.wh=null;s.impCd=.6;s.whCd=.4}}
   else if(s.imp>0){s.imp-=dt;tg=s.impK}else if(Math.abs(pd)>(ac?14:10)&&!(s.impCd>0)){s.imp=.75;s.impK=sg;s.impCd=1.5}
@@ -211,7 +211,7 @@ function upd(dt){const s=S;PIPE=pipeBei(s.d);if(s.flash>0){s.flash-=dt;dt*=.74}
   if(s.bu){s.bu.t-=dt;const w=Math.abs(yaw-s.bu.y),v=Math.round(w/180)*180;if(w>50)s.brk=Math.max(s.brk,.85);if(v>=180&&Math.abs(offDeg())<25){const n=s.bu.n+' Butter '+v,st=Math.round(klem(60+v/12,0,98));punkte(v/3,n);s.log.push({T:0,butter:v,stil:st,p:v/3,n:n,from:'schnee'});s.trickN=n;s.trickS=st;s.trickT=2.4;s.stilB=Math.max(s.stilB,st);s.bu=null}else if(s.bu.t<0)s.bu=null}}
  // Tempo: Gefälle, Schnee, Carven, Pumpen, Flow
  // Schwung: das Gefälle unter dem Brett beschleunigt, der Schnee bremst mit dem Quadrat des Tempos. Nichts wird direkt gesetzt: Wellen, Landehänge und Absätze geben von selbst Tempo, flache Stellen und Gegenhänge nehmen es
- {const vT=V0*(CFG.diff||1)*(1.09+.05*pr)*FR().ende,A=11*FR().zug,ae=Math.abs(s.edge),g0=-(bergY(s.x,s.d+2.5,1)-bergY(s.x,s.d-2.5,1))/5;
+ {const vT=V0*(CFG.diff||1)*(1.09+.05*pr)*FR().ende,A=11*FR().zug,ae=Math.abs(s.edge),g0=(WE==='wake'?.185:0)-(bergY(s.x,s.d+2.5,1)-bergY(s.x,s.d-2.5,1))/5;
   if(!s.air&&!s.grind)s.v=klem(s.v+(A*klem(g0,-.25,.75)-A*(SK?s.hover?.17:.19:.28)*(s.v*s.v)/(vT*vT)*(1+.1*ae*(1-pr)))*dt,5.5,vT*1.5);
   s.spd+=((1+.06*pr*ae)-s.spd)*Math.min(1,dt*1.2);
   const w=-(bergY(s.x,s.d+1.5,1)-bergY(s.x,s.d-1.5,1))/3+(grundY(s.d+1.5)-grundY(s.d-1.5))/3; // >0: steiler als der Berg = Rückseite einer Welle
