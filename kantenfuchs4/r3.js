@@ -130,6 +130,8 @@ function init(root,pw){
  for(let i=0;i<40;i++){const p=mesh(new T.CylinderGeometry(.06,.06,1.3,6),mat.pole,(i%2?1:-1)*pw*X*1.03,.65,0);world.add(p);poles.push(p)}
  for(let i=0;i<10;i++){const p=sph(.3,new T.MeshStandardMaterial({color:'#ffffff',transparent:true,opacity:.85,roughness:1}),0,0,0);p.castShadow=false;p.visible=false;world.add(p);puffs.push(p)}
  world.add(makeFox());
+ {const n=44,geo=new T.BufferGeometry();P.trPos=new Float32Array(n*2*3);geo.setAttribute('position',new T.BufferAttribute(P.trPos,3));const ix=[];for(let i=0;i<n-1;i++){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}geo.setIndex(ix);
+  P.trail=new T.Mesh(geo,new T.MeshBasicMaterial({color:'#b9cdea',transparent:true,opacity:.75,side:T.DoubleSide}));P.trail.frustumCulled=false;world.add(P.trail);P.tr=[]}
  cam=new T.PerspectiveCamera(52,2,.3,1200);world.add(cam);
  P.starGeo=star3();P.pw=pw;
  api.ok=true;
@@ -153,7 +155,12 @@ function render(S,st){
  const fx=S.x*X,fy=S.h*Y,tk=S.tuck,f=S.fall;
  foxG.position.set(fx,fy,0);
  const curv=(dv(cx,D0+6)-dv(cx,D0-6))/12;
- let yaw=-st.th,pitch=0,roll=-S.lean*(S.air?.25:.42)-(S.air?0:curv*9),drop=0;
+ // Carven: das Brett zeigt in die Fahrtrichtung des Bogens
+ const carve=(!S.air&&!S.grind)?Math.atan2((S.vx||0)*X,Math.max(4,S.v*S.brk)*Z)*.7:0;last.cv=(last.cv||0)+(carve-(last.cv||0))*.2;
+ let yaw=-st.th-last.cv,pitch=0,drop=0;
+ // Neigung: beim Lenken in die Kurve; steht das Brett quer, lehnt er sich bergwärts auf die Kante, wie ein Snowboarder beim Bremsen
+ const cyw=Math.cos(yaw),syw=Math.sin(yaw),onSnow=!S.air&&!S.ramp&&!S.grind;
+ let roll=(-(S.air?S.lean*.25:(S.vx||0)*.22+S.lean*.14)-(S.air?0:curv*9))*cyw+(onSnow?syw*(.22*Math.abs(syw)+.5*(1-S.brk)):0);
  if(S.ramp){const K=st.KD[S.ramp.kind];pitch=Math.atan2(K.top*Y,K.dep*Z)}
  if(st.flip!==null)pitch+=st.flip*Math.PI*2;
  if(f){const t=f.t;if(f.kind==='splat'){pitch=-Math.min(1,t*4)*.5;roll=0;drop=0}else if(t<.6){pitch=-(t/.6)*Math.PI*2.5*f.dir;foxG.position.y=fy+Math.sin(t/.6*Math.PI)*1.6}else{roll=f.dir*Math.PI/2;drop=.25;foxG.position.y=.35}}
@@ -172,8 +179,14 @@ function render(S,st){
  const toe=[.24,.12,0],heel=[-.24,.12,0],mix=(a,b)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
  if(G==='Indy')aB=mix(aB,[toe[0],toe[1],.06]);else if(G==='Stalefish')aB=mix(aB,[heel[0],heel[1],.1]);else if(G==='Mute')aF=mix(aF,[toe[0],toe[1],-.06]);else if(G==='Melon')aF=mix(aF,[heel[0],heel[1],-.1]);
  setLimb(P.armF,.02,shY,-.26,aF[0],aF[1],aF[2]);setLimb(P.armB,.02,shY,.26,aB[0],aB[1],aB[2]);P.pawF.position.set(aF[0],aF[1],aF[2]);P.pawB.position.set(aB[0],aB[1],aB[2]);
+ // Spur: wo das Brett den Schnee berührt hat
+ if(!last.trS||last.trS!==S){P.tr=[];last.trS=S}
+ if(!P.tr.length||D0-P.tr[0].d>.7){P.tr.unshift({d:D0,x:fx,on:!S.air&&!S.grind&&!f,w:.16+Math.min(.5,Math.abs(S.vx||0)*.22+(1-S.brk)*.5)});if(P.tr.length>44)P.tr.pop()}
+ for(let i=0;i<44;i++){const q=P.tr[Math.min(i,P.tr.length-1)]||{d:D0,x:fx,on:false,w:0},zm=q.d-D0,w=q.on?q.w:0,o=i*6,y=offY(zm)+.04;
+  P.trPos[o]=q.x+offX(zm)-w;P.trPos[o+1]=y;P.trPos[o+2]=-zm;P.trPos[o+3]=q.x+offX(zm)+w;P.trPos[o+4]=y;P.trPos[o+5]=-zm}
+ P.trail.geometry.attributes.position.needsUpdate=true;
  // Schneewolke beim Bremsen und in Kurven
- const sp=(!S.air&&!f)?Math.max(1-S.brk,Math.abs(S.lean)*.5):0;
+ const sp=(!S.air&&!f)?Math.max(1-S.brk,Math.abs(S.vx||0)*.45):0;
  puffs.forEach((p,i)=>{const ph=(S.t*1.6+i/puffs.length)%1;p.visible=sp>.08;if(p.visible){const a=yaw+Math.PI/2*(S.lean<0?-1:1);p.position.set(fx+Math.sin(i*2.4)*.5-Math.sin(yaw)*.2,.15+ph*.9*sp,1.0+ph*2.6+Math.cos(i*1.7)*.4);p.scale.setScalar((.5+ph*1.4)*(.4+sp));p.material.opacity=.8*(1-ph)}});
  // Kamera hinter dem Fuchs, geht bei Sprüngen mit
  const camx=fx*.72,ch=fy*.62;last.ly+=(ch-last.ly)*.15;

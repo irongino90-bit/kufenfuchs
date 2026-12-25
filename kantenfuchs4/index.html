@@ -115,7 +115,7 @@ const OPT={
  dir:{l:'Dreh-Richtung',v:[['normal',1],['umgekehrt',-1]]},
  inv:{l:'Lenkrichtung',v:[['normal',1],['umgekehrt',-1]]},
  axis:{l:'Stand',v:[['quer zum Fernseher',0],['längs zum Fernseher',1]]},
- fine:{l:'Empfindlichkeit',v:[['normal',18],['fein, wenig kippen',10],['sehr fein',6],['grob, viel kippen',28]]},
+ fine:{l:'Empfindlichkeit',v:[['normal',12],['fein, wenig kippen',8],['sehr fein',5],['grob, viel kippen',20]]},
  lag:{l:'Reaktion',v:[['normal',12],['direkt',40],['träge',5],['sehr träge',2.5]]},
  sens:{l:'Klatschen',v:[['normal',1],['empfindlich',.6],['sehr empfindlich',.35],['unempfindlich',1.6]]},
  // Brett-Filter: ein Knall, der mit einem Ruck des Handys zusammenfällt, zählt nicht als Klatschen. Wert = Ruck-Schwelle in m/s² zwischen zwei Messungen
@@ -265,7 +265,9 @@ function upd(dt){
  let raw=clamp(steerDeg()/CFG.fine,-1,1);if(Math.abs(raw)<.05)raw=0;
  tiltSm+=(raw-tiltSm)*Math.min(1,dt*CFG.lag);
  const tilt=clamp((tiltSm+keyTilt)*CFG.inv,-1,1);
- s.x=clamp(s.x+tilt*1.7*(s.air?.55:1)*dt,-.92*PW,.92*PW);
+ // Carven: die Seitwärtsfahrt baut sich auf und klingt aus, so entstehen runde Bögen statt eckiger Wechsel
+ s.vx=(s.vx||0)+(tilt*2.1*(s.air?.5:1)-(s.vx||0))*Math.min(1,dt*(s.air?1.5:4.2));
+ s.x=clamp(s.x+s.vx*dt,-.92*PW,.92*PW);if(Math.abs(s.x)>=.92*PW)s.vx=0;
  if(CFG.spin&&haveYaw){
   if(s.air||s.ramp||s.grind){s.spinA=yaw-s.spin0;if(s.grind)s.grind.slide=Math.max(s.grind.slide,Math.abs(offDeg()));s.spinMax=Math.max(s.spinMax||0,Math.abs(s.spinA));
    // Shifty: sobald das Brett über dem Kicker mehr als 20 Grad ausgedreht ist, greift der Fuchs von selbst ans Brett
