@@ -52,18 +52,19 @@ button.wahl{outline:4px solid #ffd24a;outline-offset:3px}
 <h1>Kantenfuchs 9.1</h1>
 <p id="unter"></p>
 <div class="row" id="levels"></div>
-<div class="row"><button class="sec" id="weltb"></button><button class="sec" id="figb"></button><button class="sec" id="tohelp">Anleitung</button><button class="sec" id="toset1">Einstellungen</button></div>
+<div class="row"><button class="sec" id="weltb"></button><button class="sec" id="figb"></button><button class="sec" id="tokarte">Karte</button><button class="sec" id="tohelp">Anleitung</button><button class="sec" id="toset1">Einstellungen</button></div>
 <p id="stand" style="font-size:12px;opacity:.7"></p>
 </div>
 <div class="ov" id="stat"><h2>Wo willst du starten?</h2><div class="row" id="stats"></div><div class="row"><button class="sec" id="statback">Zurück</button></div></div>
 <div class="ov" id="spot"><h2>Session: Spot wählen</h2><div class="row" id="spots"></div><div class="row"><button class="sec" id="spotback">Zurück</button></div></div>
+<div class="ov" id="kartem"><h2>Karte</h2><canvas id="kc" style="border-radius:12px;flex:none"></canvas><p>Tippe auf eine Stelle, dann startest du dort.</p><div class="row" id="kpipes"></div></div>
 <div class="ov" id="help">
 <h2>Anleitung</h2>
 <div class="grp"><h3>Fahren</h3>
 <p><b>Lenken:</b> Brett seitwärts kippen, gleich wie bisher. Tempo kommt vom Berg: steil beschleunigt, flach bremst.</p>
 <p><b>Ausrichten:</b> Brett gerade stellen und «Ausrichten» sagen. Diese Richtung ist dann geradeaus. Klappt es bei dir nicht, unter Einstellungen, Brett-Drehung den Ruf dreimal vorsprechen.</p>
 <p><b>Bremsen und Slash:</b> Brett quer drehen.</p>
-<p><b>Halfpipe:</b> links im Terrassenpark. Zur Wand lenken, oben fliegst du hinaus und wieder hinein. Vorher klatschen gibt mehr Höhe.</p>
+<p><b>Halfpipe:</b> die grosse beginnt links unter der Mittelstation, die Firnpipe liegt oben rechts am Berg. Der Kompass oben zeigt den Weg, das Ziel wählst du auf der Karte. Zur Wand lenken, oben fliegst du hinaus und wieder hinein. Vorher klatschen gibt mehr Höhe.</p>
 <p><b>Pumpen:</b> auf der Rückseite einer Welle kurz zum Fernseher hin kippen.</p></div>
 <div class="grp"><h3>Tricks</h3>
 <p><b>Drehen:</b> das Brett wirklich drehen, schon auf dem Kicker beginnen. In der Luft zählt eine gelbe Zahl mit: 180, 360, 540, 720. Nach der Landung steht der Name da, zum Beispiel «Backside 540 Indy».</p></div>
@@ -96,13 +97,13 @@ button.wahl{outline:4px solid #ffd24a;outline-offset:3px}
 <div class="row"><button id="helpback">Zurück</button></div>
 </div>
 <div class="ov" id="pausem"><h2>Pause</h2>
-<div class="row"><button id="resume">Weiter</button><button class="sec" id="again1">Neu starten</button><button class="sec" id="recal">Neu ausrichten</button><button class="sec" id="toset2">Einstellungen</button><button class="sec" id="tomenu1">Menü</button></div></div>
+<div class="row"><button id="resume">Weiter</button><button class="sec" id="again1">Neu starten</button><button class="sec" id="tokarte2">Karte</button><button class="sec" id="recal">Neu ausrichten</button><button class="sec" id="toset2">Einstellungen</button><button class="sec" id="tomenu1">Menü</button></div></div>
 <div class="ov" id="setm"><h2>Einstellungen</h2><div id="setrow"></div><div class="row"><button id="setback">Zurück</button></div></div>
 <div class="ov" id="end"><h2 id="et"></h2><p id="em" style="font-size:18px"></p>
 <div class="row"><button id="next2">Weiter</button><button class="sec" id="again2">Nochmal</button><button class="sec" id="tomenu2">Menü</button></div></div>
 <div id="kl">Klatschen: 1× nächster, 2× wählen, 3× zurück</div>
 </div>
-<script>window.STAND="V9.1 · 26.12. 11:15";document.write(['berg.js','stadt.js','spiel.js','ruf.js','sinn.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
+<script>window.STAND="V9.1 · 26.12. 12:00";document.write(['berg.js','stadt.js','spiel.js','ruf.js','sinn.js','karte.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
 <script>
 // ---- Stellschrauben ----
 const CLAP_MIN=0.07; // Grundschwelle fürs Klatschen im hohen Tonbereich (höher = unempfindlicher)
@@ -162,6 +163,8 @@ const OPT={
  mus:{l:'Musik',v:[['an',1],['aus',0]]},
  // Bildqualität: automatisch beginnt scharf und geht zurück, falls das Bild ruckelt
  graf:{l:'Bildqualität',v:[['automatisch',0],['maximal',1],['sparsam',2]]},
+ kart:{l:'Karte beim Fahren',v:[['an',1],['aus',0]]},
+ ziel:{l:'Kompass',v:[['Halfpipe','pipe'],['Kicker','kick'],['Rails','rail'],['aus, einfach Freeride',0]]},
  // Rail: Faktor auf Reichweite und Zug, mit denen das Rail den Fahrer fängt
  fang:{l:'Rail fängt',v:[['normal',1],['stark',1.6],['sehr stark',2.2],['schwach',.55]]},
  // Whip: kurzer Kick nach hinten löst mit Rolle einen Ollie aus
@@ -173,8 +176,8 @@ const OPT={
 };
 const CFG={},IDX={};
 // Gruppen im Einstellungs-Menü und eine Zeile Erklärung zu jedem Punkt
-const GROUPS=[['Fahrer und Bild',['fig','diff','foot','fmt','graf','snd','mus']],['Steuerung',['fang','press','whip','pdir','axis','fine','lag','inv']],['Brett-Drehung',['spin','dir','comp','ruf']],['Springen',['echt','jump','sens','jolt']]];
-const DESC={graf:'Automatisch beginnt scharf und geht von selbst zurück, falls das Bild ruckelt. Sparsam ohne Leuchten und mit weniger Schärfe, dafür kühler und länger mit dem Akku.',whip:'Gilt mit Rolle. Kurz nach hinten kippen und zurück ist ein Ollie. Länger hinten bleiben ist Tail Press und Butter. Auf dem Rail rastet der Press weiterhin ein.',fang:'Wie fest dich ein Rail anzieht und hält. Stark hilft, wenn du quer aufs Rail willst, schwach ist für Könner.',echt:'In der Luft kurz und schnell zur Seite rucken gibt einen Kick- oder Heelflip, kurz drehen einen Shove-it. Hebt das Brett wirklich ab, springt er mit. Schlag aufs Tail nur ohne Rolle.',ruf:'Einfach Ausrichten sagen, normal gesprochen. Klappt es bei dir nicht, unten dreimal vorsprechen.',fig:'Mika zieht ruhige Bögen, wird etwas schneller und verzeiht schiefe Landungen. Der Fuchs lenkt schneller ein, beschleunigt rascher und springt höher, muss aber sauberer landen.',mus:'Ruhiger Beat, tief genug, dass er das Klatschen nicht stört.',pdir:'Umkehren, falls Nose und Tail Press vertauscht sind.',diff:'Wie schnell er fährt. Gemütlich zum Lernen, Vollgas, wenn du es im Griff hast.',press:'Nose Press = zum Fernseher hin kippen, Tail Press = weg vom Fernseher. Mit Rolle reicht ein kurzer Impuls, ohne Rolle hält er, solange du kippst. Auf dem Rail rastet er ein.',foot:'Welcher Fuss vorne steht. Regular = links vorne.',fmt:'Fest: das Bild dreht nicht mit, wenn das Handy kippt.',snd:'Fahrgeräusch und Effekte. Aus, falls der Ton das Klatschen stört.',
+const GROUPS=[['Fahrer und Bild',['fig','diff','foot','fmt','graf','kart','ziel','snd','mus']],['Steuerung',['fang','press','whip','pdir','axis','fine','lag','inv']],['Brett-Drehung',['spin','dir','comp','ruf']],['Springen',['echt','jump','sens','jolt']]];
+const DESC={kart:'Kleine Karte links oben, mit Pipes, Kickern und Bäumen. Nur im Freeride und auf der langen Line.',ziel:'Der Pfeil oben zeigt, wo das Ziel liegt und wie weit es noch ist.',graf:'Automatisch beginnt scharf und geht von selbst zurück, falls das Bild ruckelt. Sparsam ohne Leuchten und mit weniger Schärfe, dafür kühler und länger mit dem Akku.',whip:'Gilt mit Rolle. Kurz nach hinten kippen und zurück ist ein Ollie. Länger hinten bleiben ist Tail Press und Butter. Auf dem Rail rastet der Press weiterhin ein.',fang:'Wie fest dich ein Rail anzieht und hält. Stark hilft, wenn du quer aufs Rail willst, schwach ist für Könner.',echt:'In der Luft kurz und schnell zur Seite rucken gibt einen Kick- oder Heelflip, kurz drehen einen Shove-it. Hebt das Brett wirklich ab, springt er mit. Schlag aufs Tail nur ohne Rolle.',ruf:'Einfach Ausrichten sagen, normal gesprochen. Klappt es bei dir nicht, unten dreimal vorsprechen.',fig:'Mika zieht ruhige Bögen, wird etwas schneller und verzeiht schiefe Landungen. Der Fuchs lenkt schneller ein, beschleunigt rascher und springt höher, muss aber sauberer landen.',mus:'Ruhiger Beat, tief genug, dass er das Klatschen nicht stört.',pdir:'Umkehren, falls Nose und Tail Press vertauscht sind.',diff:'Wie schnell er fährt. Gemütlich zum Lernen, Vollgas, wenn du es im Griff hast.',press:'Nose Press = zum Fernseher hin kippen, Tail Press = weg vom Fernseher. Mit Rolle reicht ein kurzer Impuls, ohne Rolle hält er, solange du kippst. Auf dem Rail rastet er ein.',foot:'Welcher Fuss vorne steht. Regular = links vorne.',fmt:'Fest: das Bild dreht nicht mit, wenn das Handy kippt.',snd:'Fahrgeräusch und Effekte. Aus, falls der Ton das Klatschen stört.',
  axis:'Wie das Brett vor dem Fernseher liegt.',fine:'Wie stark du kippen musst, bis er voll lenkt.',lag:'Wie schnell er auf das Kippen antwortet.',inv:'Umkehren, falls er nach links fährt, wenn du nach rechts kippst.',
  spin:'Tricks durch echtes Drehen des Bretts oder durch Zählen der Klatscher.',dir:'Umkehren, falls der Fuchs andersherum dreht als dein Brett.',comp:'Der Kompass hält geradeaus fest. Aus, falls der Fuchs von selbst wegdreht.',
  jump:'Womit du springst.',sens:'Wie laut ein Klatschen sein muss.',jolt:'Sortiert Knarzen und Schläge vom Brett aus. Stärker, falls er von selbst springt.'};
@@ -183,7 +186,7 @@ const GEL={};for(const [t,ks] of GROUPS){const d=document.createElement('div');d
 for(const k in OPT){
  let i=0;try{i=(parseInt((k=>localStorage.getItem('kf91_'+k)||localStorage.getItem('kf9_'+k)||localStorage.getItem('kf8_'+k)||localStorage.getItem('kf7_'+k)||localStorage.getItem('kf6_'+k)||localStorage.getItem('kf5_'+k))({axis:'axis2',inv:'inv2'}[k]||k))||0)%OPT[k].v.length}catch(e){}
  IDX[k]=i;CFG[k]=OPT[k].v[i][1];
- const b=document.createElement('button');b.className='sec';
+ const b=document.createElement('button');b.className='sec';b.id='opt_'+k;
  const lab=()=>{b.textContent=OPT[k].l+': '+OPT[k].v[IDX[k]][0]};lab();
  b.onclick=()=>{IDX[k]=(IDX[k]+1)%OPT[k].v.length;CFG[k]=OPT[k].v[IDX[k]][1];try{localStorage.setItem('kf91_'+({axis:'axis2',inv:'inv2'}[k]||k),String(IDX[k]))}catch(e){}lab();if(k==='fmt')rs();if(k==='graf')grafik()};
  const row=document.createElement('div');row.className='opt';const sp=document.createElement('span');sp.textContent=DESC[k]||'';row.appendChild(b);row.appendChild(sp);(GEL[k]||$('setrow')).appendChild(row);
@@ -213,10 +216,10 @@ function steerDeg(){
 }
 
 
-function show(id){for(const k of ['menu','pausem','end','setm','help','stat','spot'])$(k).classList.toggle('on',k===id);$('pause').style.display=(mode==='play')?'flex':'none';wahlI=0;wahlN=0;wahlZeig()}
+function show(id){for(const k of ['menu','pausem','end','setm','help','stat','spot','kartem'])$(k).classList.toggle('on',k===id);$('pause').style.display=(mode==='play')?'flex':'none';wahlI=0;wahlN=0;wahlZeig()}
 // ---- Menü mit Klatschen: einmal = nächster Knopf, zweimal = wählen, dreimal = zurück ----
 let wahlI=0,wahlN=0,wahlT=-1e9;
-const ZURUECK={pausem:'resume',end:'tomenu2',setm:'setback',help:'helpback',stat:'statback',spot:'spotback'};
+const ZURUECK={pausem:'resume',end:'tomenu2',setm:'setback',help:'helpback',stat:'statback',spot:'spotback',kartem:'kback'};
 function wahlOv(){return document.querySelector('.ov.on')}
 function wahlZeig(){document.querySelectorAll('.wahl').forEach(b=>b.classList.remove('wahl'));const o=wahlOv();$('kl').style.display=o&&analyser?'block':'none';if(!o||!analyser)return;const L=o.querySelectorAll('button');if(!L.length)return;wahlI%=L.length;const b=L[wahlI];b.classList.add('wahl');if(o.id!=='help')b.scrollIntoView({block:'nearest'})}
 function menuKlatsch(){const t=performance.now();if(!wahlOv()||t-wahlT<130)return;wahlN++;wahlT=t}
@@ -240,7 +243,7 @@ function hud(){const s=S,k=klem(H/390,.85,2);g.textBaseline='middle';
  // Aufgabe beim Start, Gebiet beim Einfahren
  if(s.E.session){const a=klem(Math.min(s.count>0?1:2.2-s.t,1),0,1);if(a>0){g.globalAlpha=a;schrift(s.E.name,W/2,H*.17,32*k,'#fff','center');schrift(s.E.t,W/2,H*.17+28*k,17*k,'#ffe0ad','center',650);g.globalAlpha=1}}
  else{if(s.zT>0&&s.zone){g.globalAlpha=klem(Math.min(s.zT,4-s.zT+.2)*2,0,1);schrift(s.zone.name,W/2,H*.17,30*k,'#fff','center');schrift(hoeheM(s.zone.a)+' m ü. M.',W/2,H*.17+26*k,15*k,'#ffe0ad','center',650);g.globalAlpha=1}
-  if(s.E.med)schrift(String(s.score),18*k,26*k,24*k)}
+  if(s.E.med)schrift(String(s.score),18*k,26*k,24*k);if(CFG.kart&&typeof miniKarte==='function'){karteDaten();miniKarte(k)}if(typeof kompass==='function')kompass(k)}
  // Trick-Name mit Stil
  if(s.air&&s.dreh>=180){const e=1+.35*Math.max(0,1-(s.t-s.drehT)*5);schrift(s.dreh+'°',W/2,H*.3,44*k*e,'#ffd24a','center')}
  if(s.trickT>0){g.globalAlpha=klem(s.trickT*2,0,1);schrift(skn(s.trickN),W/2,H*.86,24*k,'#fff','center');if(s.trickS){const w=150*k,y=H*.86+20*k;g.fillStyle='rgba(10,16,26,.5)';g.fillRect(W/2-w/2,y,w,4*k);g.fillStyle=s.trickS>=88?'#ffd24a':s.trickS>=72?'#8fd3a0':'#e8a23a';g.fillRect(W/2-w/2,y,w*s.trickS/100*klem((2.6-s.trickT)*3,0,1),4*k);schrift('Stil '+s.trickS,W/2+w/2+10*k,y+2*k,12*k,'#e6eef8','left',650)}g.globalAlpha=1}
@@ -386,7 +389,7 @@ $('pause').onclick=pause;$('resume').onclick=()=>{mode='play';show('');last=perf
 $('again1').onclick=$('again2').onclick=()=>start(S.ev,S.at);$('next2').onclick=()=>weiter();$('tomenu1').onclick=$('tomenu2').onclick=menu;
 $('recal').onclick=()=>{calibrate();mode='play';show('');last=performance.now()};
 $('toset1').onclick=()=>{setFrom='menu';show('setm')};$('toset2').onclick=()=>{setFrom='pausem';show('setm')};$('setback').onclick=()=>{RUF.lern=null;show(setFrom)};
-$('tohelp').onclick=()=>show('help');$('helpback').onclick=$('statback').onclick=$('spotback').onclick=()=>show('menu');
+$('tokarte').onclick=()=>karteAuf('menu');$('tokarte2').onclick=()=>karteAuf('pausem');$('kc').onclick=e=>startBei(e.offsetX/KARTEN.w*BERG.len,(e.offsetY/KARTEN.h*2-1)*BERG.rand);$('tohelp').onclick=()=>show('help');$('helpback').onclick=$('statback').onclick=$('spotback').onclick=()=>show('menu');
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 cv.addEventListener('touchstart',e=>{e.preventDefault();clap()},{passive:false});cv.addEventListener('mousedown',clap);
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft')keyTilt=-1;else if(e.key==='ArrowRight')keyTilt=1;else if(e.key===' ')clap();else if(e.key==='Escape'||e.key==='p')pause()});
