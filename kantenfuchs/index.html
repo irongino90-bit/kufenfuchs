@@ -45,10 +45,25 @@ button.lv small{font-weight:500;font-size:13px;color:#ffe3d3}
 const TILT_MAX=18;   // Grad Neigung für vollen Ausschlag (kleiner = empfindlicher)
 const CLAP_MIN=0.07; // Grundschwelle fürs Klatschen im hohen Tonbereich (höher = unempfindlicher)
 const CLAP_FACTOR=2.2; // so viel lauter als das Grundrauschen muss ein Klatschen sein
+// Jedes Level besteht aus Abschnitten: to = bis zu welchem Anteil der Strecke, gap = Abstand der Hindernisse,
+// pair = Chance auf Tannen-Gruppen, boost = Chance auf einen kleinen grünen Kicker vor einem Stamm, mix = Gewichte der Hindernisse
 const LEVELS=[
- {name:'Tannenhang',sub:'gemütlich',len:420,v:8.9,gap:7.8,seed:11,mix:{tree:6,log:3,speed:2,tech:1,stars:3}},
- {name:'Kickerpark',sub:'viele Schanzen',len:520,v:9.9,gap:7,seed:23,mix:{tree:4,log:2,speed:4,tech:3,stars:2}},
- {name:'Abendabfahrt',sub:'schnell und eng',len:640,v:11.4,gap:6.2,seed:37,mix:{tree:7,log:3,speed:2,tech:2,stars:2}}
+ {name:'Tannenhang',sub:'zum Einfahren',len:440,v:8.6,seed:11,sec:[
+  {to:.18,gap:9.5,pair:.1,boost:1,mix:{tree:4,stars:4,curve:2}},
+  {to:.4,gap:8.5,pair:.3,boost:1,mix:{tree:3,log:4,stars:2,gate:1}},
+  {to:.62,gap:8.2,pair:.4,boost:.7,mix:{tree:3,log:2,speed:3,gate:2,curve:1}},
+  {to:.85,gap:7.6,pair:.5,boost:.5,mix:{tree:4,log:3,speed:2,slalom:2,stars:1}},
+  {to:1,gap:7.4,pair:.5,boost:.5,mix:{tree:3,log:2,tech:3,speed:1,gate:1}}]},
+ {name:'Kickerpark',sub:'viele Schanzen',len:540,v:9.6,seed:23,sec:[
+  {to:.2,gap:8.2,pair:.3,boost:1,mix:{log:6,speed:3,tree:2,curve:1}},
+  {to:.45,gap:7.6,pair:.4,boost:.9,mix:{speed:4,log:5,tree:2,gate:2}},
+  {to:.7,gap:7.2,pair:.5,boost:.6,mix:{speed:3,tech:3,log:2,tree:2,slalom:1}},
+  {to:1,gap:6.8,pair:.6,boost:.4,mix:{tech:4,speed:3,log:2,tree:3,gate:1}}]},
+ {name:'Abendabfahrt',sub:'schnell und eng',len:660,v:11.2,seed:37,sec:[
+  {to:.2,gap:7.4,pair:.5,boost:.8,mix:{tree:5,gate:2,log:2,curve:1}},
+  {to:.45,gap:6.8,pair:.6,boost:.6,mix:{tree:4,slalom:3,log:3,speed:2}},
+  {to:.7,gap:6.4,pair:.65,boost:.4,mix:{tree:4,gate:3,log:3,tech:2,speed:2}},
+  {to:1,gap:6,pair:.7,boost:.3,mix:{tree:5,slalom:3,log:2,tech:3,speed:1}}]}
 ];
 
 const cv=document.getElementById('c'),g=cv.getContext('2d');
@@ -72,28 +87,36 @@ $('sens').onclick=()=>{sensI=(sensI+1)%SENS.length;try{localStorage.setItem('kf_
 $('inv').onclick=()=>{invert=-invert;try{localStorage.setItem('kf_inv',invert===-1?'1':'0')}catch(e){}invLabel()};
 
 function build(L){
- const r=rng(L.seed);let o=[],z=30,grp=0;
- const pick=()=>{const m=L.mix;let t=0;for(const k in m)t+=m[k];let x=r()*t;for(const k in m){x-=m[k];if(x<0)return k}return 'tree'};
+ const r=rng(L.seed),vx=L.v*1.35;let o=[],z=30,grp=0,lastLogZ=-99,lastKickZ=-99;
  while(z<L.len-20){
-  const k=pick();
+  const f=z/L.len,C=L.sec.find(q=>f<=q.to)||L.sec[L.sec.length-1],m=C.mix;
+  let t=0;for(const k in m)t+=m[k];let pk=r()*t,k='tree',adv=0;for(const q in m){pk-=m[q];if(pk<0){k=q;break}}
+  if(k==='speed'||k==='tech'){if(z-lastKickZ<vx*1.8)k='log';else{if(z-lastLogZ<vx*1.1)z=lastLogZ+vx*1.1;lastKickZ=z;adv=vx*1.55}}
+  if(k==='log'){if(z-lastLogZ<vx*1.15||z-lastKickZ<vx*1.75)k='tree';else{lastLogZ=z;adv=vx*.8}}
   if(k==='tree'){
    const x0=r()*1.6-.8;o.push({t:'tree',x:x0,z:z});
-   if(r()<.62){const x1=x0+(x0>0?-1:1)*(.46+r()*.34);o.push({t:'tree',x:clamp(x1,-.85,.85),z:z+1.2});
-    if(r()<.3){const x2=x1+(x0>0?-1:1)*(.46+r()*.3);if(Math.abs(x2)<.86)o.push({t:'tree',x:x2,z:z+2.2})}}
+   if(r()<C.pair){const d=x0>0?-1:1,x1=x0+d*(.46+r()*.34);o.push({t:'tree',x:clamp(x1,-.85,.85),z:z+1.2});
+    if(r()<.3){const x2=x1+d*(.46+r()*.3);if(Math.abs(x2)<.86)o.push({t:'tree',x:x2,z:z+2.2})}}
+  }else if(k==='gate'){
+   const c=r()*1.1-.55,w=.52+r()*.18;o.push({t:'tree',x:c-w/2,z:z});o.push({t:'tree',x:c+w/2,z:z});o.push({t:'star',x:c,z:z,h:0});o.push({t:'star',x:c,z:z+1.6,h:0});
+  }else if(k==='slalom'){
+   const c=r()*.6-.3,sp=L.v*.52,d=r()<.5?1:-1;for(let i=0;i<3;i++){o.push({t:'tree',x:c+d*(i%2?-.3:.3),z:z+i*sp});o.push({t:'star',x:c+d*(i%2?.3:-.3),z:z+i*sp,h:0})}z+=sp*2;
   }else if(k==='log'){
    const hw=.32+r()*.2,lx=(r()*2-1)*(1-hw)*.9;o.push({t:'log',x:lx,z:z,hw:hw});
-   if(r()<.5)o.push({t:'kick',kind:'boost',x:lx+(r()*2-1)*(hw-.14),z:z-2.6,hw:.12});
+   if(r()<C.boost)o.push({t:'kick',kind:'boost',x:lx+(r()*2-1)*(hw-.14),z:z-2.6,hw:.12});
   }else if(k==='speed'){
    const x=r()*1.4-.7;o.push({t:'kick',kind:'speed',x:x,z:z,hw:.2});
    const hs=[.45,.72,.72,.45];for(let i=0;i<4;i++)o.push({t:'star',x:x,z:z+2.5+i*2.6,h:hs[i]});
   }else if(k==='tech'){
    const x=r()-.5;o.push({t:'kick',kind:'tech',x:x,z:z,hw:.17});
    o.push({t:'log',x:x,z:z+4.2,hw:.6,high:true});o.push({t:'star',x:x,z:z+4.2,h:.55});z+=4;
+  }else if(k==='curve'){
+   const c=r()*.8-.4,ph=r()*6;for(let i=0;i<6;i++)o.push({t:'star',x:clamp(c+.38*Math.sin(ph+i*.8),-.9,.9),z:z+i*1.9,h:0});z+=6;
   }else{
    const x=r()*1.5-.75,dx=(r()-.5)*.25;for(let i=0;i<4;i++)o.push({t:'star',x:clamp(x+dx*i,-.9,.9),z:z+i*1.8,h:0});
   }
   for(const q of o)if(q.grp===undefined)q.grp=grp;grp++;
-  z+=L.gap*(.8+r()*.5);
+  z+=Math.max(adv,C.gap*(.8+r()*.5));
  }
  const vm=L.v*1.35,drop={};let lastK=-99;
  for(const q of o)if(q.t==='kick'&&q.kind!=='boost'){if(q.z-lastK<vm*1.75)drop[q.grp]=1;else lastK=q.z}
