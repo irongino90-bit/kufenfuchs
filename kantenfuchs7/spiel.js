@@ -51,43 +51,55 @@ function fallUpd(dt){const s=S,f=s.fall;f.t+=dt;s.t+=dt;s.v2=f.kind==='splat'?0:
 
 // ---- Absprung, Flug und Landung ----
 function hebAb(from,vrel,keep){const s=S;if(!keep){s.spin0=yaw;s.spinA=0;s.spinMax=0}
- const sl=(bergY(s.x,s.d+3,1)-bergY(s.x,s.d-5,1))/8;s.air=true;s.airT=0;s.pk=0;s.claps=0;s.from=from;s.trick=null;s.auto=null;s.grab=null;s.flips=0;s.flipP=0;s.grabT=0;s.trickGrab=null;s.abD=s.d;s.swStart=Math.cos(psi()*Math.PI/180)<0;
+ const sl=KICK[from]?(grundY(s.d+4)-grundY(s.d-4))/8:(bergY(s.x,s.d+3,1)-bergY(s.x,s.d-5,1))/8; // am Kicker zählt nur der Hang, nicht der Tisch dahinter
+ s.air=true;s.airT=0;s.pk=0;s.claps=0;s.from=from;s.trick=null;s.auto=null;s.grab=null;s.flips=0;s.flipP=0;s.grabT=0;s.trickGrab=null;s.power=false;s.stomp=false;s.sprung='';s.dreh=0;s.abD=s.d;s.swStart=Math.cos(psi()*Math.PI/180)<0;
  s.vy=vrel+Math.max(-.45,sl)*s.v2;s.y0=s.y}
 // Restzeit in der Luft: rechnet den Bogen voraus
 function restZeit(){const s=S;let y=s.y,vy=s.vy,d=s.d,x=s.x;for(let t=0;t<6;t+=.08){vy-=GRAV*.08;y+=vy*.08;d+=s.v2*.08;if(!s.pipe)x+=s.vx*.03;if(y<=surf(x,d,y)+.02)return t}return 6}
 function clap(){
- if(mode==='end'){if(performance.now()-endT>1500)weiter();return}
+ if(mode!=='play'&&mode!=='fall'&&typeof menuKlatsch==='function'){menuKlatsch();return}
  if(mode!=='play'||!S||S.count>0)return;const now=performance.now();if(now-lastClap<190)return;lastClap=now;const s=S;
  const kk=s.air?null:kickAn(s.x,s.d);if(kk||s.nah){if(!s.pop){const K=kk&&KICK[kk.o.kind],r=kk?(kk.o.d+K.dep-s.d)/Math.max(6,s.v2):1;s.pop=true;s.popG=r<.38?1.12:r<.8?1:.86;s.popP=r<.38;sfx('boost')}return}
  if(!s.air&&!s.grind&&Math.abs(s.x-PIPE.x)<PIPE.R+1&&s.d>PIPE.a+10&&s.d<PIPE.b-10){s.pop=true;s.popT=1.2;toast('Schwung!');return}
- if(s.grind)endGrind();
- if(!s.air){hebAb('jump',3.9+s.flow*1.1);return}
+ // Vom Rail wegklatschen = Pop-Out
+ if(s.grind){endGrind();hebAb('jump',3.9+s.flow*1.1);s.sprung='Pop-Out';return}
+ // Vom Schnee: gedrückte Nose oder Tail macht den Absprung anders, kurz nach der Landung zählt er als Anschluss
+ if(!s.air){const pd=pressDeg()*(Math.cos(psi()*Math.PI/180)<0?-1:1),an=s.landT!==undefined&&s.t-s.landT<.7;hebAb('jump',3.9+s.flow*1.1);
+  s.sprung=pd>8?'Nollie':pd<-8?'Tail-Pop':'Ollie';if(pd<-8)s.vy+=1.3;if(an){s.vy+=.5;punkte(30,'Anschluss');toast('Anschluss')}sfx('boost');return}
+ // Doppelklatschen vom Schnee aus = Power-Ollie
+ if(s.from==='jump'&&s.airT<.42&&!s.power&&!s.trickGrab){s.power=true;s.vy+=2.4;s.sprung='Power-Ollie';sfx('boost');return}
+ // Klatschen kurz vor dem Boden = Stomp: sattere Landung, mehr Stil
+ if(s.airT>.7&&s.flips-(s.flipP||0)<.1&&!s.stomp&&restZeit()<.42){s.stomp=true;sfx('boost');toast('Stomp!');return}
  s.claps++;
  if(s.claps===1&&s.airT<.5&&s.from!=='jump'&&s.from!=='rail'&&s.from!=='roll'&&s.from!=='pipe'&&!s.pop){s.pop=true;const K=KICK[s.from];if(K)s.vy+=K.vh[1]-K.vh[0];s.claps=0;s.popP=false;sfx('boost');return}
  if(!s.trickGrab){grabStart();return}
  // jedes weitere Klatschen ist ein Flip, aber nur, wenn die Höhe noch reicht
  const dreh=1.05,rest=restZeit(),offen=s.flips-(s.flipP||0);if(rest<(offen+1)*dreh*.94){toast('Zu wenig Höhe für den Flip');return}
  if(!s.flips)s.flipDir=pressDeg()*(Math.cos(psi()*Math.PI/180)<0?-1:1)>7?1:-1;s.flips++;sfx('kick')}
+// Kippen gegen die Fahrtrichtung in Grad, egal welches Brettende vorne ist: minus = nach hinten, weg vom Fernseher
+function whipDeg(){return pressDeg()*(Math.cos(psi()*Math.PI/180)<0?-1:1)}
+function whip(st){const s=S;if(s.nah){if(!s.pop){s.pop=true;s.popG=.86;s.popP=false;sfx('boost')}return}hebAb('jump',3.9+s.flow*1.1);s.vy+=.9+klem((st-11)/14,0,1)*1.5;s.sprung='Whip-Ollie';s.whCd=.8;sfx('boost')}
 function grabStart(){const s=S,p=pressDeg()*(Math.cos(psi()*Math.PI/180)<0?-1:1),l=s.lean;s.trickGrab=p>9?'Nosegrab':p<-9?'Tailgrab':l<-.65?'Method':l<-.25?'Melon':l>.35?'Mute':'Indy';s.grabT=0}
 function drehName(){const s=S,n=Math.round(Math.abs(s.spinA)/180)*180;if(n<180)return'';return(s.swStart?'Switch ':'')+(s.spinA*CFG.dir*CFG.foot>0?'Frontside ':'Backside ')+n}
 function land(kick){
- const s=S,pl=plattAn(s.x,s.d,s.y+.3),gv=(surf(s.x,s.d,s.y+.3)-surf(s.x-s.vx*.02,s.d-s.v2*.02,s.y+.3))/.02,imp=Math.max(0,gv-s.vy),T=s.airT;s.air=false;s.vy=0;s.gv=Math.min(gv,0);s.gvT=s.t;s.sq=klem(imp/11,.2,1.2);s.pop=false;s.maxAir=Math.max(s.maxAir,T);
- const flug=T>.9,weich=imp<Math.min(6.6,4.4+T);
+ const s=S,pl=plattAn(s.x,s.d,s.y+.3),gv=(surf(s.x,s.d,s.y+.3)-surf(s.x-s.vx*.02,s.d-s.v2*.02,s.y+.3))/.02,imp=Math.max(0,gv-s.vy),T=s.airT;s.air=false;s.vy=0;s.gv=Math.min(gv,0);s.gvT=s.t;s.sq=klem(imp/11,.2,1.2);s.pop=false;s.maxAir=Math.max(s.maxAir,T);s.landT=s.t;
+ const flug=T>.9,weich=imp<Math.max(Math.min(6.6,4.4+T),Math.min(9.2,3.4+T*1.8))+(s.stomp?1.5:0);
  if(T>=3&&zoneAn(s.d).id==='gipfel')challenge('g1');
  const ps=psi(),off=CFG.spin&&haveYaw?Math.abs(offDeg()):0,deg=Math.round(Math.abs(s.spinA)/180)*180,wasGrab=s.trickGrab&&s.grabT>.25?s.trickGrab:null,fl=s.flips,name=[];
- const reset=()=>{s.trickGrab=null;s.flips=0;s.flipP=0;s.auto=null;s.spinA=0;s.spinMax=0;s.pipe=null;s.from='';s.claps=0};
+ const reset=()=>{s.stomp=false;s.power=false;s.sprung='';s.dreh=0;s.trickGrab=null;s.flips=0;s.flipP=0;s.auto=null;s.spinA=0;s.spinMax=0;s.pipe=null;s.from='';s.claps=0};
  if(fl&&s.flipP<fl-.14){reset();return crash('Flip nicht fertig gedreht')}
  if(off>72&&Math.abs(s.spinA)>55){reset();return crash('Quer gelandet')}
  let p=0;const dn=drehName();
- if(fl&&deg>=180){name.push((s.flipDir>0?'Front ':'')+(fl>1?'Double ':'')+'Cork '+deg);p+=({180:60,360:170,540:320,720:520}[deg]||750)+fl*220}
+ if(fl&&deg>=180){name.push((fl>2?'Triple ':fl>1?'Double ':'')+(s.flipDir>0?'Misty ':dn.includes('Frontside')?'Rodeo ':'Cork ')+deg);p+=({180:60,360:170,540:320,720:520}[deg]||750)+fl*220}
  else if(fl){name.push((fl>1?(fl>2?'Triple ':'Double '):'')+(s.flipDir>0?'Frontflip':'Backflip'));p+=[0,180,480,900][Math.min(3,fl)]}
  else if(dn){name.push(dn);p+={180:50,360:150,540:300,720:500,900:750}[deg]||1000}
  const gr=wasGrab||(s.auto&&!fl?s.auto:null);
  if(!fl&&!dn&&s.auto&&s.spinMax>24&&off<30){name.push('Shifty');p+=45}
  if(gr){name.push(gr);p+=40}
+ if(s.sprung&&s.sprung!=='Ollie'){name.unshift(s.sprung);p+=20}
  if(!name.length&&T>1.1){name.push(s.from==='roll'?'Drop':'Straight Air');p+=20}
  // Stil: weich landen, Brett gerade, Grab lange halten, Absprung im richtigen Moment
- const halt=gr?klem(s.grabT/Math.max(.6,T-.5),0,1):0,stil=Math.round(klem(34+(weich?22:22-(imp-4)*4)+(off<10?14:off<22?8:off<38?2:-14)+halt*20+(s.popP?10:0)+(T>1.6?5:0),5,100));
+ const halt=gr?klem(s.grabT/Math.max(.6,T-.5),0,1):0,stil=Math.round(klem(34+(weich?22:22-(imp-4)*4)+(off<10?14:off<22?8:off<38?2:-14)+halt*20+(s.popP?10:0)+(s.stomp?8:0)+(T>1.6?5:0),5,100));
  if(p){const nm=name.join(' ');p=Math.round(p*(.4+stil/100)/5)*5;punkte(p,nm);s.stilB=Math.max(s.stilB,stil);s.log.push({T:T,pl:pl&&pl.o.art,from:s.from,deg:deg,fl:fl,gr:gr,weich:weich,stil:stil,p:p,n:nm});
   s.trickN=nm;s.trickS=stil;s.trickT=2.6;sfx('trick');if(p>s.best){s.best=p;s.bestN=nm;s.filmT=.55}}
  else s.log.push({T:T,pl:pl&&pl.o.art,from:s.from,deg:0,fl:0,weich:weich,stil:stil,p:0,n:''});
@@ -113,7 +125,10 @@ function upd(dt){const s=S;if(s.flash>0){s.flash-=dt;dt*=.74}
  const kk=s.air?null:kickAn(s.x,s.d);s.ramp=kk?kk.o:null;
  // Brett-Drehung aus dem Sensor
  if(CFG.spin&&haveYaw){
-  if(s.air||kk||s.grind){s.spinA=yaw-s.spin0;s.spinMax=Math.max(s.spinMax,Math.abs(s.spinA));if(s.grind)s.grind.slide=Math.max(s.grind.slide,Math.abs(offDeg()));
+  if(s.air||kk||s.grind){s.spinA=yaw-s.spin0;s.spinMax=Math.max(s.spinMax,Math.abs(s.spinA));
+   // Drehzähler: zeigt schon in der Luft 180, 360, 540 und so weiter
+   if(s.air){const n=Math.floor((Math.abs(s.spinA)+40)/180)*180;if(n!==(s.dreh||0)){if(n>(s.dreh||0)){s.drehT=s.t;sfx('star')}s.dreh=n}}
+   if(s.grind)s.grind.slide=Math.max(s.grind.slide,Math.abs(offDeg()));
    if(s.air&&s.from!=='jump'&&s.from!=='rail'&&s.from!=='roll'&&!s.auto&&Math.abs(s.spinA)>20)s.auto=s.spinA*CFG.dir*CFG.foot>0?'Indy':'Stalefish'}
   else{const er=offDeg(),ae=Math.abs(er);s.spin0=yaw;s.spinA=0;s.spinMax=0;
    if(ae<60||!s.side)s.side=Math.sign(er)||1;if(ae>8)s.x-=s.side*Math.sin((ae-8)*.019)*CFG.dir*5.1*dt;
@@ -127,9 +142,15 @@ function upd(dt){const s=S;if(s.flash>0){s.flash-=dt;dt*=.74}
  if(s.air&&s.auto&&!s.trickGrab){s.grabT+=dt}else if(s.air&&s.trickGrab)s.grabT+=dt;
  if(s.air&&s.flips>s.flipP)s.flipP=Math.min(s.flips,s.flipP+dt/1.05);
  // Nose und Tail Press wie bisher: kurzer Impuls mit Rolle, gehalten ohne Rolle, auf dem Rail rastet er ein
- {const can=!s.air&&!kk,ac=!s.grind&&Math.abs(offDeg())>45,pd=can?pressDeg():0,sg=Math.sign(pd);let tg=0,held=false;if(s.impCd>0)s.impCd-=dt;
+ {const can=!s.air&&!kk,ac=!s.grind&&Math.abs(offDeg())>45,pd=can?pressDeg():0,sg=Math.sign(pd);let tg=0,held=false;if(s.impCd>0)s.impCd-=dt;if(s.whCd>0)s.whCd-=dt;if(!can||s.grind)s.wh=null;
+  // auf dem Kicker zählt der Whip wie Klatschen: Absprung
+  if(CFG.whip&&!CFG.press&&kk&&!s.pop&&!s.air){const q=whipDeg();if(q<-9)s.whK=s.t;else if(q>-5&&s.t-(s.whK||-9)<.42){s.whK=-9;s.pop=true;s.popG=1;s.popP=false;sfx('boost')}}
   if(s.grind){if(!s.grind.press&&Math.abs(pd)>9){s.grind.press=sg;s.grind.pn=pressName(sg);0}tg=s.grind.press||0}
   else if(CFG.press){tg=sg*klem((Math.abs(pd)-7)/9,0,1);held=true}
+  // Whip: kurz nach hinten kippen und zurück = Ollie. Erst wer länger hinten bleibt, geht in den Tail Press und damit in den Butter
+  else if(CFG.whip&&can&&!ac&&!(s.imp>0)&&(s.wh||whipDeg()<-9)&&s.t-(s.landT===undefined?-9:s.landT)>.25&&!(s.whCd>0)){const q=whipDeg();if(!s.wh)s.wh={t:0,p:0};s.wh.t+=dt;s.wh.p=Math.min(s.wh.p,q);
+   if(s.wh.t<.42){tg=sg*.35;if(q>-5){if(s.wh.p<-11)whip(-s.wh.p);s.wh=null}}
+   else if(q<-7)tg=sg;else{s.wh=null;s.impCd=.6;s.whCd=.4}}
   else if(s.imp>0){s.imp-=dt;tg=s.impK}else if(Math.abs(pd)>(ac?14:10)&&!(s.impCd>0)){s.imp=.75;s.impK=sg;s.impCd=1.5}
   s.pr+=(tg-s.pr)*Math.min(1,dt*9);
   if(held&&Math.abs(s.pr)>.45){s.prT=(s.prT||0)+dt;s.prN=pressName(s.pr)}else if(s.prT>0&&Math.abs(s.pr)<.25){if(s.prT>.4)punkte(Math.min(120,10+Math.round(s.prT*25)),s.prN);s.prT=0}
@@ -170,7 +191,8 @@ function upd(dt){const s=S;if(s.flash>0){s.flash-=dt;dt*=.74}
    else{const g=surf(s.x,s.d,y0);
     // fällt der Schnee deutlich schneller weg als die Schwerkraft zieht, hebt er ab
     const vyA=s.gv===undefined?0:s.gv,frei=t=>s.y+vyA*t-GRAV/2*t*t-surf(s.x+s.vx*t*.7,s.d+s.v2*t,s.y);
-    if(!imPipe&&!(s.pf>6)&&s.v2>6&&g<y0+vyA*dt-GRAV*dt*dt&&(g<y0-.9||frei(.3)>.42&&frei(.55)>.6)){s.y=y0+vyA*dt;const from='roll';const vy=vyA;hebAb(from,0);s.vy=vy}
+    const pA=plattAn(s.x,s.d,y0),kante=pA&&pA.o.rampe&&s.d<pA.o.d+Math.min(9,pA.o.len*.6); // von der Auffahrt auf die Fläche rollen, nicht abheben
+    if(!imPipe&&!kante&&!(s.pf>6)&&s.v2>6&&g<y0+vyA*dt-GRAV*dt*dt&&(g<y0-.9||frei(.3)>.42&&frei(.55)>.6)){s.y=y0+vyA*dt;const from='roll';const vy=vyA;hebAb(from,0);s.vy=vy}
     else s.y=g}}
   {const r=dt>0&&!s.air?klem((s.y-y0)/dt,-18,10):0,sl=(grundY(s.d+4)-grundY(s.d-4))/8*s.v2;s.gv=s.gv===undefined||s.t-(s.gvT||-9)>.1?r:s.gv+(r-s.gv)*Math.min(1,dt*7);s.gvT=s.t;s.gv=Math.min(s.gv,sl+4.6)}
   // Ansage: ein Kicker ist gleich da, das Klatschen zählt schon
@@ -187,17 +209,18 @@ function stoesse(d0){const s=S,hoch=s.y-bergY(s.x,s.d);
   if(o.t==='baum'){if(durch&&dx<.62&&hoch<4*o.s)crash('Tanne erwischt')}
   else if(o.t==='fels'){if(durch&&dx<1.05*o.s&&hoch<.75*o.s)crash('Felsen erwischt')}
   else if(o.t==='huette'){if(Math.abs(dd)<4*o.s&&dx<4.4*o.s&&hoch<5)crash('Hütte erwischt')}
-  else if(o.t==='platt'){const u=s.d-o.d;if(u>=0&&u<o.len&&dx<o.hw+.4&&s.y<plattY(o,s.d)-.95){if(o.rampe&&!s.air&&d0<o.d+.01){}else if(d0<o.d&&dx<o.hw)crash(o.art==='scheune'?'Scheune erwischt':'Container erwischt');else{s.x=o.x+(s.x<o.x?-1:1)*(o.hw+.45);s.vx*=.3}}}
+  else if(o.t==='platt'){const u=s.d-o.d;if(u>=-rampeL(o)&&u<o.len&&dx<o.hw+.4&&s.y<plattY(o,s.d)-.95){if(!o.rampe&&d0<o.d&&dx<o.hw)crash(o.art==='scheune'?'Scheune erwischt':'Container erwischt');else{s.x=o.x+(s.x<o.x?-1:1)*(o.hw+.45);s.vx*=.3}}}
   else if(o.t==='stamm'){if(durch&&dx<o.hw){if(hoch<.45)crash('Baumstamm erwischt');else punkte(15,'Stamm',1)}}
   else if(o.t==='taler'||o.t==='nuss'||o.t==='snack'){const gross=o.t==='nuss'?2.6:1.9;if(Math.abs(dd)<1.6&&dx<gross&&Math.abs(bergY(o.x,o.d)+o.h+.9-(s.y+.9))<gross){s.weg.add(o.i);s.taler++;
     if(o.t==='nuss'){s.score+=100;sfx('win');toast('Goldene Nuss!',1);challenge({gipfel:'gn',wald:'wn',park:'pn',dorf:'dn'}[o.z])}
     else if(o.t==='snack'){if(o.k==='pizza'){s.turbo=3.5;toast('Pizza-Turbo!');sfx('boost')}else{s.score+=s.flash>0?20:10;if(!(s.flash>0)){s.mun=(s.mun||0)+1;if(s.mun>=5){s.mun=0;s.flash=9;toast('Fress-Flash! Alles zählt doppelt',1)}}}}
     else{s.score+=10;s.flow=Math.min(1,s.flow+.02)}}}
-  else if(o.t==='rail'&&!s.pipe){const u=s.d-o.d;
-   if(s.air&&u>-8&&u<o.len-2&&dx<2.6)s.x+=(o.x-s.x)*Math.min(1,dtR3*(u>-2?5:2.4));
-   if(!s.grind&&!s.air&&!s.ramp&&u>=-2.2&&u<0&&dx<2.4){s.spin0=yaw;s.spinA=0;s.spinMax=0;s.grind={o:o,d0:o.d,slide:0};s.vx=0;sfx('land')}
+  else if(o.t==='rail'&&!s.pipe){const u=s.d-o.d,F=CFG.fang||1; // F = wie stark das Rail fängt (Einstellung)
+   if(s.air&&u>-8&&u<o.len-2&&dx<2.6*F)s.x+=(o.x-s.x)*Math.min(1,dtR3*F*(u>-2?5:2.4));
+   else if(F>1&&!s.air&&!s.grind&&u>-11&&u<0&&dx<2.6*F)s.x+=(o.x-s.x)*Math.min(1,dtR3*6*(F-1));
+   if(!s.grind&&!s.air&&!s.ramp&&u>=-2.2&&u<0&&dx<2.4*F){s.spin0=yaw;s.spinA=0;s.spinMax=0;s.grind={o:o,d0:o.d,slide:0};s.vx=0;sfx('land')}
    else if(!s.grind&&!s.air&&u>=0&&u<o.len&&dx<1){s.x=o.x+(s.x<o.x?-1:1)*1;s.vx*=.3}
-   else if(s.air&&!s.grind&&s.airT>.12&&u>-.6&&u<o.len-2&&dx<1.7&&s.vy<1.5&&hoch<rhAt(o,u)+.8&&hoch>rhAt(o,u)-.75){const dreh=s.spinA,dn=drehName();s.grind={o:o,d0:Math.max(o.d,s.d),slide:0,luft:1};if(dn||s.flips){if(s.flips&&s.flipP<s.flips-.14){s.grind=null;return}punkte(80,(dn||'Flip')+' auf');s.trickN=(dn||'Flip')+' aufs Rail';s.trickS=0;s.trickT=1.6}s.air=false;s.trickGrab=null;s.auto=null;s.flips=0;s.flipP=0;s.brk=1;s.vx=0;s.vy=0;sfx('land')}}
+   else if(s.air&&!s.grind&&s.airT>.12&&u>-.6&&u<o.len-2&&dx<1.7*F&&s.vy<1.5&&hoch<rhAt(o,u)+.8*F&&hoch>rhAt(o,u)-.75*Math.min(F,1.6)){const dreh=s.spinA,dn=drehName();s.grind={o:o,d0:Math.max(o.d,s.d),slide:0,luft:1};if(dn||s.flips){if(s.flips&&s.flipP<s.flips-.14){s.grind=null;return}punkte(80,(dn||'Flip')+' auf');s.trickN=(dn||'Flip')+' aufs Rail';s.trickS=0;s.trickT=1.6}s.air=false;s.trickGrab=null;s.auto=null;s.flips=0;s.flipP=0;s.brk=1;s.vx=0;s.vy=0;sfx('land')}}
  })}
 const dtR3=1/60;
 function tore(d0){const s=S;for(const q of s.gates)if(q.d>d0&&q.d<=s.d){q.ok=Math.abs(q.x-s.x)<q.hw+1;if(q.ok){s.gi++;sfx('star')}else{s.miss++;s.spd*=.75;toast('Tor verpasst: das kostet Tempo')}}}

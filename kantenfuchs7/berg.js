@@ -50,8 +50,10 @@ function bergY(x,d,ohne){
 function kickAn(x,d){for(const o of KICKS){const u=d-o.d,K=KICK[o.kind];if(u<0||u>K.dep)continue;if(Math.abs(x-o.x)<o.hw)return{o:o,h:K.top*KV(u/K.dep)}}return null}
 // Fahrbare Flächen über dem Schnee (Container, Dach, Mauer): gerade Linie von vorne nach hinten
 let PLATT=[];
-const plattY=(o,d)=>{const u=klem((d-o.d)/o.len,0,1);return o.y0+(o.y1-o.y0)*u};
-function plattAn(x,d,y){for(const o of PLATT)if(d>=o.d&&d<=o.d+o.len&&Math.abs(x-o.x)<=o.hw){const t=plattY(o,d);if(y===undefined||y>t-.95)return{o:o,y:t}}return null}
+// Auffahrt: gleich lang, wie sie gezeichnet ist (r3.js nimmt denselben Wert)
+const rampeL=o=>o.rampe?(o.art==='mauer'?3.2:7.5):0;
+const plattY=(o,d)=>{if(d<o.d&&o.rampe){const L=rampeL(o),r=bergY(o.x,o.d-L);return r+(o.y0-r)*klem((d-o.d+L)/L,0,1)}const u=klem((d-o.d)/o.len,0,1);return o.y0+(o.y1-o.y0)*u};
+function plattAn(x,d,y){for(const o of PLATT)if(d>=o.d-rampeL(o)&&d<=o.d+o.len&&Math.abs(x-o.x)<=o.hw){const t=plattY(o,d);if(y===undefined||y>t-.95)return{o:o,y:t}}return null}
 // Höhe eines Rails über dem Schnee; pf = Form als Liste [Anteil, Höhe], rb = Regenbogen
 function rhAt(o,u){const t=klem(u/o.len,0,1);if(o.rb)return o.rh+o.rb*Math.sin(Math.PI*t);if(!o.pf)return o.rh;let i=0;while(i<o.pf.length-2&&t>o.pf[i+1][0])i++;const A=o.pf[i],B=o.pf[i+1];return A[1]+(B[1]-A[1])*klem((t-A[0])/(B[0]-A[0]),0,1)}
 function flugT(kind,mit){const K=KICK[kind],v=K.vh[mit?1:0];return (v+Math.sqrt(v*v+2*GRAV*K.top*1.25))/GRAV}

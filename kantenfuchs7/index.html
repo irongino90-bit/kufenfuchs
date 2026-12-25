@@ -39,6 +39,8 @@ button{border-radius:8px;background:#e8a23a;color:#14202e}button.sec{background:
 #menu{background:linear-gradient(90deg,rgba(8,14,24,.82),rgba(8,14,24,.25));align-items:flex-start;padding-left:max(24px,env(safe-area-inset-left))}#menu p{text-align:left}#menu .row{justify-content:flex-start}
 #end{background:linear-gradient(0deg,rgba(6,10,18,.82),rgba(6,10,18,0) 55%);justify-content:flex-end;gap:8px}
 .st{color:#ffd24a;letter-spacing:2px}
+button.wahl{outline:4px solid #ffd24a;outline-offset:3px}
+#kl{position:absolute;right:16px;top:12px;display:none;z-index:5;font-size:14px;font-weight:650;color:#ffd24a;background:rgba(10,16,26,.7);padding:5px 10px;border-radius:8px;pointer-events:none}
 #film{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 58%,rgba(6,10,20,.38) 100%)}
 </style></head>
 <body>
@@ -58,16 +60,28 @@ button{border-radius:8px;background:#e8a23a;color:#14202e}button.sec{background:
 <h2>Anleitung</h2>
 <div class="grp"><h3>Fahren</h3>
 <p><b>Lenken:</b> Brett seitwärts kippen, gleich wie bisher. Tempo kommt vom Berg: steil beschleunigt, flach bremst.</p>
+<p><b>Ausrichten:</b> Brett gerade stellen und lang rufen, zum Beispiel «Ausriiichten». Der gelbe Ring unten rechts füllt sich, dann ist diese Richtung geradeaus.</p>
 <p><b>Bremsen und Slash:</b> Brett quer drehen.</p>
 <p><b>Pumpen:</b> auf der Rückseite einer Welle kurz zum Fernseher hin kippen.</p></div>
 <div class="grp"><h3>Tricks</h3>
-<p><b>Absprung:</b> auf dem Kicker klatschen. Kurz vor der Kante gibt am meisten Höhe und Stil.</p>
-<p><b>Drehen:</b> das Brett wirklich drehen, schon auf dem Kicker beginnen.</p>
-<p><b>Grab:</b> in der Luft einmal klatschen. Kippen bestimmt, welcher. Lange halten gibt Stil.</p>
-<p><b>Flip:</b> nochmals klatschen. Mit Drehung wird es ein Cork.</p>
+<p><b>Drehen:</b> das Brett wirklich drehen, schon auf dem Kicker beginnen. In der Luft zählt eine gelbe Zahl mit: 180, 360, 540, 720. Nach der Landung steht der Name da, zum Beispiel «Backside 540 Indy».</p></div>
+<div class="grp"><h3>Klatschen: was wann passiert</h3>
+<p><b>Auf dem Kicker:</b> Absprung. Kurz vor der Kante gibt am meisten Höhe und Stil.</p>
+<p><b>Auf dem Schnee, einmal:</b> Ollie. Zum Fernseher hin gekippt wird es ein Nollie, nach hinten gekippt ein höherer Tail-Pop.</p>
+<p><b>Ohne Klatschen, Whip:</b> kurz nach hinten kippen und zurück gibt einen Ollie, je kräftiger, desto höher. Bleibst du länger hinten, wird es ein Tail Press und mit Drehung ein Butter.</p>
+<p><b>Auf dem Schnee, zweimal schnell:</b> Power-Ollie, deutlich höher.</p>
+<p><b>Gleich nach der Landung:</b> Anschluss, gibt Bonuspunkte.</p>
+<p><b>In der Luft, einmal:</b> Grab. Gerade = Indy, seitlich = Mute, Melon oder Method, nach vorn = Nosegrab, nach hinten = Tailgrab. Lange halten gibt Stil.</p>
+<p><b>In der Luft, nochmals:</b> Backflip, nach vorn gekippt Frontflip. Jedes weitere Klatschen ist ein Flip mehr.</p>
+<p><b>Flip und Drehung:</b> Cork (Backside), Rodeo (Frontside) oder Misty (mit Frontflip).</p>
+<p><b>Kurz vor dem Boden:</b> Stomp. Du landest satter und bekommst mehr Stil.</p>
+<p><b>Auf dem Rail:</b> Pop-Out. Mit Lenken springst du daneben, ohne Lenken landest du wieder auf dem Rail.</p></div>
+<div class="grp"><h3>Auf dem Schnee und am Rail</h3>
+<p><b>Rail:</b> gerade drauf ist ein 50-50, quer ein Boardslide. Wie stark das Rail dich fängt, stellst du unter Einstellungen, Steuerung ein.</p>
 <p><b>Butter:</b> Nose oder Tail drücken und dabei das Brett auf dem Schnee um 180 Grad drehen.</p></div>
 <div class="grp"><h3>Session und Stil</h3>
-<p><b>Session:</b> jeder Spot hat eine Aufgabe. Danach läuft die Wiederholung, und es geht von selbst weiter: geschafft zum nächsten Spot, sonst nochmals. Klatschen überspringt.</p>
+<p><b>Session:</b> jeder Spot hat eine Aufgabe. Danach läuft die Wiederholung, und es geht von selbst weiter: geschafft zum nächsten Spot, sonst nochmals.</p>
+<p><b>Menü mit Klatschen:</b> einmal = nächster Knopf, zweimal = wählen, dreimal = zurück. Am Anfang musst du das Handy einmal antippen, damit das Mikrofon läuft.</p>
 <p><b>Stil:</b> weich landen, Brett gerade, Grab lange halten, spät abspringen.</p></div>
 <div class="row"><button id="helpback">Zurück</button></div>
 </div>
@@ -76,8 +90,9 @@ button{border-radius:8px;background:#e8a23a;color:#14202e}button.sec{background:
 <div class="ov" id="setm"><h2>Einstellungen</h2><div id="setrow"></div><div class="row"><button id="setback">Zurück</button></div></div>
 <div class="ov" id="end"><h2 id="et"></h2><p id="em" style="font-size:18px"></p>
 <div class="row"><button id="next2">Weiter</button><button class="sec" id="again2">Nochmal</button><button class="sec" id="tomenu2">Menü</button></div></div>
+<div id="kl">Klatschen: 1× nächster, 2× wählen, 3× zurück</div>
 </div>
-<script>window.STAND="V7 · 26.12. 05:00";document.write(['berg.js','spiel.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
+<script>window.STAND="V7 · 26.12. 05:30";document.write(['berg.js','spiel.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
 <script>
 // ---- Stellschrauben ----
 const CLAP_MIN=0.07; // Grundschwelle fürs Klatschen im hohen Tonbereich (höher = unempfindlicher)
@@ -103,7 +118,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hash=i=>{const s=Math.sin(i*12.9898)*43758.5453;return s-Math.floor(s)};
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
-let mode='menu',S=null,last=0,bet=0,gam=0,yaw=0,yawZero=0,prevAlpha=null,haveYaw=false,head=null,headAcc=-1,headZero=null,headT=-1e9,calm=0,tiltSm=0,keyTilt=0,lastClap=0,wasLoud=false,analyser=null,buf=null,fbuf=null,ready=false,micLvl=0,micFloor=.02,micThr=.1,setFrom='menu',lastJolt=-1e9,pendClap=0,micRej=-1e9,prevAcc=null,voiceFloor=.03,voiceRun=0;
+let mode='menu',S=null,last=0,bet=0,gam=0,yaw=0,yawZero=0,prevAlpha=null,haveYaw=false,head=null,headAcc=-1,headZero=null,headT=-1e9,calm=0,tiltSm=0,keyTilt=0,lastClap=0,wasLoud=false,analyser=null,buf=null,fbuf=null,ready=false,micLvl=0,micFloor=.02,micThr=.1,setFrom='menu',lastJolt=-1e9,pendClap=0,micRej=-1e9,prevAcc=null,voiceFloor=.03,voiceRun=0,rufT=0,rufL=0,rufAus=0,rufZ=-1e9,rufPk=0;const rufY=new Float32Array(256),rufS=new Float32Array(90),rufA=new Float32Array(90);
 // Einstellungen: jede Zeile ist ein Knopf, der durch seine Werte schaltet. Der erste Wert ist der Standard.
 const OPT={
  // Bildformat: fest heisst, das Bild dreht nicht mit, wenn das Handy kippt. Wert = Lage des Handys in Grad, -1 = dreht mit
@@ -134,12 +149,17 @@ const OPT={
  // Springen mit: 0 = Klatschen, 1 = Rufen (ein kurzer Ruf wie Gump, Hopp oder Spring; erkannt wird die Stimme, nicht das Wort), 2 = beides
  fig:{l:'Fahrer',v:[['Mika, Boarder',0],['Fuchs',1]]},
  mus:{l:'Musik',v:[['an',1],['aus',0]]},
+ // Rail: Faktor auf Reichweite und Zug, mit denen das Rail den Fahrer fängt
+ fang:{l:'Rail fängt',v:[['normal',1],['stark',1.6],['sehr stark',2.2],['schwach',.55]]},
+ // Whip: kurzer Kick nach hinten löst mit Rolle einen Ollie aus
+ whip:{l:'Whip nach hinten',v:[['Ollie',1],['wie bisher: Butter',0]]},
+ ruf:{l:'Ausrichten auf Zuruf',v:[['an',1],['aus',0]]},
  jump:{l:'Springen mit',v:[['Klatschen',0],['Rufen: Gump, Hopp, Spring',1],['Klatschen und Rufen',2]]}
 };
 const CFG={},IDX={};
 // Gruppen im Einstellungs-Menü und eine Zeile Erklärung zu jedem Punkt
-const GROUPS=[['Fahrer und Bild',['fig','diff','foot','fmt','snd','mus']],['Steuerung',['press','pdir','axis','fine','lag','inv']],['Brett-Drehung',['spin','dir','comp']],['Springen',['jump','sens','jolt']]];
-const DESC={fig:'Wer auf dem Brett steht.',mus:'Ruhiger Beat, tief genug, dass er das Klatschen nicht stört.',pdir:'Umkehren, falls Nose und Tail Press vertauscht sind.',diff:'Wie schnell er fährt. Gemütlich zum Lernen, Vollgas, wenn du es im Griff hast.',press:'Nose Press = zum Fernseher hin kippen, Tail Press = weg vom Fernseher. Mit Rolle reicht ein kurzer Impuls, ohne Rolle hält er, solange du kippst. Auf dem Rail rastet er ein.',foot:'Welcher Fuss vorne steht. Regular = links vorne.',fmt:'Fest: das Bild dreht nicht mit, wenn das Handy kippt.',snd:'Fahrgeräusch und Effekte. Aus, falls der Ton das Klatschen stört.',
+const GROUPS=[['Fahrer und Bild',['fig','diff','foot','fmt','snd','mus']],['Steuerung',['fang','press','whip','pdir','axis','fine','lag','inv']],['Brett-Drehung',['spin','dir','comp','ruf']],['Springen',['jump','sens','jolt']]];
+const DESC={whip:'Gilt mit Rolle. Kurz nach hinten kippen und zurück ist ein Ollie. Länger hinten bleiben ist Tail Press und Butter. Auf dem Rail rastet der Press weiterhin ein.',fang:'Wie fest dich ein Rail anzieht und hält. Stark hilft, wenn du quer aufs Rail willst, schwach ist für Könner.',ruf:'Einen Vokal lang ziehen, zum Beispiel Ausriiichten. So, wie das Brett dann steht, ist geradeaus.',fig:'Wer auf dem Brett steht.',mus:'Ruhiger Beat, tief genug, dass er das Klatschen nicht stört.',pdir:'Umkehren, falls Nose und Tail Press vertauscht sind.',diff:'Wie schnell er fährt. Gemütlich zum Lernen, Vollgas, wenn du es im Griff hast.',press:'Nose Press = zum Fernseher hin kippen, Tail Press = weg vom Fernseher. Mit Rolle reicht ein kurzer Impuls, ohne Rolle hält er, solange du kippst. Auf dem Rail rastet er ein.',foot:'Welcher Fuss vorne steht. Regular = links vorne.',fmt:'Fest: das Bild dreht nicht mit, wenn das Handy kippt.',snd:'Fahrgeräusch und Effekte. Aus, falls der Ton das Klatschen stört.',
  axis:'Wie das Brett vor dem Fernseher liegt.',fine:'Wie stark du kippen musst, bis er voll lenkt.',lag:'Wie schnell er auf das Kippen antwortet.',inv:'Umkehren, falls er nach links fährt, wenn du nach rechts kippst.',
  spin:'Tricks durch echtes Drehen des Bretts oder durch Zählen der Klatscher.',dir:'Umkehren, falls der Fuchs andersherum dreht als dein Brett.',comp:'Der Kompass hält geradeaus fest. Aus, falls der Fuchs von selbst wegdreht.',
  jump:'Womit du springst.',sens:'Wie laut ein Klatschen sein muss.',jolt:'Sortiert Knarzen und Schläge vom Brett aus. Stärker, falls er von selbst springt.'};
@@ -176,7 +196,18 @@ function steerDeg(){
 }
 
 
-function show(id){for(const k of ['menu','pausem','end','setm','help','stat','spot'])$(k).classList.toggle('on',k===id);$('pause').style.display=(mode==='play')?'flex':'none'}
+function show(id){for(const k of ['menu','pausem','end','setm','help','stat','spot'])$(k).classList.toggle('on',k===id);$('pause').style.display=(mode==='play')?'flex':'none';wahlI=0;wahlN=0;wahlZeig()}
+// ---- Menü mit Klatschen: einmal = nächster Knopf, zweimal = wählen, dreimal = zurück ----
+let wahlI=0,wahlN=0,wahlT=-1e9;
+const ZURUECK={pausem:'resume',end:'tomenu2',setm:'setback',help:'helpback',stat:'statback',spot:'spotback'};
+function wahlOv(){return document.querySelector('.ov.on')}
+function wahlZeig(){document.querySelectorAll('.wahl').forEach(b=>b.classList.remove('wahl'));const o=wahlOv();$('kl').style.display=o&&analyser?'block':'none';if(!o||!analyser)return;const L=o.querySelectorAll('button');if(!L.length)return;wahlI%=L.length;const b=L[wahlI];b.classList.add('wahl');if(o.id!=='help')b.scrollIntoView({block:'nearest'})}
+function menuKlatsch(){const t=performance.now();if(!wahlOv()||t-wahlT<130)return;wahlN++;wahlT=t}
+// Erst wenn eine knappe halbe Sekunde kein weiteres Klatschen kommt, steht fest, wie oft geklatscht wurde
+function wahlTick(){if(!wahlN||performance.now()-wahlT<470)return;const n=wahlN,o=wahlOv();wahlN=0;if(!o||mode==='play')return;
+ if(n===1){if(o.id==='help'){const e=o.scrollTop+o.clientHeight>=o.scrollHeight-8;o.scrollTo({top:e?0:o.scrollTop+o.clientHeight*.75,behavior:'smooth'})}else{wahlI++;wahlZeig()}}
+ else if(n===2){const b=o.querySelectorAll('button')[wahlI];if(b){sfx('star');b.click();if(wahlOv()===o)wahlZeig()}}
+ else{const z=ZURUECK[o.id];if(z){sfx('star');$(z).click()}}}
 function ell(cx,cy,rx,ry,fill,rot){g.beginPath();g.ellipse(cx,cy,Math.max(.1,rx),Math.max(.1,ry),rot||0,0,6.2832);g.fillStyle=fill;g.fill()}
 function pill(x,y,w,h,fill){g.fillStyle=fill;g.beginPath();const r=h/2;g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.arc(x+w-r,y+r,r,-1.5708,1.5708);g.lineTo(x+r,y+h);g.arc(x+r,y+r,r,1.5708,4.7124);g.closePath();g.fill()}
 
@@ -186,7 +217,7 @@ const F=(px,w)=>g.font=(w||800)+' '+Math.round(px)+'px system-ui,sans-serif';
 function schrift(t,x,y,px,col,al,w){F(px,w);g.textAlign=al||'left';g.lineJoin='round';g.lineWidth=px*.2;g.strokeStyle='rgba(12,26,46,.55)';g.strokeText(t,x,y);g.fillStyle=col||'#fff';g.fillText(t,x,y)}
 function hud(){const s=S,k=klem(H/390,.85,2);g.textBaseline='middle';
  // klein und ruhig: Neigung, Mikrofon, Brettrichtung
- g.globalAlpha=.7;{const cx=W-34*k,cy=H-26*k,ps=-(haveYaw?yaw-yawZero:0)*CFG.dir*.017453;ell(cx,cy,13*k,13*k,'rgba(10,16,26,.4)');g.lineCap='round';g.lineWidth=4*k;g.strokeStyle=haveYaw?'#fff':'#ffb199';g.beginPath();g.moveTo(cx-Math.sin(ps)*8*k,cy+Math.cos(ps)*8*k);g.lineTo(cx+Math.sin(ps)*8*k,cy-Math.cos(ps)*8*k);g.stroke();
+ g.globalAlpha=.7;{const cx=W-34*k,cy=H-26*k,ps=-(haveYaw?yaw-yawZero:0)*CFG.dir*.017453;ell(cx,cy,13*k,13*k,'rgba(10,16,26,.4)');if(rufT>120){g.strokeStyle='#ffd24a';g.lineWidth=3*k;g.beginPath();g.arc(cx,cy,16*k,-1.57,-1.57+6.283*Math.min(1,rufT/500));g.stroke()}g.lineCap='round';g.lineWidth=4*k;g.strokeStyle=haveYaw?'#fff':'#ffb199';g.beginPath();g.moveTo(cx-Math.sin(ps)*8*k,cy+Math.cos(ps)*8*k);g.lineTo(cx+Math.sin(ps)*8*k,cy-Math.cos(ps)*8*k);g.stroke();
   const bw=70*k,bx=cx-26*k-bw;g.fillStyle='rgba(10,16,26,.4)';g.fillRect(bx,cy-1.5*k,bw,3*k);ell(bx+bw/2+s.lean*bw/2,cy,4.5*k,4.5*k,'#e8a23a');
   if(analyser){g.fillStyle=performance.now()-micRej<350?'#f7bd24':micLvl>micThr?'#ff5a3d':'#cfe2f2';g.fillRect(bx,cy+8*k,bw*klem(micLvl/.5,0,1),2*k)}else schrift('kein Mikrofon',bx+bw/2,cy+13*k,9*k,'#ffb199','center',600)}g.globalAlpha=1;
  // Aufgabe beim Start, Gebiet beim Einfahren
@@ -194,6 +225,7 @@ function hud(){const s=S,k=klem(H/390,.85,2);g.textBaseline='middle';
  else{if(s.zT>0&&s.zone){g.globalAlpha=klem(Math.min(s.zT,4-s.zT+.2)*2,0,1);schrift(s.zone.name,W/2,H*.17,30*k,'#fff','center');g.globalAlpha=1}
   if(s.E.med)schrift(String(s.score),18*k,26*k,24*k)}
  // Trick-Name mit Stil
+ if(s.air&&s.dreh>=180){const e=1+.35*Math.max(0,1-(s.t-s.drehT)*5);schrift(s.dreh+'°',W/2,H*.3,44*k*e,'#ffd24a','center')}
  if(s.trickT>0){g.globalAlpha=klem(s.trickT*2,0,1);schrift(s.trickN,W/2,H*.86,24*k,'#fff','center');if(s.trickS){const w=150*k,y=H*.86+20*k;g.fillStyle='rgba(10,16,26,.5)';g.fillRect(W/2-w/2,y,w,4*k);g.fillStyle=s.trickS>=88?'#ffd24a':s.trickS>=72?'#8fd3a0':'#e8a23a';g.fillRect(W/2-w/2,y,w*s.trickS/100*klem((2.6-s.trickT)*3,0,1),4*k);schrift('Stil '+s.trickS,W/2+w/2+10*k,y+2*k,12*k,'#e6eef8','left',650)}g.globalAlpha=1}
  else if(s.toastT>0){g.globalAlpha=klem(s.toastT*3,0,1);schrift(s.toast,W/2,H*.86,18*k,'#fff','center');g.globalAlpha=1}
  if(H>W&&CFG.fmt<0)schrift('Handy quer drehen',W/2,H-80*k,16*k,'#fff','center');
@@ -214,7 +246,7 @@ function loop(t){
  requestAnimationFrame(loop);if(window.TEST)return;
  const dt=Math.min(.05,(t-last)/1000);last=t;
  if(mode==='fall'&&S)fallUpd(dt);
- if((mode==='play'||mode==='end')&&S){
+ if(analyser||(mode==='play'||mode==='end')&&S){
   if(analyser){
    analyser.getByteTimeDomainData(buf);let pk=0;for(let i=0;i<buf.length;i++){const v=Math.abs(buf[i]-128)/128;if(v>pk)pk=v}
    analyser.getByteFrequencyData(fbuf);let e=0;for(let i=43;i<170;i++)e+=fbuf[i];e/=127*255;
@@ -222,13 +254,23 @@ function loop(t){
    let vo=0;for(let i=4;i<27;i++)vo+=fbuf[i];vo/=23*255;
    const bright=CFG.jolt>1e8||e>vo*.85;
    const loud=CFG.jump!==1&&e>micThr&&pk>.05*CFG.sens;if(loud&&!wasLoud&&!pendClap&&t>sfxMute){if(bright)pendClap=t;else micRej=t}wasLoud=loud;
-   {const voiced=t>sfxMute&&vo>voiceFloor*2.2+.1*CFG.sens;if(voiced){voiceRun++;if(voiceRun===8&&CFG.jump>0){if(t-lastJolt<320)micRej=t;else clap()}if(voiceRun===42)calibrate()}else voiceRun=0;if(CFG.jump===1)micLvl=vo}
+   {// Ausrichten auf Zuruf: ein lang gezogener Vokal, zum Beispiel Ausriiichten oder graaad. Zwei Bedingungen: es ist eine Stimme (Schwingung wiederholt sich) und der Klang bleibt gleich. Beim normalen Reden wechselt er zu schnell
+    let m=0;const y=rufY;for(let i=0;i<256;i++){y[i]=buf[i*4]+buf[i*4+1]+buf[i*4+2]+buf[i*4+3];m+=y[i]}m/=256;for(let i=0;i<256;i++)y[i]-=m;
+    let st=0;if(CFG.ruf&&pk>.04)for(let L=28;L<140&&st<.7;L++){let ab=0,aa=0,bb=0;for(let i=0;i+L<256;i++){ab+=y[i]*y[i+L];aa+=y[i]*y[i];bb+=y[i+L]*y[i+L]}st=Math.max(st,ab/Math.sqrt(aa*bb+1e-6))}
+    let mi=0;for(let i=4;i<80;i++){rufS[i]+=(fbuf[i]-rufS[i])*.45;mi+=rufS[i]}mi/=76;
+    if(st<.7&&rufT<=0){rufPk=0;for(let i=4;i<80;i++)rufA[i]=rufS[i]-mi}
+    let ab=0;for(let i=4;i<80;i++){const d=rufS[i]-mi-rufA[i];ab+=Math.abs(d);rufA[i]+=d*.067}ab/=76;
+    rufPk=Math.max(rufPk,pk);const dtR=Math.min(50,t-rufL);rufL=t; // fällt der Pegel weg, sobald die Musik leiser wird, war es die Musik und nicht du
+    if(st>=.7&&ab<18&&pk>rufPk*.45){rufT+=dtR;rufAus=0}else if((rufAus+=dtR)>50)rufT=Math.max(0,rufT-dtR*4);
+    if(CFG.ruf&&rufT>500&&t-rufZ>1800&&mode==='play'){rufZ=t;rufT=0;calibrate();sfx('star')}}
+   {const voiced=t>sfxMute&&vo>voiceFloor*2.2+.1*CFG.sens;if(voiced){voiceRun++;if(voiceRun===8&&CFG.jump>0){if(t-lastJolt<320)micRej=t;else clap()}}else voiceRun=0;if(CFG.jump===1)micLvl=vo}
    voiceFloor+=(vo-voiceFloor)*(vo>voiceFloor?.01:.15);
    if(pendClap&&t-pendClap>=110){if(lastJolt>pendClap-260&&lastJolt<pendClap+110)micRej=t;else clap();pendClap=0}
    micFloor+=(e-micFloor)*(e>micFloor?.01:.15);
   }
+  wahlTick();
   if(mode==='play'){upd(dt);filmen()}
-  if(mode==='end'&&S.E.session&&performance.now()-endT>Math.min(9500,S.film?S.film.length/30/.5*1000+400:3600))weiter();
+  if(mode==='end'&&S.E.session&&performance.now()-wahlT>9000&&performance.now()-endT>Math.min(9500,S.film?S.film.length/30/.5*1000+400:3600))weiter();
  }
  soundTick();musik();
  if(S&&mode!=='menu')draw(dt);else if(window.R3&&R3.ok&&mode==='menu')R3.menu(t/1000);
@@ -267,7 +309,7 @@ function soundTick(){if(!SN)return;const s=S,on=CFG.snd&&mode==='play'&&s;let gv
 let MU=null;
 function musik(){if(!AC||!SN||AC.state!=='running')return;const an=CFG.mus&&CFG.jump===0&&(mode==='play'||mode==='fall');
  if(!MU){const f=AC.createBiquadFilter(),v=AC.createGain();f.type='lowpass';f.frequency.value=700;v.gain.value=0;f.connect(v);v.connect(AC.destination);MU={f:f,v:v,n:0,t:AC.currentTime+.1}}
- MU.v.gain.setTargetAtTime(an?.32:0,AC.currentTime,.4);if(!an){MU.t=Math.max(MU.t,AC.currentTime+.05);return}
+ MU.v.gain.setTargetAtTime(an?(rufT>100?.05:.32):0,AC.currentTime,rufT>100?.05:.4);if(!an){MU.t=Math.max(MU.t,AC.currentTime+.05);return}
  const sp=60/84/2,ton=(f,t,d,v,ty)=>{const o=AC.createOscillator(),q=AC.createGain();o.type=ty;o.frequency.value=f;q.gain.setValueAtTime(0,t);q.gain.linearRampToValueAtTime(v,t+.02);q.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(q);q.connect(MU.f);o.start(t);o.stop(t+d+.05)};
  const AK=[[110,[220,261.6,329.6]],[87.3,[220,261.6,349.2]],[130.8,[196,261.6,329.6]],[98,[196,246.9,293.7]]];
  while(MU.t<AC.currentTime+.25){const i=MU.n%8,a=AK[Math.floor(MU.n/8)%4],t=MU.t+(i%2?sp*.14:0);
@@ -299,9 +341,10 @@ async function perms(){
   const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
   const ac=AC||new (window.AudioContext||window.webkitAudioContext)();AC=ac;await ac.resume();
   analyser=ac.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=0;buf=new Uint8Array(1024);fbuf=new Uint8Array(512);
-  ac.createMediaStreamSource(st).connect(analyser);
+  ac.createMediaStreamSource(st).connect(analyser);wahlZeig();
  }catch(e){}
 }
+$('menu').addEventListener('click',()=>perms()); // die erste Berührung schaltet Sensoren und Mikrofon frei, danach geht alles mit Klatschen
 
 
 // ---- Menü ----
