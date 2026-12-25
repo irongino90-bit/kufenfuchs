@@ -4,12 +4,12 @@ const pipeName=p=>{if(SK)return 'Betonpipe';if(WE==='wild')return 'Nachtpipe';re
 // Kompass (Wunsch Nero): Ziel wählen, der Pfeil zeigt den Weg zum nächsten, das noch erreichbar ist
 function pipeZiel(d){return PIPES.filter(p=>p.b>d+40).sort((a,b)=>a.a-b.a)[0]||null}
 let kompZ=null,kompT=-9,kompS=null,kompArt=null;
-function kompassZiel(s){const w=CFG.ziel==='pipe'&&WE==='wake'?'kick':CFG.ziel;if(!w)return null;if(w==='pipe'){const p=pipeZiel(s.d);return p&&{n:pipeName(p),x:p.x,a:p.a,b:p.b,R:p.R}}
+function kompassZiel(s){const w=CFG.ziel==='pipe'&&WA()?'kick':CFG.ziel;if(!w)return null;if(w==='pipe'){const p=pipeZiel(s.d);return p&&{n:pipeName(p),x:p.x,a:p.a,b:p.b,R:p.R}}
  // Ziel festhalten, bis es vorbei oder nicht mehr zu erreichen ist, sonst springt der Pfeil hin und her
  const geht=z=>z.a>s.d+3&&Math.abs(z.x-s.x)<(z.a-s.d)*.6+z.R;if(kompZ&&kompS===s.gen&&kompArt===w+SK&&geht(kompZ))return kompZ;if(kompS===s.gen&&kompArt===w+SK&&Math.abs(s.t-kompT)<.4)return null;kompS=s.gen;kompArt=w+SK;kompT=s.t;
  let b=null;for(const o of w==='kick'?KICKS:OBJ){if(w==='rail'&&o.t!=='rail'||o.nat||o.d<s.d+35)continue;const z={n:w==='kick'?(o.kind==='xl'?'Grosser Kicker':'Kicker'):'Rail',x:o.x,a:o.d,b:o.d+8,R:w==='kick'?o.hw*.7:1.2};if(geht(z)&&(!b||z.a+Math.abs(z.x-s.x)<b.a+Math.abs(b.x-s.x)))b=z}
  return kompZ=b}
-function kompass(k){const s=S,w=CFG.ziel==='pipe'&&WE==='wake'?'kick':CFG.ziel;if(!w)return;const z=kompassZiel(s);if(!z){if(w==='pipe')schrift('Halfpipe liegt hinter dir',W/2,(CFG.kart?58:24)*k,15*k,'#cfe2f2','center',700);return}
+function kompass(k){const s=S,w=CFG.ziel==='pipe'&&WA()?'kick':CFG.ziel;if(!w)return;const z=kompassZiel(s);if(!z){if(w==='pipe')schrift('Halfpipe liegt hinter dir',W/2,(CFG.kart?58:24)*k,15*k,'#cfe2f2','center',700);return}
  const q=z.x-s.x,n=z.a-s.d,da=Math.abs(q)<z.R,drin=da&&n<=0,m=Math.round(Math.abs(q)/5)*5,t=z.n+': '+(drin?'du bist drin':(da?'geradeaus':Math.max(5,m)+' m '+(q>0?'rechts':'links'))+(n>0?', noch '+Math.max(10,Math.round(n/10)*10)+' m':'')),c=da?'#8ff0b0':'#ffd24a';
  F(17*k,750);const br=g.measureText(t).width+50*k,x=W/2-br/2,y=(CFG.kart?60:26)*k;g.fillStyle='rgba(10,20,36,.62)';g.beginPath();if(g.roundRect)g.roundRect(x,y-17*k,br,34*k,17*k);else g.rect(x,y-17*k,br,34*k);g.fill();
  g.save();g.translate(x+20*k,y);g.rotate(da?0:Math.atan2(q,klem(n,12,70)));const r=9*k;g.beginPath();g.moveTo(0,-r*1.2);g.lineTo(r,r);g.lineTo(0,r*.45);g.lineTo(-r,r);g.closePath();g.fillStyle=c;g.fill();g.restore();
@@ -24,7 +24,7 @@ function bergBand(k){const s=S,x0=18*k,w=W-104*k,y=17*k,L=BERG.len,X=d=>x0+klem(
 const ZM=4;
 function gelaendeZeilen(da,db){const nx=Math.ceil(2*BERG.rand/ZM),ny=Math.ceil(BERG.len/ZM);if(!KARTEN.tex){const t=KARTEN.tex=document.createElement('canvas');t.width=nx;t.height=ny;KARTEN.tx=t.getContext('2d');KARTEN.fertig=new Uint8Array(ny)}
  const T=KARTEN.tx,B=BERG.rand;for(let j=Math.max(0,Math.floor(da/ZM));j<=Math.min(ny-1,Math.ceil(db/ZM));j++)if(!KARTEN.fertig[j]){KARTEN.fertig[j]=1;const I=T.createImageData(nx,1),d=j*ZM;let a=bergY(-B,d);
-  for(let i=0;i<nx;i++){const x=-B+i*ZM,b=bergY(x+ZM,d),v=bergY(x,d+ZM),li=klem(.84-(b-a)/ZM*.6+((v-a)/ZM+.2)*.7,.42,1),p=i*4,F=WE==='wake'?(Math.abs(x)<uferX(d)?[70,150,178]:[128,158,104]):SK?[168,172,176]:[238,245,252];I.data[p]=F[0]*li;I.data[p+1]=F[1]*(li*.94+.06);I.data[p+2]=F[2]*(li*.8+.2);I.data[p+3]=255;a=b}T.putImageData(I,0,ny-1-j)}}
+  for(let i=0;i<nx;i++){const x=-B+i*ZM,b=bergY(x+ZM,d),v=bergY(x,d+ZM),li=klem(.84-(b-a)/ZM*.6+((v-a)/ZM+.2)*.7,.42,1),p=i*4,F=WA()?(Math.abs(x)<uferX(d)?[70,150,178]:[128,158,104]):SK?[168,172,176]:[238,245,252];I.data[p]=F[0]*li;I.data[p+1]=F[1]*(li*.94+.06);I.data[p+2]=F[2]*(li*.8+.2);I.data[p+3]=255;a=b}T.putImageData(I,0,ny-1-j)}}
 function miniKarte(k){const s=S,B=BERG.rand,w=150*k,h=Math.min(190*k,H-(s.E.med?84:52)*k-70*k),x0=18*k,y0=(s.E.med?78:46)*k,VOR=SK?210:330,HINT=SK?45:70,m=h/(VOR+HINT),halb=w/2/m,mx=klem(s.x,-B+halb,B-halb)*(halb<B?1:0),X=x=>x0+w/2+(x-mx)*m,Y=d=>y0+h-(d-s.d+HINT)*m,da=s.d-HINT,db=s.d+VOR,ny=Math.ceil(BERG.len/ZM);
  gelaendeZeilen(da-ZM,db+ZM);g.save();g.globalAlpha=.93;g.beginPath();if(g.roundRect)g.roundRect(x0,y0,w,h,10*k);else g.rect(x0,y0,w,h);g.fillStyle='#8fa3b8';g.fill();g.clip();g.imageSmoothingEnabled=true;g.drawImage(KARTEN.tex,X(-B),Y(ny*ZM),2*B*m,ny*ZM*m);
  for(const o of KARTEN.baeume)if(o.d>da&&o.d<db)ell(X(o.x),Y(o.d),1.9*k,1.9*k,'#2c6b52');
@@ -48,7 +48,7 @@ function karteZeichnen(){karteDaten();const c=$('kc'),br=Math.min(1100,W-40),ho=
  const G=c.getContext('2d'),B=BERG.rand,L=BERG.len,X=d=>d/L*br,Y=x=>(x+B)/(2*B)*ho;
  // Gelände mit Schatten
  const nx=Math.round(br/2),ny=Math.round(ho/2),t=document.createElement('canvas');t.width=nx;t.height=ny;const T=t.getContext('2d'),I=T.createImageData(nx,ny),dd=L/nx,dx=2*B/ny;
- let vor=null;for(let i=0;i<nx;i++){const sp=[];for(let j=0;j<=ny;j++)sp.push(bergY(-B+j*dx,i*dd));if(vor)for(let j=0;j<ny;j++){const quer=(sp[j+1]-sp[j])/dx,laengs=(sp[j]-vor[j])/dd,li=klem(.86-quer*.5+(laengs+.22)*.6,.5,1),p=(j*nx+i)*4;const F=WE==='wake'?(Math.abs(-B+j*dx)<uferX(i*dd)?[70,150,178]:[128,158,104]):SK?[150,156,160]:[240,246,252];I.data[p]=F[0]*li;I.data[p+1]=F[1]*(li*.96+.04);I.data[p+2]=F[2]*(li*.86+.14);I.data[p+3]=255}vor=sp}
+ let vor=null;for(let i=0;i<nx;i++){const sp=[];for(let j=0;j<=ny;j++)sp.push(bergY(-B+j*dx,i*dd));if(vor)for(let j=0;j<ny;j++){const quer=(sp[j+1]-sp[j])/dx,laengs=(sp[j]-vor[j])/dd,li=klem(.86-quer*.5+(laengs+.22)*.6,.5,1),p=(j*nx+i)*4;const F=WA()?(Math.abs(-B+j*dx)<uferX(i*dd)?[70,150,178]:[128,158,104]):SK?[150,156,160]:[240,246,252];I.data[p]=F[0]*li;I.data[p+1]=F[1]*(li*.96+.04);I.data[p+2]=F[2]*(li*.86+.14);I.data[p+3]=255}vor=sp}
  for(let j=0;j<ny;j++){const p=j*nx*4;for(let u=0;u<4;u++)I.data[p+u]=I.data[p+4+u]}
  T.putImageData(I,0,0);G.setTransform(q,0,0,q,0,0);G.imageSmoothingEnabled=true;G.drawImage(t,0,0,br,ho);
  G.fillStyle='rgba(22,66,54,.8)';for(const o of KARTEN.baeume)G.fillRect(X(o.d)-.8,Y(o.x)-.8,1.6,1.6);

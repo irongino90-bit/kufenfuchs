@@ -1,14 +1,14 @@
 // Kantenfuchs 9.1: Wakepark (Wunsch Nero 25.12.2026). Eigene Welt auf dem Wasser: das Seil zieht, dazu Kicker, Slider und eine Brandung zum Surfen.
 // Aussehen wie die Stadt (SK = true: Sommer, Laubbäume), Tricks wie auf dem Snowboard (SB() = false).
-const SB=()=>SK&&WE!=='wake';
+const SB=()=>SK&&!WA();
 WELTEN.wake={len:2640,rand:25,oben:420,zonen:[
   {id:'bucht',name:'Badebucht',a:0,b:560,sub:'Ruhiges Wasser, das Seil zieht dich los'},
   {id:'seil',name:'Seilpark',a:560,b:1380,sub:'Kicker, Slider und Boxen auf dem Wasser'},
   {id:'brand',name:'Brandung',a:1380,b:1980,sub:'Hohe Wellen zum Surfen und Pumpen'},
   {id:'lagune',name:'Lagune',a:1980,b:2640,sub:'Abendlicht, Lampen und der grosse Schlusssprung'}],
  gef:[[-80,.012],[0,.015],[2600,.015],[2700,.01],[9300,.005]],pipes:[{x:0,a:-900,b:-880,R:1,flach:.5,tief:1}]};
-const uferX=d=>28+2.5*Math.sin(d/47)+1.5*Math.sin(d/19);
-const wakeY=(x,d)=>{const ax=Math.abs(x),o=ax-uferX(d);let y=grundY(d);if(o>0)y+=Math.min(o,6)*.16+Math.max(0,o-6)*.05+Math.max(0,o-60)*.2*(.6+.8*vnoise(x/90,d/160))+(vnoise(x/13,d/17)-.5)*Math.min(1,o/8);else y+=formY(x,d)*(1-glatt((ax-22)/6));return y};
+const uferX=d=>WE==='aare'?aareUfer(d):28+2.5*Math.sin(d/47)+1.5*Math.sin(d/19);
+const wakeY=(x,d)=>{const ax=Math.abs(x),o=ax-uferX(d);let y=grundY(d);if(o>0)y+=Math.min(o,6)*.16+Math.max(0,o-6)*.05+Math.max(0,o-60)*.2*(.6+.8*vnoise(x/90,d/160))+(vnoise(x/13,d/17)-.5)*Math.min(1,o/8)+(WE==='aare'?aareLand(x,d,o):0);else y+=formY(x,d)*(1-glatt((ax-uferX(d)+6)/6));return y};
 const wakeBoden=(x,d)=>{const o=Math.abs(x)-uferX(d),g=glatt((o-4.5)/2.5);return[g,0,0,1-g]};
 function wakeBau(H){const {kick,rail,welle,tisch,jib,O,frei,r}=H,V=VNOM;
  // ---- Badebucht ----

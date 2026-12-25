@@ -51,7 +51,7 @@ const SP_STADT=[
  {id:'k11',name:'Hafenkante',t:'Mindestens zwanzig Meter rutschen',a:2385,b:2510,x:-42,ok:hat(l=>l.m>=20)},
  {id:'k12',name:'Schwebebrett',t:'Übers Wasser und ein Trick in der Luft',a:2945,b:3190,x:0,hover:1,ok:hat(l=>l.bf||l.gr||l.fl||l.deg>=180)}];
 let EVENTS=EV_SCHNEE,SPOTS=SP_SCHNEE;
-function weltSetzen(w){weltWahl(w);EVENTS=WE==='wake'?EV_WAKE:SK?EV_STADT:WE==='wild'?EV_WILD:WE==='grotte'?EV_GROTTE:EV_SCHNEE;SPOTS=WE==='wake'?SP_WAKE:SK?SP_STADT:WE==='wild'?SP_WILD:WE==='grotte'?SP_GROTTE:SP_SCHNEE;bergBauen(V0*(CFG.diff||1))}
+function weltSetzen(w){weltWahl(w);EVENTS=WE==='aare'?EV_AARE:WA()?EV_WAKE:SK?EV_STADT:WE==='wild'?EV_WILD:WE==='grotte'?EV_GROTTE:EV_SCHNEE;SPOTS=WE==='aare'?SP_AARE:WA()?SP_WAKE:SK?SP_STADT:WE==='wild'?SP_WILD:WE==='grotte'?SP_GROTTE:SP_SCHNEE;bergBauen(V0*(CFG.diff||1))}
 // Auf Rollen heissen die Tricks anders
 const SKN=[['Nose Press','Nosegrind'],['Tail Press','5-0 Grind'],['Nose Butter','Nose Manual'],['Tail Butter','Manual'],['Slash','Powerslide']];
 const skn=n=>{if(SB()&&n)for(const q of SKN)n=n.split(q[0]).join(q[1]);return n};
@@ -69,7 +69,7 @@ function start(ev,at){
  const E0=EVENTS[ev];bergBauen(V0*(CFG.diff||1));if(E0.session&&at===undefined)at=0;
  const P=E0.session?SPOTS[at]:null,E=P?Object.assign({},E0,P,{id:'session',spot:P.id}):E0;let x=P?P.x:E.x;if(typeof x==='string'){const o=OBJ.find(o=>o.t==='rail'&&o.d===+x.slice(4));x=o.x}
  const a=P?P.a:at===undefined?E.a:at,vs=V0*(CFG.diff||1);
- S=null;S={ev:ev,E:E,at:at,hover:WE==='wake'||E.hover||SK&&a>=2880?1:0,bf:null,d0:a,ende:E.b||(WE==='stadt'&&!E.hover&&a<2880?2925:BERG.len-25),d:a,x:x,y:surf(x,a),vy:0,vx:0,v:P?vs*.72:4,spd:1,edge:0,lean:0,brk:1,air:false,airT:0,pk:0,claps:0,from:'',trick:null,
+ S=null;S={ev:ev,E:E,at:at,hover:WA()||E.hover||SK&&a>=2880?1:0,bf:null,d0:a,ende:E.b||(WE==='stadt'&&!E.hover&&a<2880?2925:BERG.len-25),d:a,x:x,y:surf(x,a),vy:0,vx:0,v:P?vs*.72:4,spd:1,edge:0,lean:0,brk:1,air:false,airT:0,pk:0,claps:0,from:'',trick:null,
   score:0,taler:0,combo:null,flow:0,mo:0,mos:0,tb:0,pr:0,safe:.8,sq:0,t:0,falls:0,toast:'',toastT:0,spin0:0,spinA:0,spinMax:0,gen:Math.random(),
   weg:new Set(),zone:null,zT:0,best:0,bestN:'',maxAir:0,count:P?1.1:1.6,gates:[],opp:[],L:{},log:[],namen:{},stilB:0};
  S.v2=S.v;FILMRING.length=0;calibrate();S.toastT=0;mode='play';show('');last=performance.now();
@@ -213,7 +213,7 @@ function upd(dt){const s=S;PIPE=pipeBei(s.d);if(s.flash>0){s.flash-=dt;dt*=.74}
   if(s.bu){s.bu.t-=dt;const w=Math.abs(yaw-s.bu.y),v=Math.round(w/180)*180;if(w>50)s.brk=Math.max(s.brk,.85);if(v>=180&&Math.abs(offDeg())<25){const n=s.bu.n+' Butter '+v,st=Math.round(klem(60+v/12,0,98));punkte(v/3,n);s.log.push({T:0,butter:v,stil:st,p:v/3,n:n,from:'schnee'});s.trickN=n;s.trickS=st;s.trickT=2.4;s.stilB=Math.max(s.stilB,st);s.bu=null}else if(s.bu.t<0)s.bu=null}}
  // Tempo: Gefälle, Schnee, Carven, Pumpen, Flow
  // Schwung: das Gefälle unter dem Brett beschleunigt, der Schnee bremst mit dem Quadrat des Tempos. Nichts wird direkt gesetzt: Wellen, Landehänge und Absätze geben von selbst Tempo, flache Stellen und Gegenhänge nehmen es
- {const vT=V0*(CFG.diff||1)*(1.09+.05*pr)*FR().ende,A=11*FR().zug,ae=Math.abs(s.edge),g0=(WE==='wake'?.185:0)-(bergY(s.x,s.d+2.5,1)-bergY(s.x,s.d-2.5,1))/5;
+ {const vT=V0*(CFG.diff||1)*(1.09+.05*pr)*FR().ende,A=11*FR().zug,ae=Math.abs(s.edge),g0=(WA()?(WE==='aare'&&!windeBei(s.d)?.06:.185):0)-(bergY(s.x,s.d+2.5,1)-bergY(s.x,s.d-2.5,1))/5;
   if(!s.air&&!s.grind)s.v=klem(s.v+(A*klem(g0,-.25,.75)-A*(SK?s.hover?.17:.19:.28)*(s.v*s.v)/(vT*vT)*(1+.1*ae*(1-pr)))*dt,5.5,vT*1.5);
   s.spd+=((1+.06*pr*ae)-s.spd)*Math.min(1,dt*1.2);
   const w=-(bergY(s.x,s.d+1.5,1)-bergY(s.x,s.d-1.5,1))/3+(grundY(s.d+1.5)-grundY(s.d-1.5))/3; // >0: steiler als der Berg = Rückseite einer Welle
@@ -227,7 +227,7 @@ function upd(dt){const s=S;PIPE=pipeBei(s.d);if(s.flash>0){s.flash-=dt;dt*=.74}
   if(!s.air&&!s.grind&&kb>.45)s.druck=Math.min(1,(s.druck||0)+dt*1.1*kb);else if(s.druck>0){if(kb<.3&&s.druck>.35){s.mo=Math.min(1,s.mo+s.druck*.3);s.sq=Math.max(s.sq,.18);s.druck=0}else s.druck=Math.max(0,s.druck-dt*1.5)}
   s.v2=s.v*s.brk*s.spd*(1+.28*s.mos+.35*s.tb+.12*s.flow)*(1-.2*s.bog)}
  const dz=s.v2*dt,x0=s.x,y0=s.y,dv=s.d;s.x+=s.vx*dt;s.d+=dz;
- if(Math.abs(s.x)>BERG.rand){s.x=Math.sign(s.x)*BERG.rand;if(s.vx*s.x>0)s.vx=0}
+ {const R=randAn(s.d,s.x);if(Math.abs(s.x)>R){s.x=Math.sign(s.x)*R;if(s.vx*s.x>0)s.vx=0}}
  // Schienen
  if(s.grind){const o=s.grind.o;s.x+=(o.x-s.x)*Math.min(1,dt*14);s.vx=0;const u=s.d-o.d;s.y=bergY(o.x,s.d)+rhAt(o,u)*klem((u+2.2)/2.2,0,1);if(s.grind.of===undefined)s.grind.of=klem(y0-s.y,-.25,1);s.grind.of*=Math.exp(-dt*13);s.y+=s.grind.of;if(u>=o.len)endGrind()}
  else if(s.pipe){ // Flug über dem Rand der Halfpipe: hinauf, kurz hinaus und wieder hinein

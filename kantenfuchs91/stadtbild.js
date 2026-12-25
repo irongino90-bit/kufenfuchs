@@ -50,6 +50,7 @@ export function stadtTeile(q){const {M,MM,BET,BET2,CF,mat,box,zyl,LS,LK}=q,FM=[]
  const STATIK=new Set(Object.keys(TEIL));
  function stueckTeile(a,b){const B=new Sammler();for(const o of OBJ)if(o.d>=a&&o.d<b&&TEIL[o.t])TEIL[o.t](o,B);
   // Randsteine, Lichterketten und Kabel folgen dem Gelände
+  if(WA())return B.fertig();
   const st=Math.max(a,-60),en=Math.min(b,1400);for(let d=st;d<en;d+=4)for(const s of [-1,1]){const x=s*(strW(d+2)+.35),y1=bergY(x,d),y2=bergY(x,d+4);B.add(box(.34,.34,4.06),BET2,x,(y1+y2)/2+.02,-(d+2),Math.atan2(y2-y1,4))}
   for(let d=Math.max(a,720);d<Math.min(b,1390);d+=1)if((d-720)%30===0&&d>=a){const x=44,y1=bergY(-x,d)+9.5,n=26;let v=null;for(let i=0;i<=n;i++){const u=i/n,p=[-x+2*x*u,y1-3.1*(1-(2*u-1)**2),d];if(v){const l=Math.hypot(p[0]-v[0],p[1]-v[1]);B.add(box(l,.035,.035),dunkel,(p[0]+v[0])/2,(p[1]+v[1])/2,-d,0,0,Math.atan2(p[1]-v[1],p[0]-v[0]))}if(i%2)B.add(new T.SphereGeometry(.13,6,5),LS,p[0],p[1]-.14,-d);v=p}}
   for(let d=Math.max(a,2940);d<Math.min(b,3570);d+=6)for(const s of [-1,1]){const x=s*31.4,y1=bergY(x,d),y2=bergY(x,d+6);B.add(box(.7,.5,6.05),BET,x,(y1+y2)/2+.1,-(d+3),Math.atan2(y2-y1,6))}

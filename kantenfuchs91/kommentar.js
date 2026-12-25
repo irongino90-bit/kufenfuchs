@@ -24,7 +24,7 @@ const KOS={
  ende:['Unten. Das war eine Ansage.','Fertig. Und gleich nochmals, oder?']};
 const koName=n=>skn(n).replace(/50-50/g,'Fifty-Fifty').replace(/5-0/g,'Five-O').replace(/\b(180|360|540|720|900|1080)\b/g,m=>({180:'Hundertachtziger',360:'Dreisechziger',540:'Fünfvierziger',720:'Siebenzwanziger',900:'Neunhunderter',1080:'Tausendachtziger'}[m]));
 function kommTick(){const s=S;if(!CFG.komm||!s)return;if(KO.gen!==s.gen){KO.gen=s.gen;KO.n=s.log.length;KO.kick=null;KO.rail=null;if(s.t<.1&&WE!=='grotte')sag(KOS.start)}
- if(mode!==KO.mode){const m=KO.mode;KO.mode=mode;if(mode==='fall')sag(WE==='wake'?KOS.fallW:SK?KOS.fallS:KOS.fall,true);else if(mode==='end'&&m==='play'&&!s.E.session)sag(KOS.ende,true)}
+ if(mode!==KO.mode){const m=KO.mode;KO.mode=mode;if(mode==='fall')sag(WA()?KOS.fallW:SK?KOS.fallS:KOS.fall,true);else if(mode==='end'&&m==='play'&&!s.E.session)sag(KOS.ende,true)}
  if(mode!=='play')return;
  if(WE==='grotte'&&KO.zone!=='g'){KO.zone='g';sag(KOS.geheim,true)}else if(WE!=='grotte')KO.zone=null;
  // Gelandet: Name des Tricks und ein Urteil
@@ -33,6 +33,7 @@ function kommTick(){const s=S;if(!CFG.komm||!s)return;if(KO.gen!==s.gen){KO.gen=
    else if(l.fl||l.deg>=360||l.bf)sag(st>=80?[n+'! Riesig gestanden.',n+', perfekt gelandet. Unglaublich.','Hast du das gesehen? '+n+'!']:st>=58?[n+', und er steht. Kein Problem.','Ein '+n+'. Sauber.']:[n+'. Knapp, aber er steht.'],true);
    else if(l.gr||l.deg)sag([n+'. '+(st>=72?'Und die Landung, wunderbar.':'Und er steht.'),'Da ist der '+n+'. Kein Problem.']);
    else if(l.from==='pipe')sag(KOS.pipe);else if(l.from==='roll'){if(l.T>1.3)sag(KOS.drop)}else if(l.T>1.2)sag(st>=66?KOS.gut:KOS.knapp)}}
+ if(WE==='aare'){const w=!!windeBei(s.d);if(KO.seil&&!w)sag(['Seil los, jetzt gleitet er.','Er lässt los. Ganz entspannt.']);KO.seil=w}
  // Anfahrt
  if(!s.air&&!s.grind&&performance.now()>KO.bis+1500)for(const o of KICKS)if(o!==KO.kick&&o.d-s.d>14&&o.d-s.d<45&&Math.abs(o.x-s.x)<o.hw){KO.kick=o;const r=CFG.spin&&haveYaw&&Math.cos(psi()*Math.PI/180)<-.6;if(r)sag(KOS.rueck);else if(o.kind==='xl')sag(KOS.xl);else if(Math.random()<.4)sag(KOS.kick);break}}
 function kommBild(k){const a=klem((KO.bis-300-performance.now())/300,0,1);if(!CFG.komm||a<=0||!KO.txt)return;F(14*k,650);const w=Math.min(W*.62,g.measureText('«'+KO.txt+'»').width+24*k),y=H-16*k;g.globalAlpha=a*.95;g.fillStyle='rgba(10,20,36,.6)';g.beginPath();if(g.roundRect)g.roundRect(W/2-w/2,y-12*k,w,24*k,12*k);else g.rect(W/2-w/2,y-12*k,w,24*k);g.fill();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText('«'+KO.txt+'»',W/2,y,W*.6);g.globalAlpha=1}
