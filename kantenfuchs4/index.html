@@ -114,8 +114,9 @@ const OPT={
  // Dreh-Richtung: falls der Fuchs im Bild andersherum dreht als das Brett
  dir:{l:'Dreh-Richtung',v:[['normal',1],['umgekehrt',-1]]},
  inv:{l:'Lenkrichtung',v:[['normal',1],['umgekehrt',-1]]},
- axis:{l:'Stand',v:[['quer zum Fernseher',0],['längs zum Fernseher',1]]},
- fine:{l:'Empfindlichkeit',v:[['normal',12],['fein, wenig kippen',8],['sehr fein',5],['grob, viel kippen',20]]},
+ // Standard: Brett längs zum Fernseher wie ein Snowboard in Fahrtrichtung, seitwärts kippen lenkt
+ axis:{l:'Stand',v:[['längs zum Fernseher',1],['quer zum Fernseher',0]]},
+ fine:{l:'Empfindlichkeit',v:[['normal',14],['fein, wenig kippen',9],['sehr fein',6],['grob, viel kippen',22]]},
  lag:{l:'Reaktion',v:[['normal',12],['direkt',40],['träge',5],['sehr träge',2.5]]},
  sens:{l:'Klatschen',v:[['normal',1],['empfindlich',.6],['sehr empfindlich',.35],['unempfindlich',1.6]]},
  // Brett-Filter: ein Knall, der mit einem Ruck des Handys zusammenfällt, zählt nicht als Klatschen. Wert = Ruck-Schwelle in m/s² zwischen zwei Messungen
@@ -125,11 +126,11 @@ const OPT={
 };
 const CFG={},IDX={};
 for(const k in OPT){
- let i=0;try{i=(parseInt(localStorage.getItem('kf4_'+k))||0)%OPT[k].v.length}catch(e){}
+ let i=0;try{i=(parseInt(localStorage.getItem('kf4_'+(k==='axis'?'axis2':k)))||0)%OPT[k].v.length}catch(e){}
  IDX[k]=i;CFG[k]=OPT[k].v[i][1];
  const b=document.createElement('button');b.className='sec';
  const lab=()=>{b.textContent=OPT[k].l+': '+OPT[k].v[IDX[k]][0]};lab();
- b.onclick=()=>{IDX[k]=(IDX[k]+1)%OPT[k].v.length;CFG[k]=OPT[k].v[IDX[k]][1];try{localStorage.setItem('kf4_'+k,String(IDX[k]))}catch(e){}lab();if(k==='fmt')rs()};
+ b.onclick=()=>{IDX[k]=(IDX[k]+1)%OPT[k].v.length;CFG[k]=OPT[k].v[IDX[k]][1];try{localStorage.setItem('kf4_'+(k==='axis'?'axis2':k),String(IDX[k]))}catch(e){}lab();if(k==='fmt')rs()};
  $('setrow').appendChild(b);
 }
 rs();
@@ -262,11 +263,11 @@ function clap(){
 
 function upd(dt){
  const s=S;s.t+=dt;s.v=Math.min(s.L.v*1.35,s.v+dt*.03);
- let raw=clamp(steerDeg()/CFG.fine,-1,1);raw=Math.abs(raw)<.03?0:Math.sign(raw)*Math.pow(Math.abs(raw),.75);
+ let raw=clamp(steerDeg()/CFG.fine,-1,1);if(Math.abs(raw)<.04)raw=0;
  tiltSm+=(raw-tiltSm)*Math.min(1,dt*CFG.lag);
  const tilt=clamp((tiltSm+keyTilt)*CFG.inv,-1,1);
  // Carven: die Seitwärtsfahrt baut sich auf und klingt aus, so entstehen runde Bögen statt eckiger Wechsel
- s.vx=(s.vx||0)+(tilt*2.6*(s.air?.5:1)-(s.vx||0))*Math.min(1,dt*(s.air?2:8));
+ s.vx=(s.vx||0)+(tilt*2.3*(s.air?.5:1)-(s.vx||0))*Math.min(1,dt*(s.air?2:6));
  s.x=clamp(s.x+s.vx*dt,-.92*PW,.92*PW);if(Math.abs(s.x)>=.92*PW)s.vx=0;
  if(CFG.spin&&haveYaw){
   if(s.air||s.ramp||s.grind){s.spinA=yaw-s.spin0;if(s.grind)s.grind.slide=Math.max(s.grind.slide,Math.abs(offDeg()));s.spinMax=Math.max(s.spinMax||0,Math.abs(s.spinA));
