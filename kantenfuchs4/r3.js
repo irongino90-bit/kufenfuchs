@@ -197,7 +197,8 @@ function render(S,st){
  const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),vxn=cl((S.vx||0)*.22,-1,1),airK=S.air?Math.min(1,S.airT*5):0;
  const spinR=cl(((S.spinA||0)-last.spA)/dtR*.002,-.6,.6);last.spA=S.spinA||0;
  last.gr=(last.gr||0)+((S.grind?.1:0)-(last.gr||0))*.3;
- foxG.position.set(fx,fy+last.gr,0);
+ foxG.position.set(fx,fy+last.gr+(P.open?.13:.04),0); // leicht über dem Schnee, im Backcountry mehr, damit das Brett nicht versinkt
+ P.board.scale.set(1.32,1,1.16); // Brett breiter und länger
  const curv=(dv(cx,D0+6)-dv(cx,D0-6))/12;
  // Carven: das Brett zeigt in die Fahrtrichtung des Bogens
  const carve=(!S.air&&!S.grind)?Math.atan2((S.vx||0)*X,Math.max(4,S.v*S.brk)*Z)*.7:0;last.cv=(last.cv||0)+(carve-(last.cv||0))*.2;
@@ -211,6 +212,9 @@ function render(S,st){
  if(st.flip!==null)pitch+=st.flip*Math.PI*2;
  if(f){const t=f.t;if(f.kind==='splat'){pitch=-Math.min(1,t*4)*.5;roll=0;drop=0}else if(t<.6){pitch=-(t/.6)*Math.PI*2.5*f.dir;foxG.position.y=fy+Math.sin(t/.6*Math.PI)*1.6}else{roll=f.dir*Math.PI/2;drop=.25;foxG.position.y=.35}}
  if(!f){roll=spr('rl',roll+(S.grind?Math.sin(S.t*9)*.06:0),150,15);pitch+=spr('pt',S.air&&st.flip===null?cl(S.vh*.08,-.2,.2):0,90,13);if(onSnow)foxG.position.y+=Math.sin(S.t*13)*.012*Math.min(1,S.v/8)}
+ // Nose oder Tail Press: das Brett hebt hinten oder vorn ab, der Fuchs verlagert sich über das belastete Ende
+ const prs=f?0:(st.press||0),psg=cyw>=0?1:-1;if(prs){pitch-=prs*.34*psg;foxG.position.y+=Math.abs(prs)*.28}
+ P.up.position.z=-prs*.24*psg;
  foxG.rotation.set(0,yaw,0);foxT.rotation.set(pitch,0,roll);
  foxG.visible=!(S.safe>0&&Math.floor(S.t*9)%2); // nach dem Aufstehen blinkt er kurz: in dieser Zeit kann nichts passieren
  // Kauern, Strecken, Federn: in die Knie auf dem Kicker, strecken beim Absprung, anhocken im Flug, abfedern bei der Landung
@@ -236,7 +240,7 @@ function render(S,st){
  P.head.rotation.set(spr('hx',-vxn*.14*st.foot,90,13),1.0*fk-Math.max(-.5,Math.min(.5,(S.vx||0)*.2*st.foot))-uy+.45*fk,spr('hz',(st.sq>0?-.3*st.sq:0)+(S.air?.12:0)-crouch*.3,120,12));
  // Beine mit Knien: die Knie gehen über die Zehen nach vorn
  const hipY=.74-crouch;
- const kF=setLimb2(P.legF,P.legF2,[.0,hipY,-.15],[.02,.3,-.34],[1,.1,-.25],.6),kB=setLimb2(P.legB,P.legB2,[.0,hipY,.15],[.02,.3,.34],[1,.1,.25],.6);
+ const kF=setLimb2(P.legF,P.legF2,[.0,hipY,-.16],[.02,.3,-.39],[1,.1,-.25],.62),kB=setLimb2(P.legB,P.legB2,[.0,hipY,.16],[.02,.3,.39],[1,.1,.25],.62);
  P.knF.position.set(kF[0],kF[1],kF[2]);P.knB.position.set(kB[0],kB[1],kB[2]);
  // Arme: frei oder am Brett (Griff). Zehenkante = +x, Fersenkante = -x; vordere Hand = -z
  last.gk=st.grab?Math.min(1,last.gk+.1):Math.max(0,last.gk-.12);if(st.grab)last.gl=st.grab;const G=last.gk>0?last.gl:null,k=last.gk;
