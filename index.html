@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Kufenfuchs</title>
+<style>
+html,body{margin:0;height:100%;background:#e6f4ff;overflow:hidden;font-family:sans-serif;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+#s{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#e6f4ffee;text-align:center}
+button{font-size:24px;padding:16px 32px;border:0;border-radius:12px;background:#e8642c;color:#fff}
+</style></head>
+<body><canvas id="c"></canvas>
+<div id="s"><h1>Kufenfuchs</h1><p id="m">Kippen = lenken, Klatschen = springen</p><button id="b">Start</button></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),s=document.getElementById('s'),m=document.getElementById('m');
+let W,H;function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();onresize=rs;
+let tilt=0,px=0,jump=0,items=[],score=0,speed=0,run=false,last=0,spawn=0,analyser,buf,clapT=0,ready=false;
+const TILT_MAX=20;   // Grad Neigung für vollen Ausschlag
+const CLAP=0.45;     // Klatsch-Schwelle 0..1, höher = unempfindlicher
+
+function doJump(){if(run&&jump<=0)jump=0.7}
+c.addEventListener('touchstart',doJump);
+
+document.getElementById('b').onclick=async()=>{
+  if(!ready){
+    try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch(e){}
+    addEventListener('deviceorientation',e=>{tilt=Math.max(-1,Math.min(1,(e.gamma||0)/TILT_MAX))});
+    try{
+      const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+      const ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
+      analyser=ac.createAnalyser();analyser.fftSize=1024;buf=new Uint8Array(1024);
+      ac.createMediaStreamSource(st).connect(analyser);
+    }catch(e){}
+    ready=true;
+  }
+  px=W/2;items=[];score=0;speed=H*0.35;jump=0;spawn=1;
+  s.style.display='none';run=true;last=performance.now();requestAnimationFrame(loop);
+};
+
+function over(){run=false;m.textContent='Punkte: '+score;document.getElementById('b').textContent='Nochmal';s.style.display='flex'}
+
+function loop(t){
+  if(!run)return;
+  const dt=Math.min(0.05,(t-last)/1000);last=t;
+  if(analyser){
+    analyser.getByteTimeDomainData(buf);let p=0;
+    for(let i=0;i<buf.length;i++)p=Math.max(p,Math.abs(buf[i]-128)/128);
+    if(p>CLAP&&t-clapT>400){clapT=t;doJump()}
+  }
+  px=Math.max(30,Math.min(W-30,px+tilt*W*0.9*dt));
+  jump-=dt;speed+=dt*4;spawn-=dt;
+  if(spawn<=0){
+    spawn=0.8;const r=Math.random();
+    items.push({k:r<0.5?'tree':r<0.75?'log':'star',x:30+Math.random()*(W-60),y:-40});
+  }
+  const py=H*0.8;
+  for(const o of items){
+    o.y+=speed*dt;
+    if(Math.abs(o.y-py)<24&&!o.hit){
+      if(o.k==='tree'&&Math.abs(o.x-px)<34)return over();
+      if(o.k==='log'&&jump<=0)return over();
+      if(o.k==='star'&&Math.abs(o.x-px)<40){o.hit=true;score+=10}
+    }
+  }
+  items=items.filter(o=>{if(o.y>H+50){if(o.k!=='star')score++;return false}return !o.hit});
+
+  x.fillStyle='#e6f4ff';x.fillRect(0,0,W,H);
+  x.textAlign='center';x.textBaseline='middle';
+  for(const o of items){
+    if(o.k==='log'){x.fillStyle='#7a4a21';x.fillRect(0,o.y-8,W,16)}
+    else{x.font='44px serif';x.fillText(o.k==='tree'?'🌲':'⭐',o.x,o.y)}
+  }
+  const a=jump>0?Math.sin((0.7-jump)/0.7*Math.PI):0;
+  x.fillStyle='rgba(0,0,0,.15)';x.beginPath();x.ellipse(px,py+22,22-a*8,8-a*3,0,0,7);x.fill();
+  x.font=(48+a*28)+'px serif';x.fillText('🦊',px,py-a*40);
+  x.fillStyle='#234';x.font='bold 24px sans-serif';x.textAlign='left';x.fillText('Punkte: '+score,16,30);
+  requestAnimationFrame(loop);
+}
+</script></body></html>
