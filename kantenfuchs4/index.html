@@ -88,18 +88,18 @@ const LEVELS=[
   {to:.16,gap:10,pair:0,boost:1,mix:{stars:4,curve:3}},
   {to:.34,gap:10,pair:0,boost:1,mix:{tree:2,stars:3,curve:2}},
   {to:.52,gap:9.5,pair:.1,boost:1,mix:{tree:2,speed:3,stars:2,curve:1}},
-  {to:.74,gap:9,pair:.2,boost:1,mix:{tree:2,speed:4,stars:2,gate:1,rail:2}},
-  {to:1,gap:8.5,pair:.3,boost:.8,mix:{tree:3,speed:4,gate:1,stars:2,curve:1,rail:2,kickrail:2}}]},
+  {to:.74,gap:9,pair:.2,boost:1,mix:{tree:2,speed:4,stars:2,gate:1,curve:1}},
+  {to:1,gap:8.5,pair:.3,boost:.8,mix:{tree:3,speed:4,gate:1,stars:2,curve:2}}]},
  {name:'Park',sub:'Kicker und Rails',len:560,v:8.5,seed:23,theme:'park',sec:[
   {to:.2,gap:8.4,pair:0,boost:1,mix:{speed:4,rail:3,stars:2,curve:1}},
   {to:.45,gap:7.8,pair:0,boost:1,mix:{speed:4,rail:4,kickrail:3,stars:1}},
   {to:.7,gap:7.4,pair:.2,boost:.8,mix:{speed:3,tech:2,rail:3,kickrail:3,tree:1}},
   {to:1,gap:7,pair:.2,boost:.6,mix:{tech:3,speed:3,rail:3,kickrail:3,log:1,tree:1}}]},
  {name:'Abendabfahrt',sub:'schnell und eng, im Abendlicht',len:660,v:10,seed:37,theme:'dusk',sec:[
-  {to:.2,gap:7.4,pair:0.25,boost:.8,mix:{tree:2,gate:2,log:2,curve:1}},
-  {to:.45,gap:6.8,pair:0.30,boost:.6,mix:{tree:2,slalom:3,log:3,speed:2,rail:4}},
-  {to:.7,gap:6.4,pair:0.33,boost:.4,mix:{tree:2,gate:3,log:3,tech:2,speed:2,rail:4,kickrail:3}},
-  {to:1,gap:6,pair:0.35,boost:.3,mix:{tree:2,slalom:3,log:2,tech:3,speed:1,rail:3,kickrail:3}}]},
+  {to:.2,gap:7.4,pair:0.25,boost:.8,mix:{sidehit:3,tree:2,gate:2,log:2,curve:1}},
+  {to:.45,gap:6.8,pair:0.30,boost:.6,mix:{sidehit:3,tree:2,slalom:3,log:3,speed:2,rail:1}},
+  {to:.7,gap:6.4,pair:0.33,boost:.4,mix:{sidehit:3,tree:2,gate:3,log:3,tech:2,speed:2,rail:1,kickrail:1}},
+  {to:1,gap:6,pair:0.35,boost:.3,mix:{sidehit:3,tree:2,slalom:3,log:2,tech:3,speed:1,rail:1,kickrail:1}}]},
  {name:'Backcountry',sub:'offener Berg ohne Piste',len:640,v:8.8,seed:53,open:true,theme:'back',sec:[
   {to:.2,gap:8.6,pair:0.10,boost:1,mix:{tree:1,stars:3,curve:2,speed:2,rail:2}},
   {to:.5,gap:8,pair:0.15,boost:.9,mix:{tree:1,speed:3,log:3,rail:3,kickrail:3,gate:1,stars:1}},
@@ -187,22 +187,25 @@ function steerDeg(){
 const AIR=1.8;
 // PW: Breite der Piste gegenüber Variante 2
 let PW=2.8; // Piste 2.8, offener Berg 5 (wird beim Start des Levels gesetzt)
-const LANES=[-3.1,0,3.1],LANEW=1.45; // offener Berg: drei Linien nebeneinander, jede mit eigenen Kickern, Rails und Tannen
+const LANES=[-4.3,0,4.3],LANEW=1.75; // offener Berg: drei Linien nebeneinander, jede mit eigenen Kickern, Rails und Tannen
 // Kicker: Länge der Auffahrt (dep), gezeichnete Höhe der Kante (lift) und Höhe des Fuchses an der Kante (top)
 // top = lift/.45: der Fuchs fährt genau auf der gezeichneten Fläche hoch und nicht durch den Kicker hindurch
 const KD={speed:{dep:6,lift:.38,top:.84},tech:{dep:4.5,lift:.3,top:.67},boost:{dep:4.2,lift:.25,top:.55}};
 function build(L){
- PW=L.open?5:2.8;
+ PW=L.open?6.6:2.8;
  // Piste: gleich viele Hindernisse wie vorher, aber auf viel mehr Breite verteilt, damit Platz zum Ausweichen bleibt
  if(!L.open){const o=buildLane(L,L.seed);for(const q of o)q.x*=PW*.92;o.push({t:'finish',x:0,z:L.len});return o}
  let all=[];LANES.forEach((lx,li)=>{for(const q of buildLane(L,L.seed+li*101)){q.x=q.x*LANEW+lx;all.push(q)}});
  all.push({t:'finish',x:0,z:L.len});return all;
 }
 function buildLane(L,seed){
+ const kw=L.open?1.65:1; // im Backcountry sind die Kicker viel breiter und leichter zu treffen
  const r=rng(seed),vx=L.v*1.35;let o=[],z=30,grp=0,lastLogZ=-99,lastKickZ=-99;
  while(z<L.len-20){
   const f=z/L.len,C=L.sec.find(q=>f<=q.to)||L.sec[L.sec.length-1],m=C.mix;
   let t=0;for(const k in m)t+=m[k];let pk=r()*t,k='tree',adv=0;for(const q in m){pk-=m[q];if(pk<0){k=q;break}}
+  // Side-Hit: ein Kicker ganz am Pistenrand
+  let side=false;if(k==='sidehit'){side=true;k='speed'}
   if(k==='speed'||k==='tech'){if(z-lastKickZ<vx*1.8*AIR)k='log';else{if(z-lastLogZ<vx*1.1)z=lastLogZ+vx*1.1;lastKickZ=z;adv=vx*1.55*AIR}}
   if(k==='log'){if(z-lastLogZ<vx*1.15||z-lastKickZ<vx*1.75*AIR)k='tree';else{lastLogZ=z;adv=vx*.8}}
   if(k==='tree'){
@@ -215,26 +218,26 @@ function buildLane(L,seed){
    const c=r()*.6-.3,sp=L.v*.52,d=r()<.5?1:-1;for(let i=0;i<3;i++){o.push({t:'tree',x:c+d*(i%2?-.3:.3),z:z+i*sp});o.push({t:'star',x:c+d*(i%2?.3:-.3),z:z+i*sp,h:0})}z+=sp*2;
   }else if(k==='log'){
    const hw=.32+r()*.2,lx=(r()*2-1)*(1-hw)*.9;o.push({t:'log',x:lx,z:z,hw:hw});
-   if(r()<C.boost)o.push({t:'kick',kind:'boost',x:lx+(r()*2-1)*(hw-.14),z:z-5.6,hw:.44});
+   if(r()<C.boost)o.push({t:'kick',kind:'boost',x:lx+(r()*2-1)*(hw-.14),z:z-5.6,hw:.44*kw});
   }else if(k==='speed'){
-   const x=r()*1.4-.7;o.push({t:'kick',kind:'speed',x:x,z:z,hw:.56});
+   const x=side?(r()<.5?-1:1)*.84:r()*1.4-.7;o.push({t:'kick',kind:'speed',x:x,z:z,hw:.56*kw,side:side});
    const hs=[1.44,1.83,1.87,1.55],ts=[.5,1.1,1.7,2.3];for(let i=0;i<4;i++)o.push({t:'star',x:x,z:z+KD.speed.dep+L.v*1.12*ts[i],h:hs[i],need:true});
   }else if(k==='tech'){
-   const x=r()-.5;o.push({t:'kick',kind:'tech',x:x,z:z,hw:.46});
+   const x=r()-.5;o.push({t:'kick',kind:'tech',x:x,z:z,hw:.46*kw});
    o.push({t:'log',x:x,z:z+7,hw:.6,high:true});o.push({t:'star',x:x,z:z+7,h:1.1});z+=7;
   }else if(k==='rail'){
    // Rail: mit einem Klatsch-Sprung draufspringen, dann rutscht der Fuchs darauf entlang
    const len=10+r()*6;o.push({t:'rail',x:r()*1.1-.55,z:z,len:len,hw:.15,rh:.3});for(let i=0;i<3;i++)o.push({t:'star',x:o[o.length-1-i].x,z:z+len*(.25+i*.25),h:.55});z+=len+3;
   }else if(k==='kickrail'){
    // Kombination: kleiner Kicker, der Flug endet auf einem Rail
-   const x=r()*1.0-.5,st=z+KD.boost.dep+L.v*1.3,len=L.v*2.3+7;o.push({t:'kick',kind:'boost',x:x,z:z,hw:.44});o.push({t:'rail',x:x,z:st,len:len,hw:.17,rh:.3});for(let i=0;i<3;i++)o.push({t:'star',x:x,z:st+len*(.3+i*.25),h:.55});z=st+len+3;
+   const x=r()*1.0-.5,st=z+KD.boost.dep+L.v*1.3,len=L.v*2.3+7;o.push({t:'kick',kind:'boost',x:x,z:z,hw:.44*kw});o.push({t:'rail',x:x,z:st,len:len,hw:.17,rh:.3});for(let i=0;i<3;i++)o.push({t:'star',x:x,z:st+len*(.3+i*.25),h:.55});z=st+len+3;
   }else if(k==='curve'){
    const c=r()*.8-.4,ph=r()*6;for(let i=0;i<6;i++)o.push({t:'star',x:clamp(c+.38*Math.sin(ph+i*.8),-.9,.9),z:z+i*1.9,h:0});z+=6;
   }else{
    const x=r()*1.5-.75,dx=(r()-.5)*.25;for(let i=0;i<4;i++)o.push({t:'star',x:clamp(x+dx*i,-.9,.9),z:z+i*1.8,h:0});
   }
   for(const q of o)if(q.grp===undefined)q.grp=grp;grp++;
-  z+=Math.max(adv,C.gap*(L.open?1.3:1.15)*(.8+r()*.5));
+  z+=Math.max(adv,C.gap*(L.open?1.55:1.15)*(.8+r()*.5));
  }
  const vm=L.v*1.35,drop={};let lastK=-99;
  for(const q of o)if(q.t==='kick'&&q.kind!=='boost'){if(q.z-lastK<vm*1.75*AIR)drop[q.grp]=1;else lastK=q.z}
@@ -315,7 +318,7 @@ function upd(dt){
  // Carven: die Seitwärtsfahrt baut sich auf und klingt aus, so entstehen runde Bögen statt eckiger Wechsel
  // Kante greift: wenig Kippen gibt einen feinen Bogen, viel Kippen beisst sich fest und zieht stark
  const edge=Math.sign(tilt)*Math.pow(Math.abs(tilt),1.3);
- s.vx=(s.vx||0)+(edge*(s.L.open?3.8:3.2)*(s.air?.45:1)-(s.vx||0))*Math.min(1,dt*(s.air?2:9));
+ s.vx=(s.vx||0)+(edge*(s.L.open?4.6:3.2)*(s.air?.45:1)-(s.vx||0))*Math.min(1,dt*(s.air?2:9));
  s.x=clamp(s.x+s.vx*dt,-.92*PW,.92*PW);if(Math.abs(s.x)>=.92*PW)s.vx=0;
  if(CFG.spin&&haveYaw){
   if(s.air||s.ramp||s.grind){s.spinA=yaw-s.spin0;if(s.grind)s.grind.slide=Math.max(s.grind.slide,Math.abs(offDeg()));s.spinMax=Math.max(s.spinMax||0,Math.abs(s.spinA));
@@ -863,5 +866,5 @@ function r3start(){try{R3.init($('root'),PW);R3.resize(W,H,DPR)}catch(e){console
 if(window.R3)r3start();else window.R3wait=r3start;
 </script>
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
-<script>const STAND="25.12. 18:25";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
+<script>const STAND="25.12. 18:40";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
 </body></html>
