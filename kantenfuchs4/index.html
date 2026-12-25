@@ -212,8 +212,8 @@ const LANES=[-4.3,0,4.3],LANEW=1.75; // offener Berg: drei Linien nebeneinander,
 // top = lift/.45: der Fuchs fährt genau auf der gezeichneten Fläche hoch und nicht durch den Kicker hindurch
 const KD={speed:{dep:8,lift:.38,top:1.42},tech:{dep:6.2,lift:.3,top:1.12},boost:{dep:5.4,lift:.25,top:.92}};
 const MUN=5; // so viele Snacks lösen den Fress-Flash aus
-// Munchies: nur jeder dritte Snack bleibt stehen, dafür zählt jeder mehr
-function build(L){const o=build0(L);if(!(L.munch))return o;let n=0;return o.filter(q=>q.t!=='star'||n++%3===1)}
+// Munchies: nur jeder dritte Snack bleibt stehen; Gummibärli füllen den Fress-Flash, Pizza macht für ein paar Sekunden schneller
+function build(L){const o=build0(L);if(!(L.munch))return o;let n=0,k=0;return o.filter(q=>{if(q.t!=='star')return true;if(n++%3!==1)return false;q.k=k++%3===2?'pizza':'bear';return true})}
 function build0(L){
  PW=L.open?6.6:L.theme==='park'?4.6:2.8;
  if(L.theme==='park'){const o=buildPark(L);o.push({t:'finish',x:0,z:L.len});return o}
@@ -422,7 +422,8 @@ function upd1(dt){
  }
  // Schuss: wer gerade fährt, wird nach und nach schneller; Bögen und Bremsen nehmen das Tempo wieder weg
  if(!s.air&&!s.grind){const tg=(Math.abs(tilt)<.18&&s.brk>.97)?1.2:1;s.spd=(s.spd||1)+(tg-(s.spd||1))*Math.min(1,dt*(tg>1?.5:1.6))}
- const dz=s.v*s.brk*(s.spd||1)*dt;s.dist+=dz;let crouch=false;
+ if(s.turbo>0)s.turbo-=dt;s.tb=(s.tb||0)+((s.turbo>0?1:0)-(s.tb||0))*Math.min(1,dt*3); // Pizza-Turbo: bis 35 % schneller
+ const dz=s.v*s.brk*(s.spd||1)*(1+.35*s.tb)*dt;s.dist+=dz;let crouch=false;
  if(s.grind){const o=s.grind.o;if(o.z>0)s.h=o.rh*clamp(1-o.z/RAILIN,0,1);else s.h+=(o.rh-s.h)*Math.min(1,dt*14);s.vh=0;s.x+=(o.x-s.x)*Math.min(1,dt*14);
   if(o.z+o.len<=0){endGrind();s.air=true;s.airT=0;s.vh=.9;s.claps=1;s.from='rail';s.boost=false;s.trick=null}}
  if(s.ramp){ // Auffahrt: der Fuchs fährt den Kicker hoch und springt erst an der Kante ab; die Drehung darf schon hier beginnen
@@ -450,7 +451,7 @@ function upd1(dt){
    continue;
   }
   if(o.t==='star'){
-   if(Math.abs(o.z)<.6&&dx<.16&&Math.abs(o.h-s.h)<(o.need?.5:.38)&&(!o.need||(s.air&&s.boost))){o.gone=true;s.stars++;s.score+=10;if(s.L.munch&&!(s.flash>0)){s.mun=(s.mun||0)+1;if(s.mun>=MUN){s.mun=0;s.flash=9;toast('Fress-Flash! Alles zählt doppelt')}}}
+   if(Math.abs(o.z)<.6&&dx<.16&&Math.abs(o.h-s.h)<(o.need?.5:.38)&&(!o.need||(s.air&&s.boost))){o.gone=true;s.stars++;s.score+=10;if(o.k==='pizza'){s.turbo=3.5;toast('Pizza-Turbo!');sfx('boost')}else if(s.L.munch&&!(s.flash>0)){s.mun=(s.mun||0)+1;if(s.mun>=MUN){s.mun=0;s.flash=9;toast('Fress-Flash! Alles zählt doppelt')}}}
   }else if(pz>0&&o.z<=0){
    if(o.t==='tree'){if(dx<.085&&s.h<.22)return crash('Tanne erwischt')}
    else if(o.t==='log'){
@@ -810,7 +811,7 @@ function fox3(){
  else if(tr&&(tr.rot==='360'||tr.rot==='720')){const pe=tr.p<.5?2*tr.p*tr.p:1-2*(1-tr.p)*(1-tr.p);th=pe*6.2832*(tr.rot==='720'?2:1)}
  let flip=null;if(tr&&tr.rot==='flip'){flip=tr.p<.5?2*tr.p*tr.p:1-2*(1-tr.p)*(1-tr.p)}
  const grab=s.air&&s.auto&&flip===null?s.auto:tr?tr.grab:null,sq=s.sq||0;if(s.sq>0)s.sq=Math.max(0,s.sq-.07);
- return {th:th,flip:flip,grab:grab,sq:sq,munch:!!s.L.munch,flash:s.flash>0,press:s.pr||0,KD:KD,foot:CFG.foot,spd:(s.spd||1)*s.brk*s.v/s.L.v,pw:PW,open:!!s.L.open,theme:s.L.theme||'day'};
+ return {th:th,flip:flip,grab:grab,sq:sq,munch:!!s.L.munch,flash:s.flash>0,press:s.pr||0,KD:KD,foot:CFG.foot,spd:(s.spd||1)*s.brk*s.v/s.L.v*(1+.35*(s.tb||0)),turbo:s.tb||0,pw:PW,open:!!s.L.open,theme:s.L.theme||'day'};
 }
 function draw(){
  if(window.R3&&R3.ok){R3.render(S,fox3());g.clearRect(0,0,W,H);hud();return}
@@ -947,5 +948,5 @@ function r3start(){try{R3.init($('root'),PW);R3.resize(W,H,DPR)}catch(e){console
 if(window.R3)r3start();else window.R3wait=r3start;
 </script>
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
-<script>const STAND="25.12. 23:00";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
+<script>const STAND="25.12. 23:30";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
 </body></html>
