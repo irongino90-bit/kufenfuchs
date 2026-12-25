@@ -124,8 +124,16 @@ const THEME={
  park:{sky:['#0e4fb0','#4aa0ea','#bfe3ff','#e8f5ff'],fog:'#e6f2ff',hs:'#eef6ff',hg:'#cfe2fb',hi:1.6,sun:'#ffffff',si:2.1,sp:[-18,44,6]},
  dusk:{sky:['#151a45','#5a3a80','#ff8a55','#ffc08a'],fog:'#e9b7a6',hs:'#b8a6e6',hg:'#7f8fc8',hi:1.0,sun:'#ffa060',si:2.5,sp:[30,13,-14]},
  back:{sky:['#0b2f7a','#3f7fd6','#d6e8ff','#f2f8ff'],fog:'#eaf2fd',hs:'#f0f6ff',hg:'#c3d6f2',hi:1.55,sun:'#fff6e6',si:2.0,sp:[26,30,14]}};
-function setTheme(name){const t=THEME[name]||THEME.day,g=P.sky[0],gr=g.createLinearGradient(0,0,0,256);[0,.45,.62,1].forEach((p,i)=>gr.addColorStop(p,t.sky[i]));g.fillStyle=gr;g.fillRect(0,0,8,256);P.sky[1].needsUpdate=true;
+function setTheme(name){P.theme=name;const t=THEME[name]||THEME.day,g=P.sky[0],gr=g.createLinearGradient(0,0,0,256);[0,.45,.62,1].forEach((p,i)=>gr.addColorStop(p,t.sky[i]));g.fillStyle=gr;g.fillRect(0,0,8,256);P.sky[1].needsUpdate=true;
  scene.fog.color.set(t.fog);P.hemi.color.set(t.hs);P.hemi.groundColor.set(t.hg);P.hemi.intensity=t.hi;sun.color.set(t.sun);sun.intensity=t.si;P.sp=t.sp}
+// Fress-Flash: Licht, Himmel und Spur wandern langsam durch die Farben (a = Stärke 0 bis 1), kein Blitzen
+const TC=[0,1,2,3].map(()=>new T.Color());
+function trip(a,t){
+ if(a<.01){if(P.tripOn){P.tripOn=false;setTheme(P.theme);P.trail.material.color.set('#b9cdea')}return}
+ setTheme(P.theme);P.tripOn=true;const h=t*.11;TC.forEach((c,i)=>c.setHSL((h+i*.24)%1,.9,.66));
+ P.hemi.color.lerp(TC[0],.6*a);P.hemi.groundColor.lerp(TC[1],.7*a);sun.color.lerp(TC[2],.55*a);scene.fog.color.lerp(TC[1],.5*a);
+ const g=P.sky[0],gr=g.createLinearGradient(0,0,0,256);[0,.4,.62,1].forEach((p,i)=>gr.addColorStop(p,'#'+TC[i].getHexString()));g.globalAlpha=.7*a;g.fillStyle=gr;g.fillRect(0,0,8,256);g.globalAlpha=1;P.sky[1].needsUpdate=true;
+ P.trail.material.color.set('#b9cdea').lerp(TC[3],a)}
 // Piste (Streifen, Zäune) oder offener Berg (ganze Breite befahrbar, Wald als Rand)
 function setMode(open,pw){P.open=open;P.hw=pw*X;const nx=ACR.length;
  for(let k=0;k<=NS;k++)for(let i=0;i<nx;i++){const o=(k*nx+i)*3,on=Math.abs(ACR[i])<=1;let c=open?[.94+.06*Math.sin(i*2.1+k*.9)]:[on?1:.86,on?1:.91,on?1:.98];if(open)c=[c[0],c[0],Math.min(1,c[0]+.04)];P.col[o]=c[0];P.col[o+1]=c[1];P.col[o+2]=c[2]}
@@ -182,7 +190,7 @@ function snackMesh(o){const g=new T.Group(),k=Math.abs(Math.round(o.z*7+o.x*13))
 function meshFor(o,KD){if(o.t==='tree')return treeMesh(1);if(o.t==='log')return logMesh(o);if(o.t==='kick')return kickMesh(o,KD[o.kind]);if(o.t==='star'){const m=P.munch?snackMesh(o):mesh(P.starGeo,mat.gold);m.userData.star=1;return m}if(o.t==='rail')return railMesh(o);return finishMesh()}
 // st: Zustand aus dem Spiel für dieses Bild
 function render(S,st){
- if(last.S!==S||last.gen!==S.gen){clearObjs();last.S=S;last.gen=S.gen;last.ly=0;last.gk=0;seed=(S.L.seed||1)*.37;setMode(st.open,st.pw);setTheme(st.theme);P.natural=st.theme==='back';P.park=st.theme==='park';P.munch=!!st.munch}
+ if(last.S!==S||last.gen!==S.gen){clearObjs();last.S=S;last.gen=S.gen;last.ly=0;last.gk=0;last.fl=0;seed=(S.L.seed||1)*.37;setMode(st.open,st.pw);setTheme(st.theme);P.natural=st.theme==='back';P.park=st.theme==='park';P.munch=!!st.munch}
  {const zm=34-D0;P.gate.visible=!!P.park&&zm>-12;if(P.gate.visible){P.gate.position.set(offX(zm),offY(zm),-zm);P.gate.children[0].scale.x=P.hw*2.1;P.gate.children[1].position.x=-P.hw*1.05;P.gate.children[2].position.x=P.hw*1.05}}
  D0=S.dist*Z;cx0=cx(D0);cxd=dv(cx,D0);cy0=cy(D0);cyd=dv(cy,D0);updRibbon();
  const seen=new Set();
@@ -269,9 +277,10 @@ function render(S,st){
  // Schneewolke beim Bremsen und in Kurven
 const gs=!!S.grind&&!P.natural; // Funken auf Metall; im Backcountry liegt Schnee auf dem Holz, dort stäubt es
  const sp=S.grind?(gs?1:.55):(!S.air&&!f)?Math.min(.8,Math.max(1-S.brk,Math.abs(S.vx||0)*.55,(st.spd-1)*.9)):0;
- puffs.forEach((p,i)=>{const ph=(S.t*1.6+i/puffs.length)%1;p.visible=sp>.08;if(p.visible){const a=yaw+Math.PI/2*(S.lean<0?-1:1);p.position.set(fx+Math.sin(i*2.4)*.5-Math.sin(yaw)*.2,.15+ph*.9*sp,1.0+ph*2.6+Math.cos(i*1.7)*.4);p.scale.setScalar((.5+ph*1.4)*(.4+sp));p.material.opacity=.8*(1-ph);p.material.color.set('#ffffff');p.material.emissive.set('#000000');if(gs){const q=(S.t*4+i*.37)%1;p.position.set(fx+Math.sin(i*5.1)*.12,fy+.12+Math.sin(i*3.3+S.t*20)*.06+q*.25,.3+q*1.6);p.scale.setScalar(.14*(1-q)+.03);p.material.color.set('#ffd24a');p.material.emissive.set('#ff9a1f');p.material.opacity=1-q}}});
+ puffs.forEach((p,i)=>{const ph=(S.t*1.6+i/puffs.length)%1;p.visible=sp>.08;if(p.visible){const a=yaw+Math.PI/2*(S.lean<0?-1:1);p.position.set(fx+Math.sin(i*2.4)*.5-Math.sin(yaw)*.2,.15+ph*.9*sp,1.0+ph*2.6+Math.cos(i*1.7)*.4);p.scale.setScalar((.5+ph*1.4)*(.4+sp));p.material.opacity=.8*(1-ph);p.material.color.set('#ffffff');if(last.fl>.05)p.material.color.lerp(TC[i%4],last.fl*.7);p.material.emissive.set('#000000');if(gs){const q=(S.t*4+i*.37)%1;p.position.set(fx+Math.sin(i*5.1)*.12,fy+.12+Math.sin(i*3.3+S.t*20)*.06+q*.25,.3+q*1.6);p.scale.setScalar(.14*(1-q)+.03);p.material.color.set('#ffd24a');p.material.emissive.set('#ff9a1f');p.material.opacity=1-q}}});
+ last.fl=(last.fl||0)+((st.flash?1:0)-(last.fl||0))*.05;trip(last.fl,S.t);
  // Kamera hinter dem Fuchs, geht bei Sprüngen mit
- const fast=Math.max(0,Math.min(1,(st.spd-1)/.35))+(S.air?.12:0);last.fov=(last.fov||0)+(fast-(last.fov||0))*.05;const bf=cam.aspect>1?52:70;if(Math.abs(cam.fov-(bf+last.fov*11))>.05){cam.fov=bf+last.fov*11;cam.updateProjectionMatrix()}
+ const fast=Math.max(0,Math.min(1,(st.spd-1)/.35))+(S.air?.12:0);last.fov=(last.fov||0)+(fast-(last.fov||0))*.05;const bf=cam.aspect>1?52:70;if(Math.abs(cam.fov-(bf+last.fov*11+Math.sin(S.t*1.9)*2.5*last.fl))>.05){cam.fov=bf+last.fov*11+Math.sin(S.t*1.9)*2.5*last.fl;cam.updateProjectionMatrix()}
  P.streaks.forEach((l,i)=>{l.visible=last.fov>.25&&!f;if(l.visible){const ph=(S.t*(1.4+i*.07)+i*.37)%1,sd=i%2?1:-1;l.position.set(fx+sd*(3+((i*7)%5)*1.6),1+((i*5)%4)*.9+fy*.5,-26+ph*34);l.material.opacity=.45*last.fov*Math.sin(ph*Math.PI)}});
  last.cx=(last.cx||0)+(fx-(last.cx||0))*.12;
  // Der Fuchs bleibt in der Bildmitte. Beim Hochfliegen bleibt die Kamera kurz unten und schaut zu ihm hoch, der Horizont verschwindet für einen Moment
@@ -286,7 +295,7 @@ const gs=!!S.grind&&!P.natural; // Funken auf Metall; im Backcountry liegt Schne
  // Blickrichtung im Hang-Koordinatensystem
  const m=new T.Matrix4().lookAt(cam.position,tgt,cam.up);cam.quaternion.setFromRotationMatrix(m);
  // die Kamera legt sich leicht mit in den Bogen
- last.cr=(last.cr||0)+((S.air?0:-(S.vx||0)*.035)-(last.cr||0))*.1;cam.rotateZ(last.cr);
+ last.cr=(last.cr||0)+((S.air?0:-(S.vx||0)*.035)-(last.cr||0))*.1;cam.rotateZ(last.cr+Math.sin(S.t*1.3)*.022*last.fl);
  const sunP=P.sp||[22,38,8];sun.position.set(fx+sunP[0],sunP[1],sunP[2]);sun.target.position.set(fx,0,-10);
  rn.render(scene,cam);
 }

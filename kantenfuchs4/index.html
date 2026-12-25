@@ -211,7 +211,10 @@ const LANES=[-4.3,0,4.3],LANEW=1.75; // offener Berg: drei Linien nebeneinander,
 // Kicker: Länge der Auffahrt (dep), gezeichnete Höhe der Kante (lift) und Höhe des Fuchses an der Kante (top)
 // top = lift/.45: der Fuchs fährt genau auf der gezeichneten Fläche hoch und nicht durch den Kicker hindurch
 const KD={speed:{dep:8,lift:.38,top:1.42},tech:{dep:6.2,lift:.3,top:1.12},boost:{dep:5.4,lift:.25,top:.92}};
-function build(L){
+const MUN=5; // so viele Snacks lösen den Fress-Flash aus
+// Munchies: nur jeder dritte Snack bleibt stehen, dafür zählt jeder mehr
+function build(L){const o=build0(L);if(!(L.munch))return o;let n=0;return o.filter(q=>q.t!=='star'||n++%3===1)}
+function build0(L){
  PW=L.open?6.6:L.theme==='park'?4.6:2.8;
  if(L.theme==='park'){const o=buildPark(L);o.push({t:'finish',x:0,z:L.len});return o}
  // Piste: gleich viele Hindernisse wie vorher, aber auf viel mehr Breite verteilt, damit Platz zum Ausweichen bleibt
@@ -310,7 +313,7 @@ function start(i){
  calibrate();
  mode='play';show('');last=performance.now();
 }
-function toast(s){S.toast=s;S.toastT=1.4;if(/\+\d/.test(s))sfx('trick');else if(s==='Schwung!')sfx('boost')}
+function toast(s){if(S.dbl)s=s.replace(/\+(\d+)/,(m,n)=>'+'+2*n);S.toast=s;S.toastT=1.4;if(/\+\d/.test(s))sfx('trick');else if(s==='Schwung!')sfx('boost')}
 function crash(msg){if(S.safe>0)return;toast(msg);mode='fall';S.fall={t:0,msg:msg,kind:msg.indexOf('Tanne')>=0?'splat':'tumble',dir:S.lean<0?-1:1};S.trick=null;show('')}
 // Nach dem Sturz steht der Fuchs auf und fährt weiter; das Level läuft weiter, es kostet nur Zeit
 function crashEnd(){const s=S;s.falls=(s.falls||0)+1;s.fall=null;
@@ -366,8 +369,10 @@ function clap(){
  s.trick={rot:rot,grab:grab,p:0,dur:D[0],pts:D[1]+(grab==='Indy'?0:10),name:rot==='grab'?grab+' Grab':(rot==='flip'?'Backflip ':rot+' ')+grab};
 }
 
-function upd(dt){
- const s=S;if(s.flash>0){s.flash-=dt;dt*=.82} // Fress-Flash: alles läuft leicht in Zeitlupe
+// Im Fress-Flash zählt alles doppelt: Snacks, Tricks, Grinds und Press
+function upd(dt){const a=S.score;S.dbl=S.flash>0;upd1(dt);if(S.dbl&&mode==='play'&&S.score>a)S.score+=S.score-a;S.dbl=false}
+function upd1(dt){
+ const s=S;if(s.flash>0){s.flash-=dt;dt*=.72} // Fress-Flash: alles läuft in Zeitlupe
  s.t+=dt;s.v=Math.min(s.L.v*1.35,s.v+dt*.03);
  let raw=clamp(steerDeg()/CFG.fine,-1,1);if(Math.abs(raw)<.04)raw=0;
  tiltSm+=(raw-tiltSm)*Math.min(1,dt*CFG.lag);
@@ -445,7 +450,7 @@ function upd(dt){
    continue;
   }
   if(o.t==='star'){
-   if(Math.abs(o.z)<.6&&dx<.16&&Math.abs(o.h-s.h)<(o.need?.5:.38)&&(!o.need||(s.air&&s.boost))){o.gone=true;s.stars++;s.score+=s.flash>0?20:10;if(s.L.munch&&!(s.flash>0)){s.mun=(s.mun||0)+1;if(s.mun>=12){s.mun=0;s.flash=7;toast('Fress-Flash! Doppelte Punkte')}}}
+   if(Math.abs(o.z)<.6&&dx<.16&&Math.abs(o.h-s.h)<(o.need?.5:.38)&&(!o.need||(s.air&&s.boost))){o.gone=true;s.stars++;s.score+=10;if(s.L.munch&&!(s.flash>0)){s.mun=(s.mun||0)+1;if(s.mun>=MUN){s.mun=0;s.flash=9;toast('Fress-Flash! Alles zählt doppelt')}}}
   }else if(pz>0&&o.z<=0){
    if(o.t==='tree'){if(dx<.085&&s.h<.22)return crash('Tanne erwischt')}
    else if(o.t==='log'){
@@ -791,6 +796,10 @@ function hud(){
  const mx=bx+bw+10,mw=120;pill(mx,by,mw,26,'#ffffff');g.fillStyle='#d5e7f5';g.fillRect(mx+14,by+10,mw-28,6);
  if(analyser){g.fillStyle=performance.now()-micRej<350?'#f7bd24':micLvl>micThr?'#e8452c':'#2f7fc4';g.fillRect(mx+14,by+10,(mw-28)*clamp(micLvl/.5,0,1),6);g.fillStyle='#12263a';g.fillRect(mx+14+(mw-28)*clamp(micThr/.5,0,1)-1,by+6,2,14)}
  else{g.font='700 11px system-ui,sans-serif';g.textAlign='center';g.fillStyle='#c2410c';g.fillText('kein Mikrofon',mx+mw/2,by+13)}
+ if(s.L.munch){
+  s.fl=(s.fl||0)+((s.flash>0?1:0)-(s.fl||0))*.06;
+  if(s.fl>.02){const h=s.t*45%360,gr=g.createRadialGradient(W/2,H/2,H*.38,W/2,H/2,W*.62);gr.addColorStop(0,'hsla('+h+',95%,60%,0)');gr.addColorStop(.6,'hsla('+(h+70)+',95%,60%,'+.28*s.fl+')');gr.addColorStop(1,'hsla('+(h+160)+',95%,55%,'+.6*s.fl+')');g.fillStyle=gr;g.fillRect(0,0,W,H)}
+  const n=s.flash>0?MUN*s.flash/9:(s.mun||0);for(let i=0;i<MUN;i++){g.beginPath();g.arc(W/2-(MUN-1)*10+i*20,80,8,0,7);g.fillStyle='rgba(18,38,58,.55)';g.fill();const f=clamp(n-i,0,1);if(f>0){g.beginPath();g.arc(W/2-(MUN-1)*10+i*20,80,6.5*f,0,7);g.fillStyle=s.flash>0?'hsl('+(s.t*90+i*50)%360+',95%,62%)':'#ffd24a';g.fill()}}}
  if(s.toastT>0){g.globalAlpha=clamp(s.toastT*2,0,1);g.font='700 16px system-ui,sans-serif';g.textAlign='left';const tw=g.measureText(s.toast).width+28;pill(14,58,tw,30,'#e8642c');g.fillStyle='#fff';g.fillText(s.toast,28,74);g.globalAlpha=1}
  if(H>W&&CFG.fmt<0){g.font='700 15px system-ui,sans-serif';g.textAlign='center';g.fillStyle='#12263a';g.fillText('Handy quer drehen',W/2,H-70)}
 }
@@ -938,5 +947,5 @@ function r3start(){try{R3.init($('root'),PW);R3.resize(W,H,DPR)}catch(e){console
 if(window.R3)r3start();else window.R3wait=r3start;
 </script>
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
-<script>const STAND="25.12. 22:30";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
+<script>const STAND="25.12. 23:00";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
 </body></html>
