@@ -26,12 +26,19 @@ button.lv small{font-weight:500;font-size:13px;color:#ffe3d3}
 <p>Handy quer aufs Brett legen. Kippen lenkt. Klatschen: 1× Sprung oder Schwung am Kicker, 2× 360, 3× Backflip, 4× 720 (nur am blauen Kicker). Beim Trick das Brett kippen wählt den Grab: gerade Indy, links Melon, rechts Mute. Wer eine Drehung zu spät startet und sie nicht fertig bringt, stürzt.</p>
 <div class="row" id="levels"></div>
 <p>Kleiner grüner Kicker: trägt dich ohne Klatschen über den Stamm dahinter. Grosser blauer Kicker: beim Absprung klatschen, dann fliegst du hoch zu den Sternen. Oranger Kicker: beim Absprung klatschen, sonst reicht es nicht über den hohen Stamm. Tannen umfahren. Der Balken unten zeigt, was das Mikrofon hört.</p>
-<div class="row"><button class="sec" id="inv">Lenkung: normal</button><button class="sec" id="sens">Klatschen: normal</button></div>
+<div class="row"><button class="sec" id="toset1">Einstellungen</button></div>
 </div>
 
 <div class="ov" id="pausem">
 <h2>Pause</h2>
-<div class="row"><button id="resume">Weiter</button><button class="sec" id="again1">Neu starten</button><button class="sec" id="tomenu1">Menü</button></div>
+<div class="row"><button id="resume">Weiter</button><button class="sec" id="again1">Neu starten</button><button class="sec" id="toset2">Einstellungen</button><button class="sec" id="tomenu1">Menü</button></div>
+</div>
+
+<div class="ov" id="setm">
+<h2>Einstellungen</h2>
+<div class="row" id="setrow"></div>
+<p>Stand: quer heisst, das Brett liegt quer vor dem Fernseher und du kippst nach links und rechts. Längs heisst, das Brett zeigt zum Fernseher wie beim Snowboarden. Fährt der Fuchs falsch herum, stell die Lenkrichtung um. Die Anzeige unten links im Spiel zeigt, was der Sensor misst.</p>
+<div class="row"><button id="setback">Zurück</button></div>
 </div>
 
 <div class="ov" id="end">
@@ -42,7 +49,6 @@ button.lv small{font-weight:500;font-size:13px;color:#ffe3d3}
 
 <script>
 // ---- Stellschrauben ----
-const TILT_MAX=18;   // Grad Neigung für vollen Ausschlag (kleiner = empfindlicher)
 const CLAP_MIN=0.07; // Grundschwelle fürs Klatschen im hohen Tonbereich (höher = unempfindlicher)
 const CLAP_FACTOR=2.2; // so viel lauter als das Grundrauschen muss ein Klatschen sein
 // Jedes Level besteht aus Abschnitten: to = bis zu welchem Anteil der Strecke, gap = Abstand der Hindernisse,
@@ -75,16 +81,24 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hash=i=>{const s=Math.sin(i*12.9898)*43758.5453;return s-Math.floor(s)};
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
-let mode='menu',S=null,last=0,tiltRaw=0,keyTilt=0,invert=1,lastClap=0,wasLoud=false,analyser=null,buf=null,fbuf=null,ready=false,micLvl=0,micFloor=.02,micThr=.1,sens=1;
-const SENS=[[1,'normal'],[.6,'empfindlich'],[.35,'sehr empfindlich'],[1.6,'unempfindlich']];let sensI=0;
-try{sensI=(parseInt(localStorage.getItem('kf_sens'))||0)%SENS.length}catch(e){}
-try{if(localStorage.getItem('kf_inv')==='1')invert=-1}catch(e){}
-function invLabel(){$('inv').textContent='Lenkung: '+(invert===1?'normal':'umgekehrt')}
-invLabel();
-function sensLabel(){sens=SENS[sensI][0];$('sens').textContent='Klatschen: '+SENS[sensI][1]}
-sensLabel();
-$('sens').onclick=()=>{sensI=(sensI+1)%SENS.length;try{localStorage.setItem('kf_sens',String(sensI))}catch(e){}sensLabel()};
-$('inv').onclick=()=>{invert=-invert;try{localStorage.setItem('kf_inv',invert===-1?'1':'0')}catch(e){}invLabel()};
+let mode='menu',S=null,last=0,tiltA=0,tiltB=0,tiltSm=0,keyTilt=0,lastClap=0,wasLoud=false,analyser=null,buf=null,fbuf=null,ready=false,micLvl=0,micFloor=.02,micThr=.1,setFrom='menu';
+// Einstellungen: jede Zeile ist ein Knopf, der durch seine Werte schaltet. Der erste Wert ist der Standard.
+const OPT={
+ inv:{l:'Lenkrichtung',v:[['normal',1],['umgekehrt',-1]]},
+ axis:{l:'Stand',v:[['quer zum Fernseher',0],['längs zum Fernseher',1]]},
+ fine:{l:'Empfindlichkeit',v:[['normal',18],['fein, wenig kippen',10],['sehr fein',6],['grob, viel kippen',28]]},
+ lag:{l:'Reaktion',v:[['normal',12],['direkt',40],['träge',5],['sehr träge',2.5]]},
+ sens:{l:'Klatschen',v:[['normal',1],['empfindlich',.6],['sehr empfindlich',.35],['unempfindlich',1.6]]}
+};
+const CFG={},IDX={};
+for(const k in OPT){
+ let i=0;try{i=(parseInt(localStorage.getItem('kf2_'+k))||0)%OPT[k].v.length}catch(e){}
+ IDX[k]=i;CFG[k]=OPT[k].v[i][1];
+ const b=document.createElement('button');b.className='sec';
+ const lab=()=>{b.textContent=OPT[k].l+': '+OPT[k].v[IDX[k]][0]};lab();
+ b.onclick=()=>{IDX[k]=(IDX[k]+1)%OPT[k].v.length;CFG[k]=OPT[k].v[IDX[k]][1];try{localStorage.setItem('kf2_'+k,String(IDX[k]))}catch(e){}lab()};
+ $('setrow').appendChild(b);
+}
 
 function build(L){
  const r=rng(L.seed),vx=L.v*1.35;let o=[],z=30,grp=0,lastLogZ=-99,lastKickZ=-99;
@@ -132,7 +146,7 @@ function build(L){
  return out;
 }
 
-function show(id){for(const k of ['menu','pausem','end'])$(k).classList.toggle('on',k===id);$('pause').style.display=(mode==='play')?'flex':'none'}
+function show(id){for(const k of ['menu','pausem','end','setm'])$(k).classList.toggle('on',k===id);$('pause').style.display=(mode==='play')?'flex':'none'}
 function start(i){
  const L=LEVELS[i];
  S={i:i,L:L,obj:build(L),dist:0,v:L.v,x:0,h:0,vh:0,air:false,airT:0,claps:0,from:'',boost:false,trick:null,score:0,stars:0,toast:'',toastT:0,lean:0,tuck:.15,t:0};
@@ -162,7 +176,9 @@ function clap(){
 
 function upd(dt){
  const s=S;s.t+=dt;s.v=Math.min(s.L.v*1.35,s.v+dt*.03);
- const tilt=clamp((tiltRaw+keyTilt)*invert,-1,1);
+ let raw=clamp((CFG.axis?tiltB:tiltA)/CFG.fine,-1,1);if(Math.abs(raw)<.05)raw=0;
+ tiltSm+=(raw-tiltSm)*Math.min(1,dt*CFG.lag);
+ const tilt=clamp((tiltSm+keyTilt)*CFG.inv,-1,1);
  s.x=clamp(s.x+tilt*1.7*(s.air?.55:1)*dt,-.92,.92);
  s.lean+=(tilt-s.lean)*Math.min(1,dt*8);
  if(s.toastT>0)s.toastT-=dt;
@@ -477,8 +493,8 @@ function loop(t){
   if(analyser){
    analyser.getByteTimeDomainData(buf);let pk=0;for(let i=0;i<buf.length;i++){const v=Math.abs(buf[i]-128)/128;if(v>pk)pk=v}
    analyser.getByteFrequencyData(fbuf);let e=0;for(let i=43;i<170;i++)e+=fbuf[i];e/=127*255;
-   micLvl=e;micThr=(micFloor*CLAP_FACTOR+CLAP_MIN)*sens;
-   const loud=e>micThr&&pk>.05*sens;if(loud&&!wasLoud)clap();wasLoud=loud;
+   micLvl=e;micThr=(micFloor*CLAP_FACTOR+CLAP_MIN)*CFG.sens;
+   const loud=e>micThr&&pk>.05*CFG.sens;if(loud&&!wasLoud)clap();wasLoud=loud;
    micFloor+=(e-micFloor)*(e>micFloor?.01:.15);
   }
   upd(dt);
@@ -488,8 +504,9 @@ function loop(t){
 
 function onOri(e){
  let a=0;if(screen.orientation&&typeof screen.orientation.angle==='number')a=screen.orientation.angle;else if(typeof window.orientation==='number')a=window.orientation;
- let v;if(a===90)v=e.beta;else if(a===270||a===-90)v=-e.beta;else if(a===180)v=-e.gamma;else v=e.gamma;
- tiltRaw=clamp((v||0)/TILT_MAX,-1,1);
+ const be=e.beta||0,ga=e.gamma||0;
+ // tiltA: Kippen entlang der Bildschirm-Breite (Stand quer), tiltB: die andere Achse (Stand längs)
+ if(a===90){tiltA=be;tiltB=ga}else if(a===270||a===-90){tiltA=-be;tiltB=-ga}else if(a===180){tiltA=-ga;tiltB=be}else{tiltA=ga;tiltB=-be}
 }
 async function perms(){
  if(ready)return;ready=true;
@@ -510,6 +527,9 @@ $('pause').onclick=pause;
 $('resume').onclick=()=>{mode='play';show('');last=performance.now()};
 $('again1').onclick=$('again2').onclick=()=>start(S.i);
 $('tomenu1').onclick=$('tomenu2').onclick=menu;
+$('toset1').onclick=()=>{setFrom='menu';show('setm')};
+$('toset2').onclick=()=>{setFrom='pausem';show('setm')};
+$('setback').onclick=()=>show(setFrom);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 cv.addEventListener('touchstart',e=>{e.preventDefault();clap()},{passive:false});
 cv.addEventListener('mousedown',clap);
