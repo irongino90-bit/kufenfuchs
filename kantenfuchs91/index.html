@@ -36,7 +36,7 @@ button.lv small{font-weight:500;font-size:13px;color:#ffe3d3}
 .zl .grp p{margin:0;opacity:.75}.zl .grp p.ok{color:#ffd24a;opacity:1}
 .karte{color:#fff!important;background:rgba(10,16,26,.55)!important;border-left:3px solid #e8a23a;border-radius:6px!important}.karte.big{background:rgba(232,162,58,.92)!important;color:#14202e}.karte.big small{color:#3a2c10}.karte.big i{color:#5a3400}
 button{border-radius:8px;background:#e8a23a;color:#14202e}button.sec{background:rgba(255,255,255,.92)}
-#menu{background:linear-gradient(90deg,rgba(8,14,24,.82),rgba(8,14,24,.25));align-items:flex-start;padding-left:max(24px,env(safe-area-inset-left))}#menu p{text-align:left}#menu .row{justify-content:flex-start}
+#menu{background:linear-gradient(90deg,rgba(8,14,24,.82),rgba(8,14,24,.25));align-items:flex-start;padding-left:max(24px,env(safe-area-inset-left),var(--rl,0px))}#menu p{text-align:left}#menu .row{justify-content:flex-start}
 #end{background:linear-gradient(0deg,rgba(6,10,18,.82),rgba(6,10,18,0) 55%);justify-content:flex-end;gap:8px}
 .st{color:#ffd24a;letter-spacing:2px}
 button.wahl{outline:4px solid #ffd24a;outline-offset:3px}
@@ -110,7 +110,7 @@ button.wahl{outline:4px solid #ffd24a;outline-offset:3px}
 <div class="row"><button id="next2">Weiter</button><button class="sec" id="again2">Nochmal</button><button class="sec" id="tomenu2">Menü</button></div></div>
 <div id="kl">Klatschen: 1× nächster, 2× wählen, 3× zurück</div>
 </div>
-<script>window.STAND="V9.1 · 26.12. 21:00";document.write(['berg.js','stadt.js','wild.js','form.js','aare.js','wake.js','fortschritt.js','spiel.js','ruf.js','sinn.js','karte.js','kommentar.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
+<script>window.STAND="V9.1 · 26.12. 22:00";document.write(['berg.js','stadt.js','wild.js','form.js','aare.js','wake.js','fortschritt.js','spiel.js','ruf.js','sinn.js','karte.js','kommentar.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
 <script>
 // ---- Stellschrauben ----
 const CLAP_MIN=0.07; // Grundschwelle fürs Klatschen im hohen Tonbereich (höher = unempfindlicher)
@@ -253,7 +253,7 @@ function hud(){const s=S,k=klem(H/390,.85,2);g.textBaseline='middle';
  // Aufgabe beim Start, Gebiet beim Einfahren
  if(s.E.session){const a=klem(Math.min(s.count>0?1:2.2-s.t,1),0,1);if(a>0){g.globalAlpha=a;schrift(s.E.name,W/2,H*.17,32*k,'#fff','center');schrift(s.E.t,W/2,H*.17+28*k,17*k,'#ffe0ad','center',650);g.globalAlpha=1}}
  else{if(s.zT>0&&s.zone){g.globalAlpha=klem(Math.min(s.zT,4-s.zT+.2)*2,0,1);schrift(s.zone.name,W/2,H*.27,30*k,'#fff','center');schrift(hoeheM(s.zone.a)+' m ü. M.',W/2,H*.27+26*k,15*k,'#ffe0ad','center',650);g.globalAlpha=1}
-  if(s.E.med)schrift(String(s.score),18*k,(CFG.kart?58:26)*k,24*k);if(CFG.kart&&WE!=='grotte'&&typeof miniKarte==='function'){karteDaten();bergBand(k);miniKarte(k)}if(WE!=='grotte'&&typeof kompass==='function')kompass(k)}
+  if(s.E.med)schrift(String(s.score),Math.max(18*k,window.RANDL||0),(CFG.kart?58:26)*k,24*k);if(CFG.kart&&WE!=='grotte'&&typeof miniKarte==='function'){karteDaten();bergBand(k);miniKarte(k)}if(WE!=='grotte'&&typeof kompass==='function')kompass(k)}
  // Trick-Name mit Stil
  if(s.air&&s.dreh>=180){const e=1+.35*Math.max(0,1-(s.t-s.drehT)*5);schrift(s.dreh+'°',W/2,H*.3,44*k*e,'#ffd24a','center')}
  if(s.trickT>0){g.globalAlpha=klem(s.trickT*2,0,1);schrift(skn(s.trickN),W/2,H*.86,24*k,'#fff','center');if(s.trickS){const w=150*k,y=H*.86+20*k;g.fillStyle='rgba(10,16,26,.5)';g.fillRect(W/2-w/2,y,w,4*k);g.fillStyle=s.trickS>=88?'#ffd24a':s.trickS>=72?'#8fd3a0':'#e8a23a';g.fillRect(W/2-w/2,y,w*s.trickS/100*klem((2.6-s.trickT)*3,0,1),4*k);schrift('Stil '+s.trickS,W/2+w/2+10*k,y+2*k,12*k,'#e6eef8','left',650)}g.globalAlpha=1}

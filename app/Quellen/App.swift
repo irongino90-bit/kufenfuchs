@@ -53,6 +53,9 @@ final class Spiel: UIViewController, WKNavigationDelegate, WKUIDelegate {
         c.setURLSchemeHandler(Dateien(), forURLScheme: "spiel")
         c.userContentController.addUserScript(WKUserScript(source: "window.APP=1", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         web = WKWebView(frame: view.bounds, configuration: c)
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-probe") { probe() }
+        #endif
         web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         web.navigationDelegate = self
         web.uiDelegate = self
@@ -64,6 +67,23 @@ final class Spiel: UIViewController, WKNavigationDelegate, WKUIDelegate {
         if ProcessInfo.processInfo.arguments.contains("-lokal") { web.load(URLRequest(url: LOKAL)) }
         else { web.load(URLRequest(url: NETZ, cachePolicy: .reloadRevalidatingCacheData, timeoutInterval: 6)) }
     }
+    // Breite der Kamera-Insel ans Spiel melden, damit dort nichts Wichtiges steht
+    private func rand() { let r = Int(view.safeAreaInsets.left); web?.evaluateJavaScript("window.RANDL=\(r);document.documentElement.style.setProperty('--rl','\(r)px')") }
+    override func viewSafeAreaInsetsDidChange() { super.viewSafeAreaInsetsDidChange(); rand() }
+    func webView(_ v: WKWebView, didFinish n: WKNavigation!) { rand() }
+    #if DEBUG
+    // Nur im Test: fährt auf der Aare los und schreibt den Zustand ins Protokoll
+    private func probe() {
+        for t in [60.0, 110.0, 200.0] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + t) {
+                if t == 60 { self.web.evaluateJavaScript("weltStart('aare');start(3,700);0") }
+                self.web.evaluateJavaScript("JSON.stringify([location.href,STAND,vAngle(),natPortrait(),innerWidth,innerHeight,$('root').style.transform,window.R3&&R3.ok,mode,S&&(S.d|0),isSecureContext,!!navigator.mediaDevices,typeof DeviceMotionEvent.requestPermission,!!window.speechSynthesis,window.RANDL])") { r, e in
+                    try? "\(t): \(r ?? "-") \(e.map { "\($0)" } ?? "")\n".appendLine()
+                }
+            }
+        }
+    }
+    #endif
     // Kein Netz oder Seite nicht erreichbar: mitgelieferte Fassung starten
     func webView(_ v: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) { if v.url?.scheme != "spiel" { v.load(URLRequest(url: LOKAL)) } }
     func webView(_ v: WKWebView, decidePolicyFor r: WKNavigationResponse, decisionHandler d: @escaping (WKNavigationResponsePolicy) -> Void) {
@@ -79,3 +99,13 @@ final class Spiel: UIViewController, WKNavigationDelegate, WKUIDelegate {
     func webView(_ v: WKWebView, requestMediaCapturePermissionFor o: WKSecurityOrigin, initiatedByFrame f: WKFrameInfo, type t: WKMediaCaptureType, decisionHandler d: @escaping (WKPermissionDecision) -> Void) { d(eigen(o) && t == .microphone ? .grant : .deny) }
     func webView(_ v: WKWebView, requestDeviceOrientationAndMotionPermissionFor o: WKSecurityOrigin, initiatedByFrame f: WKFrameInfo, decisionHandler d: @escaping (WKPermissionDecision) -> Void) { d(eigen(o) ? .grant : .deny) }
 }
+
+#if DEBUG
+extension String {
+    func appendLine() throws {
+        let f = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("probe.txt")
+        let alt = (try? String(contentsOf: f, encoding: .utf8)) ?? ""
+        try (alt + self).write(to: f, atomically: true, encoding: .utf8)
+    }
+}
+#endif
