@@ -262,11 +262,11 @@ function clap(){
 
 function upd(dt){
  const s=S;s.t+=dt;s.v=Math.min(s.L.v*1.35,s.v+dt*.03);
- let raw=clamp(steerDeg()/CFG.fine,-1,1);if(Math.abs(raw)<.05)raw=0;
+ let raw=clamp(steerDeg()/CFG.fine,-1,1);raw=Math.abs(raw)<.03?0:Math.sign(raw)*Math.pow(Math.abs(raw),.75);
  tiltSm+=(raw-tiltSm)*Math.min(1,dt*CFG.lag);
  const tilt=clamp((tiltSm+keyTilt)*CFG.inv,-1,1);
  // Carven: die Seitwärtsfahrt baut sich auf und klingt aus, so entstehen runde Bögen statt eckiger Wechsel
- s.vx=(s.vx||0)+(tilt*2.1*(s.air?.5:1)-(s.vx||0))*Math.min(1,dt*(s.air?1.5:4.2));
+ s.vx=(s.vx||0)+(tilt*2.6*(s.air?.5:1)-(s.vx||0))*Math.min(1,dt*(s.air?2:8));
  s.x=clamp(s.x+s.vx*dt,-.92*PW,.92*PW);if(Math.abs(s.x)>=.92*PW)s.vx=0;
  if(CFG.spin&&haveYaw){
   if(s.air||s.ramp||s.grind){s.spinA=yaw-s.spin0;if(s.grind)s.grind.slide=Math.max(s.grind.slide,Math.abs(offDeg()));s.spinMax=Math.max(s.spinMax||0,Math.abs(s.spinA));
