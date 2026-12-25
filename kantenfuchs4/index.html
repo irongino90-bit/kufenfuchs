@@ -190,14 +190,35 @@ let PW=2.8; // Piste 2.8, offener Berg 5 (wird beim Start des Levels gesetzt)
 const LANES=[-4.3,0,4.3],LANEW=1.75; // offener Berg: drei Linien nebeneinander, jede mit eigenen Kickern, Rails und Tannen
 // Kicker: Länge der Auffahrt (dep), gezeichnete Höhe der Kante (lift) und Höhe des Fuchses an der Kante (top)
 // top = lift/.45: der Fuchs fährt genau auf der gezeichneten Fläche hoch und nicht durch den Kicker hindurch
-const KD={speed:{dep:6,lift:.38,top:.84},tech:{dep:4.5,lift:.3,top:.67},boost:{dep:4.2,lift:.25,top:.55}};
+const KD={speed:{dep:6.9,lift:.38,top:1.08},tech:{dep:5.2,lift:.3,top:.86},boost:{dep:4.8,lift:.25,top:.72}};
 function build(L){
- PW=L.open?6.6:2.8;
+ PW=L.open?6.6:L.theme==='park'?4.6:2.8;
+ if(L.theme==='park'){const o=buildPark(L);o.push({t:'finish',x:0,z:L.len});return o}
  // Piste: gleich viele Hindernisse wie vorher, aber auf viel mehr Breite verteilt, damit Platz zum Ausweichen bleibt
  if(!L.open){const o=clearRunIn(L,buildLane(L,L.seed).map(q=>(q.x*=PW*.92,q)));o.push({t:'finish',x:0,z:L.len});return o}
  let all=[];LANES.forEach((lx,li)=>{for(const q of buildLane(L,L.seed+li*101)){q.x=q.x*LANEW+lx;all.push(q)}});
  all=clearRunIn(L,all);all.push({t:'finish',x:0,z:L.len});return all;
 }
+// Flugzeit ab Kickerkante bei vollem Schwung: daraus ergibt sich die freie Landezone
+const flyT=k=>{const vh={speed:2.6,tech:2.4,boost:1.5}[k],tp=KD[k].top;return AIR*(vh+Math.sqrt(vh*vh+6.4*tp))/3.2};
+// Park wie ein Freestyle-Park: eine Sprung-Linie und eine Jib-Linie nebeneinander, sauber hintereinander gebaut
+function buildPark(L){
+ const r=rng(L.seed),o=[],jx=2.3;let z=34,n=0,side=-1;
+ const zone=k=>KD[k].dep+L.v*1.15*flyT(k);
+ while(z<L.len-70){
+  if(n&&n%3===0){side=-side;for(let i=0;i<7;i++)o.push({t:'star',x:-side*jx*(1-i/3),z:z+i*2.4,h:0});z+=20}
+  const kind=n%3===0?'boost':'speed',K=KD[kind],zl=zone(kind),xj=side*jx,xr=-side*jx;
+  // Sprung-Linie: Kicker, Sterne im Flugbogen, danach freie Landung
+  o.push({t:'kick',kind:kind,x:xj,z:z,hw:kind==='boost'?1.0:1.15});
+  for(let i=1;i<=3;i++)o.push({t:'star',x:xj,z:z+K.dep+zl*.18*i,h:K.top+(kind==='boost'?.5:.9)*Math.sin(i/4*Math.PI)});
+  // Jib-Linie: Rails und Boxen, abwechselnd mit kleinem Kicker davor
+  let zr=z;const zend=z+K.dep+zl-6;let m=0;
+  while(zr<zend-14){const len=Math.min(zend-zr-4,11+r()*6);
+   if((n+m)%2){const st=zr+KD.boost.dep+L.v*1.3;if(st+9>zend)break;o.push({t:'kick',kind:'boost',x:xr,z:zr,hw:.9});const l2=Math.min(len,zend-st);o.push({t:'rail',x:xr,z:st,len:l2,hw:.17,rh:.3});for(let i=0;i<3;i++)o.push({t:'star',x:xr,z:st+l2*(.3+i*.25),h:.55});zr=st+l2+L.v*1.7}
+   else{o.push({t:'rail',x:xr,z:zr,len:len,hw:.17,rh:.3});for(let i=0;i<3;i++)o.push({t:'star',x:xr,z:zr+len*(.25+i*.25),h:.55});zr+=len+L.v*1.7}
+   m++}
+  z+=K.dep+zl+5;n++}
+ return o}
 // Vor jedem Kicker bleibt die Anfahrt frei von Tannen
 function clearRunIn(L,o){const ks=o.filter(q=>q.t==='kick'),run=L.v*1.35*1.1;
  return o.filter(q=>q.t!=='tree'||!ks.some(k=>q.z>k.z-run&&q.z<k.z+KD[k.kind].dep+1&&Math.abs(q.x-k.x)<k.hw+.7))}
@@ -252,7 +273,13 @@ function buildLane(L,seed){
   if(q.t==='log'){if(q.z-lastLog<vm*1.1)return false;lastLog=q.z}
   return true});
  const out=fair.filter(q=>q.kind!=='boost'||fair.some(w=>(w.t==='log'||w.t==='rail')&&w.grp===q.grp));
- return out;
+ // Landezone: nach einem Kicker oder Rail kommt das nächste erst, wenn man sicher wieder am Boden ist
+ let free=-99,fg=-1;const dropG={};
+ for(const q of out.slice().sort((a,b)=>a.z-b.z)){if((q.t!=='kick'&&q.t!=='rail')||dropG[q.grp])continue;
+  if(q.grp!==fg&&q.z<free){dropG[q.grp]=1;continue}
+  const end=q.t==='kick'?q.z+KD[q.kind].dep+L.v*1.15*flyT(q.kind):q.z+q.len+L.v*1.6;
+  if(q.grp===fg)free=q.t==='rail'?end:Math.max(free,end);else{free=end;fg=q.grp}}
+ return out.filter(q=>!dropG[q.grp]);
 }
 
 function show(id){for(const k of ['menu','pausem','end','setm','help'])$(k).classList.toggle('on',k===id);$('pause').style.display=(mode==='play')?'flex':'none'}
@@ -876,5 +903,5 @@ function r3start(){try{R3.init($('root'),PW);R3.resize(W,H,DPR)}catch(e){console
 if(window.R3)r3start();else window.R3wait=r3start;
 </script>
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
-<script>const STAND="25.12. 19:20";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
+<script>const STAND="25.12. 19:50";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
 </body></html>
