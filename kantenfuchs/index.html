@@ -153,7 +153,15 @@ function start(i){
  mode='play';show('');last=performance.now();
 }
 function toast(s){S.toast=s;S.toastT=1.4}
-function crash(msg){mode='end';$('et').textContent='Sturz';$('em').textContent=msg+' · '+S.score+' Punkte, '+Math.round(S.dist*2)+' m';show('end')}
+function crash(msg){mode='fall';S.fall={t:0,msg:msg,kind:msg.indexOf('Tanne')>=0?'splat':'tumble',dir:S.lean<0?-1:1};S.trick=null;show('')}
+function crashEnd(){mode='end';$('et').textContent='Sturz';$('em').textContent=S.fall.msg+' · '+S.score+' Punkte, '+Math.round(S.dist*2)+' m';show('end')}
+function fallUpd(dt){
+ const s=S,f=s.fall;f.t+=dt;s.t+=dt;
+ s.v=f.kind==='splat'?0:s.v*Math.max(0,1-dt*3.5);
+ s.h=Math.max(0,s.h-dt*1.5);s.lean*=Math.max(0,1-dt*6);
+ const dz=s.v*dt;s.dist+=dz;for(const o of s.obj)o.z-=dz;
+ if(f.t>1.5)crashEnd();
+}
 function win(){S.score+=200;mode='end';$('et').textContent='Geschafft!';$('em').textContent=S.L.name+' · '+S.score+' Punkte, '+S.stars+' Sterne';show('end')}
 function launch(kind){S.air=true;S.airT=0;S.claps=0;S.from=kind;S.boost=false;S.trick=null;S.vh=kind==='speed'?.9:kind==='boost'?1.5:1.0;if(kind!=='boost')toast('Klatschen!')}
 function land(){
@@ -437,9 +445,44 @@ function foxBack(grab){
  ell(0,-196,42,35,FUR);
  g.fillStyle='#23344a';g.fillRect(-42,-208,84,11);
 }
+function starShape(x,y,r,col){g.beginPath();for(let i=0;i<10;i++){const a=-1.5708+i*.62832,rr=i%2?r*.45:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.closePath();g.fillStyle=col;g.fill()}
+function dizzy(x,y,t){for(let i=0;i<3;i++){const a=t*5+i*2.094;starShape(x+Math.cos(a)*36,y+Math.sin(a)*11,8,'#f7bd24')}}
+function puff(x,y,t,n){const a=Math.max(0,1-t*1.6);if(a<=0)return;for(let i=0;i<n;i++){const an=i/n*6.2832,r=30+t*150;ell(x+Math.cos(an)*r,y+Math.sin(an)*r*.35-t*30,22*(1-t*.6),14*(1-t*.6),'rgba(255,255,255,'+(.85*a)+')')}}
+// Sturz auf den Bauch: liegt im Schnee, Brett steht schräg in der Luft, Schwanz wedelt
+function foxSprawl(t){
+ ell(-10,14,150,24,'#ffffff');
+ g.save();g.translate(78,-44);g.rotate(-1.05);g.scale(.8,.8);crossBoard(true);g.restore();
+ limb(34,-14,62,-34,8,DARK,19);limb(46,-4,88,-58,-8,DARK,19);
+ const w=Math.sin(t*9)*10;
+ fp('M 22 -30 C 30 -70 '+(52+w)+' -96 '+(70+w)+' -100 C '+(64+w)+' -72 58 -44 48 -22 Z',FUR);
+ fp('M '+(52+w)+' -92 C '+(60+w)+' -104 '+(70+w)+' -104 '+(70+w)+' -100 C '+(66+w)+' -90 60 -86 '+(52+w)+' -92 Z',CREAM);
+ limb(-44,-20,-112,-2,6,FUR,15);paw(-114,-1);limb(-30,-34,-92,-58,-6,FUR2,15);paw(-94,-59);
+ ell(-6,-18,62,26,FUR);
+ poly([-92,-44,-104,-78,-76,-54],FUR);poly([-62,-50,-58,-84,-44,-50],FUR);
+ poly([-97,-60,-104,-78,-88,-64],DARK);poly([-60,-66,-58,-84,-51,-66],DARK);
+ ell(-72,-26,34,27,FUR);
+ g.fillStyle='#23344a';g.fillRect(-104,-36,64,9);
+ ell(-98,-6,30,13,'#ffffff');ell(-70,-2,22,9,'#ffffff');
+}
+function foxFall(k){
+ const s=S,f=s.fall,t=f.t;
+ if(f.kind==='splat'){
+  g.translate(Math.sin(t*70)*5*Math.max(0,1-t*3),Math.min(1,Math.max(0,t-.35)*1.6)*46);
+  g.scale(.9,.9);
+  if(t<.5){g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=5;g.lineCap='round';g.beginPath();for(let i=0;i<8;i++){const a=i*.785+.3,r0=150+t*120,r1=r0+34;g.moveTo(Math.cos(a)*r0,-120+Math.sin(a)*r0*.8);g.lineTo(Math.cos(a)*r1,-120+Math.sin(a)*r1*.8)}g.stroke()}
+  g.save();g.rotate(Math.min(1,Math.max(0,t-.35)*2)*.25);foxBack(null);g.restore();
+  if(t>.3)dizzy(0,-270,t);
+ }else if(t<.6){
+  const q=t/.6;g.translate(0,-70*Math.sin(q*3.1416));g.translate(0,-70);g.rotate(f.dir*q*6.2832*1.25);g.translate(0,70);
+  foxSide(.9,0,null,false,s.t);
+ }else{
+  puff(0,-10,t-.6,9);g.scale(f.dir,1);foxSprawl(t-.6);dizzy(-72,-96,t);
+ }
+}
 function fox(px,py,k){
  const s=S,tr=s.trick,grab=tr?tr.grab:null;
  g.save();g.translate(px,py);g.scale(k,k);
+ if(s.fall){foxFall(k);g.restore();return}
  let view=0,sx=1,rot=s.lean*.18;
  if(tr&&(tr.rot==='360'||tr.rot==='720')){
   const th=tr.p*6.2832*(tr.rot==='720'?2:1),q=Math.floor(th/1.5708+.5),d=th-q*1.5708;
@@ -489,6 +532,7 @@ function draw(){
 function loop(t){
  requestAnimationFrame(loop);
  const dt=Math.min(.05,(t-last)/1000);last=t;
+ if(mode==='fall'&&S)fallUpd(dt);
  if(mode==='play'&&S){
   if(analyser){
    analyser.getByteTimeDomainData(buf);let pk=0;for(let i=0;i<buf.length;i++){const v=Math.abs(buf[i]-128)/128;if(v>pk)pk=v}
