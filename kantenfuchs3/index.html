@@ -210,7 +210,7 @@ function fallUpd(dt){
 function win(){S.score+=200;mode='end';$('et').textContent='Geschafft!';$('em').textContent=S.L.name+' · '+S.score+' Punkte, '+S.stars+' Sterne';show('end')}
 function launch(kind,keep){if(!keep){S.spin0=yaw;S.spinA=0}S.air=true;S.airT=0;S.claps=0;S.from=kind;S.boost=false;S.trick=null;S.vh=kind==='speed'?.9:kind==='boost'?1.5:1.0;}
 function land(){
- const s=S;s.h=0;s.vh=0;s.air=false;s.ramp=null;
+ const s=S;s.h=0;s.vh=0;s.air=false;s.ramp=null;s.sq=1;
  if(CFG.spin&&haveYaw){
   const d=s.spinA,n=Math.round(d/180);
   if(Math.abs(d)>55){
@@ -219,8 +219,9 @@ function land(){
     s.score+=pts;toast(deg+gr+' +'+pts);s.trick=null}
   }
   // Shifty: über dem Kicker das Brett mehr als 20 Grad ausdrehen und wieder gerade landen
-  if(!n&&s.from!=='jump'&&s.from&&(s.spinMax||0)>20&&Math.abs(offDeg())<=30){
-   const gr=s.trick&&s.trick.rot==='grab'?' '+s.trick.grab:'',pts=(s.spinMax>60?25:15)+(gr?15:0);s.score+=pts;toast('Shifty'+gr+' +'+pts);if(gr)s.trick=null}
+  if(!n&&s.auto&&Math.abs(offDeg())<=30){
+   const gr=s.auto,pts=s.spinMax>60?35:25;s.score+=pts;toast('Shifty '+(gr==='Indy'?'Frontside Indy':'Backside Stalefish')+' +'+pts);if(s.trick&&s.trick.rot==='grab')s.trick=null}
+  s.auto=null;
   s.spinA=0;s.spinMax=0;calm=0;
  }
  if(s.trick){if(s.trick.p>=.7){s.score+=s.trick.pts;toast(s.trick.name+' +'+s.trick.pts)}else if(s.trick.rot!=='grab'){const n=s.trick.name;s.trick=null;return crash(n+' nicht fertig gedreht')}}
@@ -247,7 +248,10 @@ function upd(dt){
  const tilt=clamp((tiltSm+keyTilt)*CFG.inv,-1,1);
  s.x=clamp(s.x+tilt*1.7*(s.air?.55:1)*dt,-.92*PW,.92*PW);
  if(CFG.spin&&haveYaw){
-  if(s.air||s.ramp){s.spinA=yaw-s.spin0;s.spinMax=Math.max(s.spinMax||0,Math.abs(s.spinA))} // auf dem Kicker und im Flug wird nicht gebremst, das Tempo vom Absprung bleibt
+  if(s.air||s.ramp){s.spinA=yaw-s.spin0;s.spinMax=Math.max(s.spinMax||0,Math.abs(s.spinA));
+   // Shifty: sobald das Brett über dem Kicker mehr als 20 Grad ausgedreht ist, greift der Fuchs von selbst ans Brett
+   if(s.air&&s.from&&s.from!=='jump'&&!s.auto&&Math.abs(s.spinA)>20)s.auto=s.spinA*CFG.dir>0?'Indy':'Stalefish'}
+   // Frontside (gegen den Uhrzeigersinn, Brust voraus) = Indy, Backside = Stalefish // auf dem Kicker und im Flug wird nicht gebremst, das Tempo vom Absprung bleibt
   else{
    const er=offDeg(),ae=Math.abs(er);
    // Brett schräg: der Fuchs zieht in die Richtung, in die die Brettspitze im Bild zeigt
@@ -428,6 +432,7 @@ function boardTop(path,stripes){
  stripes();g.restore();sp(path,'#c7d2e0',2.5);
 }
 // Seitenansicht (Fahrhaltung): Brett längs, Fuchs schaut nach rechts (Zehenkante rechts, Fersenkante links)
+let GK=1;
 function foxSide(tuck,lean,grab,spray,t,aOv){
  const a=aOv!==undefined?aOv:.1+lean*.5,ca=Math.cos(a),sa=Math.sin(a),B=(x,y)=>[x*ca-y*sa,x*sa+y*ca],T=tuck*34;
  if(spray){const f=Math.sin(t*40),m=1+Math.abs(lean)*.8;
@@ -442,7 +447,8 @@ function foxSide(tuck,lean,grab,spray,t,aOv){
  const fa=B(-11.6,-62),ba=B(-15.6,58),toe=B(31,-4),heel=B(-31,-4);
  const hF=[-2,-72+T],hB=[-16,-60+T],sF=[14,-130+T],sB=[-10,-128+T];
  limb(hF[0],hF[1],fa[0],fa[1],-(14+tuck*14),DARK,17);
- let fh=[56+lean*14,-146+T-lean*10];if(grab==='Mute')fh=toe;else if(grab==='Melon')fh=heel;
+ const mix=(a,b)=>[a[0]+(b[0]-a[0])*GK,a[1]+(b[1]-a[1])*GK];
+ let fh=[56+lean*14,-146+T-lean*10];if(grab==='Mute')fh=mix(fh,toe);else if(grab==='Melon')fh=mix(fh,heel);
  limb(sF[0],sF[1],fh[0],fh[1],grab==='Mute'||grab==='Melon'?10:0,FUR2,15);paw(fh[0],fh[1]);
  g.save();g.translate(0,T);
  fp('M -22 -88 C -70 -120 -128 -96 -122 -50 C -100 -66 -60 -56 -24 -62 Z',FUR);
@@ -453,8 +459,8 @@ function foxSide(tuck,lean,grab,spray,t,aOv){
  g.save();g.translate(-4,-104);g.rotate(.28+tuck*.22);ell(0,0,30,46,FUR);g.restore();
  fp('M 14 -140 C 30 -124 30 -92 14 -66 C 20 -90 20 -118 14 -140 Z','#f59a54');
  g.restore();
- let bh=[-52-lean*12,-96+T+lean*8];if(grab==='Indy')bh=toe;
- limb(sB[0],sB[1],bh[0],bh[1],grab==='Indy'?-12:0,FUR,15);paw(bh[0],bh[1]);
+ let bh=[-52-lean*12,-96+T+lean*8];if(grab==='Indy')bh=mix(bh,toe);else if(grab==='Stalefish')bh=mix(bh,heel);
+ limb(sB[0],sB[1],bh[0],bh[1],grab==='Indy'?-12:grab==='Stalefish'?8:0,FUR,15);paw(bh[0],bh[1]);
  g.save();g.translate(tuck*8,T);
  poly([-8,-150,-70,-174,-64,-150,-10,-138],'#177a7a');
  g.save();g.translate(12,-145);g.rotate(.17);g.fillStyle='#1f8f8f';g.fillRect(-26,-7,52,14);g.restore();
@@ -484,10 +490,11 @@ function foxFront(grab,br){
  fp('M 30 -104 C 76 -150 140 -170 164 -132 C 130 -128 92 -100 52 -84 Z',FUR);
  fp('M 134 -160 C 158 -160 170 -146 164 -132 C 150 -134 138 -140 134 -160 Z',CREAM);
  if(grab==='Melon'){limb(34,-140,heel[0],heel[1],-16,FUR2,16);paw(heel[0],heel[1])}
+ if(grab==='Stalefish'){const hl=R(-12,-22);limb(-34,-140,hl[0],hl[1],16,FUR2,16);paw(hl[0],hl[1])}
  g.save();g.rotate(br);crossBoard(false);g.restore();
  limb(-28,-98,fl[0],fl[1],-20,DARK,21);limb(28,-98,fr[0],fr[1],20,DARK,21);
  g.save();g.rotate(br);boot(-62);boot(62);g.restore();
- if(grab!=='Indy'){limb(-34,-142,-92,-180,0,FUR,16);paw(-95,-182)}
+ if(grab!=='Indy'&&grab!=='Stalefish'){limb(-34,-142,-92,-180,0,FUR,16);paw(-95,-182)}
  ell(0,-122,44,46,FUR);ell(0,-112,25,31,CREAM);
  if(grab==='Indy'){limb(-34,-140,toeL[0],toeL[1],14,FUR,16);paw(toeL[0],toeL[1]);limb(34,-142,92,-180,0,FUR,16);paw(95,-182)}
  else if(grab==='Mute'){limb(34,-140,toeR[0],toeR[1],-14,FUR,16);paw(toeR[0],toeR[1])}
@@ -514,11 +521,12 @@ function foxBack(grab,br){
  limb(-28,-98,fl[0],fl[1],-20,DARK,21);limb(28,-98,fr[0],fr[1],20,DARK,21);
  g.save();g.rotate(br);boot(-62);boot(62);g.restore();
  if(grab!=='Mute'&&grab!=='Melon'){limb(-34,-142,-92,-176,0,FUR,16);paw(-95,-178)}
- if(grab!=='Indy'){limb(34,-142,92,-180,0,FUR,16);paw(95,-182)}
+ if(grab!=='Indy'&&grab!=='Stalefish'){limb(34,-142,92,-180,0,FUR,16);paw(95,-182)}
  ell(0,-122,44,46,FUR);
  fp('M -6 -96 C -40 -70 -96 -64 -118 -100 C -92 -96 -60 -108 -24 -128 Z',FUR);
  fp('M -96 -72 C -116 -76 -124 -90 -118 -100 C -108 -96 -100 -88 -96 -72 Z',CREAM);
  if(grab==='Melon'){limb(-34,-140,heel[0],heel[1],14,FUR,16);paw(heel[0],heel[1])}
+ if(grab==='Stalefish'){const hl=R(10,20);limb(34,-140,hl[0],hl[1],-14,FUR,16);paw(hl[0],hl[1])}
  poly([18,-162,96,-150,88,-132,20,-148],'#177a7a');
  g.fillStyle='#1f8f8f';g.fillRect(-34,-170,68,16);
  poly([-34,-212,-40,-256,-8,-226],FUR);poly([34,-212,40,-256,8,-226],FUR);
@@ -561,8 +569,14 @@ function foxFall(k){
  }
 }
 function fox(px,py,k){
- const s=S,tr=s.trick,grab=tr?tr.grab:null;
+ const s=S,tr=s.trick,grab=s.air&&s.auto&&!(tr&&tr.rot==='flip')?s.auto:tr?tr.grab:null;
+ // GK: wie weit die Hand schon am Brett ist (0 bis 1), damit der Griff nicht springt
+ if(grab){s.gk=Math.min(1,(s.gk||0)+.09);s.gl=grab}else s.gk=Math.max(0,(s.gk||0)-.12);
+ GK=s.gk;const gshow=grab||(s.gk>0?s.gl:null);
  g.save();g.translate(px,py);g.scale(k,k);
+ // Absprung streckt, Landung federt
+ if(s.sq>0){const e=s.sq;g.scale(1+.14*e,1-.2*e);s.sq=Math.max(0,s.sq-.07)}
+ else if(s.air&&s.airT<.22){const e=Math.sin(s.airT/.22*3.1416);g.scale(1-.07*e,1+.1*e)}
  if(s.fall){foxFall(k);g.restore();return}
  let view=0,sx=1,rot=s.lean*(s.air?.18:.34),d=0,spin=false,th=null,real=false;
  if(CFG.spin&&haveYaw){th=-(yaw-yawZero)*CFG.dir*.017453;real=true;spin=s.air&&Math.abs(s.spinA)>8}
@@ -581,16 +595,20 @@ function fox(px,py,k){
  }
  g.rotate(rot);
  const gnd=real&&!spin,bl=gnd?s.lean+(1-s.brk)*1.2:s.lean;
- if(view===0){g.scale(sx,1);foxSide(s.tuck,bl,grab,!s.air,s.t,spin?d:gnd?.1+s.lean*.5+d:undefined)}
- else if(view===2){g.scale(-sx,1);foxSide(s.tuck,-bl,grab,!s.air,s.t,spin?-d:gnd?.1-s.lean*.5-d:undefined)}
- else{
-  const gs=gnd?1:.9,cr=gnd?1-(1-s.brk)*.12:1;g.scale(sx*gs,gs*cr);
-  if(gnd&&!s.air){ // quer zum Hang: Schneewolke an der Talkante, je stärker er bremst
-   const m=.5+(1-s.brk)*1.6,f=Math.sin(s.t*38);
-   for(const e of [[-96,-34,34,13,.9],[-44,-46+f*3,42,16,.95],[14,-50-f*3,44,17,.95],[70,-44+f*2,38,14,.9],[112,-30,26,10,.8],[-10,-78+f*4,30,11,.6],[50,-74-f*3,24,9,.5]])ell(e[0],e[1],e[2]*m,e[3]*m,'rgba(255,255,255,'+e[4]+')');
+ const one=(v,dd,al)=>{g.save();g.globalAlpha=al;
+  if(v===0){g.scale(sx,1);foxSide(s.tuck,bl,gshow,!s.air,s.t,spin?dd:gnd?.1+s.lean*.5+dd:undefined)}
+  else if(v===2){g.scale(-sx,1);foxSide(s.tuck,-bl,gshow,!s.air,s.t,spin?-dd:gnd?.1-s.lean*.5-dd:undefined)}
+  else{
+   const gs=gnd?1:.9,cr=gnd?1-(1-s.brk)*.12:1;g.scale(sx*gs,gs*cr);
+   if(gnd&&!s.air){const m=.5+(1-s.brk)*1.6,f=Math.sin(s.t*38);
+    for(const e of [[-96,-34,34,13,.9],[-44,-46+f*3,42,16,.95],[14,-50-f*3,44,17,.95],[70,-44+f*2,38,14,.9],[112,-30,26,10,.8],[-10,-78+f*4,30,11,.6],[50,-74-f*3,24,9,.5]])ell(e[0],e[1],e[2]*m,e[3]*m,'rgba(255,255,255,'+e[4]+')')}
+   if(v===1)foxFront(gshow,dd);else foxBack(gshow,dd);
   }
-  if(view===1)foxFront(grab,d);else foxBack(grab,d);
- }
+  g.restore()};
+ // Übergang zwischen zwei Ansichten: kurz vor dem Wechsel wird die nächste Ansicht eingeblendet
+ const edge=(Math.abs(d)-.61)/.175;
+ if(th!==null&&edge>0){const v2=(((q+(d>0?1:-1))%4)+4)%4,d2=d>0?d-1.5708:d+1.5708,a2=clamp(edge*.5,0,.5);one(view,d,1);one(v2,d2,a2)}
+ else one(view,d,1);
  g.restore();
 }
 
