@@ -523,7 +523,7 @@ function draw(){
  const far=s.obj.filter(o=>o.z>=0&&o.z<72).sort((a,b)=>b.z-a.z),near=s.obj.filter(o=>o.z<0);
  const d=o=>{if(o.t==='tree')tree(o.x,o.z,1);else if(o.t==='log')logObj(o);else if(o.t==='kick')kicker(o);else if(o.t==='star')star(o);else finish(o)};
  for(const o of far)d(o);
- const P=proj(s.x,0),k=H/592*.6,lift=s.h*U*.45;
+ const P=proj(s.x,0),k=Math.min(W,H)/592*.42,lift=s.h*U*.45;
  ell(P.x-50*k,P.y+38*k,90*k*(1-Math.min(.5,s.h*.5)),20*k*(1-Math.min(.5,s.h*.5)),'rgba(111,143,194,.32)');
  fox(P.x,P.y-30*k-lift,k);
  for(const o of near)d(o);
