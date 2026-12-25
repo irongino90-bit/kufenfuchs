@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Kantenfuchs 6</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kantenfuchs"><meta name="theme-color" content="#12263a">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+<style>
+html,body{margin:0;height:100%;background:#12263a;overflow:hidden;font-family:system-ui,-apple-system,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+#root{position:fixed;left:0;top:0;width:100%;height:100%;transform-origin:50% 50%;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+#c{position:absolute;left:0;top:0}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(18,38,58,.88);color:#fff;text-align:center;padding:14px;box-sizing:border-box;overflow:auto}
+.ov.on{display:flex}
+h1{margin:0;font-size:38px}h2{margin:0;font-size:30px}
+p{margin:0;font-size:15px;color:#cfe2f2;max-width:600px;line-height:1.4}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+button{font:inherit;font-size:18px;font-weight:700;padding:12px 20px;border:0;border-radius:14px;background:#e8642c;color:#fff;min-height:48px}
+button.sec{background:#fff;color:#12263a}
+button.lv{display:flex;flex-direction:column;gap:3px;min-width:160px;align-items:center}
+h3{margin:0 0 2px;font-size:17px;color:#ffd98a}
+.grp{width:100%;max-width:760px;background:rgba(255,255,255,.07);border-radius:14px;padding:10px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;text-align:left}
+.grp p{max-width:none;font-size:14px}
+.opt{display:flex;align-items:center;gap:10px}.opt button{flex:0 0 46%;font-size:15px;padding:9px 10px;min-height:42px}.opt span{font-size:13px;color:#cfe2f2;line-height:1.3}
+#setrow{display:flex;flex-direction:column;gap:10px;width:100%;align-items:center}
+.ov{justify-content:flex-start}
+button.lv small{font-weight:500;font-size:13px;color:#ffe3d3}
+#pause{position:absolute;right:14px;top:12px;width:52px;height:52px;border-radius:50%;background:#fff;padding:0;display:none;align-items:center;justify-content:center;gap:6px}
+#pause span{display:block;width:6px;height:20px;border-radius:3px;background:#12263a}
+
+.ev{flex:0 1 230px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:rgba(255,255,255,.1);border-radius:16px;padding:12px 14px}
+.ev small{font-weight:500;font-size:13px;color:#cfe2f2;line-height:1.3}.ev b{font-size:19px}.ev i{font-style:normal;font-size:13px;color:#ffd98a}
+.ev.big{background:#e8642c}.ev.big small{color:#ffe3d3}
+#menu{background:linear-gradient(180deg,rgba(13,30,54,.9),rgba(13,30,54,.62))}
+.zl{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px;width:100%;max-width:980px}
+.zl .grp p{margin:0;opacity:.75}.zl .grp p.ok{color:#ffd24a;opacity:1}
+</style></head>
+<body>
+<div id="root">
+<canvas id="c"></canvas>
+<button id="pause" aria-label="Pause"><span></span><span></span></button>
+<div class="ov on" id="menu">
+<h1>Kantenfuchs 6</h1>
+<p>Der Fuchsberg. Handy aufs Brett, Brett längs zum Fernseher, Event antippen.</p>
+<div class="row" id="levels"></div>
+<div class="row"><button class="sec" id="tochal">Challenges</button><button class="sec" id="tohelp">Anleitung</button><button class="sec" id="toset1">Einstellungen</button></div>
+<p id="stand" style="font-size:12px;opacity:.7"></p>
+</div>
+<div class="ov" id="stat"><h2>Wo willst du starten?</h2><div class="row" id="stats"></div><div class="row"><button class="sec" id="statback">Zurück</button></div></div>
+<div class="ov" id="chal"><h2>Challenges</h2><p id="chalsum"></p><div class="zl" id="chall"></div><div class="row"><button id="chalback">Zurück</button></div></div>
+<div class="ov" id="help">
+<h2>Anleitung</h2>
+<div class="grp"><h3>Fahren</h3>
+<p><b>Lenken:</b> Brett seitwärts kippen, gleich wie in Variante 4. Der Berg ist offen, du fährst, wo du willst.</p>
+<p><b>Bremsen und Slash:</b> Brett quer drehen. Im Tempo wirft das eine Schneewand auf und gibt Punkte.</p>
+<p><b>Pumpen:</b> auf der Rückseite einer Welle kurz zum Fernseher hin kippen gibt Tempo.</p></div>
+<div class="grp"><h3>Springen und Tricks</h3>
+<p><b>Klatschen am Boden:</b> springen. Auf dem Kicker klatschen gibt mehr Höhe.</p>
+<p><b>Drehen:</b> das Brett in der Luft wirklich drehen, 180, 360 und mehr.</p>
+<p><b>In der Luft einmal klatschen:</b> Grab. Welcher, bestimmst du mit dem Kippen: links, rechts, zum Fernseher oder weg.</p>
+<p><b>Nochmals klatschen:</b> Backflip. Zum Fernseher gekippt wird es ein Frontflip, mit Drehung ein Cork. Reicht die Höhe nicht, passiert nichts.</p>
+<p><b>Kombo:</b> Tricks kurz hintereinander zählen zusammen und werden malgerechnet. Ein Sturz löscht die Kombo.</p></div>
+<div class="grp"><h3>Rails und Halfpipe</h3>
+<p><b>Rail:</b> von vorn auffahren oder draufspringen. Quer wird es ein Boardslide, kippen rastet einen Press ein.</p>
+<p><b>Halfpipe:</b> rechts im Fuchs Park. Zur Wand lenken, oben fliegst du hinaus und wieder hinein. Vorher klatschen gibt mehr Höhe.</p></div>
+<div class="row"><button id="helpback">Zurück</button></div>
+</div>
+<div class="ov" id="pausem"><h2>Pause</h2>
+<div class="row"><button id="resume">Weiter</button><button class="sec" id="again1">Neu starten</button><button class="sec" id="recal">Neu ausrichten</button><button class="sec" id="toset2">Einstellungen</button><button class="sec" id="tomenu1">Menü</button></div></div>
+<div class="ov" id="setm"><h2>Einstellungen</h2><div id="setrow"></div><div class="row"><button id="setback">Zurück</button></div></div>
+<div class="ov" id="end"><h2 id="et"></h2><p id="em" style="font-size:18px"></p>
+<div class="row"><button id="again2">Nochmal</button><button class="sec" id="tomenu2">Menü</button></div></div>
+</div>
+<script>window.STAND="V6 · 26.12. 03:00";document.write(['berg.js','spiel.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
+<script>
+// ---- Stellschrauben ----
+const CLAP_MIN=0.07; // Grundschwelle fürs Klatschen im hohen Tonbereich (höher = unempfindlicher)
+const CLAP_FACTOR=2.2; // so viel lauter als das Grundrauschen muss ein Klatschen sein
+
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+let W=0,H=0,DPR=1;
+let gameAngle=0;
+function vAngle(){if(screen.orientation&&typeof screen.orientation.angle==='number')return screen.orientation.angle;if(typeof window.orientation==='number')return (window.orientation+360)%360;return 0}
+// true auf Handys und Tablets, deren Grundstellung das Hochformat ist (nur dort kann das Bildformat festgehalten werden)
+function natPortrait(){const o=screen.orientation;if(o&&o.type){const a=o.angle||0;return o.type.indexOf('portrait')===0?(a===0||a===180):(a===90||a===270)}return typeof window.orientation==='number'}
+function rs(){
+ const vw=innerWidth,vh=innerHeight,T=(typeof CFG!=='undefined'&&CFG.fmt!==undefined)?CFG.fmt:-1,lock=T>=0&&natPortrait();
+ const rot=lock?(((T-vAngle())%360)+360)%360:0;gameAngle=lock?T:vAngle();
+ const sw=rot===90||rot===270;W=sw?vh:vw;H=sw?vw:vh;
+ const R=$('root');R.style.width=W+'px';R.style.height=H+'px';R.style.left=(vw-W)/2+'px';R.style.top=(vh-H)/2+'px';R.style.transform='rotate('+rot+'deg)';
+ DPR=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);g.setTransform(DPR,0,0,DPR,0,0);
+ if(window.R3&&R3.ok)R3.resize(W,H,DPR);
+}
+addEventListener('resize',rs);addEventListener('orientationchange',()=>setTimeout(rs,60));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const hash=i=>{const s=Math.sin(i*12.9898)*43758.5453;return s-Math.floor(s)};
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+let mode='menu',S=null,last=0,bet=0,gam=0,yaw=0,yawZero=0,prevAlpha=null,haveYaw=false,head=null,headAcc=-1,headZero=null,headT=-1e9,calm=0,tiltSm=0,keyTilt=0,lastClap=0,wasLoud=false,analyser=null,buf=null,fbuf=null,ready=false,micLvl=0,micFloor=.02,micThr=.1,setFrom='menu',lastJolt=-1e9,pendClap=0,micRej=-1e9,prevAcc=null,voiceFloor=.03,voiceRun=0;
+// Einstellungen: jede Zeile ist ein Knopf, der durch seine Werte schaltet. Der erste Wert ist der Standard.
+const OPT={
+ // Bildformat: fest heisst, das Bild dreht nicht mit, wenn das Handy kippt. Wert = Lage des Handys in Grad, -1 = dreht mit
+ fmt:{l:'Bildformat',v:[['quer, fest',90],['quer, fest, andersherum',270],['hoch, fest',0],['dreht mit',-1]]},
+ // Tricks: 1 = das Brett wirklich drehen (Drehsensor), 0 = wie in Variante 2 über die Zahl der Klatscher
+ spin:{l:'Tricks',v:[['Brett drehen',1],['Klatschen zählen',0]]},
+ // Ton: Fahrgeräusch und Effekte. Aus, falls der Ton das Klatschen oder Rufen stört
+ snd:{l:'Ton',v:[['an',1],['aus',0]]},
+ // Kompass: hält die Richtung «geradeaus» über lange Zeit fest, weil der Drehsensor langsam wegläuft. Aus, falls der Kompass im Raum gestört ist
+ comp:{l:'Kompass-Hilfe',v:[['an',1],['aus',0]]},
+ // Dreh-Richtung: falls der Fuchs im Bild andersherum dreht als das Brett
+ dir:{l:'Dreh-Richtung',v:[['normal',1],['umgekehrt',-1]]},
+ // Modus ohne Rolle: das Brett liegt am Boden; nach vorn kippen = Nose Press, nach hinten = Tail Press
+ press:{l:'Modus',v:[['mit Rolle',0],['ohne Rolle: Nose und Tail Press',1]]},
+ // Schwierigkeit: Faktor auf das Tempo aller Levels; die Abstände wachsen mit
+ diff:{l:'Schwierigkeit',v:[['sportlich',1.2],['Vollgas',1.65],['gemütlich',.8]]},
+ pdir:{l:'Press-Richtung',v:[['normal',1],['umgekehrt',-1]]},
+ inv:{l:'Lenkrichtung',v:[['normal',1],['umgekehrt',-1]]},
+ // Fussstellung: regular = linker Fuss vorne, goofy = rechter Fuss vorne
+ foot:{l:'Fussstellung',v:[['regular',1],['goofy',-1]]},
+ // Standard: Brett längs zum Fernseher wie ein Snowboard in Fahrtrichtung, seitwärts kippen lenkt
+ axis:{l:'Stand',v:[['längs zum Fernseher',1],['quer zum Fernseher',0]]},
+ fine:{l:'Empfindlichkeit',v:[['normal',14],['fein, wenig kippen',9],['sehr fein',6],['grob, viel kippen',22]]},
+ lag:{l:'Reaktion',v:[['normal',12],['direkt',40],['träge',5],['sehr träge',2.5]]},
+ sens:{l:'Klatschen',v:[['normal',1],['empfindlich',.6],['sehr empfindlich',.35],['unempfindlich',1.6]]},
+ // Brett-Filter: ein Knall, der mit einem Ruck des Handys zusammenfällt, zählt nicht als Klatschen. Wert = Ruck-Schwelle in m/s² zwischen zwei Messungen
+ jolt:{l:'Brett-Filter',v:[['normal',1.5],['stark',.8],['sehr stark',.45],['aus',1e9]]},
+ // Springen mit: 0 = Klatschen, 1 = Rufen (ein kurzer Ruf wie Gump, Hopp oder Spring; erkannt wird die Stimme, nicht das Wort), 2 = beides
+ mus:{l:'Musik',v:[['an',1],['aus',0]]},
+ jump:{l:'Springen mit',v:[['Klatschen',0],['Rufen: Gump, Hopp, Spring',1],['Klatschen und Rufen',2]]}
+};
+const CFG={},IDX={};
+// Gruppen im Einstellungs-Menü und eine Zeile Erklärung zu jedem Punkt
+const GROUPS=[['Fahrer und Bild',['diff','foot','fmt','snd','mus']],['Steuerung',['press','pdir','axis','fine','lag','inv']],['Brett-Drehung',['spin','dir','comp']],['Springen',['jump','sens','jolt']]];
+const DESC={mus:'Ruhiger Beat, tief genug, dass er das Klatschen nicht stört.',pdir:'Umkehren, falls Nose und Tail Press vertauscht sind.',diff:'Wie schnell er fährt. Gemütlich zum Lernen, Vollgas, wenn du es im Griff hast.',press:'Nose Press = zum Fernseher hin kippen, Tail Press = weg vom Fernseher. Mit Rolle reicht ein kurzer Impuls, ohne Rolle hält er, solange du kippst. Auf dem Rail rastet er ein.',foot:'Welcher Fuss vorne steht. Regular = links vorne.',fmt:'Fest: das Bild dreht nicht mit, wenn das Handy kippt.',snd:'Fahrgeräusch und Effekte. Aus, falls der Ton das Klatschen stört.',
+ axis:'Wie das Brett vor dem Fernseher liegt.',fine:'Wie stark du kippen musst, bis er voll lenkt.',lag:'Wie schnell er auf das Kippen antwortet.',inv:'Umkehren, falls er nach links fährt, wenn du nach rechts kippst.',
+ spin:'Tricks durch echtes Drehen des Bretts oder durch Zählen der Klatscher.',dir:'Umkehren, falls der Fuchs andersherum dreht als dein Brett.',comp:'Der Kompass hält geradeaus fest. Aus, falls der Fuchs von selbst wegdreht.',
+ jump:'Womit du springst.',sens:'Wie laut ein Klatschen sein muss.',jolt:'Sortiert Knarzen und Schläge vom Brett aus. Stärker, falls er von selbst springt.'};
+const GEL={};for(const [t,ks] of GROUPS){const d=document.createElement('div');d.className='grp';const h=document.createElement('h3');h.textContent=t;d.appendChild(h);$('setrow').appendChild(d);for(const k of ks)GEL[k]=d}
+
+for(const k in OPT){
+ let i=0;try{i=(parseInt(localStorage.getItem('kf6_'+(k==='axis'?'axis2':k)))||0)%OPT[k].v.length}catch(e){}
+ IDX[k]=i;CFG[k]=OPT[k].v[i][1];
+ const b=document.createElement('button');b.className='sec';
+ const lab=()=>{b.textContent=OPT[k].l+': '+OPT[k].v[IDX[k]][0]};lab();
+ b.onclick=()=>{IDX[k]=(IDX[k]+1)%OPT[k].v.length;CFG[k]=OPT[k].v[IDX[k]][1];try{localStorage.setItem('kf6_'+(k==='axis'?'axis2':k),String(IDX[k]))}catch(e){}lab();if(k==='fmt')rs()};
+ const row=document.createElement('div');row.className='opt';const sp=document.createElement('span');sp.textContent=DESC[k]||'';row.appendChild(b);row.appendChild(sp);(GEL[k]||$('setrow')).appendChild(row);
+}
+rs();
+function psi(){return CFG.spin&&haveYaw?yaw-yawZero:0}
+// Abweichung des Bretts von der Längsrichtung in Grad (-90 bis 90), egal ob vorwärts oder rückwärts gefahren wird
+function offDeg(){const ps=psi();return ps-Math.round(ps/180)*180}
+function compOk(){return CFG.comp&&head!==null&&headZero!==null&&headAcc>=0&&headAcc<=30&&performance.now()-headT<1500}
+function calibrate(){yawZero=yaw;headZero=head;calm=0;if(S){S.spinA=0;S.spin0=yaw;if(mode==='play')toast('Ausgerichtet')}}
+// Lenkwert in Grad: Gefälle des Handys, umgerechnet auf die Bild-Richtung, auch wenn das Brett gedreht steht
+// Kippen in Fahrtrichtung, in Grad: plus = zum Fernseher hin (Nose), minus = weg (Tail)
+// welches Brettende gerade talwärts zeigt, und der Name dazu; quer zum Hang heisst es Butter
+function pressName(sg){return (sg*(Math.cos(psi()*Math.PI/180)<0?-1:1)>0?'Nose':'Tail')+(!S.grind&&Math.abs(offDeg())>45?' Butter':' Press')}
+function pressDeg(){
+ // bezogen auf das Brett selbst: gilt darum auch, wenn es quer steht
+ const ps=CFG.axis*90*Math.PI/180,dx=gam,dy=-bet,rx=Math.cos(ps)*dx-Math.sin(ps)*dy,ry=Math.sin(ps)*dx+Math.cos(ps)*dy;
+ const e=gameAngle===90?[0,-1]:gameAngle===180?[-1,0]:gameAngle===270?[0,1]:[1,0];
+ return (rx*e[1]-ry*e[0])*CFG.pdir; // am Board geprüft von Nero: vorher waren Nose und Tail vertauscht
+}
+function steerDeg(){
+ const ps=(psi()+CFG.axis*90)*Math.PI/180,dx=gam,dy=-bet,rx=Math.cos(ps)*dx-Math.sin(ps)*dy,ry=Math.sin(ps)*dx+Math.cos(ps)*dy;
+ const e=gameAngle===90?[0,-1]:gameAngle===180?[-1,0]:gameAngle===270?[0,1]:[1,0];
+ return rx*e[0]+ry*e[1];
+}
+
+
+function show(id){for(const k of ['menu','pausem','end','setm','help','stat','chal'])$(k).classList.toggle('on',k===id);$('pause').style.display=(mode==='play')?'flex':'none'}
+function ell(cx,cy,rx,ry,fill,rot){g.beginPath();g.ellipse(cx,cy,Math.max(.1,rx),Math.max(.1,ry),rot||0,0,6.2832);g.fillStyle=fill;g.fill()}
+function pill(x,y,w,h,fill){g.fillStyle=fill;g.beginPath();const r=h/2;g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.arc(x+w-r,y+r,r,-1.5708,1.5708);g.lineTo(x+r,y+h);g.arc(x+r,y+r,r,1.5708,4.7124);g.closePath();g.fill()}
+
+
+// ---- Anzeige ----
+const F=(px,w)=>g.font=(w||800)+' '+Math.round(px)+'px system-ui,sans-serif';
+function schrift(t,x,y,px,col,al,w){F(px,w);g.textAlign=al||'left';g.lineJoin='round';g.lineWidth=px*.2;g.strokeStyle='rgba(12,26,46,.55)';g.strokeText(t,x,y);g.fillStyle=col||'#fff';g.fillText(t,x,y)}
+function hud(){const s=S,k=klem(H/390,.85,2);g.textBaseline='middle';
+ // Tempolinien am Rand
+ {const q=klem((s.v2||0)/(V0*1.2)-1.12,0,.6)/.6;if(q>.05&&mode==='play'){g.strokeStyle='rgba(255,255,255,'+.35*q+')';g.lineWidth=2;g.beginPath();for(let i=0;i<22;i++){const a=i*2.399,p=(s.t*2.4+i*.37)%1,r0=W*(.36+.25*p),r1=r0+W*.07*q*(1+p);g.moveTo(W/2+Math.cos(a)*r0,H*.45+Math.sin(a)*r0*.62);g.lineTo(W/2+Math.cos(a)*r1,H*.45+Math.sin(a)*r1*.62)}g.stroke()}}
+ if(s.flash>0){const h=s.t*45%360,f=Math.min(1,s.flash),gr=g.createRadialGradient(W/2,H/2,H*.38,W/2,H/2,W*.62);gr.addColorStop(0,'hsla('+h+',95%,60%,0)');gr.addColorStop(1,'hsla('+(h+160)%360+',95%,55%,'+.5*f+')');g.fillStyle=gr;g.fillRect(0,0,W,H)}
+ if(s.lawD<45){const q=1-s.lawD/45,gr=g.createRadialGradient(W/2,H*.4,H*.3,W/2,H*.4,W*.6);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(240,246,255,'+.9*q+')');g.fillStyle=gr;g.fillRect(0,0,W,H)}
+ schrift(String(s.score),18*k,28*k,30*k);
+ F(13*k);schrift(s.E.name+(s.E.id==='frei'&&s.zone?' · '+s.zone.name:''),18*k,53*k,13*k,'#d9e8f8','left',600);
+ // Tempo und Flow unten links
+ schrift(String(Math.round((s.v2||0)*3.6)),18*k,H-34*k,34*k);const wv=g.measureText(String(Math.round((s.v2||0)*3.6))).width;schrift('km/h',24*k+wv,H-28*k,13*k,'#d9e8f8','left',600);
+ g.fillStyle='rgba(12,26,46,.45)';g.fillRect(18*k,H-13*k,130*k,5*k);g.fillStyle=s.flow>.7?'#ffd24a':'#ff8a3d';g.fillRect(18*k,H-13*k,130*k*s.flow,5*k);
+ // Neigung und Brett-Richtung, klein
+ {const cx=W-40*k,cy=H-30*k,ps=-(haveYaw?yaw-yawZero:0)*CFG.dir*.017453;ell(cx,cy,17*k,17*k,'rgba(12,26,46,.45)');g.lineCap='round';g.lineWidth=6*k;g.strokeStyle=haveYaw?'#fff':'#ffb199';g.beginPath();g.moveTo(cx-Math.sin(ps)*10*k,cy+Math.cos(ps)*10*k);g.lineTo(cx+Math.sin(ps)*10*k,cy-Math.cos(ps)*10*k);g.stroke();
+  const bw=90*k,bx=cx-34*k-bw;g.fillStyle='rgba(12,26,46,.45)';g.fillRect(bx,cy-2*k,bw,5*k);ell(bx+bw/2+s.lean*bw/2,cy,6*k,6*k,'#ff8a3d');
+  if(analyser){g.fillStyle='rgba(12,26,46,.45)';g.fillRect(bx,cy+10*k,bw,3*k);g.fillStyle=performance.now()-micRej<350?'#f7bd24':micLvl>micThr?'#ff5a3d':'#bfe0ff';g.fillRect(bx,cy+10*k,bw*klem(micLvl/.5,0,1),3*k)}else schrift('kein Mikrofon',bx+bw/2,cy+15*k,10*k,'#ffb199','center',600)}
+ // Berg-Fortschritt rechts
+ {const x=W-24*k,y0=80*k,h=H-160*k;if(h>60){g.fillStyle='rgba(12,26,46,.4)';g.fillRect(x-2*k,y0,4*k,h);for(const z of BERG.zonen){g.fillStyle='rgba(255,255,255,.8)';g.fillRect(x-5*k,y0+h*z.a/BERG.len,10*k,1.5*k)}for(const o of s.opp)ell(x,y0+h*klem(o.d/BERG.len,0,1),4*k,4*k,FARBE[o.k]);ell(x,y0+h*klem(s.d/BERG.len,0,1),6.5*k,6.5*k,'#ff8a3d')}}
+ // Event-Angabe oben in der Mitte
+ let oben='';if(s.opp.length)oben=platz()+'. von 4';else if(s.lawD!==undefined)oben='Lawine '+Math.max(0,Math.round(s.lawD))+' m';else if(s.E.med&&!s.E.einer)oben=(['Bronze','Silber','Gold'][s.E.med.filter(q=>s.score>=q).length]||'Gold geschafft')+(s.score<s.E.med[2]?' ab '+s.E.med.find(q=>s.score<q):'');
+ if(oben)schrift(oben,W/2,30*k,26*k,s.lawD<25?'#ff7a5c':'#fff','center');
+ // Gebiet und offene Challenges beim Einfahren
+ if(s.zT>0&&s.zone&&s.E.id==='frei'){g.globalAlpha=klem(Math.min(s.zT,5-s.zT+.2)*2.5,0,1);schrift(s.zone.name,W/2,H*.2,36*k,'#fff','center');let y=H*.2+30*k;for(const c of CHAL)if(c.z===s.zone.id){const ok=SAVE.chal[c.id]===true;schrift((ok?'✓ ':'')+c.t,W/2,y,15*k,ok?'#ffd24a':'#eaf3fd','center',650);y+=20*k}g.globalAlpha=1}
+ // Trick-Ansage und Kombo
+ if(s.toastT>0){g.globalAlpha=klem(s.toastT*3,0,1);const e=s.toastG?1+.25*klem(s.toastT-1.9,0,.3)/.3:1;schrift(s.toast,W/2,H*.81,(s.toastG?27:20)*k*e,s.toastG?'#ffd24a':'#fff','center');g.globalAlpha=1}
+ if(s.combo&&s.combo.m){const c=s.combo;schrift(c.p+' × '+c.m,W/2,H*.9,22*k,'#ff9d5c','center');g.fillStyle='rgba(255,157,92,.9)';const w=110*k*klem(c.t/2.6,0,1);g.fillRect(W/2-w/2,H*.9+15*k,w,3*k)}
+ if(s.L.munch){const n=s.flash>0?5*s.flash/9:(s.mun||0);for(let i=0;i<5;i++){ell(W/2+(i-2)*22*k,58*k,8*k,8*k,'rgba(12,26,46,.5)');const f=klem(n-i,0,1);if(f>0)ell(W/2+(i-2)*22*k,58*k,7*k*f,7*k*f,s.flash>0?'hsl('+Math.round(s.t*90+i*50)%360+',95%,62%)':'#ffd24a')}}
+ if(s.count>0)schrift(String(Math.ceil(s.count)),W/2,H*.42,90*k,'#fff','center');
+ if(H>W&&CFG.fmt<0)schrift('Handy quer drehen',W/2,H-80*k,16*k,'#fff','center');
+}
+const FARBE={hase:'#f4f7ff',dachs:'#8a93a8',baer:'#8b5a34'};
+// Zustand des Fuchses für das 3D-Bild, in den Einheiten des bisherigen Fuchs-Modells (quer 6 m, hoch 2.7 m, längs 1.5 m)
+function fox3(){const s=S,th=CFG.spin&&haveYaw?-(yaw-yawZero)*CFG.dir*.017453:0,fl=s.air&&s.flips?s.flipP-Math.floor(Math.min(s.flipP,s.flips-.0001)):null;
+ const e=fl===null?null:(fl<.5?2*fl*fl:1-2*(1-fl)*(1-fl))*-(s.flipDir||-1);
+ return {th:th,flip:e,grab:s.air?(s.trickGrab||(s.flips?null:s.auto)):null,sq:s.sq,edge:s.edge,press:s.pr,foot:CFG.foot,spd:s.spd*s.brk*(1+.35*s.tb+.28*s.mos),flash:s.flash>0}}
+let r3err=0;
+function draw(){g.clearRect(0,0,W,H);if(window.R3&&R3.ok){try{R3.render(S,fox3())}catch(e){if(!r3err++)console.error(e)}if(S.sq>0)S.sq=Math.max(0,S.sq-.07)}else{g.fillStyle='#12263a';g.fillRect(0,0,W,H);schrift('3D wird geladen',W/2,H/2,20,'#fff','center')}
+ if(mode!=='end'&&mode!=='menu')hud()}
+function loop(t){
+ requestAnimationFrame(loop);if(window.TEST)return;
+ const dt=Math.min(.05,(t-last)/1000);last=t;
+ if(mode==='fall'&&S)fallUpd(dt);
+ if((mode==='play'||mode==='end')&&S){
+  if(analyser){
+   analyser.getByteTimeDomainData(buf);let pk=0;for(let i=0;i<buf.length;i++){const v=Math.abs(buf[i]-128)/128;if(v>pk)pk=v}
+   analyser.getByteFrequencyData(fbuf);let e=0;for(let i=43;i<170;i++)e+=fbuf[i];e/=127*255;
+   micLvl=e;micThr=(micFloor*CLAP_FACTOR+CLAP_MIN)*CFG.sens;
+   let vo=0;for(let i=4;i<27;i++)vo+=fbuf[i];vo/=23*255;
+   const bright=CFG.jolt>1e8||e>vo*.85;
+   const loud=CFG.jump!==1&&e>micThr&&pk>.05*CFG.sens;if(loud&&!wasLoud&&!pendClap&&t>sfxMute){if(bright)pendClap=t;else micRej=t}wasLoud=loud;
+   {const voiced=t>sfxMute&&vo>voiceFloor*2.2+.1*CFG.sens;if(voiced){voiceRun++;if(voiceRun===8&&CFG.jump>0){if(t-lastJolt<320)micRej=t;else clap()}if(voiceRun===42)calibrate()}else voiceRun=0;if(CFG.jump===1)micLvl=vo}
+   voiceFloor+=(vo-voiceFloor)*(vo>voiceFloor?.01:.15);
+   if(pendClap&&t-pendClap>=110){if(lastJolt>pendClap-260&&lastJolt<pendClap+110)micRej=t;else clap();pendClap=0}
+   micFloor+=(e-micFloor)*(e>micFloor?.01:.15);
+  }
+  if(mode==='play')upd(dt);
+ }
+ soundTick();musik();
+ if(S&&mode!=='menu')draw();else if(window.R3&&R3.ok&&mode==='menu')R3.menu(t/1000);
+}
+// ---- Ton: alles im Browser erzeugt, keine Dateien ----
+let AC=null,SN=null,sfxMute=-1e9;
+function sndInit(){
+ const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+ const out=AC.createGain();out.gain.value=.55;out.connect(AC.destination);
+ // Fahrgeräusch: Rauschen zwischen Stimm- und Klatsch-Band, damit es die Erkennung möglichst nicht stört
+ const src=AC.createBufferSource();src.buffer=b;src.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=1500;f.Q.value=1.6;const gn=AC.createGain();gn.gain.value=0;src.connect(f);f.connect(gn);gn.connect(out);src.start();
+ SN={out:out,noise:b,carve:gn,cf:f,air:false,stars:0,mode:''};
+}
+function tone(f0,f1,dur,vol,type,delay){const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g2=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+ g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(vol,t+.012);g2.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g2);g2.connect(SN.out);o.start(t);o.stop(t+dur+.03)}
+function thump(freq,dur,vol){const t=AC.currentTime,sr=AC.createBufferSource();sr.buffer=SN.noise;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=freq;const g2=AC.createGain();g2.gain.setValueAtTime(vol,t);g2.gain.exponentialRampToValueAtTime(.0008,t+dur);sr.connect(f);f.connect(g2);g2.connect(SN.out);sr.start(t,Math.random());sr.stop(t+dur+.03)}
+function sfx(k){
+ if(!SN||!CFG.snd||AC.state!=='running')return;
+ sfxMute=performance.now()+(k==='crash'||k==='win'?600:k==='trick'?420:260); // so lange hört das Spiel nicht auf Klatschen oder Rufen
+ if(k==='jump'){tone(190,460,.2,.25,'triangle');thump(900,.12,.25)}
+ else if(k==='kick'){tone(140,520,.34,.28,'triangle');thump(700,.2,.3)}
+ else if(k==='boost'){tone(300,900,.25,.22,'sawtooth')}
+ else if(k==='land'){thump(260,.2,.7);tone(120,60,.16,.35,'sine')}
+ else if(k==='star'){tone(988,988,.09,.2,'sine');tone(1319,1319,.14,.2,'sine',.07)}
+ else if(k==='trick'){[523,659,784,1047].forEach((f,i)=>tone(f,f,.16,.2,'triangle',i*.07))}
+ else if(k==='crash'){thump(500,.5,.8);tone(300,70,.5,.3,'sawtooth')}
+ else if(k==='win'){[523,659,784,1047,1319].forEach((f,i)=>tone(f,f,.3,.22,'triangle',i*.11))}
+}
+
+// Fahrtwind und Schnee: Lautstärke und Klang folgen dem Tempo
+function soundTick(){if(!SN)return;const s=S,on=CFG.snd&&mode==='play'&&s;let gv=0;if(on&&!(s.count>0))gv=s.air?.035:s.grind?.22:.05+.16*(1-s.brk)+.09*Math.abs(s.lean)+(s.slash>0?.18:0);
+ SN.carve.gain.setTargetAtTime(gv,AC.currentTime,.06);if(on)SN.cf.frequency.setTargetAtTime(s.grind?1750:s.air?650:1250+300*(1-s.brk),AC.currentTime,.06);
+ if(s&&mode==='play'){if(!s.air&&SN.air)sfx('land');if(s.air&&!SN.air&&(s.from==='jump'||s.from==='roll'))sfx('jump');if(s.taler>SN.stars)sfx('star');SN.air=s.air;SN.stars=s.taler}
+ if(mode!==SN.mode){if(mode==='fall')sfx('crash');SN.mode=mode}}
+// Musik: ruhiger Beat mit Bass und Akkorden, alles unter 700 Hz gefiltert, damit die Klatsch-Erkennung frei bleibt
+let MU=null;
+function musik(){if(!AC||!SN||AC.state!=='running')return;const an=CFG.mus&&CFG.jump===0&&(mode==='play'||mode==='fall');
+ if(!MU){const f=AC.createBiquadFilter(),v=AC.createGain();f.type='lowpass';f.frequency.value=700;v.gain.value=0;f.connect(v);v.connect(AC.destination);MU={f:f,v:v,n:0,t:AC.currentTime+.1}}
+ MU.v.gain.setTargetAtTime(an?.32:0,AC.currentTime,.4);if(!an){MU.t=Math.max(MU.t,AC.currentTime+.05);return}
+ const sp=60/92/2,ton=(f,t,d,v,ty)=>{const o=AC.createOscillator(),q=AC.createGain();o.type=ty;o.frequency.value=f;q.gain.setValueAtTime(0,t);q.gain.linearRampToValueAtTime(v,t+.02);q.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(q);q.connect(MU.f);o.start(t);o.stop(t+d+.05)};
+ const AK=[[110,[220,261.6,329.6]],[87.3,[220,261.6,349.2]],[130.8,[196,261.6,329.6]],[98,[196,246.9,293.7]]];
+ while(MU.t<AC.currentTime+.25){const i=MU.n%8,a=AK[Math.floor(MU.n/8)%4],t=MU.t+(i%2?sp*.14:0);
+  if(i===0||i===5){const o=AC.createOscillator(),q=AC.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);q.gain.setValueAtTime(.9,t);q.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(q);q.connect(MU.f);o.start(t);o.stop(t+.3)}
+  if(i===0||i===3||i===6)ton(a[0]*(i===6?1.5:1),t,sp*1.6,.35,'triangle');
+  if(i===0||i===4)a[1].forEach((f,k)=>ton(f,t+k*.012,sp*3.6,.09,'sawtooth'));
+  if(i%2===1&&MU.n%32>15)ton(a[1][(MU.n>>1)%3]*2,t,sp,.07,'sine');MU.t+=sp;MU.n++}}
+function onOri(e){
+ bet=e.beta||0;gam=e.gamma||0;
+ if(typeof e.alpha==='number'){
+  if(prevAlpha!==null){let dA=e.alpha-prevAlpha;if(dA>180)dA-=360;else if(dA<-180)dA+=360;yaw+=dA}
+  prevAlpha=e.alpha;haveYaw=true;
+ }
+ if(typeof e.webkitCompassHeading==='number'&&e.webkitCompassHeading>=0){head=e.webkitCompassHeading;headAcc=typeof e.webkitCompassAccuracy==='number'?e.webkitCompassAccuracy:10;headT=performance.now();if(headZero===null&&S)headZero=head}
+}
+function onMot(e){
+ const a=(e.acceleration&&e.acceleration.x!=null)?e.acceleration:e.accelerationIncludingGravity;if(!a||a.x==null)return;
+ if(prevAcc){const d=Math.hypot(a.x-prevAcc.x,a.y-prevAcc.y,a.z-prevAcc.z);if(d>CFG.jolt)lastJolt=performance.now()}
+ prevAcc={x:a.x,y:a.y,z:a.z};
+ const r=e.rotationRate;if(r&&r.alpha!=null&&CFG.jolt<1e8&&Math.hypot(r.alpha,r.beta,r.gamma)>CFG.jolt*70)lastJolt=performance.now();
+}
+async function perms(){
+ if(ready)return;ready=true;
+ try{AC=new (window.AudioContext||window.webkitAudioContext)();AC.resume();sndInit()}catch(e){}
+ try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch(e){}
+ try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission)await DeviceMotionEvent.requestPermission()}catch(e){}
+ addEventListener('deviceorientation',onOri);addEventListener('devicemotion',onMot);
+ try{
+  const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  const ac=AC||new (window.AudioContext||window.webkitAudioContext)();AC=ac;await ac.resume();
+  analyser=ac.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=0;buf=new Uint8Array(1024);fbuf=new Uint8Array(512);
+  ac.createMediaStreamSource(st).connect(analyser);
+ }catch(e){}
+}
+
+
+// ---- Menü ----
+const MED=['','Bronze','Silber','Gold'];
+function menuBau(){const L=$('levels');L.innerHTML='';EVENTS.forEach((E,i)=>{const b=document.createElement('button');b.className='ev'+(i?'':' big');const m=SAVE.med[E.id]||0,be=SAVE.best[E.id];
+  b.innerHTML='<b>'+E.name+'</b><small>'+E.sub+'</small><i>'+(E.id==='frei'?CHAL.filter(c=>SAVE.chal[c.id]===true).length+' von '+CHAL.length+' Challenges':m?MED[m]+(E.med?', '+be+' Punkte':''):'noch keine Medaille')+'</i>';
+  b.onclick=async()=>{await perms();if(E.id==='frei')show('stat');else start(i)};L.appendChild(b)});
+ const C=$('chall');C.innerHTML='';$('chalsum').textContent=CHAL.filter(c=>SAVE.chal[c.id]===true).length+' von '+CHAL.length+' geschafft. Sie zählen auf jeder Fahrt ausser Munchies.';
+ for(const z of BERG.zonen){const d=document.createElement('div');d.className='grp';d.innerHTML='<h3>'+z.name+'</h3>'+CHAL.filter(c=>c.z===z.id).map(c=>'<p'+(SAVE.chal[c.id]===true?' class="ok">✓ ':'>')+c.t+'</p>').join('');C.appendChild(d)}}
+BERG.zonen.forEach((z,i)=>{const b=document.createElement('button');b.className='ev'+(i?'':' big');b.innerHTML='<b>'+z.name+'</b><small>'+z.sub+'</small>';b.onclick=()=>start(0,Math.max(10,z.a+(i?12:0)));$('stats').appendChild(b)});
+function pause(){if(mode==='play'){mode='pause';show('pausem')}}
+function menu(){mode='menu';menuBau();show('menu')}
+$('pause').onclick=pause;$('resume').onclick=()=>{mode='play';show('');last=performance.now()};
+$('again1').onclick=$('again2').onclick=()=>start(S.ev,S.at);$('tomenu1').onclick=$('tomenu2').onclick=menu;
+$('recal').onclick=()=>{calibrate();mode='play';show('');last=performance.now()};
+$('toset1').onclick=()=>{setFrom='menu';show('setm')};$('toset2').onclick=()=>{setFrom='pausem';show('setm')};$('setback').onclick=()=>show(setFrom);
+$('tohelp').onclick=()=>show('help');$('tochal').onclick=()=>{menuBau();show('chal')};$('helpback').onclick=$('statback').onclick=$('chalback').onclick=()=>show('menu');
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+cv.addEventListener('touchstart',e=>{e.preventDefault();clap()},{passive:false});cv.addEventListener('mousedown',clap);
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')keyTilt=-1;else if(e.key==='ArrowRight')keyTilt=1;else if(e.key===' ')clap();else if(e.key==='Escape'||e.key==='p')pause()});
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')keyTilt=0});
+$('stand').textContent='Stand '+STAND;menuBau();bergBauen(V0*(CFG.diff||1));requestAnimationFrame(loop);
+function r3start(){try{R3.init($('root'));R3.resize(W,H,DPR)}catch(e){console.error('3D nicht verfügbar',e)}}
+if(window.R3)r3start();else window.R3wait=r3start;
+</script>
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+<script>document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
+</body></html>
