@@ -18,6 +18,12 @@ p{margin:0;font-size:15px;color:#cfe2f2;max-width:600px;line-height:1.4}
 button{font:inherit;font-size:18px;font-weight:700;padding:12px 20px;border:0;border-radius:14px;background:#e8642c;color:#fff;min-height:48px}
 button.sec{background:#fff;color:#12263a}
 button.lv{display:flex;flex-direction:column;gap:3px;min-width:160px;align-items:center}
+h3{margin:0 0 2px;font-size:17px;color:#ffd98a}
+.grp{width:100%;max-width:760px;background:rgba(255,255,255,.07);border-radius:14px;padding:10px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;text-align:left}
+.grp p{max-width:none;font-size:14px}
+.opt{display:flex;align-items:center;gap:10px}.opt button{flex:0 0 46%;font-size:15px;padding:9px 10px;min-height:42px}.opt span{font-size:13px;color:#cfe2f2;line-height:1.3}
+#setrow{display:flex;flex-direction:column;gap:10px;width:100%;align-items:center}
+.ov{justify-content:flex-start}
 button.lv small{font-weight:500;font-size:13px;color:#ffe3d3}
 #pause{position:absolute;right:14px;top:12px;width:52px;height:52px;border-radius:50%;background:#fff;padding:0;display:none;align-items:center;justify-content:center;gap:6px}
 #pause span{display:block;width:6px;height:20px;border-radius:3px;background:#12263a}
@@ -29,11 +35,27 @@ button.lv small{font-weight:500;font-size:13px;color:#ffe3d3}
 
 <div class="ov on" id="menu">
 <h1>Kantenfuchs 4</h1>
-<p>Handy aufs Brett legen, Brett längs zum Fernseher stellen und starten. Kippen lenkt, Klatschen oder Rufen springt. Der Fuchs steht so, wie dein Brett steht: Drehst du es auf der Piste mehr als 20 Grad aus der Längsrichtung, bremst er, ganz quer fährt er langsam. In der Luft zählt die echte Drehung: 180, 360 und mehr. Stell das Brett gerade vor den Fernseher, bevor du ein Level antippst: Das gilt als geradeaus, der Kompass hält es fest. «Neu ausrichten» in der Pause setzt es neu.</p>
+<p>Handy aufs Brett, Brett längs zum Fernseher, Level antippen.</p>
 <div class="row" id="levels"></div>
-<p>Rail: mit einem Klatsch-Sprung draufspringen, dann rutscht der Fuchs darauf. Gerade ist es ein 50-50, mit quer gedrehtem Brett ein Boardslide.</p>
-<p>Kleiner grüner Kicker: trägt dich ohne Klatschen über den Stamm dahinter. Grosser blauer Kicker: beim Absprung klatschen, dann fliegst du hoch zu den Sternen. Oranger Kicker: beim Absprung klatschen, sonst reicht es nicht über den hohen Stamm. Tannen umfahren. Der Balken unten zeigt, was das Mikrofon hört.</p>
-<div class="row"><button class="sec" id="toset1">Einstellungen</button></div>
+<div class="row"><button class="sec" id="tohelp">Anleitung</button><button class="sec" id="toset1">Einstellungen</button></div>
+</div>
+
+<div class="ov" id="help">
+<h2>Anleitung</h2>
+<div class="grp"><h3>Fahren</h3>
+<p><b>Lenken:</b> Brett seitwärts kippen. Wenig Kippen gibt einen feinen Bogen, viel Kippen zieht stark.</p>
+<p><b>Bremsen:</b> Brett quer drehen. Ab 20 Grad wird der Fuchs langsamer, ganz quer rutscht er nur noch.</p>
+<p><b>Springen:</b> klatschen oder rufen.</p></div>
+<div class="grp"><h3>Kicker</h3>
+<p><b>Grün, klein:</b> trägt dich ohne Klatschen über den Stamm dahinter.</p>
+<p><b>Blau, gross:</b> auf dem Kicker klatschen, dann fliegst du hoch zu den Sternen.</p>
+<p><b>Orange:</b> auf dem Kicker klatschen, sonst reicht es nicht über den hohen Stamm.</p></div>
+<div class="grp"><h3>Tricks</h3>
+<p><b>Drehung:</b> das Brett in der Luft wirklich drehen. 180, 360 und mehr zählen, wenn du gerade landest.</p>
+<p><b>Shifty:</b> über dem Kicker das Brett ausdrehen und zurückholen. Der Fuchs greift von selbst ans Brett.</p>
+<p><b>Rail:</b> in der Nähe abspringen, der Fuchs wird draufgezogen. Gerade ist es ein 50-50, quer ein Boardslide.</p>
+<p><b>Grab und Backflip:</b> in der Luft zweimal klatschen für einen Grab, dreimal für einen Backflip.</p></div>
+<div class="row"><button id="helpback">Zurück</button></div>
 </div>
 
 <div class="ov" id="pausem">
@@ -43,8 +65,7 @@ button.lv small{font-weight:500;font-size:13px;color:#ffe3d3}
 
 <div class="ov" id="setm">
 <h2>Einstellungen</h2>
-<div class="row" id="setrow"></div>
-<p>Bildformat fest: das Bild bleibt quer oder hoch, auch wenn das Handy auf dem Brett kippt. Steht es auf dem Kopf, nimm «andersherum». Stand: quer heisst, das Brett liegt quer vor dem Fernseher und du kippst nach links und rechts. Längs heisst, das Brett zeigt zum Fernseher wie beim Snowboarden. Fährt der Fuchs falsch herum, stell die Lenkrichtung um. Die Anzeige unten links im Spiel zeigt, was der Sensor misst, der kleine Kreis daneben die Drehung des Bretts. Brett-Filter: Schläge vom Brett zählen nicht als Klatschen, der Mikrofon-Balken wird dann gelb statt rot. Springen mit Rufen: ein kurzer, lauter Ruf zählt wie ein Klatschen, zweimal rufen gibt den 360.</p>
+<div id="setrow"></div>
 <div class="row"><button id="setback">Zurück</button></div>
 </div>
 
@@ -68,17 +89,17 @@ const LEVELS=[
   {to:.52,gap:9.5,pair:.1,boost:1,mix:{tree:2,speed:3,stars:2,curve:1}},
   {to:.74,gap:9,pair:.2,boost:1,mix:{tree:2,speed:4,stars:2,gate:1,rail:2}},
   {to:1,gap:8.5,pair:.3,boost:.8,mix:{tree:3,speed:4,gate:1,stars:2,curve:1,rail:2,kickrail:2}}]},
- {name:'Kickerpark',sub:'viele Schanzen',len:540,v:9.6,seed:23,sec:[
-  {to:.2,gap:8.2,pair:.3,boost:1,mix:{log:6,speed:3,tree:2,curve:1}},
-  {to:.45,gap:7.6,pair:.4,boost:.9,mix:{speed:4,log:5,tree:2,gate:2,rail:5}},
-  {to:.7,gap:7.2,pair:.5,boost:.6,mix:{speed:3,tech:3,log:2,tree:2,slalom:1,rail:3,kickrail:3}},
-  {to:1,gap:6.8,pair:.6,boost:.4,mix:{tech:4,speed:3,log:2,tree:3,gate:1,rail:3,kickrail:3}}]},
- {name:'Abendabfahrt',sub:'schnell und eng',len:660,v:11.2,seed:37,sec:[
+ {name:'Park',sub:'Kicker und Rails',len:560,v:9.4,seed:23,theme:'park',sec:[
+  {to:.2,gap:8.4,pair:0,boost:1,mix:{speed:4,rail:3,stars:2,curve:1}},
+  {to:.45,gap:7.8,pair:0,boost:1,mix:{speed:4,rail:4,kickrail:3,stars:1}},
+  {to:.7,gap:7.4,pair:.2,boost:.8,mix:{speed:3,tech:2,rail:3,kickrail:3,tree:1}},
+  {to:1,gap:7,pair:.2,boost:.6,mix:{tech:3,speed:3,rail:3,kickrail:3,log:1,tree:1}}]},
+ {name:'Abendabfahrt',sub:'schnell und eng, im Abendlicht',len:660,v:11.2,seed:37,theme:'dusk',sec:[
   {to:.2,gap:7.4,pair:.5,boost:.8,mix:{tree:5,gate:2,log:2,curve:1}},
   {to:.45,gap:6.8,pair:.6,boost:.6,mix:{tree:4,slalom:3,log:3,speed:2,rail:4}},
   {to:.7,gap:6.4,pair:.65,boost:.4,mix:{tree:4,gate:3,log:3,tech:2,speed:2,rail:4,kickrail:3}},
   {to:1,gap:6,pair:.7,boost:.3,mix:{tree:5,slalom:3,log:2,tech:3,speed:1,rail:3,kickrail:3}}]},
- {name:'Offener Berg',sub:'ohne Piste, freie Linie',len:640,v:9.8,seed:53,open:true,sec:[
+ {name:'Backcountry',sub:'offener Berg ohne Piste',len:640,v:9.8,seed:53,open:true,theme:'back',sec:[
   {to:.2,gap:8.6,pair:.2,boost:1,mix:{tree:3,stars:3,curve:2,speed:2,rail:2}},
   {to:.5,gap:8,pair:.3,boost:.9,mix:{tree:3,speed:3,log:3,rail:3,kickrail:3,gate:1,stars:1}},
   {to:.75,gap:7.4,pair:.4,boost:.7,mix:{tree:4,speed:3,tech:2,log:2,rail:3,kickrail:3,slalom:1}},
@@ -132,13 +153,21 @@ const OPT={
  jump:{l:'Springen mit',v:[['Klatschen',0],['Rufen: Gump, Hopp, Spring',1],['Klatschen und Rufen',2]]}
 };
 const CFG={},IDX={};
+// Gruppen im Einstellungs-Menü und eine Zeile Erklärung zu jedem Punkt
+const GROUPS=[['Fahrer und Bild',['foot','fmt','snd']],['Steuerung',['axis','fine','lag','inv']],['Brett-Drehung',['spin','dir','comp']],['Springen',['jump','sens','jolt']]];
+const DESC={foot:'Welcher Fuss vorne steht. Regular = links vorne.',fmt:'Fest: das Bild dreht nicht mit, wenn das Handy kippt.',snd:'Fahrgeräusch und Effekte. Aus, falls der Ton das Klatschen stört.',
+ axis:'Wie das Brett vor dem Fernseher liegt.',fine:'Wie stark du kippen musst, bis er voll lenkt.',lag:'Wie schnell er auf das Kippen antwortet.',inv:'Umkehren, falls er nach links fährt, wenn du nach rechts kippst.',
+ spin:'Tricks durch echtes Drehen des Bretts oder durch Zählen der Klatscher.',dir:'Umkehren, falls der Fuchs andersherum dreht als dein Brett.',comp:'Der Kompass hält geradeaus fest. Aus, falls der Fuchs von selbst wegdreht.',
+ jump:'Womit du springst.',sens:'Wie laut ein Klatschen sein muss.',jolt:'Sortiert Knarzen und Schläge vom Brett aus. Stärker, falls er von selbst springt.'};
+const GEL={};for(const [t,ks] of GROUPS){const d=document.createElement('div');d.className='grp';const h=document.createElement('h3');h.textContent=t;d.appendChild(h);$('setrow').appendChild(d);for(const k of ks)GEL[k]=d}
+
 for(const k in OPT){
  let i=0;try{i=(parseInt(localStorage.getItem('kf4_'+(k==='axis'?'axis2':k)))||0)%OPT[k].v.length}catch(e){}
  IDX[k]=i;CFG[k]=OPT[k].v[i][1];
  const b=document.createElement('button');b.className='sec';
  const lab=()=>{b.textContent=OPT[k].l+': '+OPT[k].v[IDX[k]][0]};lab();
  b.onclick=()=>{IDX[k]=(IDX[k]+1)%OPT[k].v.length;CFG[k]=OPT[k].v[IDX[k]][1];try{localStorage.setItem('kf4_'+(k==='axis'?'axis2':k),String(IDX[k]))}catch(e){}lab();if(k==='fmt')rs()};
- $('setrow').appendChild(b);
+ const row=document.createElement('div');row.className='opt';const sp=document.createElement('span');sp.textContent=DESC[k]||'';row.appendChild(b);row.appendChild(sp);(GEL[k]||$('setrow')).appendChild(row);
 }
 rs();
 function psi(){return CFG.spin&&haveYaw?yaw-yawZero:0}
@@ -184,19 +213,19 @@ function buildLane(L,seed){
    const c=r()*.6-.3,sp=L.v*.52,d=r()<.5?1:-1;for(let i=0;i<3;i++){o.push({t:'tree',x:c+d*(i%2?-.3:.3),z:z+i*sp});o.push({t:'star',x:c+d*(i%2?.3:-.3),z:z+i*sp,h:0})}z+=sp*2;
   }else if(k==='log'){
    const hw=.32+r()*.2,lx=(r()*2-1)*(1-hw)*.9;o.push({t:'log',x:lx,z:z,hw:hw});
-   if(r()<C.boost)o.push({t:'kick',kind:'boost',x:lx+(r()*2-1)*(hw-.14),z:z-3.4,hw:.2});
+   if(r()<C.boost)o.push({t:'kick',kind:'boost',x:lx+(r()*2-1)*(hw-.14),z:z-3.4,hw:.3});
   }else if(k==='speed'){
-   const x=r()*1.4-.7;o.push({t:'kick',kind:'speed',x:x,z:z,hw:.42});
+   const x=r()*1.4-.7;o.push({t:'kick',kind:'speed',x:x,z:z,hw:.56});
    const hs=[1.44,1.83,1.87,1.55],ts=[.5,1.1,1.7,2.3];for(let i=0;i<4;i++)o.push({t:'star',x:x,z:z+KD.speed.dep+L.v*1.12*ts[i],h:hs[i],need:true});
   }else if(k==='tech'){
-   const x=r()-.5;o.push({t:'kick',kind:'tech',x:x,z:z,hw:.33});
+   const x=r()-.5;o.push({t:'kick',kind:'tech',x:x,z:z,hw:.46});
    o.push({t:'log',x:x,z:z+7,hw:.6,high:true});o.push({t:'star',x:x,z:z+7,h:1.1});z+=7;
   }else if(k==='rail'){
    // Rail: mit einem Klatsch-Sprung draufspringen, dann rutscht der Fuchs darauf entlang
    const len=10+r()*6;o.push({t:'rail',x:r()*1.1-.55,z:z,len:len,hw:.15,rh:.3});for(let i=0;i<3;i++)o.push({t:'star',x:o[o.length-1-i].x,z:z+len*(.25+i*.25),h:.55});z+=len+3;
   }else if(k==='kickrail'){
    // Kombination: kleiner Kicker, der Flug endet auf einem Rail
-   const x=r()*1.0-.5,st=z+KD.boost.dep+L.v*1.25,len=L.v*1.6+7;o.push({t:'kick',kind:'boost',x:x,z:z,hw:.2});o.push({t:'rail',x:x,z:st,len:len,hw:.17,rh:.3});for(let i=0;i<3;i++)o.push({t:'star',x:x,z:st+len*(.3+i*.25),h:.55});z=st+len+3;
+   const x=r()*1.0-.5,st=z+KD.boost.dep+L.v*1.25,len=L.v*1.6+7;o.push({t:'kick',kind:'boost',x:x,z:z,hw:.3});o.push({t:'rail',x:x,z:st,len:len,hw:.17,rh:.3});for(let i=0;i<3;i++)o.push({t:'star',x:x,z:st+len*(.3+i*.25),h:.55});z=st+len+3;
   }else if(k==='curve'){
    const c=r()*.8-.4,ph=r()*6;for(let i=0;i<6;i++)o.push({t:'star',x:clamp(c+.38*Math.sin(ph+i*.8),-.9,.9),z:z+i*1.9,h:0});z+=6;
   }else{
@@ -218,7 +247,7 @@ function buildLane(L,seed){
  return out;
 }
 
-function show(id){for(const k of ['menu','pausem','end','setm'])$(k).classList.toggle('on',k===id);$('pause').style.display=(mode==='play')?'flex':'none'}
+function show(id){for(const k of ['menu','pausem','end','setm','help'])$(k).classList.toggle('on',k===id);$('pause').style.display=(mode==='play')?'flex':'none'}
 function start(i){
  const L=LEVELS[i];
  S={i:i,L:L,obj:build(L),dist:0,v:L.v,x:0,h:0,vh:0,air:false,airT:0,claps:0,from:'',boost:false,trick:null,score:0,stars:0,toast:'',toastT:0,lean:0,tuck:.15,t:0,sw:false,spin0:0,spinA:0,brk:1,gen:Math.random()};
@@ -319,7 +348,7 @@ function upd(dt){
   if(s.h<=0&&s.vh<0){land();if(mode!=='play')return}
  }
  const dz=s.v*s.brk*dt;s.dist+=dz;let crouch=false;
- if(s.grind){const o=s.grind.o;s.h=o.rh;s.vh=0;s.x+=(o.x-s.x)*Math.min(1,dt*10);
+ if(s.grind){const o=s.grind.o;s.h+=(o.rh-s.h)*Math.min(1,dt*14);s.vh=0;s.x+=(o.x-s.x)*Math.min(1,dt*8);
   if(o.z+o.len<=0){endGrind();s.air=true;s.airT=0;s.vh=.9;s.claps=1;s.from='rail';s.boost=false;s.trick=null}}
  if(s.ramp){ // Auffahrt: der Fuchs fährt den Kicker hoch und springt erst an der Kante ab; die Drehung darf schon hier beginnen
   const R=s.ramp,K=KD[R.kind];R.d+=dz;if(R.o)s.x=clamp(s.x,R.o.x-R.o.hw*.86,R.o.x+R.o.hw*.86);s.h=K.top*Math.min(1,R.d/K.dep);
@@ -331,7 +360,9 @@ function upd(dt){
   if((o.t==='kick'||o.t==='log')&&o.z>0&&o.z<3.4&&dx<o.hw+.1)crouch=true;
   if(o.t==='kick'&&!s.ramp&&!s.air&&o.z<=0&&o.z>-KD[o.kind].dep&&dx<o.hw+.16){s.x=o.x+(s.x<o.x?-1:1)*(o.hw+.16);s.vx=0}
   if(o.t==='rail'){
-   if(s.air&&!s.grind&&s.vh<0&&o.z<=.3&&o.z+o.len>1.5&&dx<o.hw+.16&&s.h<=o.rh+.16&&s.h>o.rh-.22){s.grind={o:o,d0:Math.max(0,-o.z),slide:0};s.air=false;s.trick=null;s.auto=null;s.brk=1;sfx('land')}
+   // Hilfe beim Anfahren: in der Luft zieht ein nahes Rail den Fuchs sanft auf seine Linie
+   if(s.air&&!s.grind&&o.z<9&&o.z+o.len>1.5&&dx<.75)s.x+=(o.x-s.x)*Math.min(1,dt*(o.z<2?7:3.2));
+   if(s.air&&!s.grind&&s.airT>.1&&o.z<=.6&&o.z+o.len>1.5&&dx<o.hw+.45&&s.h<=o.rh+.3&&s.h>o.rh-.26&&(s.vh<0||s.h<o.rh+.12)){s.grind={o:o,d0:Math.max(0,-o.z),slide:0};s.air=false;s.trick=null;s.auto=null;s.brk=1;sfx('land')}
    continue;
   }
   if(o.t==='star'){
@@ -691,7 +722,7 @@ function fox3(){
  else if(tr&&(tr.rot==='360'||tr.rot==='720')){const pe=tr.p<.5?2*tr.p*tr.p:1-2*(1-tr.p)*(1-tr.p);th=pe*6.2832*(tr.rot==='720'?2:1)}
  let flip=null;if(tr&&tr.rot==='flip'){flip=tr.p<.5?2*tr.p*tr.p:1-2*(1-tr.p)*(1-tr.p)}
  const grab=s.air&&s.auto&&flip===null?s.auto:tr?tr.grab:null,sq=s.sq||0;if(s.sq>0)s.sq=Math.max(0,s.sq-.07);
- return {th:th,flip:flip,grab:grab,sq:sq,KD:KD,foot:CFG.foot,pw:PW,open:!!s.L.open};
+ return {th:th,flip:flip,grab:grab,sq:sq,KD:KD,foot:CFG.foot,pw:PW,open:!!s.L.open,theme:s.L.theme||'day'};
 }
 function draw(){
  if(window.R3&&R3.ok){R3.render(S,fox3());g.clearRect(0,0,W,H);hud();return}
@@ -816,6 +847,7 @@ $('recal').onclick=()=>{calibrate();mode='play';show('');last=performance.now()}
 $('toset1').onclick=()=>{setFrom='menu';show('setm')};
 $('toset2').onclick=()=>{setFrom='pausem';show('setm')};
 $('setback').onclick=()=>show(setFrom);
+$('tohelp').onclick=()=>show('help');$('helpback').onclick=()=>show('menu');
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 cv.addEventListener('touchstart',e=>{e.preventDefault();clap()},{passive:false});
 cv.addEventListener('mousedown',clap);
@@ -825,5 +857,6 @@ requestAnimationFrame(loop);
 function r3start(){try{R3.init($('root'),PW);R3.resize(W,H,DPR)}catch(e){console.log('3D nicht verfügbar',e)}}
 if(window.R3)r3start();else window.R3wait=r3start;
 </script>
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <script type="module" src="r3.js"></script>
 </body></html>
