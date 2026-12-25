@@ -14,3 +14,8 @@ Einrichten: `git clone` nach `/home/claude/kufenfuchs`, dann `bash entwicklung/e
 - `python3 /tmp/last2.py /home/claude/kufenfuchs schnee,aare`: Rechenzeit je Bild
 
 **App:** `app/` (Swift, XcodeGen). `.github/workflows/app.yml` baut bei Änderungen in `app/` und testet im Simulator (rund 35 Minuten), `app-ablegen.yml` legt Datei und Testbilder in den Zweig `app-bau`.
+
+## Aare nach der Karte (seit 25.12.2026)
+`kantenfuchs91/aare.js` enthält die Vermessung in `AK`: Ufer links und rechts alle 25 m, Wasser hinter den Landstreifen (alte Aare, Kanalarm hinter der Zurlindeninsel) und Geländehöhen alle 75 m. Quelle: OpenStreetMap (Wasserfläche, Brücken) und swisstopo (Höhen), entlang der Flussachse abgewickelt. `e` = Meter flussabwärts ab 200 m oberhalb des Kanalstegs, `d` = 2050 − `e`.
+Lage als `d`: Kanalsteg 1849 (Winde Homespot), Brücke beim Kraftwerk 1269, Kraftwerk 1198 (Stufe von 6.6 m im Wasser), Spitze des Inseli 1030 (Winde Pont Neuf), Pont Neuf 724 (10 Grad schräg), Spitze der Zurlindeninsel 305, Zurlindensteg 186.
+Noch offen: die Häuser stehen in Reihen am richtigen Ort, aber nicht mit echtem Umriss. Dafür braucht es die Gebäudedaten als Datei, die Sitzung selber darf die Kartenserver nicht abfragen.

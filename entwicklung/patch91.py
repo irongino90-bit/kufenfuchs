@@ -602,3 +602,46 @@ N('r3.js',[("14].map(v=>v*PIPE.R/11),sc=PIPE.R/11,","14].map(v=>Math.abs(v)===14
 
 # ---- App: Platz für die Kamera-Insel ----
 N('index.html',[("padding-left:max(24px,env(safe-area-inset-left))","padding-left:max(24px,env(safe-area-inset-left),var(--rl,0px))"),("schrift(String(s.score),18*k,","schrift(String(s.score),Math.max(18*k,window.RANDL||0),"),("26.12. 21:00","26.12. 22:00")])
+
+# ---- Aare nach echten Kartendaten (25.12.2026): Ufer links und rechts verschieden, Wasser hinter den Landstreifen, Bauwerke am echten Ort ----
+N('r3.js',[
+ ("for(let d=-60;d<=BERG.len+60;d+=2.6,r++)us.forEach((x,i)=>{const u=uferX(d),X=x/33*(u+1);p.push(X,wakeY(Math.max(-u,Math.min(u,X)),d)+.05,-d);",
+  "for(let d=-60;d<=BERG.len+(WE==='aare'?330:60);d+=2.6,r++)us.forEach((x,i)=>{const u=uferX(d,x),X=x/33*(u+1);p.push(X,wakeY(Math.sign(x)*Math.min(u,Math.abs(X)),d)+.05,-d);"),
+ ("see.position.set(0,y-.1,-BERG.len-55-1300);P.fest.add(see)}","see.position.set(0,y-.1,-BERG.len-55-1300);if(WE!=='aare')P.fest.add(see)}"),
+ ("bei=o=>Math.abs(o.x)<(WE==='aare'?aareUfer(o.d)+13:R+22)","bei=o=>Math.abs(o.x)<(WE==='aare'?aareUfer(o.d,o.x)+13:R+22)"),
+ (" AG.add(B.fertig())}\nfunction aareFest(){"," const g=B.fertig(),Pv=new T.Group();Pv.position.set(0,0,-e);g.position.z=e;Pv.rotation.y=Math.atan(PSCHIEF);Pv.add(g);AG.add(Pv)}\nfunction aareFest(){")])
+s=open(P+'r3.js').read()
+i=s.index("function aareFest(){");j=s.index("g.position.set(x,y,-d);P.fest.add(g)}}",i)+len("g.position.set(x,y,-d);P.fest.add(g)}}")
+s=s[:i]+r'''function aareFest(){const E=d=>AL-d,G=e=>grundY(AL-e),TY=e=>tiefY(AL-e),bY=(xe,e)=>bergY(-xe,AL-e),AG=new T.Group();AG.rotation.y=Math.PI;AG.position.z=-AL;P.fest.add(AG);const F=(c,o)=>M(c,Object.assign({roughness:.85},o||{})),stein=F('#c9bfa9'),putz=F('#efe8d8'),dach=F('#8a4a34'),beton=O_('beton','#cdbfa6',{roughness:.85}),fen=F('#2b3440',{roughness:.3}),gitter=F('#5d6b5a',{roughness:.6}),B=new Bau();
+ const giebel=(w,h,l,m,x,y,z,ry)=>{const s=new T.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(0,h);s.closePath();const g=new T.ExtrudeGeometry(s,{depth:l,bevelEnabled:false});g.translate(0,0,-l/2);B.add(g,m,x,y,z,0,ry||0,0)};
+ // Bogenbrücke: Seitenansicht als Fläche mit Bogenöffnungen, quer über den Fluss
+ const bruecke=(d,breit,X0,X1,oben,dick,boegen,m)=>{const y=G(d),s=new T.Shape();s.moveTo(X0,-3);s.lineTo(X1,-3);s.lineTo(X1,oben);s.lineTo(X0,oben);s.closePath();for(const [a,b,h] of boegen){const p=new T.Path();p.moveTo(a,-3);p.lineTo(a,.6);const n=18;for(let i=1;i<n;i++){const t=i/n;p.lineTo(a+(b-a)*t,.6+(h-.6)*Math.pow(Math.sin(Math.PI*t),.62))}p.lineTo(b,.6);p.lineTo(b,-3);p.closePath();s.holes.push(p)}const g=new T.ExtrudeGeometry(s,{depth:breit,bevelEnabled:false,curveSegments:4});g.translate(0,0,-breit/2);B.add(g,m,0,y,-d);for(const q of [-1,1]){B.add(box(X1-X0,1,.35),m,(X0+X1)/2,y+oben+.5,-d+q*(breit/2-.2));for(let x=X0+8;x<X1;x+=16){B.add(zyl(.06,.08,5,6),mat.gog,x,y+oben+3,-d+q*(breit/2-.6));B.add(box(.7,.12,.24),LS,x,y+oben+5.4,-d+q*(breit/2-.9))}}};
+ // Kanalsteg: hier steht die Winde des Homespots
+ {const e=E(STEG);bruecke(e,5,-34,32,8,1.2,[[-21,-1,6.7],[1,20,6.7]],beton);for(const q of [1,-1]){const s=schild(0,7,1.1);s.position.set(0,G(e)+7.55,-e+q*2.62);if(q<0)s.rotation.y=Math.PI;AG.add(s)}}
+ // Brücke beim Kraftwerk
+ {const e=E(KWBR);bruecke(e,6,-52,62,7.4,1.2,[[-42,-15,6.1],[-13,14,6.1],[16,46,6.1]],beton)}
+ // Kraftwerk Aarau: Maschinenhaus quer über den Kanal. Davor steht das Oberwasser, dahinter liegt die Aare fast sechs Meter tiefer
+ {const e=E(KW),o=G(e-9),u=TY(e+9);B.add(box(104,o+13-u+2,18),putz,4,(o+13+u-2)/2,-e);giebel(20,5.5,106,dach,4,o+13,-e,Math.PI/2);for(const q of [-1,1])for(let i=0;i<14;i++)B.add(box(3,6.5,.3),fen,-41.5+i*7,o+6.5,-e+q*9.05);
+  for(let i=0;i<6;i++){const g=new T.CylinderGeometry(3.1,3.1,.4,14,1,false,0,Math.PI);g.rotateX(Math.PI/2);B.add(g,fen,-36+i*14.5,u+.2,-e-9.1);B.add(box(6.2,1.2,.4),fen,-36+i*14.5,u-.35,-e-9.1)}
+  for(const q of [-1,1]){const w=schild(0,15,2.2);w.position.set(4,o+10.2,-e+q*9.25);if(q<0)w.rotation.y=Math.PI;AG.add(w)}B.add(zyl(.9,1.2,24,14),stein,-38,o+14,-e+3);
+  // Wehr zur alten Aare: Pfeiler mit Steg
+  for(let i=0;i<5;i++)B.add(box(2.2,9,10),beton,66+i*13,u+3.5,-e);B.add(box(60,1,4),beton,92,u+8.4,-e)}
+ pontNeuf(AG,E(PONT),G(E(PONT)));
+ // Zurlindensteg: schlanker Fussgängersteg auf zwei Stützen
+ {const e=E(ZURL),y=G(e),m=F('#8b9298',{roughness:.5,metalness:.4});B.add(box(122,.5,3.4),m,2,y+6.4,-e);for(const q of [-1,1]){B.add(box(122,.08,.08),m,2,y+7.75,-e+q*1.6);for(let x=-58;x<=62;x+=3)B.add(box(.06,1.1,.06),m,x,y+7.2,-e+q*1.6)}for(const x of [-26,26]){B.add(zyl(.8,.9,8.6,14),beton,x,y+2,-e);B.add(box(3,.7,3.2),beton,x,y+5.9,-e)}for(const x of [-60,64])B.add(box(5,8,5),beton,x,y+2.6,-e)}
+ // Inseli: Voliere, ein achteckiges Vogelhaus aus Gitter
+ {const e=E(1152),x=80,y=bY(x,e);B.add(zyl(5.2,5.2,4.2,8),gitter,x,y+2.1,-e);B.add(new T.ConeGeometry(6.2,2.6,8),dach,x,y+5.5,-e);B.add(box(7,3.4,5),putz,x+8,y+1.7,-e+1);giebel(6,1.8,7.6,dach,x+8,y+3.4,-e+1,Math.PI/2)}
+ // Stadtkirche: Schiff und hoher Turm mit spitzem Helm
+ {const e=1277,x=299,y=bY(x,e);B.add(box(13,14,32),putz,x,y+5,-e);giebel(15,9,33,dach,x,y+12,-e);for(let i=0;i<5;i++)B.add(box(.3,6.5,1.5),fen,x-6.6,y+7,-e-12+i*6);B.add(box(8,30,8),putz,x-1,y+14,-e+20);for(const s of [-1,1])for(const q of [-1.6,1.6])B.add(box(.2,3.6,1.3),fen,x-1+s*4.02,y+24,-e+20+q);B.add(box(.2,2.6,2.6),MM.weiss,x-5.1,y+19.5,-e+20);giebel(8.6,5,8.4,dach,x-1,y+29,-e+20);B.add(new T.ConeGeometry(3.4,15,4),dach,x-1,y+38,-e+20,0,Math.PI/4);B.add(zyl(.07,.07,3,5),mat.gold,x-1,y+46.5,-e+20)}
+ // Oberer Turm: schlanker Torturm mit steilem Dach
+ {const e=1421,x=418,y=bY(x,e);B.add(box(9.5,44,9.5),stein,x,y+20,-e);for(let i=0;i<5;i++)B.add(box(.2,2,1),fen,x-4.8,y+10+i*7,-e);B.add(box(.2,4.6,4.6),MM.weiss,x-4.85,y+36,-e);B.add(new T.ConeGeometry(7.6,13,4),dach,x,y+48.5,-e,0,Math.PI/4);B.add(box(1.6,3.4,1.6),putz,x,y+55.5,-e);B.add(new T.ConeGeometry(1.4,3.6,4),dach,x,y+59,-e,0,Math.PI/4)}
+ // Schlössli: gedrungener Wohnturm über dem Ufer
+ {const e=1525,x=165,y=bY(x,e);B.add(box(12,17,15),stein,x,y+7.5,-e);for(let i=0;i<3;i++)for(const q of [-4,0,4])B.add(box(.2,1.6,1.1),fen,x-6.05,y+5+i*4,-e+q);B.add(new T.ConeGeometry(11,9,4),dach,x,y+20.5,-e,0,Math.PI/4);B.add(box(9,6,8),putz,x+9,y+2.5,-e+2);giebel(8.6,3.4,9.6,dach,x+9,y+5.5,-e+2,Math.PI/2)}
+ AG.add(B.fertig());
+ // Wasser hinter den Landstreifen: alte Aare rechts, Kanalarm hinter der Zurlindeninsel links
+ for(const sd of [-1,1]){const p=[],uv=[],ix=[];let n=0,vor=false;for(let e=-330;e<=AL+62;e+=6){const b=bandE(e,sd),d=AL-e;if(!b){vor=false;continue}const y=tiefY(d)+.04;for(const a of [b[0]-1.5,(b[0]+b[1])/2,b[1]+1.5]){p.push(-sd*a,y,-d);uv.push(-sd*a,-d)}if(vor){const o=n*3;for(const k of [0,1]){const A=o-3+k,C=o+k;sd>0?ix.push(A,A+1,C,A+1,C+1,C):ix.push(A,C,A+1,A+1,C,C+1)}}n++;vor=true}
+  if(n>1){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();const w=new T.Mesh(g,P.wasM);w.receiveShadow=true;w.frustumCulled=false;P.fest.add(w)}}
+ // Seilwinden: Rahmen, Motor und Trommel
+ for(const [x,d] of WINDEN){const W=new Bau(),y=x?bergY(x,d)+.05:grundY(d)+8.1;W.add(box(1.5,.12,2.2),mat.gog,0,.1,0);for(const s of [-.6,.6]){W.add(box(.1,1.5,.1),MM.farbe[1],s,.8,.7);W.add(box(.1,.1,1.7),MM.farbe[1],s,1.45,0)}W.add(zyl(.5,.5,.12,22),MM.stahl,-.42,1.25,.3,0,0,Math.PI/2);W.add(zyl(.5,.5,.12,22),MM.stahl,.42,1.25,.3,0,0,Math.PI/2);W.add(zyl(.36,.36,.8,18),MM.weiss,0,1.25,.3,0,0,Math.PI/2);W.add(box(.8,.7,.8),MM.farbe[0],0,.6,-.6);W.add(zyl(.09,.09,.6,8),MM.stahl,.5,1,-.8);const g=W.fertig();g.scale.setScalar(1.25);g.position.set(x,y,-d);P.fest.add(g)}}'''+s[j:]
+open(P+'r3.js','w').write(s)
+N('index.html',[("Aare bei Aarau. Zwei Spots, je eine Winde, ein Kilometer Seil: Homespot im Kanal und Pont Neuf.","Aare in Aarau, nach der Karte gebaut. Zwei Spots, je eine Winde: Homespot im Kanal und Pont Neuf. Karte © OpenStreetMap-Mitwirkende, Höhen © swisstopo."),("26.12. 22:00","25.12. 22:45 Karte")])
