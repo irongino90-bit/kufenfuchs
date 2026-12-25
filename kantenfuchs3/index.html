@@ -63,9 +63,9 @@ const LEVELS=[
  {name:'Tannenhang',sub:'zum Einfahren',len:460,v:7.4,seed:11,sec:[
   {to:.16,gap:10,pair:0,boost:1,mix:{stars:4,curve:3}},
   {to:.34,gap:10,pair:0,boost:1,mix:{tree:2,stars:3,curve:2}},
-  {to:.52,gap:9.5,pair:.1,boost:1,mix:{tree:2,log:3,stars:2,curve:1}},
-  {to:.74,gap:9,pair:.2,boost:1,mix:{tree:2,log:2,speed:3,stars:2,gate:1}},
-  {to:1,gap:8.5,pair:.3,boost:.8,mix:{tree:3,log:2,speed:2,tech:2,gate:1,stars:1}}]},
+  {to:.52,gap:9.5,pair:.1,boost:1,mix:{tree:2,speed:3,stars:2,curve:1}},
+  {to:.74,gap:9,pair:.2,boost:1,mix:{tree:2,speed:4,stars:2,gate:1}},
+  {to:1,gap:8.5,pair:.3,boost:.8,mix:{tree:3,speed:4,gate:1,stars:2,curve:1}}]},
  {name:'Kickerpark',sub:'viele Schanzen',len:540,v:9.6,seed:23,sec:[
   {to:.2,gap:8.2,pair:.3,boost:1,mix:{log:6,speed:3,tree:2,curve:1}},
   {to:.45,gap:7.6,pair:.4,boost:.9,mix:{speed:4,log:5,tree:2,gate:2}},
@@ -142,7 +142,7 @@ const AIR=1.8;
 // PW: Breite der Piste gegenüber Variante 2
 const PW=1.3;
 // Kicker: Länge der Auffahrt (dep), gezeichnete Höhe der Kante (lift) und Höhe des Fuchses an der Kante (top)
-const KD={speed:{dep:6,lift:.3,top:.3},tech:{dep:4.5,lift:.24,top:.22},boost:{dep:2.6,lift:.13,top:.12}};
+const KD={speed:{dep:6,lift:.38,top:.38},tech:{dep:4.5,lift:.3,top:.28},boost:{dep:2.6,lift:.16,top:.15}};
 function build(L){
  const r=rng(L.seed),vx=L.v*1.35;let o=[],z=30,grp=0,lastLogZ=-99,lastKickZ=-99;
  while(z<L.len-20){
@@ -160,12 +160,12 @@ function build(L){
    const c=r()*.6-.3,sp=L.v*.52,d=r()<.5?1:-1;for(let i=0;i<3;i++){o.push({t:'tree',x:c+d*(i%2?-.3:.3),z:z+i*sp});o.push({t:'star',x:c+d*(i%2?.3:-.3),z:z+i*sp,h:0})}z+=sp*2;
   }else if(k==='log'){
    const hw=.32+r()*.2,lx=(r()*2-1)*(1-hw)*.9;o.push({t:'log',x:lx,z:z,hw:hw});
-   if(r()<C.boost)o.push({t:'kick',kind:'boost',x:lx+(r()*2-1)*(hw-.14),z:z-3.4,hw:.17});
+   if(r()<C.boost)o.push({t:'kick',kind:'boost',x:lx+(r()*2-1)*(hw-.14),z:z-3.4,hw:.2});
   }else if(k==='speed'){
-   const x=r()*1.4-.7;o.push({t:'kick',kind:'speed',x:x,z:z,hw:.34});
-   const hs=[.85,1.15,1.15,.75],ts=[.5,1.1,1.7,2.3];for(let i=0;i<4;i++)o.push({t:'star',x:x,z:z+KD.speed.dep+L.v*1.12*ts[i],h:hs[i],need:true});
+   const x=r()*1.4-.7;o.push({t:'kick',kind:'speed',x:x,z:z,hw:.42});
+   const hs=[.93,1.23,1.23,.83],ts=[.5,1.1,1.7,2.3];for(let i=0;i<4;i++)o.push({t:'star',x:x,z:z+KD.speed.dep+L.v*1.12*ts[i],h:hs[i],need:true});
   }else if(k==='tech'){
-   const x=r()-.5;o.push({t:'kick',kind:'tech',x:x,z:z,hw:.27});
+   const x=r()-.5;o.push({t:'kick',kind:'tech',x:x,z:z,hw:.33});
    o.push({t:'log',x:x,z:z+7,hw:.6,high:true});o.push({t:'star',x:x,z:z+7,h:.6});z+=7;
   }else if(k==='curve'){
    const c=r()*.8-.4,ph=r()*6;for(let i=0;i<6;i++)o.push({t:'star',x:clamp(c+.38*Math.sin(ph+i*.8),-.9,.9),z:z+i*1.9,h:0});z+=6;
