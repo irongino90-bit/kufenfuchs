@@ -151,6 +151,7 @@ function bergBauen(vnom){
  }
  FB=[];FORM.forEach(f=>{for(let i=Math.floor(f.a/FZ);i<=Math.floor(f.b/FZ);i++)(FB[i+2]=FB[i+2]||[]).push(f)});
  for(const p of PLATT){p.y0=bergY(p.x,p.d)+p.h;p.y1=bergY(p.x,p.d+p.len)+p.h2}
+ if(typeof muenzenBau==='function')muenzenBau(o=>OBJ.push(o));
  OB=[];OBJ.forEach((o,i)=>{o.i=i;const a=Math.max(-2,Math.floor(o.d/FZ)),b=Math.floor((o.d+(o.len||0))/FZ);for(let k=a;k<=b;k++)(OB[k+2]=OB[k+2]||[]).push(o)});
 }
 const inDerNaehe=(d,f)=>{const k=Math.floor(d/FZ)+2;for(let i=k-1;i<=k+1;i++)if(OB[i])for(const o of OB[i])f(o)};

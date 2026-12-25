@@ -76,7 +76,7 @@ function start(ev,at){
 }
 function toast(s,gross){S.toast=s;S.toastT=gross?2.2:1.5;S.toastG=!!gross}
 // Punkte gehen direkt auf die Line. Derselbe Trick nochmals zählt nur noch die Hälfte, ab dem dritten Mal ein Viertel
-function punkte(p,n){const s=S,k=s.namen[n]=(s.namen[n]||0)+1;s.score+=Math.round(p*(k===1?1:k===2?.5:.25)/5)*5}
+function punkte(p,n){const s=S,k=s.namen[n]=(s.namen[n]||0)+1;p=Math.round(p*(k===1?1:k===2?.5:.25)/5)*5;s.score+=p;xpPlus(p)}
 function crash(msg){const s=S;if(s.safe>0)return;toast(msg);s.combo=null;s.flow*=.4;s.falls++;s.fz=s.fz||{};s.fz[zoneAn(s.d).id]=1;mode='fall';s.fall={t:0,msg:msg,kind:/Tanne|Hütte|Haus|Auto|Felsen|Scheune|Container/.test(msg)?'splat':'tumble',dir:s.lean<0?-1:1};s.trick=null;s.grind=null;s.auto=null;
  }
 function crashEnd(){const s=S;s.fall=null;s.air=false;s.vy=0;s.gv=-6;s.vx=0;s.edge=0;s.brk=1;s.spin0=yaw;s.spinA=0;s.spd=.4;s.safe=2.2;s.sq=.8;s.mo=0;s.auto=null;s.y=surf(s.x,s.d);
@@ -85,7 +85,7 @@ function crashEnd(){const s=S;s.fall=null;s.air=false;s.vy=0;s.gv=-6;s.vx=0;s.ed
 function fallUpd(dt){const s=S,f=s.fall;f.t+=dt;s.t+=dt;s.v2=f.kind==='splat'?0:(s.v2||0)*Math.max(0,1-dt*3);s.d+=s.v2*dt;s.y+=(surf(s.x,s.d)-s.y)*Math.min(1,dt*9);s.lean*=Math.max(0,1-dt*6);gegner(dt);lawine(dt);if(mode!=='fall')return;if(f.t>1.4){if(s.E.session)return start(s.ev,s.at);crashEnd()}}
 
 // ---- Absprung, Flug und Landung ----
-function hebAb(from,vrel,keep){const s=S;if(!keep){s.spin0=yaw;s.spinA=0;s.spinMax=0}
+function hebAb(from,vrel,keep){const s=S;if(from!=='roll'&&from!=='rail')vrel*=popStern();if(!keep){s.spin0=yaw;s.spinA=0;s.spinMax=0}
  const sl=KICK[from]?(grundY(s.d+4)-grundY(s.d-4))/8:(bergY(s.x,s.d+3,1)-bergY(s.x,s.d-5,1))/8; // am Kicker zählt nur der Hang, nicht der Tisch dahinter
  s.air=true;s.airT=0;s.pk=0;s.claps=0;s.from=from;s.trick=null;s.auto=null;s.grab=null;s.flips=0;s.flipP=0;s.grabT=0;s.trickGrab=null;s.bf=null;s.power=false;s.stomp=false;s.sprung='';s.echt=false;s.dreh=0;s.abD=s.d;s.swStart=Math.cos(psi()*Math.PI/180)<0;
  s.vy=vrel+Math.max(-.45,sl)*s.v2;s.y0=s.y}
@@ -111,7 +111,8 @@ function clap(){
  if(SB()&&!s.trickGrab){const rz=restZeit();if(!s.bf&&rz>.55){brettFlip();return}if(s.bf&&s.bf.t<s.bf.D&&s.bf.m<3&&rz>s.bf.D-s.bf.t+.5){s.bf.m++;s.bf.D+=.42;sfx('kick');return}if(s.bf&&s.bf.t<s.bf.D||rz<.35)return}
  if(!s.trickGrab){grabStart();return}
  // jedes weitere Klatschen ist ein Flip, aber nur, wenn die Höhe noch reicht
- const dreh=1.05,rest=restZeit(),offen=s.flips-(s.flipP||0);if(rest<(offen+1)*dreh*.94){toast('Zu wenig Höhe für den Flip');return}
+ if(s.flips>=maxFlips()){toast(maxFlips()>3?'Mehr geht nicht':'Mehr Flips mit dem nächsten Stern');return}
+ const dreh=flipDauer(),rest=restZeit(),offen=s.flips-(s.flipP||0);if(rest<(offen+1)*dreh*.94){toast('Zu wenig Höhe für den Flip');return}
  if(!s.flips)s.flipDir=pressDeg()*(Math.cos(psi()*Math.PI/180)<0?-1:1)>7?1:-1;s.flips++;sfx('kick')}
 // Kippen gegen die Fahrtrichtung in Grad, egal welches Brettende vorne ist: minus = nach hinten, weg vom Fernseher
 function whipDeg(){return pressDeg()*(Math.cos(psi()*Math.PI/180)<0?-1:1)}
@@ -136,8 +137,8 @@ function land(kick){
  if(fl&&s.flipP<fl-.14){reset();return crash('Flip nicht fertig gedreht')}
  if(off>FR().quer&&Math.abs(s.spinA)>55){reset();return crash('Quer gelandet')}
  let p=0;const dn=drehName();
- if(fl&&deg>=180){name.push((fl>2?'Triple ':fl>1?'Double ':'')+(s.flipDir>0?'Misty ':dn.includes('Frontside')?'Rodeo ':'Cork ')+deg);p+=({180:60,360:170,540:320,720:520}[deg]||750)+fl*220}
- else if(fl){name.push((fl>1?(fl>2?'Triple ':'Double '):'')+(s.flipDir>0?'Frontflip':'Backflip'));p+=[0,180,480,900][Math.min(3,fl)]}
+ if(fl&&deg>=180){name.push((fl>3?'Quad ':fl>2?'Triple ':fl>1?'Double ':'')+(s.flipDir>0?'Misty ':dn.includes('Frontside')?'Rodeo ':'Cork ')+deg);p+=({180:60,360:170,540:320,720:520}[deg]||750)+fl*220}
+ else if(fl){name.push((fl>1?(fl>3?'Quad ':fl>2?'Triple ':'Double '):'')+(s.flipDir>0?'Frontflip':'Backflip'));p+=[0,180,480,900,1500][Math.min(4,fl)]}
  else if(dn){name.push(dn);p+={180:50,360:150,540:300,720:500,900:750}[deg]||1000}
  const bf=s.bf?(s.bf.m>1?['','','Double ','Triple '][s.bf.m]:'')+s.bf.n:null;if(bf){name.push(bf);p+=BFLIP[s.bf.n].p*(1+.9*(s.bf.m-1))}
  const gr=wasGrab||(s.auto&&!fl?s.auto:null);
@@ -147,6 +148,7 @@ function land(kick){
  if(!name.length&&SB()&&s.from==='jump'){name.push(s.sprung||'Ollie');p+=s.echt?60:15}
  if(!name.length&&T>1.1){name.push(s.from==='roll'?'Drop':'Straight Air');p+=20}
  // Stil: weich landen, Brett gerade, Grab lange halten, Absprung im richtigen Moment
+ if(gr&&wasGrab&&s.grabT>.95&&sterne()>2){name[name.length-1]+=' Tweak';p+=40}
  const halt=gr?klem(s.grabT/Math.max(.6,T-.5),0,1):0,stil=Math.round(klem(34+(weich?22:22-(imp-4)*4)+(off<10?14:off<22?8:off<38?2:-14)+halt*20+(s.popP?10:0)+(s.stomp?8:0)+(T>1.6?5:0),5,100));
  if(p){const nm=name.join(' ');p=Math.round(p*(.4+stil/100)/5)*5;punkte(p,nm);s.stilB=Math.max(s.stilB,stil);s.log.push({T:T,pl:pl&&pl.o.art,from:s.from,deg:deg,fl:fl,gr:gr,bf:bf,weich:weich,stil:stil,p:p,n:nm});
   s.trickN=nm;s.trickS=stil;s.trickT=2.6;sfx('trick');if(p>s.best){s.best=p;s.bestN=nm;s.filmT=.55}}
@@ -190,7 +192,7 @@ function upd(dt){const s=S;PIPE=pipeBei(s.d);if(s.flash>0){s.flash-=dt;dt*=.74}
  if(s.slT>0)s.slT-=dt;if(s.slash>0)s.slash-=dt;
  if(s.air&&s.auto&&!s.trickGrab){s.grabT+=dt}else if(s.air&&s.trickGrab)s.grabT+=dt;
  if(s.air&&s.bf)s.bf.t+=dt;
- if(s.air&&s.flips>s.flipP)s.flipP=Math.min(s.flips,s.flipP+dt/1.05);
+ if(s.air&&s.flips>s.flipP)s.flipP=Math.min(s.flips,s.flipP+dt/flipDauer());
  // Nose und Tail Press wie bisher: kurzer Impuls mit Rolle, gehalten ohne Rolle, auf dem Rail rastet er ein
  const wj=CFG.whip&&!CFG.press?whipSpur(s,dt):0;
  {const can=!s.air&&!kk,ac=!s.grind&&Math.abs(offDeg())>45,pd=can?pressDeg():0,sg=Math.sign(pd);let tg=0,held=false;if(s.impCd>0)s.impCd-=dt;if(s.whCd>0)s.whCd-=dt;if(!can||s.grind)s.wh=null;
@@ -227,7 +229,7 @@ function upd(dt){const s=S;PIPE=pipeBei(s.d);if(s.flash>0){s.flash-=dt;dt*=.74}
  const dz=s.v2*dt,x0=s.x,y0=s.y,dv=s.d;s.x+=s.vx*dt;s.d+=dz;
  if(Math.abs(s.x)>BERG.rand){s.x=Math.sign(s.x)*BERG.rand;if(s.vx*s.x>0)s.vx=0}
  // Schienen
- if(s.grind){const o=s.grind.o;s.x+=(o.x-s.x)*Math.min(1,dt*14);s.vx=0;const u=s.d-o.d;s.y=bergY(o.x,s.d)+rhAt(o,u)*klem((u+2.2)/2.2,0,1);if(u>=o.len)endGrind()}
+ if(s.grind){const o=s.grind.o;s.x+=(o.x-s.x)*Math.min(1,dt*14);s.vx=0;const u=s.d-o.d;s.y=bergY(o.x,s.d)+rhAt(o,u)*klem((u+2.2)/2.2,0,1);if(s.grind.of===undefined)s.grind.of=klem(y0-s.y,-.25,1);s.grind.of*=Math.exp(-dt*13);s.y+=s.grind.of;if(u>=o.len)endGrind()}
  else if(s.pipe){ // Flug über dem Rand der Halfpipe: hinauf, kurz hinaus und wieder hinein
   const p=s.pipe;s.airT+=dt;s.vy-=GRAV*dt;s.y+=s.vy*dt;const f=klem(s.airT/p.T,0,1);s.x=PIPE.x+p.s*(PIPE.R+.4*Math.sin(Math.min(1,f*1.6)*Math.PI)-2.2*f*f);s.vx=-p.s*2;if(s.vy<0&&s.y<=surf(s.x,s.d)){s.y=surf(s.x,s.d);const sg=p.s;land();if(mode==='play')s.vx=-sg*9}}
  else if(s.air){s.airT+=dt;s.vy-=GRAV*dt;if(s.from==='roll'&&s.pf>6)s.vy-=14*dt;s.y+=s.vy*dt;const g=surf(s.x,s.d,s.y);s.pk=Math.max(s.pk,s.y-g);
@@ -269,7 +271,8 @@ function stoesse(d0){const s=S,hoch=s.y-bergY(s.x,s.d);
   else if(o.t==='taler'||o.t==='nuss'||o.t==='snack'){const gross=o.t==='nuss'?2.6:o.kr?2.5:1.9;if(Math.abs(dd)<1.6&&dx<gross&&Math.abs(bergY(o.x,o.d)+o.h+.9-(s.y+.9))<gross){s.weg.add(o.i);s.taler++;
     if(o.t==='nuss'){s.score+=100;sfx('win');toast('Goldene Nuss!',1);challenge({gipfel:'gn',wald:'wn',park:'pn',dorf:'dn'}[o.z])}
     else if(o.t==='snack'){if(o.k==='pizza'){s.turbo=3.5;toast('Pizza-Turbo!');sfx('boost')}else{s.score+=s.flash>0?20:10;if(!(s.flash>0)){s.mun=(s.mun||0)+1;if(s.mun>=5){s.mun=0;s.flash=9;toast('Fress-Flash! Alles zählt doppelt',1)}}}}
-    else{s.score+=10;s.kr=(s.kr||0)+1;sfx('star');s.flow=Math.min(1,s.flow+.02)}}}
+    else if(o.mz){s.mz=(s.mz||0)+1;xpPlus(10);sfx('coin')}
+    else{s.score+=10;s.kr=(s.kr||0)+1;sfx('coin');s.flow=Math.min(1,s.flow+.02)}}}
   else if(o.t==='rail'&&!s.pipe){const u=s.d-o.d,F=CFG.fang||1; // F = wie stark das Rail fängt (Einstellung)
    if(s.air&&u>-8&&u<o.len-2&&dx<2.6*F)s.x+=(o.x-s.x)*Math.min(1,dtR3*F*(u>-2?5:2.4));
    else if(F>1&&!s.air&&!s.grind&&u>-11&&u<0&&dx<2.6*F)s.x+=(o.x-s.x)*Math.min(1,dtR3*6*(F-1));
@@ -292,4 +295,4 @@ function fertig(){const s=S,E=s.E;if(s.filmT>0||!s.film&&s.best)s.film=FILMRING.
  const min=Math.floor(s.t/60)+':'+('0'+Math.floor(s.t%60)).slice(-2);let titel='',txt='',m=0;s.bestN=skn(s.bestN);
  if(E.session){const g=E.ok(s),st=s.stilB;m=g?(st>=88?3:st>=72?2:1):0;titel=g?['','Geschafft','Stark','Perfekt'][m]:'Noch nicht';txt=E.name+(s.bestN?' · '+s.bestN+', Stil '+st:'')+(g?'':' · '+E.t);if(m>(SAVE.spot[E.spot]||0))SAVE.spot[E.spot]=m}
  else{m=E.med?E.med.filter(q=>s.score>=q).length:0;titel=E.med?(m?['','Bronze','Silber','Gold'][m]:'Unten'):'Unten angekommen';txt=s.score+' Punkte in '+min+(s.bestN?' · bester Trick: '+s.bestN:'')+(E.med&&m<3?' · '+['Bronze','Silber','Gold'][m]+' ab '+E.med[m]:'');if(E.med&&m>(SAVE.med[E.id]||0))SAVE.med[E.id]=m;if(s.score>(SAVE.best[E.id]||0))SAVE.best[E.id]=s.score}
- sichern();s.med=m;mode='end';endT=performance.now();$('et').textContent=titel;$('em').textContent=txt;show('end');if(m||!E.session)sfx('win')}
+ sichern();s.med=m;if(!alleFrei())txt+=' · '+sternText();mode='end';endT=performance.now();$('et').textContent=titel;$('em').textContent=txt;show('end');if(m||!E.session)sfx('win')}
