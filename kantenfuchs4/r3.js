@@ -160,16 +160,16 @@ function render(S,st){
  let yaw=-st.th-last.cv,pitch=0,drop=0;
  // Neigung: beim Lenken in die Kurve; steht das Brett quer, lehnt er sich bergwärts auf die Kante, wie ein Snowboarder beim Bremsen
  const cyw=Math.cos(yaw),syw=Math.sin(yaw),onSnow=!S.air&&!S.ramp&&!S.grind;
- let roll=(-(S.air?S.lean*.25:(S.vx||0)*.22+S.lean*.14)-(S.air?0:curv*9))*cyw+(onSnow?syw*(.22*Math.abs(syw)+.5*(1-S.brk)):0);
+ let roll=(-(S.air?S.lean*.25:(S.vx||0)*.22+S.lean*.14)-(S.air?0:curv*9))*cyw+(onSnow?syw*(.22*Math.abs(syw)+.5*(1-S.brk)):0)*st.foot;
  if(S.ramp){const K=st.KD[S.ramp.kind];pitch=Math.atan2(K.top*Y,K.dep*Z)}
  if(st.flip!==null)pitch+=st.flip*Math.PI*2;
  if(f){const t=f.t;if(f.kind==='splat'){pitch=-Math.min(1,t*4)*.5;roll=0;drop=0}else if(t<.6){pitch=-(t/.6)*Math.PI*2.5*f.dir;foxG.position.y=fy+Math.sin(t/.6*Math.PI)*1.6}else{roll=f.dir*Math.PI/2;drop=.25;foxG.position.y=.35}}
  foxG.rotation.set(0,yaw,0);foxT.rotation.set(pitch,0,roll);
  // Kauern, Strecken, Federn
  const crouch=Math.min(1,tk)*.34+(1-S.brk)*.1;P.up.position.y=-crouch;
- let sy=1;if(st.sq>0)sy=1-.16*st.sq;else if(S.air&&S.airT<.25)sy=1+.1*Math.sin(S.airT/.25*Math.PI);foxT.scale.set(1/Math.sqrt(sy),sy,1/Math.sqrt(sy));
+ let sy=1;if(st.sq>0)sy=1-.16*st.sq;else if(S.air&&S.airT<.25)sy=1+.1*Math.sin(S.airT/.25*Math.PI);foxT.scale.set(st.foot/Math.sqrt(sy),sy,1/Math.sqrt(sy)); // goofy = gespiegelt
  // Oberkörper dreht leicht talwärts, Schwanz und Schal wehen
- P.up.rotation.y=.35;P.tail.rotation.z=Math.sin(S.t*6)*.12-.1;P.tail.rotation.y=Math.sin(S.t*4.3)*.25;P.flap.rotation.y=Math.sin(S.t*9)*.35;P.head.rotation.y=-.55;
+ P.up.rotation.y=.45;P.tail.rotation.z=Math.sin(S.t*6)*.12-.1;P.tail.rotation.y=Math.sin(S.t*4.3)*.25;P.flap.rotation.y=Math.sin(S.t*9)*.35;P.head.rotation.y=1.0-Math.max(-.5,Math.min(.5,(S.vx||0)*.2*st.foot));
  const hipY=.74-crouch;
  setLimb(P.legF,.02,hipY,-.14,.02,.3,-.34);setLimb(P.legB,.02,hipY,.14,.02,.3,.34);
  // Arme: frei oder am Brett (Griff). Zehenkante = +x, Fersenkante = -x; vordere Hand = -z

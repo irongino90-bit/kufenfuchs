@@ -114,6 +114,8 @@ const OPT={
  // Dreh-Richtung: falls der Fuchs im Bild andersherum dreht als das Brett
  dir:{l:'Dreh-Richtung',v:[['normal',1],['umgekehrt',-1]]},
  inv:{l:'Lenkrichtung',v:[['normal',1],['umgekehrt',-1]]},
+ // Fussstellung: regular = linker Fuss vorne, goofy = rechter Fuss vorne
+ foot:{l:'Fussstellung',v:[['regular',1],['goofy',-1]]},
  // Standard: Brett längs zum Fernseher wie ein Snowboard in Fahrtrichtung, seitwärts kippen lenkt
  axis:{l:'Stand',v:[['längs zum Fernseher',1],['quer zum Fernseher',0]]},
  fine:{l:'Empfindlichkeit',v:[['normal',14],['fein, wenig kippen',9],['sehr fein',6],['grob, viel kippen',22]]},
@@ -272,7 +274,7 @@ function upd(dt){
  if(CFG.spin&&haveYaw){
   if(s.air||s.ramp||s.grind){s.spinA=yaw-s.spin0;if(s.grind)s.grind.slide=Math.max(s.grind.slide,Math.abs(offDeg()));s.spinMax=Math.max(s.spinMax||0,Math.abs(s.spinA));
    // Shifty: sobald das Brett über dem Kicker mehr als 20 Grad ausgedreht ist, greift der Fuchs von selbst ans Brett
-   if(s.air&&s.from&&s.from!=='jump'&&s.from!=='rail'&&!s.auto&&Math.abs(s.spinA)>20)s.auto=s.spinA*CFG.dir>0?'Indy':'Stalefish'}
+   if(s.air&&s.from&&s.from!=='jump'&&s.from!=='rail'&&!s.auto&&Math.abs(s.spinA)>20)s.auto=s.spinA*CFG.dir*CFG.foot>0?'Indy':'Stalefish'}
    // Frontside (gegen den Uhrzeigersinn, Brust voraus) = Indy, Backside = Stalefish // auf dem Kicker und im Flug wird nicht gebremst, das Tempo vom Absprung bleibt
   else{
    const er=s.grind?0:offDeg(),ae=Math.abs(er);
@@ -673,7 +675,7 @@ function fox3(){
  else if(tr&&(tr.rot==='360'||tr.rot==='720')){const pe=tr.p<.5?2*tr.p*tr.p:1-2*(1-tr.p)*(1-tr.p);th=pe*6.2832*(tr.rot==='720'?2:1)}
  let flip=null;if(tr&&tr.rot==='flip'){flip=tr.p<.5?2*tr.p*tr.p:1-2*(1-tr.p)*(1-tr.p)}
  const grab=s.air&&s.auto&&flip===null?s.auto:tr?tr.grab:null,sq=s.sq||0;if(s.sq>0)s.sq=Math.max(0,s.sq-.07);
- return {th:th,flip:flip,grab:grab,sq:sq,KD:KD};
+ return {th:th,flip:flip,grab:grab,sq:sq,KD:KD,foot:CFG.foot};
 }
 function draw(){
  if(window.R3&&R3.ok){R3.render(S,fox3());g.clearRect(0,0,W,H);hud();return}
