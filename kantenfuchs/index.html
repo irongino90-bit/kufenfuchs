@@ -23,10 +23,10 @@ button.lv small{font-weight:500;font-size:13px;color:#ffe3d3}
 
 <div class="ov on" id="menu">
 <h1>Kantenfuchs</h1>
-<p>Handy quer aufs Brett legen. Kippen lenkt. Klatschen: 1× Sprung, 2× 360, 3× Backflip, 4× 720 (nur am blauen Kicker). Beim Trick das Brett kippen wählt den Grab: gerade Indy, links Melon, rechts Mute.</p>
+<p>Handy quer aufs Brett legen. Kippen lenkt. Klatschen: 1× Sprung oder Schwung am Kicker, 2× 360, 3× Backflip, 4× 720 (nur am blauen Kicker). Beim Trick das Brett kippen wählt den Grab: gerade Indy, links Melon, rechts Mute.</p>
 <div class="row" id="levels"></div>
-<p>Blauer Kicker: Sterne im Flug einsammeln. Oranger Kicker: beim Absprung klatschen, sonst reicht es nicht über den hohen Stamm. Tannen umfahren.</p>
-<div class="row"><button class="sec" id="inv">Lenkung: normal</button></div>
+<p>Kleiner grüner Kicker: trägt dich ohne Klatschen über den Stamm dahinter. Grosser blauer Kicker: beim Absprung klatschen, dann fliegst du hoch zu den Sternen. Oranger Kicker: beim Absprung klatschen, sonst reicht es nicht über den hohen Stamm. Tannen umfahren. Der Balken unten zeigt, was das Mikrofon hört.</p>
+<div class="row"><button class="sec" id="inv">Lenkung: normal</button><button class="sec" id="sens">Klatschen: normal</button></div>
 </div>
 
 <div class="ov" id="pausem">
@@ -43,7 +43,8 @@ button.lv small{font-weight:500;font-size:13px;color:#ffe3d3}
 <script>
 // ---- Stellschrauben ----
 const TILT_MAX=18;   // Grad Neigung für vollen Ausschlag (kleiner = empfindlicher)
-const CLAP=0.45;     // Klatsch-Schwelle 0..1 (höher = unempfindlicher)
+const CLAP_MIN=0.07; // Grundschwelle fürs Klatschen im hohen Tonbereich (höher = unempfindlicher)
+const CLAP_FACTOR=2.2; // so viel lauter als das Grundrauschen muss ein Klatschen sein
 const LEVELS=[
  {name:'Tannenhang',sub:'gemütlich',len:420,v:8.9,gap:7.8,seed:11,mix:{tree:6,log:3,speed:2,tech:1,stars:3}},
  {name:'Kickerpark',sub:'viele Schanzen',len:520,v:9.9,gap:7,seed:23,mix:{tree:4,log:2,speed:4,tech:3,stars:2}},
@@ -59,10 +60,15 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hash=i=>{const s=Math.sin(i*12.9898)*43758.5453;return s-Math.floor(s)};
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
-let mode='menu',S=null,last=0,tiltRaw=0,keyTilt=0,invert=1,lastClap=0,wasLoud=false,analyser=null,buf=null,ready=false;
+let mode='menu',S=null,last=0,tiltRaw=0,keyTilt=0,invert=1,lastClap=0,wasLoud=false,analyser=null,buf=null,fbuf=null,ready=false,micLvl=0,micFloor=.02,micThr=.1,sens=1;
+const SENS=[[1,'normal'],[.6,'empfindlich'],[.35,'sehr empfindlich'],[1.6,'unempfindlich']];let sensI=0;
+try{sensI=(parseInt(localStorage.getItem('kf_sens'))||0)%SENS.length}catch(e){}
 try{if(localStorage.getItem('kf_inv')==='1')invert=-1}catch(e){}
 function invLabel(){$('inv').textContent='Lenkung: '+(invert===1?'normal':'umgekehrt')}
 invLabel();
+function sensLabel(){sens=SENS[sensI][0];$('sens').textContent='Klatschen: '+SENS[sensI][1]}
+sensLabel();
+$('sens').onclick=()=>{sensI=(sensI+1)%SENS.length;try{localStorage.setItem('kf_sens',String(sensI))}catch(e){}sensLabel()};
 $('inv').onclick=()=>{invert=-invert;try{localStorage.setItem('kf_inv',invert===-1?'1':'0')}catch(e){}invLabel()};
 
 function build(L){
@@ -75,9 +81,10 @@ function build(L){
    if(r()<.62){const x1=x0+(x0>0?-1:1)*(.46+r()*.34);o.push({t:'tree',x:clamp(x1,-.85,.85),z:z+1.2});
     if(r()<.3){const x2=x1+(x0>0?-1:1)*(.46+r()*.3);if(Math.abs(x2)<.86)o.push({t:'tree',x:x2,z:z+2.2})}}
   }else if(k==='log'){
-   const hw=.32+r()*.2;o.push({t:'log',x:(r()*2-1)*(1-hw)*.9,z:z,hw:hw});
+   const hw=.32+r()*.2,lx=(r()*2-1)*(1-hw)*.9;o.push({t:'log',x:lx,z:z,hw:hw});
+   if(r()<.5)o.push({t:'kick',kind:'boost',x:lx+(r()*2-1)*(hw-.14),z:z-2.6,hw:.12});
   }else if(k==='speed'){
-   const x=r()*1.4-.7;o.push({t:'kick',kind:'speed',x:x,z:z,hw:.17});
+   const x=r()*1.4-.7;o.push({t:'kick',kind:'speed',x:x,z:z,hw:.2});
    const hs=[.45,.72,.72,.45];for(let i=0;i<4;i++)o.push({t:'star',x:x,z:z+2.5+i*2.6,h:hs[i]});
   }else if(k==='tech'){
    const x=r()-.5;o.push({t:'kick',kind:'tech',x:x,z:z,hw:.17});
@@ -89,16 +96,17 @@ function build(L){
   z+=L.gap*(.8+r()*.5);
  }
  const vm=L.v*1.35,drop={};let lastK=-99;
- for(const q of o)if(q.t==='kick'){if(q.z-lastK<vm*1.75)drop[q.grp]=1;else lastK=q.z}
+ for(const q of o)if(q.t==='kick'&&q.kind!=='boost'){if(q.z-lastK<vm*1.75)drop[q.grp]=1;else lastK=q.z}
  o=o.filter(q=>!drop[q.grp]);
- const ks=o.filter(q=>q.t==='kick');let lastLog=-99;
+ const ks=o.filter(q=>q.t==='kick'&&q.kind!=='boost');let lastLog=-99;
  const fair=o.filter(q=>{
   if(q.t==='star'||q.t==='kick'||q.high)return true;
   for(const k of ks){const before=q.t==='log'?vm*1.05:5,after=vm*1.7;if(q.z>k.z-before&&q.z<k.z+after)return false}
   if(q.t==='log'){if(q.z-lastLog<vm*1.1)return false;lastLog=q.z}
   return true});
- fair.push({t:'finish',x:0,z:L.len});
- return fair;
+ const out=fair.filter(q=>q.kind!=='boost'||fair.some(w=>w.t==='log'&&w.grp===q.grp));
+ out.push({t:'finish',x:0,z:L.len});
+ return out;
 }
 
 function show(id){for(const k of ['menu','pausem','end'])$(k).classList.toggle('on',k===id);$('pause').style.display=(mode==='play')?'flex':'none'}
@@ -110,7 +118,7 @@ function start(i){
 function toast(s){S.toast=s;S.toastT=1.4}
 function crash(msg){mode='end';$('et').textContent='Sturz';$('em').textContent=msg+' · '+S.score+' Punkte, '+Math.round(S.dist*2)+' m';show('end')}
 function win(){S.score+=200;mode='end';$('et').textContent='Geschafft!';$('em').textContent=S.L.name+' · '+S.score+' Punkte, '+S.stars+' Sterne';show('end')}
-function launch(kind){S.air=true;S.airT=0;S.claps=0;S.from=kind;S.boost=false;S.trick=null;S.vh=kind==='speed'?2.3:1.0;if(kind==='tech')toast('Klatschen!')}
+function launch(kind){S.air=true;S.airT=0;S.claps=0;S.from=kind;S.boost=false;S.trick=null;S.vh=kind==='speed'?1.2:kind==='boost'?1.5:1.0;if(kind!=='boost')toast('Klatschen!')}
 function land(){
  const s=S;s.h=0;s.vh=0;s.air=false;
  if(s.trick){if(s.trick.p>=.7){s.score+=s.trick.pts;toast(s.trick.name+' +'+s.trick.pts)}else toast('Zu spät gelandet')}
@@ -122,7 +130,7 @@ function clap(){
  const s=S;
  if(!s.air){s.air=true;s.airT=0;s.vh=1.6;s.claps=1;s.from='jump';s.boost=false;s.trick=null;return}
  s.claps++;
- if(s.from==='tech'&&!s.boost&&s.airT<.55){s.boost=true;s.vh+=1.2;toast('Schwung!');return}
+ if((s.from==='tech'||s.from==='speed')&&!s.boost&&s.airT<.55){s.boost=true;s.vh+=s.from==='speed'?1.3:1.2;toast('Schwung!');return}
  const n=s.claps,rot=n<=1?'grab':n===2?'360':n===3?'flip':'720';
  const grab=s.trick?s.trick.grab:(s.lean<-.35?'Melon':s.lean>.35?'Mute':'Indy');
  const D={grab:[.45,20],'360':[.6,50],flip:[.65,100],'720':[.8,150]}[rot];
@@ -160,7 +168,7 @@ function upd(dt){
    }else if(o.t==='kick'){
     if(dx<o.hw+.03){
      if(!s.air)launch(o.kind);
-     else if(o.kind==='tech'&&s.from==='jump'&&s.airT<.6){s.from='tech';s.boost=true;s.vh=Math.max(s.vh,2.0);toast('Schwung!')}
+     else if(o.kind!=='boost'&&s.from==='jump'&&s.airT<.6){s.from=o.kind;s.boost=true;s.vh=Math.max(s.vh,o.kind==='speed'?2.3:2.0);toast('Schwung!')}
     }
    }else if(o.t==='finish'){return win()}
   }
@@ -240,9 +248,10 @@ function logObj(o){
  if(o.high)ell(A.x+th*.15,A.y-th*.75,th*.2,th*.25,'#c99a62');
 }
 function kicker(o){
- const col=o.kind==='speed'?'#2f7fc4':'#e8642c',lipc=o.kind==='speed'?'#2f7fc4':'#c2410c';
- const a=proj(o.x-o.hw,o.z),b=proj(o.x+o.hw,o.z),c=proj(o.x-o.hw*.86,o.z+1.4),d=proj(o.x+o.hw*.86,o.z+1.4);
- const ly=c.y-U*c.p*.13;
+ const col=o.kind==='speed'?'#2f7fc4':o.kind==='boost'?'#2f9e58':'#e8642c',lipc=o.kind==='speed'?'#2f7fc4':o.kind==='boost'?'#1f7a41':'#c2410c';
+ const dep=o.kind==='speed'?1.8:o.kind==='boost'?1.0:1.4,lift=o.kind==='speed'?.18:o.kind==='boost'?.08:.13;
+ const a=proj(o.x-o.hw,o.z),b=proj(o.x+o.hw,o.z),c=proj(o.x-o.hw*.86,o.z+dep),d=proj(o.x+o.hw*.86,o.z+dep);
+ const ly=c.y-U*c.p*lift;
  poly([a.x,a.y,b.x,b.y,a.x-(b.x-a.x)*.5,a.y+(a.y-ly)*.25,a.x-(b.x-a.x)*.9,a.y+(a.y-ly)*.12],'rgba(111,143,194,.3)');
  poly([a.x,a.y,c.x,ly,c.x-(b.x-a.x)*.06,ly,a.x-(b.x-a.x)*.1,a.y],'#9fbce0');
  poly([b.x,b.y,d.x,ly,d.x+(b.x-a.x)*.06,ly,b.x+(b.x-a.x)*.1,b.y],'#ffe6d6');
@@ -416,6 +425,9 @@ function hud(){
  const prog=clamp(s.dist/s.L.len,0,1);g.fillStyle='rgba(18,38,58,.35)';g.fillRect(W/2-w2/2+14,56,w2-28,4);g.fillStyle='#f7bd24';g.fillRect(W/2-w2/2+14,56,(w2-28)*prog,4);
  const bw=170,bx=14,by=H-40;pill(bx,by,bw,26,'#ffffff');g.fillStyle='#d5e7f5';g.fillRect(bx+16,by+10,bw-32,6);g.fillStyle='#5b7088';g.fillRect(bx+bw/2-1,by+6,2,14);
  ell(bx+bw/2+s.lean*(bw/2-22),by+13,8,8,'#e8452c');
+ const mx=bx+bw+10,mw=120;pill(mx,by,mw,26,'#ffffff');g.fillStyle='#d5e7f5';g.fillRect(mx+14,by+10,mw-28,6);
+ if(analyser){g.fillStyle=micLvl>micThr?'#e8452c':'#2f7fc4';g.fillRect(mx+14,by+10,(mw-28)*clamp(micLvl/.5,0,1),6);g.fillStyle='#12263a';g.fillRect(mx+14+(mw-28)*clamp(micThr/.5,0,1)-1,by+6,2,14)}
+ else{g.font='700 11px system-ui,sans-serif';g.textAlign='center';g.fillStyle='#c2410c';g.fillText('kein Mikrofon',mx+mw/2,by+13)}
  if(s.toastT>0){g.globalAlpha=clamp(s.toastT*2,0,1);g.font='700 16px system-ui,sans-serif';g.textAlign='left';const tw=g.measureText(s.toast).width+28;pill(14,58,tw,30,'#e8642c');g.fillStyle='#fff';g.fillText(s.toast,28,74);g.globalAlpha=1}
  if(H>W){g.font='700 15px system-ui,sans-serif';g.textAlign='center';g.fillStyle='#12263a';g.fillText('Handy quer drehen',W/2,H-70)}
 }
@@ -439,8 +451,13 @@ function loop(t){
  requestAnimationFrame(loop);
  const dt=Math.min(.05,(t-last)/1000);last=t;
  if(mode==='play'&&S){
-  if(analyser){analyser.getByteTimeDomainData(buf);let p=0;for(let i=0;i<buf.length;i++){const v=Math.abs(buf[i]-128)/128;if(v>p)p=v}
-   const loud=p>CLAP;if(loud&&!wasLoud)clap();wasLoud=loud}
+  if(analyser){
+   analyser.getByteTimeDomainData(buf);let pk=0;for(let i=0;i<buf.length;i++){const v=Math.abs(buf[i]-128)/128;if(v>pk)pk=v}
+   analyser.getByteFrequencyData(fbuf);let e=0;for(let i=43;i<170;i++)e+=fbuf[i];e/=127*255;
+   micLvl=e;micThr=(micFloor*CLAP_FACTOR+CLAP_MIN)*sens;
+   const loud=e>micThr&&pk>.05*sens;if(loud&&!wasLoud)clap();wasLoud=loud;
+   micFloor+=(e-micFloor)*(e>micFloor?.01:.15);
+  }
   upd(dt);
  }
  if(S)draw();else{g.fillStyle='#12263a';g.fillRect(0,0,W,H)}
@@ -458,7 +475,7 @@ async function perms(){
  try{
   const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
   const ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
-  analyser=ac.createAnalyser();analyser.fftSize=1024;buf=new Uint8Array(1024);
+  analyser=ac.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=0;buf=new Uint8Array(1024);fbuf=new Uint8Array(512);
   ac.createMediaStreamSource(st).connect(analyser);
  }catch(e){}
 }
