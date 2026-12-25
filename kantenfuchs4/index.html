@@ -105,7 +105,7 @@ const LEVELS=[
   {to:.5,gap:8,pair:0.15,boost:.9,mix:{tree:1,speed:3,log:3,rail:3,kickrail:3,gate:1,stars:1}},
   {to:.75,gap:7.4,pair:0.20,boost:.7,mix:{tree:2,speed:3,tech:2,log:2,rail:3,kickrail:3,slalom:1}},
   {to:1,gap:7,pair:0.25,boost:.6,mix:{tree:2,tech:3,speed:2,log:2,rail:3,kickrail:3,gate:2}}]},
- // Munchies: statt Sternen Snacks sammeln; zwölf am Stück geben den Fress-Flash
+ // Munchies: statt Sternen Snacks sammeln; fünf Gummibärli geben den Fress-Flash, Pizza gibt Tempo
  {name:'Munchies',sub:'Snacks sammeln, Fress-Flash holen',len:620,v:8.6,seed:71,theme:'day',munch:true,sec:[
   {to:.25,gap:5.2,pair:0,boost:1,mix:{stars:4,curve:4,speed:1}},
   {to:.55,gap:5,pair:0.1,boost:1,mix:{stars:3,curve:4,speed:2,sidehit:1,gate:1}},
@@ -948,5 +948,5 @@ function r3start(){try{R3.init($('root'),PW);R3.resize(W,H,DPR)}catch(e){console
 if(window.R3)r3start();else window.R3wait=r3start;
 </script>
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
-<script>const STAND="25.12. 23:30";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
+<script>const STAND="25.12. 23:40";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
 </body></html>

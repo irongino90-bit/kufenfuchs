@@ -48,7 +48,7 @@ button.lv small{font-weight:500;font-size:13px;color:#ffe3d3}
 <p><b>Bremsen:</b> Brett quer drehen. Ab 20 Grad wird der Fuchs langsamer, ganz quer rutscht er nur noch.</p>
 <p><b>Springen:</b> klatschen oder rufen.</p></div>
 <div class="grp"><h3>Kicker</h3>
-<p><b>Grün, klein:</b> trägt dich ohne Klatschen über den Stamm dahinter.</p>
+<p><b>Grün, klein:</b> trägt dich ohne Klatschen auf das Rail oder über den Stamm dahinter.</p>
 <p><b>Blau, gross:</b> auf dem Kicker klatschen, dann fliegst du hoch zu den Snacks.</p>
 <p><b>Orange:</b> auf dem Kicker klatschen, sonst reicht es nicht über den hohen Stamm.</p></div>
 <div class="grp"><h3>Tricks</h3>
@@ -56,6 +56,10 @@ button.lv small{font-weight:500;font-size:13px;color:#ffe3d3}
 <p><b>Shifty:</b> über dem Kicker das Brett ausdrehen und zurückholen. Der Fuchs greift von selbst ans Brett.</p>
 <p><b>Rail:</b> in der Nähe abspringen, der Fuchs wird draufgezogen. Gerade ist es ein 50-50, quer ein Boardslide.</p>
 <p><b>Grab und Backflip:</b> in der Luft zweimal klatschen für einen Grab, dreimal für einen Backflip.</p></div>
+<div class="grp"><h3>Gelände und Snacks</h3>
+<p><b>Wellen und Wechten:</b> bei Tempo hebst du von selbst ab. Wer im Gefälle landet, landet weich und nimmt Tempo mit.</p>
+<p><b>Gummibärli:</b> fünf davon lösen den Fress-Flash aus: farbig, in Zeitlupe, alles zählt doppelt.</p>
+<p><b>Pizza:</b> macht dich ein paar Sekunden schneller.</p></div>
 <div class="row"><button id="helpback">Zurück</button></div>
 </div>
 
@@ -84,29 +88,29 @@ const CLAP_FACTOR=2.2; // so viel lauter als das Grundrauschen muss ein Klatsche
 // Jedes Level besteht aus Abschnitten: to = bis zu welchem Anteil der Strecke, gap = Abstand der Hindernisse,
 // pair = Chance auf Tannen-Gruppen, boost = Chance auf einen kleinen grünen Kicker vor einem Stamm, mix = Gewichte der Hindernisse
 const LEVELS=[
- {name:'Tannenhang',sub:'zum Einfahren',len:460,v:6.8,seed:11,sec:[
+ {name:'Tannenhang',sub:'zum Einfahren',rolls:5,len:460,v:6.8,seed:11,sec:[
   {to:.16,gap:10,pair:0,boost:1,mix:{stars:4,curve:3}},
   {to:.34,gap:10,pair:0,boost:1,mix:{tree:2,stars:3,curve:2}},
   {to:.52,gap:9.5,pair:.1,boost:1,mix:{tree:2,speed:3,stars:2,curve:1}},
   {to:.74,gap:9,pair:.2,boost:1,mix:{tree:2,speed:4,stars:2,gate:1,curve:1}},
   {to:1,gap:8.5,pair:.3,boost:.8,mix:{tree:3,speed:4,gate:1,stars:2,curve:2}}]},
- {name:'Park',sub:'Kicker und Rails',len:560,v:8.5,seed:23,theme:'park',sec:[
+ {name:'Park',sub:'Slopestyle: Rails, Boxen, grosse Kicker',own:'park',len:720,v:8.5,seed:23,theme:'park',sec:[
   {to:.2,gap:8.4,pair:0,boost:1,mix:{speed:4,rail:3,stars:2,curve:1}},
   {to:.45,gap:7.8,pair:0,boost:1,mix:{speed:4,rail:4,kickrail:3,stars:1}},
   {to:.7,gap:7.4,pair:.2,boost:.8,mix:{speed:3,tech:2,rail:3,kickrail:3,tree:1}},
   {to:1,gap:7,pair:.2,boost:.6,mix:{tech:3,speed:3,rail:3,kickrail:3,log:1,tree:1}}]},
- {name:'Abendabfahrt',sub:'schnell und eng, im Abendlicht',len:660,v:10,seed:37,theme:'dusk',sec:[
+ {name:'Abendabfahrt',rolls:6,sub:'schnell und eng, im Abendlicht',len:660,v:10,seed:37,theme:'dusk',sec:[
   {to:.2,gap:7.4,pair:0.25,boost:.8,mix:{sidehit:3,tree:2,gate:2,log:2,curve:1}},
   {to:.45,gap:6.8,pair:0.30,boost:.6,mix:{sidehit:3,tree:2,slalom:3,log:3,speed:2,rail:1}},
   {to:.7,gap:6.4,pair:0.33,boost:.4,mix:{sidehit:3,tree:2,gate:3,log:3,tech:2,speed:2,rail:1,kickrail:1}},
   {to:1,gap:6,pair:0.35,boost:.3,mix:{sidehit:3,tree:2,slalom:3,log:2,tech:3,speed:1,rail:1,kickrail:1}}]},
- {name:'Backcountry',sub:'offener Berg ohne Piste',len:640,v:8.8,seed:53,open:true,theme:'back',sec:[
+ {name:'Backcountry',sub:'Wechten, Wald, Pulver und Wellen',own:'back',len:780,v:8.8,seed:53,open:true,theme:'back',sec:[
   {to:.2,gap:8.6,pair:0.10,boost:1,mix:{tree:1,stars:3,curve:2,speed:2,rail:2}},
   {to:.5,gap:8,pair:0.15,boost:.9,mix:{tree:1,speed:3,log:3,rail:3,kickrail:3,gate:1,stars:1}},
   {to:.75,gap:7.4,pair:0.20,boost:.7,mix:{tree:2,speed:3,tech:2,log:2,rail:3,kickrail:3,slalom:1}},
   {to:1,gap:7,pair:0.25,boost:.6,mix:{tree:2,tech:3,speed:2,log:2,rail:3,kickrail:3,gate:2}}]},
- // Munchies: statt Sternen Snacks sammeln; zwölf am Stück geben den Fress-Flash
- {name:'Munchies',sub:'Snacks sammeln, Fress-Flash holen',len:620,v:8.6,seed:71,theme:'day',munch:true,sec:[
+ // Munchies: Snacks sammeln; fünf Gummibärli geben den Fress-Flash, Pizza gibt Tempo
+ {name:'Munchies',rolls:6,sub:'Snacks sammeln, Fress-Flash holen',len:620,v:8.6,seed:71,theme:'day',munch:true,sec:[
   {to:.25,gap:5.2,pair:0,boost:1,mix:{stars:4,curve:4,speed:1}},
   {to:.55,gap:5,pair:0.1,boost:1,mix:{stars:3,curve:4,speed:2,sidehit:1,gate:1}},
   {to:.8,gap:4.8,pair:0.15,boost:.8,mix:{stars:3,curve:3,slalom:2,speed:2,rail:1,tree:1}},
@@ -212,10 +216,26 @@ const LANES=[-4.3,0,4.3],LANEW=1.75; // offener Berg: drei Linien nebeneinander,
 // top = lift/.45: der Fuchs fährt genau auf der gezeichneten Fläche hoch und nicht durch den Kicker hindurch
 const KD={speed:{dep:8,lift:.38,top:1.42},tech:{dep:6.2,lift:.3,top:1.12},boost:{dep:5.4,lift:.25,top:.92}};
 const MUN=5; // so viele Snacks lösen den Fress-Flash aus
-// Munchies: nur jeder dritte Snack bleibt stehen, dafür zählt jeder mehr
-function build(L){const o=build0(L);if(!(true))return o;let n=0;return o.filter(q=>q.t!=='star'||n++%3===1)}
+// Munchies: nur jeder dritte Snack bleibt stehen; Gummibärli füllen den Fress-Flash, Pizza macht für ein paar Sekunden schneller
+// ---- Gelände, das trägt (Variante 5) ----
+// Hügel und Abbrüche quer über die ganze Breite. Alles in Metern: c = Lage der Mitte ab Start, a = Höhe, w = Länge
+const MZ=1.5,MY=2.7; // Umrechnung Spiel-Einheit -> Meter, gleich wie in r3.js
+function bumpY(B,d){let y=0;for(const b of B){const u=(d-b.c)/b.w;if(b.drop)y+=u>12?0:u<-12?b.a:b.a/(1+Math.exp(u));else if(u>-4&&u<4)y+=b.a*Math.exp(-u*u)}return y}
+function bumpS(B,d){let y=0;for(const b of B){const u=(d-b.c)/b.w;if(b.drop){if(u>-12&&u<12){const e=Math.exp(u);y-=b.a/b.w*e/((1+e)*(1+e))}}else if(u>-4&&u<4)y-=b.a*2*u/b.w*Math.exp(-u*u)}return y}
+// Landehang: hinter dem Kicker fällt das Gelände ab, damit man im Gefälle landet statt im Flachen
+function landHill(L,k,z,a){const fl=L.v*flyT(k);L.bm.push({c:(z+KD[k].dep+fl*1.13)*MZ,a:a*2.2,w:fl*.17*MZ,drop:true})}
+// Wellen in freie Stücke der Piste setzen
+function addRolls(L,o,n){
+ const st=o.filter(q=>q.t==='kick'||q.t==='rail'||q.t==='log').map(q=>[q.z-14,q.t==='kick'?q.z+KD[q.kind].dep+L.v*1.45*flyT(q.kind)+4:q.z+(q.len||0)+10]).sort((a,b)=>a[0]-b[0]);
+ let z=26;const gaps=[];for(const q of st){if(q[0]-z>8)gaps.push([z,q[0]]);z=Math.max(z,q[1])}if(L.len-20-z>8)gaps.push([z,L.len-20]);
+ let k=0;for(const g of gaps){let c=g[0]+4;while(c<g[1]&&k<n){L.bm.push({c:c*MZ,a:1.35,w:5.6});c+=15;k++}}}
+function build(L){L.bm=[];const o=build0(L);
+ for(const q of o)if(q.t==='kick'&&q.kind!=='boost'&&!L.own)landHill(L,q.kind,q.z,2);
+ if(!L.own)addRolls(L,o,L.rolls||0);
+ let n=0,k=0;return o.filter(q=>{if(q.t!=='star'||q.k)return true;if(n++%3!==1)return false;q.k=k++%3===2?'pizza':'bear';return true})}
 function build0(L){
  PW=L.open?6.6:L.theme==='park'?4.6:2.8;
+ if(L.own){const o=L.own==='park'?buildSlope(L):buildBack(L);o.push({t:'finish',x:0,z:L.len});return o}
  if(L.theme==='park'){const o=buildPark(L);o.push({t:'finish',x:0,z:L.len});return o}
  // Piste: gleich viele Hindernisse wie vorher, aber auf viel mehr Breite verteilt, damit Platz zum Ausweichen bleibt
  if(!L.open){const o=clearRunIn(L,buildLane(L,L.seed).map(q=>(q.x*=PW*.92,q)));o.push({t:'finish',x:0,z:L.len});return o}
@@ -225,6 +245,48 @@ function build0(L){
 // Flugzeit ab Kickerkante bei vollem Schwung: daraus ergibt sich die freie Landezone
 const RAILIN=1.5; // Länge der Auffahrt vor jedem Rail
 const flyT=k=>{const vh={speed:2.9,tech:2.7,boost:1.7}[k],tp=KD[k].top;return AIR*(vh+Math.sqrt(vh*vh+6.4*tp))/3.2};
+// Park als Slopestyle-Kurs: Jib-Zonen mit drei Linien nebeneinander, dazwischen Sprünge in zwei Grössen mit gemeinsamer Landung
+function buildSlope(L){
+ const r=rng(L.seed),o=[],v=L.v,X3=[-2.9,0,2.9];let z=30,n=0,j=0;
+ const snack=(x,z,h,k)=>o.push({t:'star',x:x,z:z,h:h,k:k||'bear'});
+ const jib=()=>{let end=z;const len=[12,15,18],sh=(n+Math.floor(r()*3))%3;
+  X3.forEach((x,i)=>{const kind=(i+sh)%3;let a=z,l=len[(i+n)%3];
+   if(kind===2){o.push({t:'kick',kind:'boost',x:x,z:z,hw:.95});a=z+KD.boost.dep+v*1.2;l=Math.max(l,v*1.6)}
+   o.push({t:'rail',x:x,z:a,len:l,hw:.17,rh:kind===1?.42:.3,box:kind===1,col:(i+n)%4});
+   if(i===(n+1)%3)snack(x,a+l*.5,.55,'pizza');else snack(x,a+l*.6,.55);
+   end=Math.max(end,a+l)});
+  z=end+v*1.9;n++};
+ const jump=big=>{const K=KD.speed,fl=v*flyT('speed'),sd=j%2?1:-1;
+  o.push({t:'kick',kind:'speed',x:sd*2.05,z:z,hw:1.45});
+  o.push({t:'kick',kind:big?'speed':'tech',x:-sd*2.05,z:z+(big?0:KD.speed.dep-KD.tech.dep),hw:1.45});
+  for(const x of [-2.05,2.05]){snack(x,z+K.dep+fl*.3,2.3);snack(x,z+K.dep+fl*.5,2.5,'bear')}
+  landHill(L,'speed',z,big?3.4:2.7);z+=K.dep+fl*1.58+4;j++};
+ const roll=()=>{for(let i=0;i<3;i++){L.bm.push({c:(z+4+i*13)*MZ,a:1.5,w:5.6});snack((i-1)*1.6,z+7+i*13,.75,i===1?'pizza':'bear')}z+=3*13+12};
+ const plan=['jib','jump','jib','big','roll','jib','jump','big','jib','roll','big','jib','jump','big'];
+ for(const q of plan){const need=q==='jib'?50:q==='roll'?55:KD.speed.dep+v*flyT('speed')*1.5+8;if(z+need>L.len-8)continue;q==='jib'?jib():q==='roll'?roll():jump(q==='big')}
+ L.len=Math.min(L.len,Math.round(z+14));return o}
+// Backcountry: offener Berg in Abschnitten, ohne Rails und Fahnen: Wellen, Wald mit Schneisen, Wechten zum Hinausspringen, natürliche Kicker
+function buildBack(L){
+ const r=rng(L.seed),o=[],v=L.v;let z=26,w=0;
+ const snack=(x,z,h,k)=>o.push({t:'star',x:x,z:z,h:h,k:k||'bear'});
+ const rock=(x,z,s)=>o.push({t:'tree',rock:s||1,x:x,z:z});
+ const zone={
+  wellen(){const xs=(r()*2-1)*2;for(let i=0;i<4;i++){L.bm.push({c:(z+5+i*13)*MZ,a:1.5+r()*.5,w:5.8});snack(xs+Math.sin(i*1.4)*2,z+8+i*13,.8,i===2?'pizza':'bear')}z+=4*13+12},
+  wald(){const len=58,ph=r()*6,path=q=>[-3.2+1.3*Math.sin(q*.13+ph),2.6+1.5*Math.sin(q*.11+ph*1.7)];
+   for(let q=0;q<len;q+=4.2){const p=path(q);for(let i=0;i<3;i++){const x=(r()*2-1)*6;if(p.every(a=>Math.abs(x-a)>1.25))r()<.16?rock(x,z+q+r()*2,1):o.push({t:'tree',x:x,z:z+q+r()*2})}}
+   for(let q=5;q<len;q+=11){const p=path(q),i=Math.floor(q/11);snack(p[i%2],z+q,0,i===3?'pizza':'bear')}
+   {const q=len*.45,x=path(q)[w%2];o.push({t:'rail',x:x,z:z+q,len:12+r()*4,hw:.17,rh:.3});for(const t of o)if(t.t==='tree'&&t.z>z+q-8&&t.z<z+q+20&&Math.abs(t.x-x)<1)t.del=1}
+   w++;z+=len+v*1.6},
+  wechte(){const c=z+12,a=3.4+r()*1.4;L.bm.push({c:c*MZ,a:a,w:1.25,drop:true});
+   for(const x of [-5.6,-1.9,2.2,5.7])if(r()<.75)rock(x+(r()-.5)*.6,c-1.5,.9);
+   for(const x of [-5,-3,-.8,1.2,3.4,5.4])o.push({t:'deco',x:x+(r()-.5),z:c+.6+r()*1.6,s:.7+r()*.8});
+   for(const x of [-3.8,.2,4])snack(x,c+v*.55,1.5,x===.2?'pizza':'bear');z=c+v*2.6+8},
+  kicker(){const fl=v*flyT('speed'),K=KD.speed,ks=['speed','tech','speed'];
+   [-4.3,0,4.3].forEach((x,i)=>{o.push({t:'kick',kind:ks[i],x:x,z:z+(K.dep-KD[ks[i]].dep),hw:1.4});snack(x,z+K.dep+fl*(.3+.1*i),2.3,i===1?'pizza':'bear')});
+   landHill(L,'speed',z,3.2);z+=K.dep+fl*1.58+4}};
+ const plan=['wellen','kicker','wechte','wald','kicker','wellen','wechte','wechte','wald','kicker','wechte','wellen','kicker','wald'];
+ for(const q of plan){const need=q==='wellen'?64:q==='wald'?58+v*1.6:q==='wechte'?20+v*2.6:KD.speed.dep+v*flyT('speed')*1.5+4;if(z+need>L.len-8)continue;zone[q]()}
+ L.len=Math.min(L.len,Math.round(z+14));return clearRunIn(L,o.filter(q=>!q.del))}
 // Park wie ein Freestyle-Park: eine Sprung-Linie und eine Jib-Linie nebeneinander, sauber hintereinander gebaut
 function buildPark(L){
  const r=rng(L.seed),o=[],jx=2.3;let z=34,n=0,side=-1;
@@ -301,7 +363,7 @@ function buildLane(L,seed){
  let free=-99,fg=-1;const dropG={};
  for(const q of out.slice().sort((a,b)=>a.z-b.z)){if((q.t!=='kick'&&q.t!=='rail')||dropG[q.grp])continue;
   if(q.grp!==fg&&q.z<free){dropG[q.grp]=1;continue}
-  const end=q.t==='kick'?q.z+KD[q.kind].dep+L.v*1.15*flyT(q.kind):q.z+q.len+L.v*1.6;
+  const end=q.t==='kick'?q.z+KD[q.kind].dep+L.v*1.4*flyT(q.kind):q.z+q.len+L.v*1.6;
   if(q.grp===fg)free=q.t==='rail'?end:Math.max(free,end);else{free=end;fg=q.grp}}
  return out.filter(q=>!dropG[q.grp]);
 }
@@ -329,9 +391,11 @@ function fallUpd(dt){
  if(f.t>1.5)crashEnd();
 }
 function win(){S.score+=200;mode='end';$('et').textContent='Geschafft!';$('em').textContent=S.L.name+' · '+S.score+' Punkte, '+S.stars+' Snacks'+', Zeit '+Math.floor(S.t/60)+':'+('0'+Math.floor(S.t%60)).slice(-2)+(S.falls?', '+S.falls+(S.falls>1?' Stürze':' Sturz'):'');show('end')}
-function launch(kind,keep){if(!keep){S.spin0=yaw;S.spinA=0}S.air=true;S.airT=0;S.claps=0;S.from=kind;S.boost=false;S.trick=null;S.vh=kind==='speed'?1.5:kind==='boost'?1.7:1.4;}
+function launch(kind,keep){if(!keep){S.spin0=yaw;S.spinA=0}S.air=true;S.airT=0;S.claps=0;S.from=kind;S.boost=false;S.trick=null;S.vh=kind==='speed'?1.5:kind==='boost'?1.7:kind==='roll'?0:1.4;}
 function land(){
- const s=S;s.h=0;s.vh=0;s.air=false;s.ramp=null;s.sq=1;
+ const s=S,imp=-s.vh*MY/AIR,big=s.airT>.7&&s.from!=='rail';s.h=0;s.vh=0;s.air=false;s.ramp=null;s.sq=clamp(imp/6.5,.25,1.25); // imp = Aufprall in m/s gegenüber dem Schnee: im Gefälle klein, im Flachen gross
+ if(big&&imp>8.4)s.spd=(s.spd||1)*.82;                       // hart im Flachen: kostet Tempo
+ else if(big&&imp<(s.boost?6.6:4.3)){s.spd=Math.min(1.3,(s.spd||1)*1.06);s.score+=10;toast('Weich gelandet +10')} // im Gefälle: nimmt Tempo mit
  if(CFG.spin&&haveYaw){
   const d=s.spinA,n=Math.round(d/180);
   if(Math.abs(d)>55){
@@ -427,16 +491,22 @@ function upd1(dt){
  if(s.toastT>0)s.toastT-=dt;
  if(s.safe>0)s.safe-=dt;
  if(s.air){
-  s.airT+=dt;s.h+=s.vh*dt/AIR;s.vh-=3.2*dt/AIR;
+  s.airT+=dt;s.h+=s.vh*dt/AIR;s.vh-=(s.from==='roll'?4.2:3.2/AIR)*dt; // über Wellen und Wechten zieht es ihn schneller zurück als nach einem Kicker
   if(s.trick)s.trick.p=Math.min(1,s.trick.p+dt/s.trick.dur);
   if(s.h<=0&&s.vh<0){land();if(mode!=='play')return}
  }
  // Schuss: wer gerade fährt, wird nach und nach schneller; Bögen und Bremsen nehmen das Tempo wieder weg
  // Carven auf der Piste bringt Tempo (sauber auf der Kante ziehen), im Pulver des Backcountry deutlich weniger
  if(!s.air&&!s.grind){const ae2=Math.min(1,Math.abs(s.edge||0)),fast=s.brk>.97,tg=(fast?1.12:1)+(fast?(s.L.open?.06:.24)*ae2:0);s.spd=(s.spd||1)+(tg-(s.spd||1))*Math.min(1,dt*(tg>(s.spd||1)?.6:1.4))}
- const dz=s.v*s.brk*(s.spd||1)*dt;s.dist+=dz;let crouch=false;
+ if(s.turbo>0)s.turbo-=dt;s.tb=(s.tb||0)+((s.turbo>0?1:0)-(s.tb||0))*Math.min(1,dt*3); // Pizza-Turbo: bis 35 % schneller
+ const dz=s.v*s.brk*(s.spd||1)*(1+.35*s.tb)*dt;s.dist+=dz;let crouch=false;
  if(s.grind){const o=s.grind.o;if(o.z>0)s.h=o.rh*clamp(1-o.z/RAILIN,0,1);else s.h+=(o.rh-s.h)*Math.min(1,dt*14);s.vh=0;s.x+=(o.x-s.x)*Math.min(1,dt*14);
   if(o.z+o.len<=0){endGrind();s.air=true;s.airT=0;s.vh=.9;s.claps=1;s.from='rail';s.boost=false;s.trick=null}}
+  // Gelände: fällt der Schnee unter ihm schneller weg, als die Schwerkraft ihn zieht, hebt er von selbst ab. In der Luft zählt das Gefälle mit
+ {const B=s.L.bm,d1=s.dist*MZ,ds=bumpS(B,d1)-bumpS(B,d1-dz*MZ),ms=dz*MZ/dt;
+  if(ds){const dv=-ds*ms*AIR/MY;
+   if(s.air)s.vh+=dv;
+   else if(!s.ramp&&!s.grind){const up=dv-4.2*dt;if(up>0){const px=s.spinA;launch('roll');s.vh=up;s.roll=true}}}}
  if(s.ramp){ // Auffahrt: der Fuchs fährt den Kicker hoch und springt erst an der Kante ab; die Drehung darf schon hier beginnen
   const R=s.ramp,K=KD[R.kind];R.d+=dz;if(R.o)s.x=clamp(s.x,R.o.x-R.o.hw*.86,R.o.x+R.o.hw*.86);s.h=K.top*Math.min(1,R.d/K.dep);
   if(R.d>=K.dep){s.ramp=null;launch(R.kind,true);s.h=K.top;if(R.pre){s.boost=true;s.vh=R.kind==='speed'?2.9:2.7}}
@@ -462,9 +532,9 @@ function upd1(dt){
    continue;
   }
   if(o.t==='star'){
-   if(Math.abs(o.z)<.6&&dx<.16&&Math.abs(o.h-s.h)<(o.need?.5:.38)&&(!o.need||(s.air&&s.boost))){o.gone=true;s.stars++;s.score+=10;if(!(s.flash>0)){s.mun=(s.mun||0)+1;if(s.mun>=MUN){s.mun=0;s.flash=9;toast('Fress-Flash! Alles zählt doppelt')}}}
+   if(Math.abs(o.z)<.6&&dx<.16&&Math.abs(o.h-s.h)<(o.need?.5:.38)&&(!o.need||(s.air&&s.boost))){o.gone=true;s.stars++;s.score+=10;if(o.k==='pizza'){s.turbo=3.5;toast('Pizza-Turbo!');sfx('boost')}else if(!(s.flash>0)){s.mun=(s.mun||0)+1;if(s.mun>=MUN){s.mun=0;s.flash=9;toast('Fress-Flash! Alles zählt doppelt')}}}
   }else if(pz>0&&o.z<=0){
-   if(o.t==='tree'){if(dx<.085&&s.h<.22)return crash('Tanne erwischt')}
+   if(o.t==='tree'){if(dx<(o.rock?.13*o.rock:.085)&&s.h<(o.rock?.3:.22))return crash(o.rock?'Felsen erwischt':'Tanne erwischt')}
    else if(o.t==='log'){
     if(dx<o.hw+.04){
      if(o.high){
@@ -822,7 +892,7 @@ function fox3(){
  else if(tr&&(tr.rot==='360'||tr.rot==='720')){const pe=tr.p<.5?2*tr.p*tr.p:1-2*(1-tr.p)*(1-tr.p);th=pe*6.2832*(tr.rot==='720'?2:1)}
  let flip=null;if(tr&&tr.rot==='flip'){flip=tr.p<.5?2*tr.p*tr.p:1-2*(1-tr.p)*(1-tr.p)}
  const grab=s.air&&s.auto&&flip===null?s.auto:tr?tr.grab:null,sq=s.sq||0;if(s.sq>0)s.sq=Math.max(0,s.sq-.07);
- return {th:th,flip:flip,grab:grab,sq:sq,munch:true,edge:s.edge||0,flash:s.flash>0,press:s.pr||0,KD:KD,foot:CFG.foot,spd:(s.spd||1)*s.brk*s.v/s.L.v,pw:PW,open:!!s.L.open,theme:s.L.theme||'day'};
+ return {th:th,flip:flip,grab:grab,sq:sq,munch:true,bm:s.L.bm,edge:s.edge||0,flash:s.flash>0,press:s.pr||0,KD:KD,foot:CFG.foot,spd:(s.spd||1)*s.brk*s.v/s.L.v*(1+.35*(s.tb||0)),turbo:s.tb||0,pw:PW,open:!!s.L.open,theme:s.L.theme||'day'};
 }
 function draw(){
  if(window.R3&&R3.ok){R3.render(S,fox3());g.clearRect(0,0,W,H);hud();return}
@@ -835,7 +905,7 @@ function draw(){
  if(s.camY>0){g.fillStyle='#23467f';g.fillRect(0,-s.camY-2,W,s.camY+3)}
  background();slope();
  const far=s.obj.filter(o=>(o.z>=0||(o.t==='kick'&&o.z>-6.5))&&o.z<72).sort((a,b)=>b.z-a.z),near=s.obj.filter(o=>o.z<0&&!(o.t==='kick'&&o.z>-6.5));
- const d=o=>{if(o.t==='tree')tree(o.x,o.z,1);else if(o.t==='log')logObj(o);else if(o.t==='kick')kicker(o);else if(o.t==='star')star(o);else if(o.t==='rail'){const a=proj(o.x,Math.max(-1.5,o.z)),b=proj(o.x,o.z+o.len);g.strokeStyle='#5b6680';g.lineWidth=Math.max(2,U*a.p*.02);g.beginPath();g.moveTo(a.x,a.y-U*a.p*.08);g.lineTo(b.x,b.y-U*b.p*.08);g.stroke()}else finish(o)};
+ const d=o=>{if(o.t==='deco')return;if(o.t==='tree')tree(o.x,o.z,1);else if(o.t==='log')logObj(o);else if(o.t==='kick')kicker(o);else if(o.t==='star')star(o);else if(o.t==='rail'){const a=proj(o.x,Math.max(-1.5,o.z)),b=proj(o.x,o.z+o.len);g.strokeStyle='#5b6680';g.lineWidth=Math.max(2,U*a.p*.02);g.beginPath();g.moveTo(a.x,a.y-U*a.p*.08);g.lineTo(b.x,b.y-U*b.p*.08);g.stroke()}else finish(o)};
  for(const o of far)d(o);
  const P=proj(s.x,0),k=Math.min(W,H)/592*.42*s.zoom,lift=s.h*U*.45;
  ell(P.x-50*k,P.y+38*k,90*k*(1-Math.min(.5,s.h*.5)),20*k*(1-Math.min(.5,s.h*.5)),'rgba(111,143,194,.32)');
@@ -959,5 +1029,5 @@ function r3start(){try{R3.init($('root'),PW);R3.resize(W,H,DPR)}catch(e){console
 if(window.R3)r3start();else window.R3wait=r3start;
 </script>
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
-<script>const STAND="V5 · 25.12. 23:10";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
+<script>const STAND="V5 · 26.12. 01:00";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
 </body></html>
