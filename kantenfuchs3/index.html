@@ -114,7 +114,7 @@ const OPT={
  lag:{l:'Reaktion',v:[['normal',12],['direkt',40],['träge',5],['sehr träge',2.5]]},
  sens:{l:'Klatschen',v:[['normal',1],['empfindlich',.6],['sehr empfindlich',.35],['unempfindlich',1.6]]},
  // Brett-Filter: ein Knall, der mit einem Ruck des Handys zusammenfällt, zählt nicht als Klatschen. Wert = Ruck-Schwelle in m/s² zwischen zwei Messungen
- jolt:{l:'Brett-Filter',v:[['normal',2.2],['stark',1.2],['aus',1e9]]},
+ jolt:{l:'Brett-Filter',v:[['normal',1.5],['stark',.8],['sehr stark',.45],['aus',1e9]]},
  // Springen mit: 0 = Klatschen, 1 = Rufen (ein kurzer Ruf wie Gump, Hopp oder Spring; erkannt wird die Stimme, nicht das Wort), 2 = beides
  jump:{l:'Springen mit',v:[['Klatschen',0],['Rufen: Gump, Hopp, Spring',1],['Klatschen und Rufen',2]]}
 };
@@ -259,7 +259,8 @@ function upd(dt){
   else{
    const er=offDeg(),ae=Math.abs(er);
    // Brett schräg: der Fuchs zieht in die Richtung, in die die Brettspitze im Bild zeigt
-   if(ae>8)s.x=clamp(s.x-Math.sin((er-Math.sign(er)*8)*.034907)*CFG.dir*.55*dt,-.92*PW,.92*PW);
+   // er fährt dorthin, wohin die Brettspitze zeigt: je mehr quer, desto stärker seitwärts (Traverse)
+   if(ae>8)s.x=clamp(s.x-Math.sin((er-Math.sign(er)*8)*.019)*CFG.dir*.85*dt,-.92*PW,.92*PW);
    // nur auf der Piste: ab 20 Grad neben der Längsrichtung bremst er, frontside wie backside; ganz quer fährt er noch mit einem Drittel
    const tg=1-.68*clamp((ae-20)/70,0,1);s.brk+=(tg-s.brk)*Math.min(1,dt*3);
    // nur ganz kleine Abweichungen des Drehsensors bei ruhiger Fahrt langsam ausgleichen
@@ -669,11 +670,12 @@ function loop(t){
    analyser.getByteTimeDomainData(buf);let pk=0;for(let i=0;i<buf.length;i++){const v=Math.abs(buf[i]-128)/128;if(v>pk)pk=v}
    analyser.getByteFrequencyData(fbuf);let e=0;for(let i=43;i<170;i++)e+=fbuf[i];e/=127*255;
    micLvl=e;micThr=(micFloor*CLAP_FACTOR+CLAP_MIN)*CFG.sens;
-   const loud=CFG.jump!==1&&e>micThr&&pk>.05*CFG.sens;if(loud&&!wasLoud&&!pendClap)pendClap=t;wasLoud=loud;
    let vo=0;for(let i=4;i<27;i++)vo+=fbuf[i];vo/=23*255;
-   {const voiced=vo>voiceFloor*2.2+.1*CFG.sens;if(voiced){voiceRun++;if(voiceRun===5&&CFG.jump>0){if(t-lastJolt<220)micRej=t;else clap()}if(voiceRun===42)calibrate()}else voiceRun=0;if(CFG.jump===1)micLvl=vo}
+   const bright=CFG.jolt>1e8||e>vo*.85;
+   const loud=CFG.jump!==1&&e>micThr&&pk>.05*CFG.sens;if(loud&&!wasLoud&&!pendClap){if(bright)pendClap=t;else micRej=t}wasLoud=loud;
+   {const voiced=vo>voiceFloor*2.2+.1*CFG.sens;if(voiced){voiceRun++;if(voiceRun===8&&CFG.jump>0){if(t-lastJolt<320)micRej=t;else clap()}if(voiceRun===42)calibrate()}else voiceRun=0;if(CFG.jump===1)micLvl=vo}
    voiceFloor+=(vo-voiceFloor)*(vo>voiceFloor?.01:.15);
-   if(pendClap&&t-pendClap>=60){if(lastJolt>pendClap-160&&lastJolt<pendClap+80)micRej=t;else clap();pendClap=0}
+   if(pendClap&&t-pendClap>=110){if(lastJolt>pendClap-260&&lastJolt<pendClap+110)micRej=t;else clap();pendClap=0}
    micFloor+=(e-micFloor)*(e>micFloor?.01:.15);
   }
   upd(dt);
@@ -693,6 +695,7 @@ function onMot(e){
  const a=(e.acceleration&&e.acceleration.x!=null)?e.acceleration:e.accelerationIncludingGravity;if(!a||a.x==null)return;
  if(prevAcc){const d=Math.hypot(a.x-prevAcc.x,a.y-prevAcc.y,a.z-prevAcc.z);if(d>CFG.jolt)lastJolt=performance.now()}
  prevAcc={x:a.x,y:a.y,z:a.z};
+ const r=e.rotationRate;if(r&&r.alpha!=null&&CFG.jolt<1e8&&Math.hypot(r.alpha,r.beta,r.gamma)>CFG.jolt*70)lastJolt=performance.now();
 }
 async function perms(){
  if(ready)return;ready=true;
