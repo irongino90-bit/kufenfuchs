@@ -149,7 +149,8 @@ const OPT={
  // Modus ohne Rolle: das Brett liegt am Boden; nach vorn kippen = Nose Press, nach hinten = Tail Press
  press:{l:'Modus',v:[['mit Rolle',0],['ohne Rolle: Nose und Tail Press',1]]},
  // Schwierigkeit: Faktor auf das Tempo aller Levels; die Abstände wachsen mit
- diff:{l:'Schwierigkeit',v:[['sportlich',1],['Vollgas',1.25],['gemütlich',.8]]},
+ diff:{l:'Schwierigkeit',v:[['sportlich',1.2],['Vollgas',1.65],['gemütlich',.8]]},
+ pdir:{l:'Press-Richtung',v:[['normal',1],['umgekehrt',-1]]},
  inv:{l:'Lenkrichtung',v:[['normal',1],['umgekehrt',-1]]},
  // Fussstellung: regular = linker Fuss vorne, goofy = rechter Fuss vorne
  foot:{l:'Fussstellung',v:[['regular',1],['goofy',-1]]},
@@ -165,8 +166,8 @@ const OPT={
 };
 const CFG={},IDX={};
 // Gruppen im Einstellungs-Menü und eine Zeile Erklärung zu jedem Punkt
-const GROUPS=[['Fahrer und Bild',['diff','foot','fmt','snd']],['Steuerung',['press','axis','fine','lag','inv']],['Brett-Drehung',['spin','dir','comp']],['Springen',['jump','sens','jolt']]];
-const DESC={diff:'Wie schnell er fährt. Gemütlich zum Lernen, Vollgas, wenn du es im Griff hast.',press:'Ohne Rolle liegt das Brett am Boden: zum Fernseher hin kippen = Nose Press, weg vom Fernseher = Tail Press. Gibt Punkte, solange du hältst.',foot:'Welcher Fuss vorne steht. Regular = links vorne.',fmt:'Fest: das Bild dreht nicht mit, wenn das Handy kippt.',snd:'Fahrgeräusch und Effekte. Aus, falls der Ton das Klatschen stört.',
+const GROUPS=[['Fahrer und Bild',['diff','foot','fmt','snd']],['Steuerung',['press','pdir','axis','fine','lag','inv']],['Brett-Drehung',['spin','dir','comp']],['Springen',['jump','sens','jolt']]];
+const DESC={pdir:'Umkehren, falls Nose und Tail Press vertauscht sind.',diff:'Wie schnell er fährt. Gemütlich zum Lernen, Vollgas, wenn du es im Griff hast.',press:'Ohne Rolle liegt das Brett am Boden: zum Fernseher hin kippen = Nose Press, weg vom Fernseher = Tail Press. Gibt Punkte, solange du hältst.',foot:'Welcher Fuss vorne steht. Regular = links vorne.',fmt:'Fest: das Bild dreht nicht mit, wenn das Handy kippt.',snd:'Fahrgeräusch und Effekte. Aus, falls der Ton das Klatschen stört.',
  axis:'Wie das Brett vor dem Fernseher liegt.',fine:'Wie stark du kippen musst, bis er voll lenkt.',lag:'Wie schnell er auf das Kippen antwortet.',inv:'Umkehren, falls er nach links fährt, wenn du nach rechts kippst.',
  spin:'Tricks durch echtes Drehen des Bretts oder durch Zählen der Klatscher.',dir:'Umkehren, falls der Fuchs andersherum dreht als dein Brett.',comp:'Der Kompass hält geradeaus fest. Aus, falls der Fuchs von selbst wegdreht.',
  jump:'Womit du springst.',sens:'Wie laut ein Klatschen sein muss.',jolt:'Sortiert Knarzen und Schläge vom Brett aus. Stärker, falls er von selbst springt.'};
@@ -188,10 +189,13 @@ function compOk(){return CFG.comp&&head!==null&&headZero!==null&&headAcc>=0&&hea
 function calibrate(){yawZero=yaw;headZero=head;calm=0;if(S){S.sw=false;S.spinA=0;S.spin0=yaw;if(mode==='play')toast('Ausgerichtet')}}
 // Lenkwert in Grad: Gefälle des Handys, umgerechnet auf die Bild-Richtung, auch wenn das Brett gedreht steht
 // Kippen in Fahrtrichtung, in Grad: plus = zum Fernseher hin (Nose), minus = weg (Tail)
+// welches Brettende gerade talwärts zeigt, und der Name dazu; quer zum Hang heisst es Butter
+function pressName(sg){return (sg*(Math.cos(psi()*Math.PI/180)<0?-1:1)>0?'Nose':'Tail')+(!S.grind&&Math.abs(offDeg())>45?' Butter':' Press')}
 function pressDeg(){
- const ps=(psi()+CFG.axis*90)*Math.PI/180,dx=gam,dy=-bet,rx=Math.cos(ps)*dx-Math.sin(ps)*dy,ry=Math.sin(ps)*dx+Math.cos(ps)*dy;
+ // bezogen auf das Brett selbst: gilt darum auch, wenn es quer steht
+ const ps=CFG.axis*90*Math.PI/180,dx=gam,dy=-bet,rx=Math.cos(ps)*dx-Math.sin(ps)*dy,ry=Math.sin(ps)*dx+Math.cos(ps)*dy;
  const e=gameAngle===90?[0,-1]:gameAngle===180?[-1,0]:gameAngle===270?[0,1]:[1,0];
- return -rx*e[1]+ry*e[0];
+ return (rx*e[1]-ry*e[0])*CFG.pdir; // am Board geprüft von Nero: vorher waren Nose und Tail vertauscht
 }
 function steerDeg(){
  const ps=(psi()+CFG.axis*90)*Math.PI/180,dx=gam,dy=-bet,rx=Math.cos(ps)*dx-Math.sin(ps)*dy,ry=Math.sin(ps)*dx+Math.cos(ps)*dy;
@@ -301,7 +305,7 @@ function buildLane(L,seed){
 
 function show(id){for(const k of ['menu','pausem','end','setm','help'])$(k).classList.toggle('on',k===id);$('pause').style.display=(mode==='play')?'flex':'none'}
 function start(i){
- const L=Object.assign({},LEVELS[i]);L.v=L.v*(CFG.diff||1);
+ const L=Object.assign({},LEVELS[i]);L.v=L.v*(CFG.diff||1);L.len=Math.round(L.len*Math.max(1,CFG.diff||1)); // schneller heisst auch längere Strecke, die Fahrzeit bleibt
  S={i:i,L:L,obj:build(L),dist:0,v:L.v,x:0,h:0,vh:0,air:false,airT:0,claps:0,from:'',boost:false,trick:null,score:0,stars:0,toast:'',toastT:0,lean:0,tuck:.15,t:0,sw:false,spin0:0,spinA:0,brk:1,gen:Math.random()};
  calibrate();
  mode='play';show('');last=performance.now();
@@ -400,10 +404,10 @@ function upd(dt){
  }else s.brk=1;
  s.lean+=(tilt-s.lean)*Math.min(1,dt*8);
  // Nose Press und Tail Press (nur im Modus ohne Rolle, am Boden, Brett ungefähr in Fahrtrichtung)
- {const ok=CFG.press&&!s.air&&!s.ramp&&!s.grind&&Math.abs(offDeg())<35,pd=ok?pressDeg():0,tg=ok?Math.sign(pd)*clamp((Math.abs(pd)-7)/9,0,1):0;
+ {const ok=CFG.press&&!s.air&&!s.ramp&&!s.grind,pd=ok?pressDeg():0,tg=ok?Math.sign(pd)*clamp((Math.abs(pd)-7)/9,0,1):0;
   s.pr=(s.pr||0)+(tg-(s.pr||0))*Math.min(1,dt*9);
-  if(Math.abs(s.pr)>.45){s.prT=(s.prT||0)+dt;s.prK=s.pr>0?1:-1}
-  else if(s.prT>0&&Math.abs(s.pr)<.25){if(s.prT>.4){const pts=Math.min(80,Math.round(s.prT*12/5)*5+5);s.score+=pts;toast((s.prK>0?'Nose':'Tail')+' Press +'+pts)}s.prT=0}}
+  if(Math.abs(s.pr)>.45){s.prT=(s.prT||0)+dt;s.prN=pressName(s.pr)}
+  else if(s.prT>0&&Math.abs(s.pr)<.25){if(s.prT>.4){const pts=Math.min(80,Math.round(s.prT*(s.prN.indexOf('Butter')>0?18:12)/5)*5+5);s.score+=pts;toast(s.prN+' +'+pts)}s.prT=0}}
  if(s.toastT>0)s.toastT-=dt;
  if(s.safe>0)s.safe-=dt;
  if(s.air){
@@ -934,5 +938,5 @@ function r3start(){try{R3.init($('root'),PW);R3.resize(W,H,DPR)}catch(e){console
 if(window.R3)r3start();else window.R3wait=r3start;
 </script>
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
-<script>const STAND="25.12. 21:45";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
+<script>const STAND="25.12. 22:30";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
 </body></html>

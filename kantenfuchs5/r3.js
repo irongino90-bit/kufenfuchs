@@ -204,7 +204,7 @@ function render(S,st){
  const spinR=cl(((S.spinA||0)-last.spA)/dtR*.002,-.6,.6);last.spA=S.spinA||0;
  last.gr=(last.gr||0)+((S.grind?.1:0)-(last.gr||0))*.3;
  foxG.position.set(fx,fy+last.gr+(P.open?.13:.04),0); // leicht über dem Schnee, im Backcountry mehr, damit das Brett nicht versinkt
- P.board.scale.set(1.32,1,1.16); // Brett breiter und länger
+ P.board.scale.set(1.8,1,1.3); // Brett breiter und länger
  P.board.rotation.z=(!S.air&&!S.grind?-(st.edge||0)*.3:0); // das Brett stellt sich sichtbar auf die Kante
  const curv=(dv(cx,D0+6)-dv(cx,D0-6))/12;
  // Carven: das Brett zeigt in die Fahrtrichtung des Bogens
@@ -220,8 +220,8 @@ function render(S,st){
  if(f){const t=f.t;if(f.kind==='splat'){pitch=-Math.min(1,t*4)*.5;roll=0;drop=0}else if(t<.6){pitch=-(t/.6)*Math.PI*2.5*f.dir;foxG.position.y=fy+Math.sin(t/.6*Math.PI)*1.6}else{roll=f.dir*Math.PI/2;drop=.25;foxG.position.y=.35}}
  if(!f){roll=spr('rl',roll+(S.grind?Math.sin(S.t*9)*.06:0),150,15);pitch+=spr('pt',S.air&&st.flip===null?cl(S.vh*.08,-.2,.2):0,90,13);if(onSnow)foxG.position.y+=Math.sin(S.t*13)*.012*Math.min(1,S.v/8)}
  // Nose oder Tail Press: das Brett hebt hinten oder vorn ab, der Fuchs verlagert sich über das belastete Ende
- const prs=f?0:(st.press||0),psg=cyw>=0?1:-1;if(prs){pitch-=prs*.34*psg;foxG.position.y+=Math.abs(prs)*.28}
- P.up.position.z=-prs*.24*psg;
+ const prs=f?0:(st.press||0);if(prs){pitch-=prs*.34;foxG.position.y+=Math.abs(prs)*.28}
+ P.up.position.z=-prs*.24;
  foxG.rotation.set(0,yaw,0);foxT.rotation.set(pitch,0,roll);
  foxG.visible=!(S.safe>0&&Math.floor(S.t*9)%2); // nach dem Aufstehen blinkt er kurz: in dieser Zeit kann nichts passieren
  // Kauern, Strecken, Federn: in die Knie auf dem Kicker, strecken beim Absprung, anhocken im Flug, abfedern bei der Landung
@@ -247,7 +247,7 @@ function render(S,st){
  P.head.rotation.set(spr('hx',-vxn*.14*st.foot,90,13),1.0*fk-Math.max(-.5,Math.min(.5,(S.vx||0)*.2*st.foot))-uy+.45*fk,spr('hz',(st.sq>0?-.3*st.sq:0)+(S.air?.12:0)-crouch*.3,120,12));
  // Beine mit Knien: die Knie gehen über die Zehen nach vorn
  const hipY=.74-crouch;
- const kF=setLimb2(P.legF,P.legF2,[.0,hipY,-.16],[.02,.3,-.39],[1,.1,-.25],.62),kB=setLimb2(P.legB,P.legB2,[.0,hipY,.16],[.02,.3,.39],[1,.1,.25],.62);
+ const kF=setLimb2(P.legF,P.legF2,[.0,hipY,-.16],[.02,.3,-.44],[1,.1,-.25],.64),kB=setLimb2(P.legB,P.legB2,[.0,hipY,.16],[.02,.3,.44],[1,.1,.25],.64);
  P.knF.position.set(kF[0],kF[1],kF[2]);P.knB.position.set(kB[0],kB[1],kB[2]);
  // Arme: frei oder am Brett (Griff). Zehenkante = +x, Fersenkante = -x; vordere Hand = -z
  last.gk=st.grab?Math.min(1,last.gk+.1):Math.max(0,last.gk-.12);if(st.grab)last.gl=st.grab;const G=last.gk>0?last.gl:null,k=last.gk;
@@ -255,9 +255,9 @@ function render(S,st){
  // frei: locker und tief wie ein Rider, vordere Hand zeigt talwärts; im Bogen gegengleich, im Flug hoch, bei der Landung runter, auf dem Rail weit raus
  const bal=S.grind?Math.sin(S.t*8)*.16:S.air?Math.sin(S.t*11)*.07:0;
  const aUp=spr('au',(S.air?.34:0)-(st.sq>0?.2*st.sq:0)-(S.ramp?.1:0)+(S.grind?.22:0)+(1-S.brk)*.2,130,13);
- const aTl=spr('at',vxn*.26*st.foot+bal+spinR*.5,130,13),aOut=spr('ao',(S.grind?.2:0)+(1-S.brk)*.16+airK*.14,110,14);
+ const aTl=spr('at',vxn*.26*st.foot+bal+spinR*.5,130,13),aOut=spr('ao',(S.grind?.2:0)+(1-S.brk)*.16+airK*.14+Math.abs(prs)*.2,110,14);
  let aF=[.2+aOut*.4,shY-.3+sw+aUp+aTl,-.5-aOut],aB=[.1+aOut*.3,shY-.34-sw+aUp-aTl,.48+aOut];
- const toe=[.24,.12,0],heel=[-.24,.12,0],mix=(a,b)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
+ const toe=[.32,.12,0],heel=[-.32,.12,0],mix=(a,b)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
  if(G==='Indy')aB=mix(aB,[toe[0],toe[1],.06]);else if(G==='Stalefish')aB=mix(aB,[heel[0],heel[1],.1]);else if(G==='Mute')aF=mix(aF,[toe[0],toe[1],-.06]);else if(G==='Melon')aF=mix(aF,[heel[0],heel[1],-.1]);
  const eF=setLimb2(P.armF,P.armF2,[.02,shY,-.27],aF,[-.5,-.5,-.7],.66),eB=setLimb2(P.armB,P.armB2,[.02,shY,.27],aB,[-.5,-.5,.7],.66);
  P.elF.position.set(eF[0],eF[1],eF[2]);P.elB.position.set(eB[0],eB[1],eB[2]);P.pawF.position.set(aF[0],aF[1],aF[2]);P.pawB.position.set(aB[0],aB[1],aB[2]);
@@ -272,12 +272,18 @@ const gs=!!S.grind&&!P.natural; // Funken auf Metall; im Backcountry liegt Schne
  const sp=S.grind?(gs?1:.55):(!S.air&&!f)?Math.min(.7,1)*Math.min(.7,Math.max(1-S.brk,Math.abs(S.vx||0)*.55,(st.spd-1)*.9)):0;
  puffs.forEach((p,i)=>{const ph=(S.t*1.6+i/puffs.length)%1;p.visible=sp>.08;if(p.visible){const a=yaw+Math.PI/2*(S.lean<0?-1:1);p.position.set(fx+Math.sin(i*2.4)*.5-Math.sin(yaw)*.2,.15+ph*.9*sp,1.0+ph*2.6+Math.cos(i*1.7)*.4);p.scale.setScalar((.5+ph*1.4)*(.4+sp));p.material.opacity=.8*(1-ph);p.material.color.set('#ffffff');p.material.emissive.set('#000000');if(gs){const q=(S.t*4+i*.37)%1;p.position.set(fx+Math.sin(i*5.1)*.12,fy+.12+Math.sin(i*3.3+S.t*20)*.06+q*.25,.3+q*1.6);p.scale.setScalar(.14*(1-q)+.03);p.material.color.set('#ffd24a');p.material.emissive.set('#ff9a1f');p.material.opacity=1-q}}});
  // Kamera hinter dem Fuchs, geht bei Sprüngen mit
- const fast=Math.max(0,Math.min(1,(st.spd-1)/.35))+(S.air?.25:0);last.fov=(last.fov||0)+(fast-(last.fov||0))*.05;const bf=cam.aspect>1?52:70;if(Math.abs(cam.fov-(bf+last.fov*11))>.05){cam.fov=bf+last.fov*11;cam.updateProjectionMatrix()}
+ const fast=Math.max(0,Math.min(1,(st.spd-1)/.35))+(S.air?.12:0);last.fov=(last.fov||0)+(fast-(last.fov||0))*.05;const bf=cam.aspect>1?52:70;if(Math.abs(cam.fov-(bf+last.fov*11))>.05){cam.fov=bf+last.fov*11;cam.updateProjectionMatrix()}
  P.streaks.forEach((l,i)=>{l.visible=last.fov>.25&&!f;if(l.visible){const ph=(S.t*(1.4+i*.07)+i*.37)%1,sd=i%2?1:-1;l.position.set(fx+sd*(3+((i*7)%5)*1.6),1+((i*5)%4)*.9+fy*.5,-26+ph*34);l.material.opacity=.45*last.fov*Math.sin(ph*Math.PI)}});
  last.cx=(last.cx||0)+(fx-(last.cx||0))*.12;
- const camx=(last.cx*.3+fx*.7)*(P.open?.96:.92) // Kamera bleibt hinter dem Fuchs, er bleibt in der Bildmitte,ch=fy*.62;last.ly+=(ch-last.ly)*.15;
- cam.position.set(camx,4.3+last.ly,9.6+Math.min(3,fy*.35));
- const tgt=new T.Vector3(fx*(P.open?.96:.86),1.3+fy*.78,-13);world.updateMatrixWorld();cam.up.set(0,1,0);
+ // Der Fuchs bleibt in der Bildmitte. Beim Hochfliegen bleibt die Kamera kurz unten und schaut zu ihm hoch, der Horizont verschwindet für einen Moment
+ const camx=last.cx*.15+fx*.85,clr=S.air?cl((S.airT*S.v*Z-8)/3,0,1):0,rise=S.vh>.7?cl((fy-3)/2.5,0,1)*clr:0; // clr: erst wenn die Kamera über den Kicker hinaus ist
+ last.k=(last.k||0)+(rise-(last.k||0))*.12;
+ last.ly+=(fy*.62*(1-last.k)-1.2*last.k-last.ly)*.15;
+ const camY=4.3+last.ly,camZ=9.6+Math.min(3,fy*.35)*(1-last.k),up=cl(fy/3,0,1);
+ const pg=Math.atan((.5-camY)/(camZ+13)),pf=Math.atan((fy+1.5-camY)/camZ),pt=pg+(pf-pg)*up+last.k*.05;
+ last.pt=last.pt===undefined?pt:last.pt+(pt-last.pt)*.2;
+ cam.position.set(camx,camY,camZ);
+ const tgt=new T.Vector3(fx,camY+Math.tan(last.pt)*20,camZ-20);world.updateMatrixWorld();cam.up.set(0,1,0);
  // Blickrichtung im Hang-Koordinatensystem
  const m=new T.Matrix4().lookAt(cam.position,tgt,cam.up);cam.quaternion.setFromRotationMatrix(m);
  // die Kamera legt sich leicht mit in den Bogen
