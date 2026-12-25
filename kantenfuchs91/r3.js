@@ -496,8 +496,8 @@ function render(R,st,film){
  {const a=P.fall.userData,q=P.fall.geometry.attributes.position,vz=v2*dtR;for(let i=0;i<240;i++){a.p[i*3+2]+=vz*.9;a.p[i*3+1]+=(-(1.1+rnd(i))+.28*v2*.9)*dtR;a.p[i*3]+=Math.sin(uhr*.8+i)*.4*dtR;if(a.p[i*3+2]>9)a.p[i*3+2]-=52;if(a.p[i*3+1]<-7)a.p[i*3+1]+=22;else if(a.p[i*3+1]>15)a.p[i*3+1]-=22}q.needsUpdate=true;P.fall.visible=!SK&&QL.lv<3;P.fall.position.set(R.x,R.y,-R.d)}
  // ---- Kamera: hinter dem Fuchs, dreht leicht in die Fahrtrichtung, geht bei hohen Sprüngen zurück ----
  const C=last.cam||(last.cam={h:0,g:g,x:R.x,k:0,f:0,r:0}),kd=1-Math.exp(-dtR*3.2),hoch=Math.max(0,R.y-g);
- C.h+=(klem(Math.atan2(R.vx,Math.max(9,v2)),-.8,.8)*.5-C.h)*kd*.8;C.g=C.g+(g-C.g)*(1-Math.exp(-dtR*9));C.k+=((S.air?Math.min(9,hoch):0)-C.k)*(1-Math.exp(-dtR*3));C.f+=((klem(v2/(V0*1.2)-1,0,.7)*10+(S.air?4:0))-C.f)*kd;C.r+=((S.air?0:-R.vx*.0066)-C.r)*kd*2;
- let w=C.h,di=6.9+C.k*.72,ho=2.35+C.k*.3;
+ C.h+=(klem(Math.atan2(R.vx,Math.max(9,v2)),-.8,.8)*.5-C.h)*kd*.8;C.g=C.g+(g-C.g)*(1-Math.exp(-dtR*9));C.k+=((S.air?Math.min(9,hoch):0)-C.k)*(1-Math.exp(-dtR*3));C.f+=((klem(v2/(V0*1.2)-1,0,.7)*10+(S.air?1.5:0))-C.f)*kd;{let j=0;if(!S.air&&!S.grind)for(const o of KICKS)if(o.d+14>R.d&&o.d-R.d<34&&Math.abs(o.x-R.x)<o.hw+3)j=1;if(S.air&&R.from!=='pipe'&&R.from!=='rail')j=Math.max(j,.8);C.j=(C.j||0)+(j-(C.j||0))*(1-Math.exp(-dtR*2.4))}C.r+=((S.air?0:-R.vx*.0066)-C.r)*kd*2;
+ let w=C.h,di=6.9+C.k*.72,ho=2.35+C.k*.3+C.j*1.5;di+=C.j*.9;
  if(R.count>0&&R.law===undefined){const q=glatt(R.count/1.6);w+=q*1.9;di-=q*2.2;ho-=q*.9}else if(R.count>1.1&&R.law!==undefined){w=0;di=-9;ho=3.4} // Startfahrt um den Fuchs; bei der Lawine erst ein Blick den Hang hinauf
  {let e=0;inDerNaehe(R.d-6,o=>{if(o.t==='baum'&&o.d<R.d-1.5&&o.d>R.d-di-2.5&&Math.abs(o.x-(R.x-Math.sin(w)*(R.d-o.d)))<2.2)e=1});C.b=(C.b||0)+(e-(C.b||0))*kd*2.5;di-=C.b*(di-3.8);ho-=C.b*.35}
  const cx=R.x-Math.sin(w)*di,cd=R.d-Math.cos(w)*di,yb=C.g+(R.y-C.g)*.62,cy=Math.max(yb+ho,surf(klem(cx,-BERG.rand,BERG.rand),cd)+1.25);
