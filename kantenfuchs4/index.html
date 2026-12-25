@@ -194,12 +194,15 @@ const KD={speed:{dep:6,lift:.38,top:.84},tech:{dep:4.5,lift:.3,top:.67},boost:{d
 function build(L){
  PW=L.open?6.6:2.8;
  // Piste: gleich viele Hindernisse wie vorher, aber auf viel mehr Breite verteilt, damit Platz zum Ausweichen bleibt
- if(!L.open){const o=buildLane(L,L.seed);for(const q of o)q.x*=PW*.92;o.push({t:'finish',x:0,z:L.len});return o}
+ if(!L.open){const o=clearRunIn(L,buildLane(L,L.seed).map(q=>(q.x*=PW*.92,q)));o.push({t:'finish',x:0,z:L.len});return o}
  let all=[];LANES.forEach((lx,li)=>{for(const q of buildLane(L,L.seed+li*101)){q.x=q.x*LANEW+lx;all.push(q)}});
- all.push({t:'finish',x:0,z:L.len});return all;
+ all=clearRunIn(L,all);all.push({t:'finish',x:0,z:L.len});return all;
 }
+// Vor jedem Kicker bleibt die Anfahrt frei von Tannen
+function clearRunIn(L,o){const ks=o.filter(q=>q.t==='kick'),run=L.v*1.35*1.1;
+ return o.filter(q=>q.t!=='tree'||!ks.some(k=>q.z>k.z-run&&q.z<k.z+KD[k.kind].dep+1&&Math.abs(q.x-k.x)<k.hw+.7))}
 function buildLane(L,seed){
- const kw=L.open?1.65:1; // im Backcountry sind die Kicker viel breiter und leichter zu treffen
+ const kw=L.open?2.4:1.7; // im Backcountry sind die Kicker viel breiter und leichter zu treffen
  const r=rng(seed),vx=L.v*1.35;let o=[],z=30,grp=0,lastLogZ=-99,lastKickZ=-99;
  while(z<L.len-20){
   const f=z/L.len,C=L.sec.find(q=>f<=q.to)||L.sec[L.sec.length-1],m=C.mix;
@@ -220,7 +223,7 @@ function buildLane(L,seed){
    const hw=.32+r()*.2,lx=(r()*2-1)*(1-hw)*.9;o.push({t:'log',x:lx,z:z,hw:hw});
    if(r()<C.boost)o.push({t:'kick',kind:'boost',x:lx+(r()*2-1)*(hw-.14),z:z-5.6,hw:.44*kw});
   }else if(k==='speed'){
-   const x=side?(r()<.5?-1:1)*.84:r()*1.4-.7;o.push({t:'kick',kind:'speed',x:x,z:z,hw:.56*kw,side:side});
+   const x=side?(r()<.5?-1:1)*.72:r()*1.3-.65;o.push({t:'kick',kind:'speed',x:x,z:z,hw:.56*kw,side:side});
    const hs=[1.44,1.83,1.87,1.55],ts=[.5,1.1,1.7,2.3];for(let i=0;i<4;i++)o.push({t:'star',x:x,z:z+KD.speed.dep+L.v*1.12*ts[i],h:hs[i],need:true});
   }else if(k==='tech'){
    const x=r()-.5;o.push({t:'kick',kind:'tech',x:x,z:z,hw:.46*kw});
@@ -866,5 +869,5 @@ function r3start(){try{R3.init($('root'),PW);R3.resize(W,H,DPR)}catch(e){console
 if(window.R3)r3start();else window.R3wait=r3start;
 </script>
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
-<script>const STAND="25.12. 18:40";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
+<script>const STAND="25.12. 19:00";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
 </body></html>
