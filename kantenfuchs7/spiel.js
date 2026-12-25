@@ -10,22 +10,26 @@ const hat=f=>s=>s.log.some(f);
 const SPOTS=[
  {id:'s1',name:'Windlippe',t:'Über die Wechte springen und stehen',a:95,b:275,x:-88,ok:hat(l=>l.T>.6)},
  {id:'s2',name:'Erster Kicker',t:'Einen 180 landen',a:175,b:345,x:8,ok:hat(l=>l.deg>=180)},
- {id:'s3',name:'Kissenlinie',t:'Drei Absätze hintereinander, ohne Sturz',a:165,b:400,x:76,ok:s=>s.log.filter(l=>l.from==='roll'&&l.T>.35).length>=3},
+ {id:'s3',name:'Kissenfeld',t:'Drei Absätze hintereinander, ohne Sturz',a:600,b:830,x:92,ok:s=>s.log.filter(l=>l.from==='roll').length>=3},
  {id:'s4',name:'Butterwellen',t:'Auf den Wellen die Nose drücken und das Brett um 180 Grad drehen',a:835,b:1035,x:6,ok:hat(l=>l.butter||(l.deg>=180&&l.from!=='jump'))},
- {id:'s5',name:'Klippe',t:'Über die Felskante und stehen',a:1455,b:1630,x:108,ok:hat(l=>l.T>1.2)},
+ {id:'s5',name:'Felsband',t:'Über die Felskante droppen und stehen',a:1455,b:1630,x:118,ok:hat(l=>l.T>1)},
  {id:'s6',name:'Alter Stamm',t:'Den Stamm mindestens zwölf Meter grinden',a:2355,b:2450,x:'rail2400',ok:hat(l=>l.m>=12)},
  {id:'s7',name:'Strassen-Gap',t:'Über die Strasse, mit einem Grab',a:3345,b:3515,x:4,ok:hat(l=>l.gr&&l.from==='m')},
- {id:'s8',name:'Säge-Rail',t:'Vom Kicker aufs Rail und sauber herunter',a:3515,b:3670,x:-28,ok:hat(l=>l.m>=10&&l.luft)},
- {id:'s9',name:'Dachgap',t:'Über die Hütte, egal wie',a:4120,b:4345,x:0,ok:hat(l=>l.from==='xl')},
- {id:'s10',name:'Dorfgeländer',t:'Einen Press aufs Geländer legen',a:4205,b:4330,x:-24,ok:hat(l=>l.m>=10&&l.press)},
- {id:'s11',name:'Flutlicht',t:'Einen 360 mit Grab',a:4925,b:5100,x:2,ok:hat(l=>l.deg>=360&&l.gr)},
- {id:'s12',name:'Das grosse Ding',t:'Einen Flip auf dem XL-Kicker',a:5760,b:6000,x:2,ok:hat(l=>l.fl>0&&l.from==='xl')}];
+ {id:'s8',name:'Container-Linie',t:'Auf die Container springen und hinten hinunter',a:3440,b:3610,x:-30,ok:s=>s.log.some(l=>l.pl==='container')&&s.log.length>1},
+ {id:'s9',name:'Scheunendach',t:'Aufs Dach und unten wieder hinaus',a:3430,b:3600,x:34,ok:s=>s.log.some(l=>l.pl==='scheune')&&s.log.length>1},
+ {id:'s10',name:'Dorftreppe',t:'Das Geländer an der Treppe grinden',a:4010,b:4125,x:0,ok:hat(l=>l.m>=10)},
+ {id:'s11',name:'Dachgap',t:'Über die Hütte, egal wie',a:4120,b:4345,x:0,ok:hat(l=>l.from==='xl')},
+ {id:'s12',name:'Lange Treppe',t:'Einen Press aufs Geländer legen',a:4570,b:4700,x:4,ok:hat(l=>l.m>=10&&l.press)},
+ {id:'s13',name:'Jib-Garten',t:'Drei Hindernisse der Reihe nach',a:4930,b:5330,x:-22,ok:s=>s.log.filter(l=>l.from==='grind'||l.pl).length>=3},
+ {id:'s14',name:'Kickerreihe',t:'Zwei Kicker, zwei verschiedene Tricks',a:4915,b:5250,x:6,ok:s=>new Set(s.log.filter(l=>l.from==='m'&&(l.deg||l.gr||l.fl)).map(l=>l.n)).size>=2},
+ {id:'s15',name:'Das grosse Ding',t:'Einen Flip auf dem XL-Kicker',a:4945,b:5165,x:38,ok:hat(l=>l.fl>0&&l.from==='xl')}];
 let SAVE={spot:{},med:{},best:{}};
 try{SAVE=Object.assign(SAVE,JSON.parse(localStorage.getItem('kf7_save')||'{}'))}catch(e){}
 function sichern(){try{localStorage.setItem('kf7_save',JSON.stringify(SAVE))}catch(e){}}
 const zoneAn=d=>BERG.zonen.find(z=>d<z.b)||BERG.zonen[3];
 
-const surf=(x,d)=>{const k=kickAn(x,d);return bergY(x,d)+(k?k.h:0)};
+// y = eigene Höhe: ein Container oder Dach trägt nur, wer von oben kommt; darunter gilt der Schnee
+const surf=(x,d,y)=>{const k=kickAn(x,d),g=bergY(x,d)+(k?k.h:0),p=plattAn(x,d,y);return p&&p.y>g?p.y:g};
 function start(ev,at){
  const E0=EVENTS[ev];bergBauen(V0*(CFG.diff||1));if(E0.session&&at===undefined)at=0;
  const P=E0.session?SPOTS[at]:null,E=P?Object.assign({},E0,P,{id:'session',spot:P.id}):E0;let x=P?P.x:E.x;if(typeof x==='string'){const o=OBJ.find(o=>o.t==='rail'&&o.d===+x.slice(4));x=o.x}
@@ -38,7 +42,7 @@ function start(ev,at){
 function toast(s,gross){S.toast=s;S.toastT=gross?2.2:1.5;S.toastG=!!gross}
 // Punkte gehen direkt auf die Line. Derselbe Trick nochmals zählt nur noch die Hälfte, ab dem dritten Mal ein Viertel
 function punkte(p,n){const s=S,k=s.namen[n]=(s.namen[n]||0)+1;s.score+=Math.round(p*(k===1?1:k===2?.5:.25)/5)*5}
-function crash(msg){const s=S;if(s.safe>0)return;toast(msg);s.combo=null;s.flow*=.4;s.falls++;s.fz=s.fz||{};s.fz[zoneAn(s.d).id]=1;mode='fall';s.fall={t:0,msg:msg,kind:/Tanne|Hütte|Felsen/.test(msg)?'splat':'tumble',dir:s.lean<0?-1:1};s.trick=null;s.grind=null;s.auto=null;
+function crash(msg){const s=S;if(s.safe>0)return;toast(msg);s.combo=null;s.flow*=.4;s.falls++;s.fz=s.fz||{};s.fz[zoneAn(s.d).id]=1;mode='fall';s.fall={t:0,msg:msg,kind:/Tanne|Hütte|Felsen|Scheune|Container/.test(msg)?'splat':'tumble',dir:s.lean<0?-1:1};s.trick=null;s.grind=null;s.auto=null;
  }
 function crashEnd(){const s=S;s.fall=null;s.air=false;s.vy=0;s.gv=-6;s.vx=0;s.edge=0;s.brk=1;s.spin0=yaw;s.spinA=0;s.spd=.4;s.safe=2.2;s.sq=.8;s.mo=0;s.auto=null;s.y=surf(s.x,s.d);
  inDerNaehe(s.d,o=>{if((o.t==='baum'||o.t==='fels'||o.t==='stamm'||o.t==='huette')&&o.d>s.d-4&&o.d<s.d+9&&Math.abs(o.x-s.x)<(o.r||2)+1)s.x=klem(o.x+(s.x<o.x?-1:1)*((o.r||o.hw||1)+1.6),-BERG.rand,BERG.rand)});
@@ -50,7 +54,7 @@ function hebAb(from,vrel,keep){const s=S;if(!keep){s.spin0=yaw;s.spinA=0;s.spinM
  const sl=(bergY(s.x,s.d+3,1)-bergY(s.x,s.d-5,1))/8;s.air=true;s.airT=0;s.pk=0;s.claps=0;s.from=from;s.trick=null;s.auto=null;s.grab=null;s.flips=0;s.flipP=0;s.grabT=0;s.trickGrab=null;s.abD=s.d;s.swStart=Math.cos(psi()*Math.PI/180)<0;
  s.vy=vrel+Math.max(-.45,sl)*s.v2;s.y0=s.y}
 // Restzeit in der Luft: rechnet den Bogen voraus
-function restZeit(){const s=S;let y=s.y,vy=s.vy,d=s.d,x=s.x;for(let t=0;t<6;t+=.08){vy-=GRAV*.08;y+=vy*.08;d+=s.v2*.08;if(!s.pipe)x+=s.vx*.03;if(y<=surf(x,d)+.02)return t}return 6}
+function restZeit(){const s=S;let y=s.y,vy=s.vy,d=s.d,x=s.x;for(let t=0;t<6;t+=.08){vy-=GRAV*.08;y+=vy*.08;d+=s.v2*.08;if(!s.pipe)x+=s.vx*.03;if(y<=surf(x,d,y)+.02)return t}return 6}
 function clap(){
  if(mode==='end'){if(performance.now()-endT>1500)weiter();return}
  if(mode!=='play'||!S||S.count>0)return;const now=performance.now();if(now-lastClap<190)return;lastClap=now;const s=S;
@@ -67,7 +71,7 @@ function clap(){
 function grabStart(){const s=S,p=pressDeg()*(Math.cos(psi()*Math.PI/180)<0?-1:1),l=s.lean;s.trickGrab=p>9?'Nosegrab':p<-9?'Tailgrab':l<-.65?'Method':l<-.25?'Melon':l>.35?'Mute':'Indy';s.grabT=0}
 function drehName(){const s=S,n=Math.round(Math.abs(s.spinA)/180)*180;if(n<180)return'';return(s.swStart?'Switch ':'')+(s.spinA*CFG.dir*CFG.foot>0?'Frontside ':'Backside ')+n}
 function land(kick){
- const s=S,gv=(surf(s.x,s.d)-surf(s.x-s.vx*.02,s.d-s.v2*.02))/.02,imp=Math.max(0,gv-s.vy),T=s.airT;s.air=false;s.vy=0;s.gv=Math.min(gv,0);s.gvT=s.t;s.sq=klem(imp/11,.2,1.2);s.pop=false;s.maxAir=Math.max(s.maxAir,T);
+ const s=S,pl=plattAn(s.x,s.d,s.y+.3),gv=(surf(s.x,s.d,s.y+.3)-surf(s.x-s.vx*.02,s.d-s.v2*.02,s.y+.3))/.02,imp=Math.max(0,gv-s.vy),T=s.airT;s.air=false;s.vy=0;s.gv=Math.min(gv,0);s.gvT=s.t;s.sq=klem(imp/11,.2,1.2);s.pop=false;s.maxAir=Math.max(s.maxAir,T);
  const flug=T>.9,weich=imp<Math.min(6.6,4.4+T);
  if(T>=3&&zoneAn(s.d).id==='gipfel')challenge('g1');
  const ps=psi(),off=CFG.spin&&haveYaw?Math.abs(offDeg()):0,deg=Math.round(Math.abs(s.spinA)/180)*180,wasGrab=s.trickGrab&&s.grabT>.25?s.trickGrab:null,fl=s.flips,name=[];
@@ -84,9 +88,9 @@ function land(kick){
  if(!name.length&&T>1.1){name.push(s.from==='roll'?'Drop':'Straight Air');p+=20}
  // Stil: weich landen, Brett gerade, Grab lange halten, Absprung im richtigen Moment
  const halt=gr?klem(s.grabT/Math.max(.6,T-.5),0,1):0,stil=Math.round(klem(34+(weich?22:22-(imp-4)*4)+(off<10?14:off<22?8:off<38?2:-14)+halt*20+(s.popP?10:0)+(T>1.6?5:0),5,100));
- if(p){const nm=name.join(' ');p=Math.round(p*(.4+stil/100)/5)*5;punkte(p,nm);s.stilB=Math.max(s.stilB,stil);s.log.push({T:T,from:s.from,deg:deg,fl:fl,gr:gr,weich:weich,stil:stil,p:p,n:nm});
+ if(p){const nm=name.join(' ');p=Math.round(p*(.4+stil/100)/5)*5;punkte(p,nm);s.stilB=Math.max(s.stilB,stil);s.log.push({T:T,pl:pl&&pl.o.art,from:s.from,deg:deg,fl:fl,gr:gr,weich:weich,stil:stil,p:p,n:nm});
   s.trickN=nm;s.trickS=stil;s.trickT=2.6;sfx('trick');if(p>s.best){s.best=p;s.bestN=nm;s.filmT=.55}}
- else s.log.push({T:T,from:s.from,deg:0,fl:0,weich:weich,stil:stil,p:0,n:''});
+ else s.log.push({T:T,pl:pl&&pl.o.art,from:s.from,deg:0,fl:0,weich:weich,stil:stil,p:0,n:''});
  if(flug&&!weich&&imp>9)s.v*=klem(1.2-imp/28,.6,1);
  reset()}
 function endGrind(){const s=S,gr=s.grind;if(!gr)return;s.grind=null;const m=Math.max(0,s.d-gr.d0),q=gr.slide>45,p=Math.max(10,Math.round(m*(q?7:gr.press?6:4)/5)*5),n=q?(gr.press?gr.pn.split(' ')[0]+'slide':'Boardslide'):gr.press?gr.pn:'50-50';
@@ -102,8 +106,9 @@ function upd(dt){const s=S;if(s.flash>0){s.flash-=dt;dt*=.74}
  let raw=klem(steerDeg()/CFG.fine,-1,1);if(Math.abs(raw)<.04)raw=0;tiltSm+=(raw-tiltSm)*Math.min(1,dt*CFG.lag);
  const tilt=klem((tiltSm+keyTilt)*CFG.inv,-1,1),edge=Math.sign(tilt)*Math.pow(Math.abs(tilt),1.3),pr=praep(s.x,s.d),imPipe=Math.abs(s.x-PIPE.x)<PIPE.R&&s.d>PIPE.a&&s.d<PIPE.b;
  s.lean+=(tilt-s.lean)*Math.min(1,dt*8);
- const lat=LAT*(1.2-.2*Math.max(pr,parkMix(s.d))),qg=(s.air||imPipe)?0:(bergY(s.x+1.5,s.d,1)-bergY(s.x-1.5,s.d,1))/3;
- if(!s.pipe)s.vx+=(edge*lat*(s.air?.4:1)-klem(qg,-.8,.8)*3.2-s.vx)*Math.min(1,dt*(s.air?1.8:9));
+ // Bogen: Kippen zieht weiterhin direkt zur Seite. Neu: seitwärts nie viel schneller als das eigene Tempo (runde Bögen statt Rutschen), beim Aufkanten baut sich der Druck kurz auf, beim Loslassen kommt er sofort zurück
+ const lat=Math.min(LAT*(1.2-.2*Math.max(pr,parkMix(s.d))),(s.v2||0)*1.15+2.5),auf=edge*s.vx>=0&&Math.abs(edge)*lat>Math.abs(s.vx),qg=(s.air||imPipe)?0:(bergY(s.x+1.5,s.d,1)-bergY(s.x-1.5,s.d,1))/3;
+ if(!s.pipe)s.vx+=(edge*lat*(s.air?.4:1)-klem(qg,-.8,.8)*3.2-s.vx)*Math.min(1,dt*(s.air?1.8:auf?7:10.5));
  s.edge+=(((s.air||s.grind)?0:tilt)-s.edge)*Math.min(1,dt*8);
  const kk=s.air?null:kickAn(s.x,s.d);s.ramp=kk?kk.o:null;
  // Brett-Drehung aus dem Sensor
@@ -141,14 +146,17 @@ function upd(dt){const s=S;if(s.flash>0){s.flash-=dt;dt*=.74}
   if(w<-.1&&!s.air){s.pmp=.5;s.pmT=s.t}else if(w>.1&&!s.air&&s.pmp&&s.pf>6){s.mo=Math.min(1,s.mo+s.pmp);s.pmp=0;sfx('boost')}else if(s.t-(s.pmT||0)>2.5)s.pmp=0;
   s.mo=Math.max(0,s.mo-dt*.2);s.mos+=(s.mo-s.mos)*Math.min(1,dt*4);if(s.turbo>0)s.turbo-=dt;s.tb+=((s.turbo>0?1:0)-s.tb)*Math.min(1,dt*3);
   s.flow=Math.max(0,s.flow-dt*(s.combo?.008:.03));
-  s.v2=s.v*s.brk*s.spd*(1+.28*s.mos+.35*s.tb+.12*s.flow)}
+  // Quer zum Hang geht weniger Tempo talwärts; der Druck im Bogen wird gespeichert und kommt beim Kantenwechsel als Schub zurück
+  const kb=s.air||s.grind?0:Math.min(1,Math.abs(s.vx)/LAT);s.bog=(s.bog||0)+(kb*kb-(s.bog||0))*Math.min(1,dt*5);
+  if(!s.air&&!s.grind&&kb>.45)s.druck=Math.min(1,(s.druck||0)+dt*1.1*kb);else if(s.druck>0){if(kb<.3&&s.druck>.35){s.mo=Math.min(1,s.mo+s.druck*.3);s.sq=Math.max(s.sq,.18);s.druck=0}else s.druck=Math.max(0,s.druck-dt*1.5)}
+  s.v2=s.v*s.brk*s.spd*(1+.28*s.mos+.35*s.tb+.12*s.flow)*(1-.2*s.bog)}
  const dz=s.v2*dt,x0=s.x,y0=s.y,dv=s.d;s.x+=s.vx*dt;s.d+=dz;
  if(Math.abs(s.x)>BERG.rand){s.x=Math.sign(s.x)*BERG.rand;if(s.vx*s.x>0)s.vx=0}
  // Schienen
- if(s.grind){const o=s.grind.o;s.x+=(o.x-s.x)*Math.min(1,dt*14);s.vx=0;const u=s.d-o.d;s.y=bergY(o.x,s.d)+o.rh*klem((u+2.2)/2.2,0,1);if(u>=o.len)endGrind()}
+ if(s.grind){const o=s.grind.o;s.x+=(o.x-s.x)*Math.min(1,dt*14);s.vx=0;const u=s.d-o.d;s.y=bergY(o.x,s.d)+rhAt(o,u)*klem((u+2.2)/2.2,0,1);if(u>=o.len)endGrind()}
  else if(s.pipe){ // Flug über dem Rand der Halfpipe: hinauf, kurz hinaus und wieder hinein
   const p=s.pipe;s.airT+=dt;s.vy-=GRAV*dt;s.y+=s.vy*dt;const f=klem(s.airT/p.T,0,1);s.x=PIPE.x+p.s*(PIPE.R+.4*Math.sin(Math.min(1,f*1.6)*Math.PI)-2.2*f*f);s.vx=-p.s*2;if(s.vy<0&&s.y<=surf(s.x,s.d)){s.y=surf(s.x,s.d);const sg=p.s;land();if(mode==='play')s.vx=-sg*9}}
- else if(s.air){s.airT+=dt;s.vy-=GRAV*dt;if(s.from==='roll'&&s.pf>6)s.vy-=14*dt;s.y+=s.vy*dt;const g=surf(s.x,s.d);s.pk=Math.max(s.pk,s.y-g);
+ else if(s.air){s.airT+=dt;s.vy-=GRAV*dt;if(s.from==='roll'&&s.pf>6)s.vy-=14*dt;s.y+=s.vy*dt;const g=surf(s.x,s.d,s.y);s.pk=Math.max(s.pk,s.y-g);
   if(s.y<=g&&(s.vy<0||s.y<g-.5)){s.y=g;const k2=kickAn(s.x,s.d);land(k2);if(mode!=='play')return}}
  else{ // am Boden: Kicker-Kante, Pipe-Rand, natürliches Abheben
   const u=s.x-PIPE.x;
@@ -159,10 +167,10 @@ function upd(dt){const s=S;if(s.flash>0){s.flash-=dt;dt*=.74}
    else if(k2){s.spin0=yaw;s.spinA=0;s.spinMax=0;s.nah=null;}
    const inP=s.d>PIPE.a+18&&s.d<PIPE.b-22;
    if(inP&&Math.abs(u)>=PIPE.R-.35&&Math.abs(x0-PIPE.x)<PIPE.R-.3&&u*s.vx>0&&Math.abs(s.vx)>5){const sg=Math.sign(u),vh=klem(Math.abs(s.vx)*.3,2.5,5.6)+(s.pop?2.6:0)+s.flow;s.x=PIPE.x+sg*(PIPE.R-.2);s.y=surf(s.x,s.d);hebAb('pipe',vh);s.pipe={s:sg,T:2*vh/GRAV+.35};s.pop=false;sfx('kick')}
-   else{const g=surf(s.x,s.d);
+   else{const g=surf(s.x,s.d,y0);
     // fällt der Schnee deutlich schneller weg als die Schwerkraft zieht, hebt er ab
-    const vyA=s.gv===undefined?0:s.gv,frei=t=>s.y+vyA*t-GRAV/2*t*t-surf(s.x+s.vx*t*.7,s.d+s.v2*t);
-    if(!imPipe&&!(s.pf>6)&&s.v2>6&&g<y0+vyA*dt-GRAV*dt*dt&&frei(.3)>.42&&frei(.55)>.6){s.y=y0+vyA*dt;const from='roll';const vy=vyA;hebAb(from,0);s.vy=vy}
+    const vyA=s.gv===undefined?0:s.gv,frei=t=>s.y+vyA*t-GRAV/2*t*t-surf(s.x+s.vx*t*.7,s.d+s.v2*t,s.y);
+    if(!imPipe&&!(s.pf>6)&&s.v2>6&&g<y0+vyA*dt-GRAV*dt*dt&&(g<y0-.9||frei(.3)>.42&&frei(.55)>.6)){s.y=y0+vyA*dt;const from='roll';const vy=vyA;hebAb(from,0);s.vy=vy}
     else s.y=g}}
   {const r=dt>0&&!s.air?klem((s.y-y0)/dt,-18,10):0,sl=(grundY(s.d+4)-grundY(s.d-4))/8*s.v2;s.gv=s.gv===undefined||s.t-(s.gvT||-9)>.1?r:s.gv+(r-s.gv)*Math.min(1,dt*7);s.gvT=s.t;s.gv=Math.min(s.gv,sl+4.6)}
   // Ansage: ein Kicker ist gleich da, das Klatschen zählt schon
@@ -179,6 +187,7 @@ function stoesse(d0){const s=S,hoch=s.y-bergY(s.x,s.d);
   if(o.t==='baum'){if(durch&&dx<.62&&hoch<4*o.s)crash('Tanne erwischt')}
   else if(o.t==='fels'){if(durch&&dx<1.05*o.s&&hoch<.75*o.s)crash('Felsen erwischt')}
   else if(o.t==='huette'){if(Math.abs(dd)<4*o.s&&dx<4.4*o.s&&hoch<5)crash('Hütte erwischt')}
+  else if(o.t==='platt'){const u=s.d-o.d;if(u>=0&&u<o.len&&dx<o.hw+.4&&s.y<plattY(o,s.d)-.95){if(o.rampe&&!s.air&&d0<o.d+.01){}else if(d0<o.d&&dx<o.hw)crash(o.art==='scheune'?'Scheune erwischt':'Container erwischt');else{s.x=o.x+(s.x<o.x?-1:1)*(o.hw+.45);s.vx*=.3}}}
   else if(o.t==='stamm'){if(durch&&dx<o.hw){if(hoch<.45)crash('Baumstamm erwischt');else punkte(15,'Stamm',1)}}
   else if(o.t==='taler'||o.t==='nuss'||o.t==='snack'){const gross=o.t==='nuss'?2.6:1.9;if(Math.abs(dd)<1.6&&dx<gross&&Math.abs(bergY(o.x,o.d)+o.h+.9-(s.y+.9))<gross){s.weg.add(o.i);s.taler++;
     if(o.t==='nuss'){s.score+=100;sfx('win');toast('Goldene Nuss!',1);challenge({gipfel:'gn',wald:'wn',park:'pn',dorf:'dn'}[o.z])}
@@ -188,7 +197,7 @@ function stoesse(d0){const s=S,hoch=s.y-bergY(s.x,s.d);
    if(s.air&&u>-8&&u<o.len-2&&dx<2.6)s.x+=(o.x-s.x)*Math.min(1,dtR3*(u>-2?5:2.4));
    if(!s.grind&&!s.air&&!s.ramp&&u>=-2.2&&u<0&&dx<2.4){s.spin0=yaw;s.spinA=0;s.spinMax=0;s.grind={o:o,d0:o.d,slide:0};s.vx=0;sfx('land')}
    else if(!s.grind&&!s.air&&u>=0&&u<o.len&&dx<1){s.x=o.x+(s.x<o.x?-1:1)*1;s.vx*=.3}
-   else if(s.air&&!s.grind&&s.airT>.12&&u>-.6&&u<o.len-2&&dx<1.7&&s.vy<1.5&&hoch<o.rh+.8&&hoch>o.rh-.75){const dreh=s.spinA,dn=drehName();s.grind={o:o,d0:Math.max(o.d,s.d),slide:0,luft:1};if(dn||s.flips){if(s.flips&&s.flipP<s.flips-.14){s.grind=null;return}punkte(80,(dn||'Flip')+' auf');s.trickN=(dn||'Flip')+' aufs Rail';s.trickS=0;s.trickT=1.6}s.air=false;s.trickGrab=null;s.auto=null;s.flips=0;s.flipP=0;s.brk=1;s.vx=0;s.vy=0;sfx('land')}}
+   else if(s.air&&!s.grind&&s.airT>.12&&u>-.6&&u<o.len-2&&dx<1.7&&s.vy<1.5&&hoch<rhAt(o,u)+.8&&hoch>rhAt(o,u)-.75){const dreh=s.spinA,dn=drehName();s.grind={o:o,d0:Math.max(o.d,s.d),slide:0,luft:1};if(dn||s.flips){if(s.flips&&s.flipP<s.flips-.14){s.grind=null;return}punkte(80,(dn||'Flip')+' auf');s.trickN=(dn||'Flip')+' aufs Rail';s.trickS=0;s.trickT=1.6}s.air=false;s.trickGrab=null;s.auto=null;s.flips=0;s.flipP=0;s.brk=1;s.vx=0;s.vy=0;sfx('land')}}
  })}
 const dtR3=1/60;
 function tore(d0){const s=S;for(const q of s.gates)if(q.d>d0&&q.d<=s.d){q.ok=Math.abs(q.x-s.x)<q.hw+1;if(q.ok){s.gi++;sfx('star')}else{s.miss++;s.spd*=.75;toast('Tor verpasst: das kostet Tempo')}}}

@@ -50,7 +50,8 @@ export function menschBau(T,fill){
  function gelenk(a,b,bend,len){const d=b.clone().sub(a);let l=d.length();if(l>len*.995){d.multiplyScalar(len*.995/l);l=len*.995;b.copy(a).add(d)}const u=d.clone().divideScalar(l||1),h=bend.clone().addScaledVector(u,-bend.dot(u)).normalize();return a.clone().addScaledVector(d,.5).addScaledVector(h,Math.sqrt(Math.max(0,len*len-l*l))/2)}
  function pose(o){const {f,roll,prs,vxn,spinR,crouch,S,st,k,G,cl,spr}=o,t=S.t,foot=st.foot,gk=G?k:0,toe=G!=='Stalefish'&&G!=='Melon'&&G!=='Method',first=S.air&&S.airT<.35?1:0;
   // Grundhaltung: Knie weich, Oberkörper leicht über den Zehen, Blick talwärts. Alles federt.
-  const c=f?.25:cl(spr('mc',.1+crouch*1.35+Math.abs(vxn)*.12+(S.grind?.05:0)+(gk?.17*gk:0)-(first?.12:0),150,15),.02,.5);
+  const kan=(!S.air&&!S.grind&&!f)?cl(o.edge||0,-1,1):0,ka=Math.abs(kan); // Kante: tief in den Bogen, hoch beim Wechsel
+  const c=f?.25:cl(spr('mc',.1+.2*ka*ka+crouch*1.35+Math.abs(vxn)*.12+(S.grind?.05:0)+(gk?.17*gk:0)-(first?.12:0),150,15),.02,.5);
   const lean=f?-.3:spr('ml',-.16-c*1.0-roll*.3-(gk?(toe?.4:-.25)*gk:0)+(G==='Method'?.45*gk:0),105,14),fk=Math.cos(st.th)<-.2?-1:1;
   const tw=f?0:spr('mt',.42*fk-vxn*.3*foot+spinR*1.6*foot+(gk?(G==='Stalefish'||G==='Tailgrab'?-.55:G==='Indy'?-.3:.35)*gk:0),80,11),sd=f?0:spr('ms',-prs*.3+(S.grind?Math.sin(t*6)*.07:0)+vxn*.05+(1-S.brk)*.08,90,12);
   const H=V(-c*.42+(f?0:roll*.12),1.0-c,-prs*.3);q.setFromEuler(E.set(sd,tw,lean,'YXZ'));const an=(x,y,z)=>V(x,y,z).applyQuaternion(q).add(H),quer=Z1.clone().applyQuaternion(q);
@@ -59,6 +60,8 @@ export function menschBau(T,fill){
   // Arme locker und breit, sie führen Drehungen an und fangen Landungen ab; beim Grab geht die Hand ans Brett
   const u=o.aUp+(first?.22:0)+(st.sq>0?.12*st.sq:0),sw=Math.sin(t*2.3)*.025,A=o.aOut,zF=an(.24+A*.2,.17+sw+u*.8+o.aTl,-.46-A*.55),zB=an(.02+A*.15,.15-sw+u*.7-o.aTl,.47+A*.55);
   if(f&&f.kind!=='splat'){zF.add(V(.2*Math.sin(t*15),.3+.2*Math.sin(t*12),-.1));zB.add(V(.2*Math.cos(t*14),.3+.2*Math.cos(t*11),.1))}
+  // tief im Bogen streift die innere Hand den Schnee, die äussere führt
+  if(ka>.62&&!gk){const w=(ka-.62)/.38*.9,cy=Math.cos(o.yaw||0)<0?-1:1,sn=kan*cy*foot>0?1:-1;zF.lerp(V(.5*sn,.2,-.62),w*(sn>0?.35:.9));zB.lerp(V(.46*sn,.16,.5),w*(sn>0?.9:.35))}
   if(gk){const w={Indy:[zB,.27,.08],Stalefish:[zB,-.27,.1],Mute:[zF,.27,-.08],Melon:[zF,-.27,-.08],Method:[zF,-.28,.02],Nosegrab:[zF,.03,-.93],Tailgrab:[zB,.03,.93]}[G]||[zB,.27,.08];w[0].lerp(V(w[1],Math.abs(w[2])>.5?.2:.11,w[2]),gk);
    if(w[0]===zB)zF.lerp(an(.05,.62,-.62),gk*.8);else zB.lerp(an(-.1,.66,.6),gk*.8)} // freier Arm geht hoch und hält das Gleichgewicht
   for(const [arm,h,z,b] of [[aF,hF,-1,zF],[aB,hB,1,zB]]){const a=an(.0,.47,.185*z),m=gelenk(a,b,V(-.55,-.55,.6*z),.66+.1*gk);arm(a,m,b,V(.3,1,0).normalize());h.position.copy(b);h.quaternion.setFromUnitVectors(V(0,-1,0),b.clone().sub(m).normalize())}
