@@ -85,6 +85,9 @@ function railMesh(o){const nat=P.natural,g=new T.Group(),L=o.len*Z,h=o.rh*Y,pk=P
  for(let i=0;i<n;i++){const sg=new T.Group();if(box){sg.add(mesh(new T.BoxGeometry(.9,h,sl*1.04),m,0,h/2,0));sg.add(mesh(new T.BoxGeometry(.94,.07,sl*1.04),mat.gog,0,h+.02,0))}else{const bar=mesh(new T.CylinderGeometry(rad,rad,sl*1.06,12),m,0,h-(nat?.1:0),0);bar.rotation.x=Math.PI/2;sg.add(bar)}
   if(nat){const sn=mesh(new T.BoxGeometry(rad*1.3,.06,sl*1.04),mat.snow,0,h+rad-.12,0,false);sg.add(sn);if(i%3===0)sg.add(mesh(new T.CylinderGeometry(.2,.26,h,8),mat.wood,0,h/2-.1,0))}
   else if(i%2===0&&!box)sg.add(mesh(new T.CylinderGeometry(.06,.06,h,8),mat.gog,0,h/2,0));
+  if(i===0){ // flache Auffahrt vom Schnee aufs Rail
+   const E=1.5*Z,hh=box?h:h-(nat?.1:0),ln=Math.hypot(E,hh),en=box?mesh(new T.BoxGeometry(.9,.1,ln),m,0,hh/2,sl/2+E/2):mesh(new T.CylinderGeometry(rad,rad,ln,12),m,0,hh/2,sl/2+E/2);
+   en.quaternion.setFromUnitVectors(box?new T.Vector3(0,0,-1):new T.Vector3(0,1,0),new T.Vector3(0,hh,-E).normalize());sg.add(en)}
   sg.userData.dz=(i+.5)*sl;g.add(sg);g.userData.rail.push(sg)}
  const rp=mesh(new T.BoxGeometry(.5,.06,1.3),mat.red,0,h*.45,.55);rp.rotation.x=.55;g.add(rp);return g}
 function finishMesh(){const g=new T.Group(),w=P.hw*1.02;for(const s of [-1,1])g.add(mesh(new T.CylinderGeometry(.12,.12,5,8),mat.gog,s*w,2.5,0));

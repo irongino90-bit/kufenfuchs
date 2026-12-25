@@ -200,6 +200,7 @@ function build(L){
  all=clearRunIn(L,all);all.push({t:'finish',x:0,z:L.len});return all;
 }
 // Flugzeit ab Kickerkante bei vollem Schwung: daraus ergibt sich die freie Landezone
+const RAILIN=1.5; // Länge der Auffahrt vor jedem Rail
 const flyT=k=>{const vh={speed:2.6,tech:2.4,boost:1.5}[k],tp=KD[k].top;return AIR*(vh+Math.sqrt(vh*vh+6.4*tp))/3.2};
 // Park wie ein Freestyle-Park: eine Sprung-Linie und eine Jib-Linie nebeneinander, sauber hintereinander gebaut
 function buildPark(L){
@@ -391,7 +392,7 @@ function upd(dt){
  // Schuss: wer gerade fährt, wird nach und nach schneller; Bögen und Bremsen nehmen das Tempo wieder weg
  if(!s.air&&!s.grind){const tg=(Math.abs(tilt)<.18&&s.brk>.97)?1.2:1;s.spd=(s.spd||1)+(tg-(s.spd||1))*Math.min(1,dt*(tg>1?.5:1.6))}
  const dz=s.v*s.brk*(s.spd||1)*dt;s.dist+=dz;let crouch=false;
- if(s.grind){const o=s.grind.o;s.h+=(o.rh-s.h)*Math.min(1,dt*14);s.vh=0;s.x+=(o.x-s.x)*Math.min(1,dt*14);
+ if(s.grind){const o=s.grind.o;if(o.z>0)s.h=o.rh*clamp(1-o.z/RAILIN,0,1);else s.h+=(o.rh-s.h)*Math.min(1,dt*14);s.vh=0;s.x+=(o.x-s.x)*Math.min(1,dt*14);
   if(o.z+o.len<=0){endGrind();s.air=true;s.airT=0;s.vh=.9;s.claps=1;s.from='rail';s.boost=false;s.trick=null}}
  if(s.ramp){ // Auffahrt: der Fuchs fährt den Kicker hoch und springt erst an der Kante ab; die Drehung darf schon hier beginnen
   const R=s.ramp,K=KD[R.kind];R.d+=dz;if(R.o)s.x=clamp(s.x,R.o.x-R.o.hw*.86,R.o.x+R.o.hw*.86);s.h=K.top*Math.min(1,R.d/K.dep);
@@ -410,7 +411,9 @@ function upd(dt){
   if(o.t==='rail'){
    // Hilfe beim Anfahren: in der Luft zieht ein nahes Rail den Fuchs sanft auf seine Linie
    if(s.air&&!s.grind&&o.z<7&&o.z+o.len>1.5&&dx<.55)s.x+=(o.x-s.x)*Math.min(1,dt*(o.z<2?4.5:2));
-   // Das Rail ist fest: am Boden fährt er daran vorbei statt hindurch
+   // Jedes Rail hat vorne eine flache Auffahrt: wer am Boden von vorne kommt, fährt darüber aufs Rail und grindet
+   if(!s.air&&!s.grind&&!s.ramp&&o.z<=RAILIN&&o.z>.15&&dx<o.hw+.32){s.grind={o:o,d0:0,slide:0};s.trick=null;s.auto=null;s.brk=1;s.vx=0;sfx('land')}
+   // Das Rail ist fest: von der Seite fährt er am Boden daran vorbei statt hindurch
    if(!s.air&&!s.grind&&!s.ramp&&o.z<=.4&&o.z+o.len>0&&dx<o.hw+.14){s.x=o.x+(s.x<o.x?-1:1)*(o.hw+.14);s.vx*=.4}
    if(s.air&&!s.grind&&s.airT>.1&&o.z<=.6&&o.z+o.len>1.5&&dx<o.hw+.3&&s.h<=o.rh+.3&&s.h>o.rh-.26&&(s.vh<0||s.h<o.rh+.12)){s.grind={o:o,d0:Math.max(0,-o.z),slide:0};s.air=false;s.trick=null;s.auto=null;s.brk=1;s.vx=0;sfx('land')}
    continue;
@@ -909,5 +912,5 @@ function r3start(){try{R3.init($('root'),PW);R3.resize(W,H,DPR)}catch(e){console
 if(window.R3)r3start();else window.R3wait=r3start;
 </script>
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
-<script>const STAND="25.12. 20:05";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
+<script>const STAND="25.12. 20:20";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
 </body></html>
