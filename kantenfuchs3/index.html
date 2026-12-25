@@ -633,7 +633,7 @@ function hud(){
 function draw(){
  const s=S;hy=H*.3;yb=H*.84;U=W*.62;cam=s.x*.7;
  // bei hohen Sprüngen fährt das Bild nach unten mit, damit der Fuchs im Bild bleibt
- const want=Math.max(0,s.h*U*.45-H*.3);s.camY=(s.camY||0)+(want-(s.camY||0))*.18;
+ const want=Math.max(0,s.h*U*.45-H*.13);s.camY=(s.camY||0)+(want-(s.camY||0))*.25;
  g.save();g.translate(0,s.camY);
  if(s.camY>0){g.fillStyle='#23467f';g.fillRect(0,-s.camY-2,W,s.camY+3)}
  background();slope();
