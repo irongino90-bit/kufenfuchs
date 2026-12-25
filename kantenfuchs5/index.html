@@ -49,7 +49,8 @@ button.lv small{font-weight:500;font-size:13px;color:#ffe3d3}
 <p><b>Springen:</b> klatschen oder rufen.</p></div>
 <div class="grp"><h3>Kicker</h3>
 <p><b>Grün, klein:</b> trägt dich ohne Klatschen auf das Rail oder über den Stamm dahinter.</p>
-<p><b>Blau, gross:</b> auf dem Kicker klatschen, dann fliegst du hoch zu den Snacks.</p>
+<p><b>Blau, gross:</b> auf dem Kicker klatschen, dann fliegst du hoch zu den Sternen.</p>
+<p><b>Rot, XL:</b> gebaut für lange Flüge. Klatschen, dann reicht die Zeit für einen 360.</p>
 <p><b>Orange:</b> auf dem Kicker klatschen, sonst reicht es nicht über den hohen Stamm.</p></div>
 <div class="grp"><h3>Tricks</h3>
 <p><b>Drehung:</b> das Brett in der Luft wirklich drehen. 180, 360 und mehr zählen, wenn du gerade landest.</p>
@@ -58,8 +59,9 @@ button.lv small{font-weight:500;font-size:13px;color:#ffe3d3}
 <p><b>Grab und Backflip:</b> in der Luft zweimal klatschen für einen Grab, dreimal für einen Backflip.</p></div>
 <div class="grp"><h3>Gelände und Snacks</h3>
 <p><b>Wellen und Wechten:</b> bei Tempo hebst du von selbst ab. Wer im Gefälle landet, landet weich und nimmt Tempo mit.</p>
-<p><b>Gummibärli:</b> fünf davon lösen den Fress-Flash aus: farbig, in Zeitlupe, alles zählt doppelt.</p>
-<p><b>Pizza:</b> macht dich ein paar Sekunden schneller.</p></div>
+<p><b>Pumpen:</b> auf der Rückseite einer Welle kurz die Nose drücken, also zum Fernseher hin kippen. Das gibt Tempo.</p>
+<p><b>Gummibärli, nur im Level Munchies:</b> fünf davon lösen den Fress-Flash aus: farbig, in Zeitlupe, alles zählt doppelt.</p>
+<p><b>Pizza, nur im Level Munchies:</b> macht dich ein paar Sekunden schneller.</p></div>
 <div class="row"><button id="helpback">Zurück</button></div>
 </div>
 
@@ -99,7 +101,7 @@ const LEVELS=[
   {to:.45,gap:7.8,pair:0,boost:1,mix:{speed:4,rail:4,kickrail:3,stars:1}},
   {to:.7,gap:7.4,pair:.2,boost:.8,mix:{speed:3,tech:2,rail:3,kickrail:3,tree:1}},
   {to:1,gap:7,pair:.2,boost:.6,mix:{tech:3,speed:3,rail:3,kickrail:3,log:1,tree:1}}]},
- {name:'Abendabfahrt',rolls:6,sub:'schnell und eng, im Abendlicht',len:660,v:10,seed:37,theme:'dusk',sec:[
+ {name:'Abendabfahrt',rolls:6,xl:2,sub:'schnell und eng, im Abendlicht',len:660,v:10,seed:37,theme:'dusk',sec:[
   {to:.2,gap:7.4,pair:0.25,boost:.8,mix:{sidehit:3,tree:2,gate:2,log:2,curve:1}},
   {to:.45,gap:6.8,pair:0.30,boost:.6,mix:{sidehit:3,tree:2,slalom:3,log:3,speed:2,rail:1}},
   {to:.7,gap:6.4,pair:0.33,boost:.4,mix:{sidehit:3,tree:2,gate:3,log:3,tech:2,speed:2,rail:1,kickrail:1}},
@@ -110,7 +112,7 @@ const LEVELS=[
   {to:.75,gap:7.4,pair:0.20,boost:.7,mix:{tree:2,speed:3,tech:2,log:2,rail:3,kickrail:3,slalom:1}},
   {to:1,gap:7,pair:0.25,boost:.6,mix:{tree:2,tech:3,speed:2,log:2,rail:3,kickrail:3,gate:2}}]},
  // Munchies: Snacks sammeln; fünf Gummibärli geben den Fress-Flash, Pizza gibt Tempo
- {name:'Munchies',rolls:6,sub:'Snacks sammeln, Fress-Flash holen',len:620,v:8.6,seed:71,theme:'day',munch:true,sec:[
+ {name:'Munchies',rolls:6,xl:2,sub:'Snacks sammeln, Fress-Flash holen',len:620,v:8.6,seed:71,theme:'day',munch:true,sec:[
   {to:.25,gap:5.2,pair:0,boost:1,mix:{stars:4,curve:4,speed:1}},
   {to:.55,gap:5,pair:0.1,boost:1,mix:{stars:3,curve:4,speed:2,sidehit:1,gate:1}},
   {to:.8,gap:4.8,pair:0.15,boost:.8,mix:{stars:3,curve:3,slalom:2,speed:2,rail:1,tree:1}},
@@ -207,16 +209,16 @@ function steerDeg(){
  return rx*e[0]+ry*e[1];
 }
 
-// AIR: Faktor für die Flugzeit. Sprünge gleich hoch, aber so viel länger und weiter, damit Zeit bleibt, das Brett in Ruhe zu drehen
-const AIR=1.8;
+// Flugzeit: normale Sprünge fallen so schnell zurück, wie es aussieht. Nur die XL-Kicker sind auf lange Flüge gebaut: genug Zeit, das Brett ganz zu drehen
+const AIR=1.15,XAIR=1.45,airOf=k=>k==='xl'?XAIR:AIR;
 // PW: Breite der Piste gegenüber Variante 2
 let PW=2.8; // Piste 2.8, offener Berg 5 (wird beim Start des Levels gesetzt)
 const LANES=[-4.3,0,4.3],LANEW=1.75; // offener Berg: drei Linien nebeneinander, jede mit eigenen Kickern, Rails und Tannen
 // Kicker: Länge der Auffahrt (dep), gezeichnete Höhe der Kante (lift) und Höhe des Fuchses an der Kante (top)
 // top = lift/.45: der Fuchs fährt genau auf der gezeichneten Fläche hoch und nicht durch den Kicker hindurch
-const KD={speed:{dep:8,lift:.38,top:1.42},tech:{dep:6.2,lift:.3,top:1.12},boost:{dep:5.4,lift:.25,top:.92}};
+const KD={xl:{dep:12.5,lift:.62,top:2.35},speed:{dep:8,lift:.38,top:1.42},tech:{dep:6.2,lift:.3,top:1.12},boost:{dep:5.4,lift:.25,top:.92}};
 const MUN=5; // so viele Snacks lösen den Fress-Flash aus
-// Munchies: nur jeder dritte Snack bleibt stehen; Gummibärli füllen den Fress-Flash, Pizza macht für ein paar Sekunden schneller
+// Munchies: Snacks gibt es nur in diesem Level, die anderen haben Sterne; Gummibärli füllen den Fress-Flash, Pizza macht für ein paar Sekunden schneller
 // ---- Gelände, das trägt (Variante 5) ----
 // Hügel und Abbrüche quer über die ganze Breite. Alles in Metern: c = Lage der Mitte ab Start, a = Höhe, w = Länge
 const MZ=1.5,MY=2.7; // Umrechnung Spiel-Einheit -> Meter, gleich wie in r3.js
@@ -228,11 +230,12 @@ function landHill(L,k,z,a){const fl=L.v*flyT(k);L.bm.push({c:(z+KD[k].dep+fl*1.1
 function addRolls(L,o,n){
  const st=o.filter(q=>q.t==='kick'||q.t==='rail'||q.t==='log').map(q=>[q.z-14,q.t==='kick'?q.z+KD[q.kind].dep+L.v*1.45*flyT(q.kind)+4:q.z+(q.len||0)+10]).sort((a,b)=>a[0]-b[0]);
  let z=26;const gaps=[];for(const q of st){if(q[0]-z>8)gaps.push([z,q[0]]);z=Math.max(z,q[1])}if(L.len-20-z>8)gaps.push([z,L.len-20]);
- let k=0;for(const g of gaps){let c=g[0]+4;while(c<g[1]&&k<n){L.bm.push({c:c*MZ,a:1.35,w:5.6});c+=15;k++}}}
+ let k=0;for(const g of gaps){let c=g[0]+4;while(c+8<g[1]&&k<n){L.bm.push({c:(c+4)*MZ,a:2.5,w:8.6});c+=20;k++}}}
 function build(L){L.bm=[];const o=build0(L);
- for(const q of o)if(q.t==='kick'&&q.kind!=='boost'&&!L.own)landHill(L,q.kind,q.z,2);
+ for(const q of o)if(q.t==='kick'&&q.kind!=='boost'&&!L.own)landHill(L,q.kind,q.z,q.kind==='xl'?3.4:2);
  if(!L.own)addRolls(L,o,L.rolls||0);
- let n=0,k=0;return o.filter(q=>{if(q.t!=='star'||q.k)return true;if(n++%3!==1)return false;q.k=k++%3===2?'pizza':'bear';return true})}
+ if(!L.munch){for(const q of o)delete q.k;return o}
+ let n=0,k=0;return o.filter(q=>{if(q.t!=='star')return true;if(n++%2)return false;q.k=k++%5===3?'pizza':'bear';return true})}
 function build0(L){
  PW=L.open?6.6:L.theme==='park'?4.6:2.8;
  if(L.own){const o=L.own==='park'?buildSlope(L):buildBack(L);o.push({t:'finish',x:0,z:L.len});return o}
@@ -244,7 +247,7 @@ function build0(L){
 }
 // Flugzeit ab Kickerkante bei vollem Schwung: daraus ergibt sich die freie Landezone
 const RAILIN=1.5; // Länge der Auffahrt vor jedem Rail
-const flyT=k=>{const vh={speed:2.9,tech:2.7,boost:1.7}[k],tp=KD[k].top;return AIR*(vh+Math.sqrt(vh*vh+6.4*tp))/3.2};
+const flyT=k=>{const vh={xl:3.2,speed:2.9,tech:2.7,boost:1.7}[k],tp=KD[k].top;return airOf(k)*(vh+Math.sqrt(vh*vh+6.4*tp))/3.2};
 // Park als Slopestyle-Kurs: Jib-Zonen mit drei Linien nebeneinander, dazwischen Sprünge in zwei Grössen mit gemeinsamer Landung
 function buildSlope(L){
  const r=rng(L.seed),o=[],v=L.v,X3=[-2.9,0,2.9];let z=30,n=0,j=0;
@@ -256,22 +259,24 @@ function buildSlope(L){
    if(i===(n+1)%3)snack(x,a+l*.5,.55,'pizza');else snack(x,a+l*.6,.55);
    end=Math.max(end,a+l)});
   z=end+v*1.9;n++};
- const jump=big=>{const K=KD.speed,fl=v*flyT('speed'),sd=j%2?1:-1;
-  o.push({t:'kick',kind:'speed',x:sd*2.05,z:z,hw:1.45});
-  o.push({t:'kick',kind:big?'speed':'tech',x:-sd*2.05,z:z+(big?0:KD.speed.dep-KD.tech.dep),hw:1.45});
-  for(const x of [-2.05,2.05]){snack(x,z+K.dep+fl*.3,2.3);snack(x,z+K.dep+fl*.5,2.5,'bear')}
-  landHill(L,'speed',z,big?3.4:2.7);z+=K.dep+fl*1.58+4;j++};
- const roll=()=>{for(let i=0;i<3;i++){L.bm.push({c:(z+4+i*13)*MZ,a:1.5,w:5.6});snack((i-1)*1.6,z+7+i*13,.75,i===1?'pizza':'bear')}z+=3*13+7+v*1.1};
+ // zwei Kicker nebeneinander mit gemeinsamer Landung; big = XL, gebaut für lange Flüge und 360er
+ const jump=big=>{const k=big?'xl':'speed',K=KD[k],fl=v*flyT(k),sd=j%2?1:-1,w=big?1.7:1.45;
+  o.push({t:'kick',kind:k,x:sd*2.05,z:z,hw:w});
+  if(big)o.push({t:'kick',kind:'speed',x:-sd*2.15,z:z+K.dep-KD.speed.dep,hw:1.35});
+  else o.push({t:'kick',kind:'tech',x:-sd*2.05,z:z+K.dep-KD.tech.dep,hw:1.45});
+  for(const f of [.25,.45,.65])snack(sd*2.05,z+K.dep+fl*f,big?3.6:2.4);snack(-sd*2.05,z+K.dep+v*flyT('speed')*.4,2.4);
+  landHill(L,k,z,big?3.8:2.4);z+=K.dep+fl*1.58+4;j++};
+ const roll=()=>{for(let i=0;i<3;i++){L.bm.push({c:(z+8+i*19)*MZ,a:2.7,w:8.6});snack((i-1)*1.6,z+13+i*19,.9)}z+=3*19+8+v*1.1};
  const plan=['jib','jump','jib','big','roll','jib','jump','big','jib','roll','big','jib','jump','big'];
- for(const q of plan){const need=q==='jib'?50:q==='roll'?46+v*1.1:KD.speed.dep+v*flyT('speed')*1.5+8;if(z+need>L.len-8)continue;q==='jib'?jib():q==='roll'?roll():jump(q==='big')}
+ for(const q of plan){const need=q==='jib'?50:q==='roll'?65+v*1.1:(q==='big'?KD.xl.dep+v*flyT('xl')*1.5:KD.speed.dep+v*flyT('speed')*1.5)+8;if(z+need>L.len-8)continue;q==='jib'?jib():q==='roll'?roll():jump(q==='big')}
  L.len=Math.min(L.len,Math.round(z+14));return o}
 // Backcountry: offener Berg in Abschnitten, ohne Rails und Fahnen: Wellen, Wald mit Schneisen, Wechten zum Hinausspringen, natürliche Kicker
 function buildBack(L){
- const r=rng(L.seed),o=[],v=L.v;let z=26,w=0;
+ const r=rng(L.seed),o=[],v=L.v;let z=26,w=0,nk=0;
  const snack=(x,z,h,k)=>o.push({t:'star',x:x,z:z,h:h,k:k||'bear'});
  const rock=(x,z,s)=>o.push({t:'tree',rock:s||1,x:x,z:z});
  const zone={
-  wellen(){const xs=(r()*2-1)*2;for(let i=0;i<4;i++){L.bm.push({c:(z+5+i*13)*MZ,a:1.5+r()*.5,w:5.8});snack(xs+Math.sin(i*1.4)*2,z+8+i*13,.8,i===2?'pizza':'bear')}z+=4*13+7+v*1.1},
+  wellen(){const xs=(r()*2-1)*2;for(let i=0;i<4;i++){L.bm.push({c:(z+8+i*19)*MZ,a:2.5+r()*.9,w:8.8});snack(xs+Math.sin(i*1.4)*2,z+13+i*19,.9)}z+=4*19+8+v*1.1},
   wald(){const len=58,ph=r()*6,path=q=>[-3.2+1.3*Math.sin(q*.13+ph),2.6+1.5*Math.sin(q*.11+ph*1.7)];
    for(let q=0;q<len;q+=4.2){const p=path(q);for(let i=0;i<3;i++){const x=(r()*2-1)*6;if(p.every(a=>Math.abs(x-a)>1.25))r()<.16?rock(x,z+q+r()*2,1):o.push({t:'tree',x:x,z:z+q+r()*2})}}
    for(let q=5;q<len;q+=11){const p=path(q),i=Math.floor(q/11);snack(p[i%2],z+q,0,i===3?'pizza':'bear')}
@@ -281,11 +286,11 @@ function buildBack(L){
    for(const x of [-5.6,-1.9,2.2,5.7])if(r()<.75)rock(x+(r()-.5)*.6,c-1.5,.9);
    for(const x of [-5,-3,-.8,1.2,3.4,5.4])o.push({t:'deco',x:x+(r()-.5),z:c+.6+r()*1.6,s:.7+r()*.8});
    for(const x of [-3.8,.2,4])snack(x,c+v*.55,1.5,x===.2?'pizza':'bear');z=c+v*2.6+8},
-  kicker(){const fl=v*flyT('speed'),K=KD.speed,ks=['speed','tech','speed'];
-   [-4.3,0,4.3].forEach((x,i)=>{o.push({t:'kick',kind:ks[i],x:x,z:z+(K.dep-KD[ks[i]].dep),hw:1.4});snack(x,z+K.dep+fl*(.3+.1*i),2.3,i===1?'pizza':'bear')});
-   landHill(L,'speed',z,3.2);z+=K.dep+fl*1.58+4}};
+  kicker(){const xl=nk++%2===1,k=xl?'xl':'speed',K=KD[k],fl=v*flyT(k),ks=[xl?'speed':'tech',k,'speed'];
+   [-4.4,0,4.4].forEach((x,i)=>{o.push({t:'kick',kind:ks[i],x:x,z:z+K.dep-KD[ks[i]].dep,hw:ks[i]==='xl'?1.8:1.4});snack(x,z+K.dep+v*flyT(ks[i])*.4,ks[i]==='xl'?3.6:2.4)});
+   landHill(L,k,z,xl?3.8:2.6);z+=K.dep+fl*1.58+4}};
  const plan=['wellen','kicker','wechte','wald','kicker','wellen','wechte','wechte','wald','kicker','wechte','wellen','kicker','wald'];
- for(const q of plan){const need=q==='wellen'?59+v*1.1:q==='wald'?58+v*1.6:q==='wechte'?20+v*2.6:KD.speed.dep+v*flyT('speed')*1.5+4;if(z+need>L.len-8)continue;zone[q]()}
+ for(const q of plan){const need=q==='wellen'?84+v*1.1:q==='wald'?58+v*1.6:q==='wechte'?20+v*2.6:(nk%2?KD.xl.dep+v*flyT('xl')*1.5:KD.speed.dep+v*flyT('speed')*1.5)+4;if(z+need>L.len-8)continue;zone[q]()}
  L.len=Math.min(L.len,Math.round(z+14));return clearRunIn(L,o.filter(q=>!q.del))}
 // Park wie ein Freestyle-Park: eine Sprung-Linie und eine Jib-Linie nebeneinander, sauber hintereinander gebaut
 function buildPark(L){
@@ -360,6 +365,7 @@ function buildLane(L,seed){
   return true});
  const out=fair.filter(q=>q.kind!=='boost'||fair.some(w=>(w.t==='log'||w.t==='rail')&&w.grp===q.grp));
  // Landezone: nach einem Kicker oder Rail kommt das nächste erst, wenn man sicher wieder am Boden ist
+ if(L.xl){let c=0;for(const q of out)if(q.kind==='speed'&&!q.side&&++c%3===L.xl%3){q.kind='xl';q.hw*=1.12}}
  let free=-99,fg=-1;const dropG={};
  for(const q of out.slice().sort((a,b)=>a.z-b.z)){if((q.t!=='kick'&&q.t!=='rail')||dropG[q.grp])continue;
   if(q.grp!==fg&&q.z<free){dropG[q.grp]=1;continue}
@@ -379,7 +385,7 @@ function toast(s){if(S.dbl)s=s.replace(/\+(\d+)/,(m,n)=>'+'+2*n);S.toast=s;S.toa
 function crash(msg){if(S.safe>0)return;toast(msg);mode='fall';S.fall={t:0,msg:msg,kind:msg.indexOf('Tanne')>=0?'splat':'tumble',dir:S.lean<0?-1:1};S.trick=null;show('')}
 // Nach dem Sturz steht der Fuchs auf und fährt weiter; das Level läuft weiter, es kostet nur Zeit
 function crashEnd(){const s=S;s.falls=(s.falls||0)+1;s.fall=null;
- s.air=false;s.h=0;s.vh=0;s.ramp=null;s.grind=null;s.trick=null;s.auto=null;s.vx=0;s.dirA=0;s.edge=0;s.brk=1;s.lean=0;s.spin0=yaw;s.spinA=0;s.spinMax=0;
+ s.air=false;s.h=0;s.vh=0;s.ramp=null;s.grind=null;s.trick=null;s.auto=null;s.vx=0;s.edge=0;s.brk=1;s.lean=0;s.spin0=yaw;s.spinA=0;s.spinMax=0;
  s.v=s.L.v;s.spd=.45;s.safe=2;s.sq=1;
  for(const o of s.obj)if((o.t==='tree'||o.t==='log')&&o.z>-2&&o.z<5&&Math.abs(o.x-s.x)<1.2)o.gone=true;
  mode='play';show('');toast('Weiter!')}
@@ -390,12 +396,13 @@ function fallUpd(dt){
  const dz=s.v*dt;s.dist+=dz;for(const o of s.obj)o.z-=dz;
  if(f.t>1.5)crashEnd();
 }
-function win(){S.score+=200;mode='end';$('et').textContent='Geschafft!';$('em').textContent=S.L.name+' · '+S.score+' Punkte, '+S.stars+' Snacks'+', Zeit '+Math.floor(S.t/60)+':'+('0'+Math.floor(S.t%60)).slice(-2)+(S.falls?', '+S.falls+(S.falls>1?' Stürze':' Sturz'):'');show('end')}
-function launch(kind,keep){if(!keep){S.spin0=yaw;S.spinA=0}S.air=true;S.airT=0;S.claps=0;S.from=kind;S.boost=false;S.trick=null;S.vh=kind==='speed'?1.5:kind==='boost'?1.7:kind==='roll'?0:1.4;}
+function win(){S.score+=200;mode='end';$('et').textContent='Geschafft!';$('em').textContent=S.L.name+' · '+S.score+' Punkte, '+S.stars+(S.L.munch?' Snacks':' Sterne')+', Zeit '+Math.floor(S.t/60)+':'+('0'+Math.floor(S.t%60)).slice(-2)+(S.falls?', '+S.falls+(S.falls>1?' Stürze':' Sturz'):'');show('end')}
+function launch(kind,keep){if(!keep){S.spin0=yaw;S.spinA=0}S.air=true;S.airT=0;S.pk=0;S.claps=0;S.from=kind;S.boost=false;S.trick=null;S.air0=airOf(kind);S.vh=kind==='xl'?1.8:kind==='speed'?1.5:kind==='boost'?1.7:kind==='roll'?0:1.4;}
 function land(){
- const s=S,imp=-s.vh*MY/AIR,big=s.airT>.7&&s.from!=='rail';s.h=0;s.vh=0;s.air=false;s.ramp=null;s.sq=clamp(imp/6.5,.25,1.25); // imp = Aufprall in m/s gegenüber dem Schnee: im Gefälle klein, im Flachen gross
- if(big&&imp>8.4)s.spd=(s.spd||1)*.82;                       // hart im Flachen: kostet Tempo
- else if(big&&imp<(s.boost?6.6:4.3)){s.spd=Math.min(1.3,(s.spd||1)*1.06);s.score+=10;toast('Weich gelandet +10')} // im Gefälle: nimmt Tempo mit
+ // imp = Aufprall in m/s gegenüber dem Schnee, q = Vergleich mit einer Landung im Flachen: unter 1 im Gefälle, über 1 am Gegenhang
+ const s=S,A=s.air0||AIR,imp=-s.vh*MY/A,q=imp/Math.max(1,Math.sqrt(6.4*Math.max(.05,s.pk||0))*MY/A),big=s.airT>.7&&(s.pk||0)>.55&&s.from!=='rail';s.h=0;s.vh=0;s.air=false;s.ramp=null;s.sq=clamp(imp/9,.25,1.25);
+ if(big&&q>1.12)s.spd=(s.spd||1)*.82; // am Gegenhang aufgeschlagen: kostet Tempo
+ else if(big&&q<.86){s.mo=Math.min(1,(s.mo||0)+.45);s.score+=10;toast('Weich gelandet +10')} // im Gefälle: gibt Schub
  if(CFG.spin&&haveYaw){
   const d=s.spinA,n=Math.round(d/180);
   if(Math.abs(d)>55){
@@ -426,7 +433,7 @@ function clap(){
  if(s.grind)endGrind();
  if(!s.air){s.spin0=yaw;s.spinA=0;s.spinMax=0;s.air=true;s.airT=0;s.vh=1.6;s.claps=1;s.from='jump';s.boost=false;s.trick=null;return}
  s.claps++;
- if((s.from==='tech'||s.from==='speed')&&!s.boost&&s.airT<.55){s.boost=true;s.vh+=s.from==='speed'?1.3:1.2;toast('Schwung!');return}
+ if((s.from==='tech'||s.from==='speed'||s.from==='xl')&&!s.boost&&s.airT<.55){s.boost=true;s.vh+=s.from==='tech'?1.2:1.3;toast('Schwung!');return}
  const n=s.claps,rot=CFG.spin?(n<=2?'grab':'flip'):(n<=1?'grab':n===2?'360':n===3?'flip':'720');
  const grab=s.trick?s.trick.grab:(s.lean<-.35?'Melon':s.lean>.35?'Mute':'Indy');
  const D={grab:[.45,20],'360':[.6,50],flip:[.65,100],'720':[.8,150]}[rot];
@@ -443,16 +450,11 @@ function upd1(dt){
  const tilt=clamp((tiltSm+keyTilt)*CFG.inv,-1,1);
  // Carven: die Seitwärtsfahrt baut sich auf und klingt aus, so entstehen runde Bögen statt eckiger Wechsel
  // Kante greift: wenig Kippen gibt einen feinen Bogen, viel Kippen beisst sich fest und zieht stark
- // Variante 5, Fahrmodell mit Kante: Kippen stellt die Kante über eine Feder auf, die Kante dreht die Fahrtrichtung,
- // und die Fahrtrichtung bestimmt, wie stark er quer zum Hang zieht. Ohne Kante dreht er von selbst zurück in die Falllinie.
- const pow=!!s.L.open,gnd=!s.air&&!s.grind&&!s.ramp; // Pulver im Backcountry: die Kante greift weicher
- s.edge=s.edge||0;s.edgeV=s.edgeV||0;s.dirA=s.dirA||0;
- s.edgeV+=(((gnd?tilt:tilt*.35)-s.edge)*(pow?38:62)-s.edgeV*(pow?11:13))*dt;s.edge=clamp(s.edge+s.edgeV*dt,-1.15,1.15);
- const edge=Math.sign(s.edge)*Math.pow(Math.min(1,Math.abs(s.edge)),1.3),go=(s.spd||1)*s.brk;
- if(gnd)s.dirA=clamp(s.dirA+(edge*(pow?1.7:2.1)*(.55+.45*go)-s.dirA*1.5*(1-Math.abs(edge)))*dt,-.95,.95);
- else s.dirA+=(edge*.25-s.dirA*.3)*dt; // in der Luft bleibt die Richtung fast erhalten
- s.vx=Math.sin(s.dirA)*(pow?7.4:5.4)*(.45+.55*go);
- s.x=clamp(s.x+s.vx*dt,-.92*PW,.92*PW);if(Math.abs(s.x)>=.92*PW){s.vx=0;s.dirA*=.6}
+ // Steuerung wie in Variante 4 (Entscheid Nero nach dem Test auf dem Board): Kippen zieht direkt zur Seite, Loslassen beendet den Bogen
+ const edge=Math.sign(tilt)*Math.pow(Math.abs(tilt),1.3);
+ s.vx=(s.vx||0)+(edge*(s.L.open?4.6:3.2)*(s.air?.45:1)-(s.vx||0))*Math.min(1,dt*(s.air?2:9));
+ s.edge=(s.edge||0)+(((s.air||s.grind||s.ramp)?0:tilt)-(s.edge||0))*Math.min(1,dt*8); // nur fürs Bild und fürs Tempo beim Carven
+ s.x=clamp(s.x+s.vx*dt,-.92*PW,.92*PW);if(Math.abs(s.x)>=.92*PW)s.vx=0
  if(CFG.spin&&haveYaw){
   if(s.air||s.ramp||s.grind){s.spinA=yaw-s.spin0;if(s.grind)s.grind.slide=Math.max(s.grind.slide,Math.abs(offDeg()));s.spinMax=Math.max(s.spinMax||0,Math.abs(s.spinA));
    // Shifty: sobald das Brett über dem Kicker mehr als 20 Grad ausgedreht ist, greift der Fuchs von selbst ans Brett
@@ -491,25 +493,30 @@ function upd1(dt){
  if(s.toastT>0)s.toastT-=dt;
  if(s.safe>0)s.safe-=dt;
  if(s.air){
-  s.airT+=dt;s.h+=s.vh*dt/AIR;s.vh-=(s.from==='roll'?4.2:3.2/AIR)*dt; // über Wellen und Wechten zieht es ihn schneller zurück als nach einem Kicker
+  const A=s.air0||AIR;s.airT+=dt;s.h+=s.vh*dt/A;s.vh-=3.2/A*dt;s.pk=Math.max(s.pk||0,s.h);
   if(s.trick)s.trick.p=Math.min(1,s.trick.p+dt/s.trick.dur);
   if(s.h<=0&&s.vh<0){land();if(mode!=='play')return}
  }
  // Schuss: wer gerade fährt, wird nach und nach schneller; Bögen und Bremsen nehmen das Tempo wieder weg
  // Carven auf der Piste bringt Tempo (sauber auf der Kante ziehen), im Pulver des Backcountry deutlich weniger
  if(!s.air&&!s.grind){const ae2=Math.min(1,Math.abs(s.edge||0)),fast=s.brk>.97,tg=(fast?1.12:1)+(fast?(s.L.open?.06:.24)*ae2:0);s.spd=(s.spd||1)+(tg-(s.spd||1))*Math.min(1,dt*(tg>(s.spd||1)?.6:1.4))}
+ // Pumpen: auf der Rückseite einer Welle die Nose drücken gibt Tempo; wer an der Kuppe drückt, bleibt am Schnee; wer schon in der Luft ist, wird hinuntergezogen
+ s.pf=((!s.air||s.from==='roll')&&!s.ramp&&!s.grind&&Math.abs(offDeg())<40)?pressDeg()*(Math.cos(psi()*Math.PI/180)<0?-1:1):0;
+ {const sl=bumpS(s.L.bm,s.dist*MZ);if(sl>.05&&!s.air){s.pmp=s.pf<-6?.6:Math.max(s.pmp||0,.4);s.pmT=s.t}else if(sl<-.05&&!s.air&&s.pmp&&s.pf>6){s.mo=Math.min(1,(s.mo||0)+s.pmp);s.pmp=0;toast('Gepumpt! Mehr Tempo');sfx('boost')}else if(s.t-(s.pmT||0)>2.5)s.pmp=0}
+ if(s.air&&s.from==='roll'&&s.pf>6)s.vh-=10*dt;
+ s.mo=Math.max(0,(s.mo||0)-dt*.2);s.mos=(s.mos||0)+(s.mo-(s.mos||0))*Math.min(1,dt*4); // Schub aus Pumpen und weichen Landungen, klingt in etwa fünf Sekunden aus
  if(s.turbo>0)s.turbo-=dt;s.tb=(s.tb||0)+((s.turbo>0?1:0)-(s.tb||0))*Math.min(1,dt*3); // Pizza-Turbo: bis 35 % schneller
- const dz=s.v*s.brk*(s.spd||1)*(1+.35*s.tb)*dt;s.dist+=dz;let crouch=false;
+ const dz=s.v*s.brk*(s.spd||1)*(1+.35*s.tb+.3*s.mos)*dt;s.dist+=dz;let crouch=false;
  if(s.grind){const o=s.grind.o;if(o.z>0)s.h=o.rh*clamp(1-o.z/RAILIN,0,1);else s.h+=(o.rh-s.h)*Math.min(1,dt*14);s.vh=0;s.x+=(o.x-s.x)*Math.min(1,dt*14);
-  if(o.z+o.len<=0){endGrind();s.air=true;s.airT=0;s.vh=.9;s.claps=1;s.from='rail';s.boost=false;s.trick=null}}
+  if(o.z+o.len<=0){endGrind();s.air=true;s.air0=AIR;s.pk=0;s.airT=0;s.vh=.9;s.claps=1;s.from='rail';s.boost=false;s.trick=null}}
   // Gelände: fällt der Schnee unter ihm schneller weg, als die Schwerkraft ihn zieht, hebt er von selbst ab. In der Luft zählt das Gefälle mit
  {const B=s.L.bm,d1=s.dist*MZ,ds=bumpS(B,d1)-bumpS(B,d1-dz*MZ),ms=dz*MZ/dt;
-  if(ds){const dv=-ds*ms*AIR/MY;
+  if(ds){const dv=-ds*ms*(s.air?s.air0||AIR:AIR)/MY;
    if(s.air)s.vh+=dv;
-   else if(!s.ramp&&!s.grind){const up=dv-4.2*dt;if(up>0){const px=s.spinA;launch('roll');s.vh=up;s.roll=true}}}}
+   else if(!s.ramp&&!s.grind){const up=dv-3.2/AIR*dt;if(up>0&&!(s.pf>6)){launch('roll');s.vh=up}}}}
  if(s.ramp){ // Auffahrt: der Fuchs fährt den Kicker hoch und springt erst an der Kante ab; die Drehung darf schon hier beginnen
   const R=s.ramp,K=KD[R.kind];R.d+=dz;if(R.o)s.x=clamp(s.x,R.o.x-R.o.hw*.86,R.o.x+R.o.hw*.86);s.h=K.top*Math.min(1,R.d/K.dep);
-  if(R.d>=K.dep){s.ramp=null;launch(R.kind,true);s.h=K.top;if(R.pre){s.boost=true;s.vh=R.kind==='speed'?2.9:2.7}}
+  if(R.d>=K.dep){s.ramp=null;launch(R.kind,true);s.h=K.top;if(R.pre){s.boost=true;s.vh=R.kind==='xl'?3.2:R.kind==='speed'?2.9:2.7}}
  }
  for(const o of s.obj){
   const pz=o.z;o.z-=dz;if(o.gone)continue;
@@ -532,7 +539,7 @@ function upd1(dt){
    continue;
   }
   if(o.t==='star'){
-   if(Math.abs(o.z)<.6&&dx<.16&&Math.abs(o.h-s.h)<(o.need?.5:.38)&&(!o.need||(s.air&&s.boost))){o.gone=true;s.stars++;s.score+=10;if(o.k==='pizza'){s.turbo=3.5;toast('Pizza-Turbo!');sfx('boost')}else if(!(s.flash>0)){s.mun=(s.mun||0)+1;if(s.mun>=MUN){s.mun=0;s.flash=9;toast('Fress-Flash! Alles zählt doppelt')}}}
+   if(Math.abs(o.z)<.6&&dx<.16&&Math.abs(o.h-s.h)<(o.need?.5:.38)&&(!o.need||(s.air&&s.boost))){o.gone=true;s.stars++;s.score+=10;if(o.k==='pizza'){s.turbo=3.5;toast('Pizza-Turbo!');sfx('boost')}else if(s.L.munch&&!(s.flash>0)){s.mun=(s.mun||0)+1;if(s.mun>=MUN){s.mun=0;s.flash=9;toast('Fress-Flash! Alles zählt doppelt')}}}
   }else if(pz>0&&o.z<=0){
    if(o.t==='tree'){if(dx<(o.rock?.13*o.rock:.085)&&s.h<(o.rock?.3:.22))return crash(o.rock?'Felsen erwischt':'Tanne erwischt')}
    else if(o.t==='log'){
@@ -546,12 +553,12 @@ function upd1(dt){
    }else if(o.t==='kick'){
     if(dx<o.hw+.08){
      if(!s.air){if(!s.ramp){s.ramp={kind:o.kind,d:0,pre:false,o:o};s.spin0=yaw;s.spinA=0;s.spinMax=0;if(o.kind!=='boost')toast('Klatschen!')}}
-     else if(o.kind!=='boost'&&s.from==='jump'&&s.airT<.6){s.from=o.kind;s.boost=true;s.vh=Math.max(s.vh,o.kind==='speed'?2.3:2.0);toast('Schwung!')}
+     else if(o.kind!=='boost'&&s.from==='jump'&&s.airT<.6){s.from=o.kind;s.boost=true;s.air0=airOf(o.kind);s.vh=Math.max(s.vh,o.kind==='tech'?2.0:2.3);toast('Schwung!')}
     }
    }else if(o.t==='finish'){return win()}
   }
  }
- s.obj=s.obj.filter(o=>o.z>(o.t==="kick"?-7:o.t==='rail'?-o.len-2:-2)&&!o.gone);
+ s.obj=s.obj.filter(o=>o.z>(o.t==="kick"?-KD[o.kind].dep-9:o.t==='rail'?-o.len-2:-2)&&!o.gone);
  let tk=.14+Math.abs(s.lean)*.34+(1-s.brk)*.3+((s.spd||1)-1)*2.2+Math.sin(s.t*7)*.05;
  if(s.air)tk=s.trick?.85:(s.airT<.12?0:.45);else if(crouch)tk=.62;
  s.tuck+=(tk-s.tuck)*Math.min(1,dt*10);
@@ -626,7 +633,7 @@ function logObj(o){
  if(o.high)ell(A.x+th*.15,A.y-th*.75,th*.2,th*.25,'#c99a62');
 }
 function kicker(o){
- const col=o.kind==='speed'?'#2f7fc4':o.kind==='boost'?'#2f9e58':'#e8642c',lipc=o.kind==='speed'?'#2f7fc4':o.kind==='boost'?'#1f7a41':'#c2410c';
+ const col=o.kind==='xl'?'#c22f3d':o.kind==='speed'?'#2f7fc4':o.kind==='boost'?'#2f9e58':'#e8642c',lipc=o.kind==='speed'?'#2f7fc4':o.kind==='boost'?'#1f7a41':'#c2410c';
  const dep=KD[o.kind].dep,lift=KD[o.kind].lift;
  const a=proj(o.x-o.hw,o.z),b=proj(o.x+o.hw,o.z),c=proj(o.x-o.hw*.86,o.z+dep),d=proj(o.x+o.hw*.86,o.z+dep);
  const ly=c.y-U*c.p*lift;
@@ -878,7 +885,7 @@ function hud(){
  const mx=bx+bw+10,mw=120;pill(mx,by,mw,26,'#ffffff');g.fillStyle='#d5e7f5';g.fillRect(mx+14,by+10,mw-28,6);
  if(analyser){g.fillStyle=performance.now()-micRej<350?'#f7bd24':micLvl>micThr?'#e8452c':'#2f7fc4';g.fillRect(mx+14,by+10,(mw-28)*clamp(micLvl/.5,0,1),6);g.fillStyle='#12263a';g.fillRect(mx+14+(mw-28)*clamp(micThr/.5,0,1)-1,by+6,2,14)}
  else{g.font='700 11px system-ui,sans-serif';g.textAlign='center';g.fillStyle='#c2410c';g.fillText('kein Mikrofon',mx+mw/2,by+13)}
- if(true){
+ if(s.L.munch){
   s.fl=(s.fl||0)+((s.flash>0?1:0)-(s.fl||0))*.06;
   if(s.fl>.02){const h=s.t*45%360,gr=g.createRadialGradient(W/2,H/2,H*.38,W/2,H/2,W*.62);gr.addColorStop(0,'hsla('+h+',95%,60%,0)');gr.addColorStop(.6,'hsla('+(h+70)+',95%,60%,'+.28*s.fl+')');gr.addColorStop(1,'hsla('+(h+160)+',95%,55%,'+.6*s.fl+')');g.fillStyle=gr;g.fillRect(0,0,W,H)}
   const n=s.flash>0?MUN*s.flash/9:(s.mun||0);for(let i=0;i<MUN;i++){g.beginPath();g.arc(W/2-(MUN-1)*10+i*20,80,8,0,7);g.fillStyle='rgba(18,38,58,.55)';g.fill();const f=clamp(n-i,0,1);if(f>0){g.beginPath();g.arc(W/2-(MUN-1)*10+i*20,80,6.5*f,0,7);g.fillStyle=s.flash>0?'hsl('+(s.t*90+i*50)%360+',95%,62%)':'#ffd24a';g.fill()}}}
@@ -892,7 +899,7 @@ function fox3(){
  else if(tr&&(tr.rot==='360'||tr.rot==='720')){const pe=tr.p<.5?2*tr.p*tr.p:1-2*(1-tr.p)*(1-tr.p);th=pe*6.2832*(tr.rot==='720'?2:1)}
  let flip=null;if(tr&&tr.rot==='flip'){flip=tr.p<.5?2*tr.p*tr.p:1-2*(1-tr.p)*(1-tr.p)}
  const grab=s.air&&s.auto&&flip===null?s.auto:tr?tr.grab:null,sq=s.sq||0;if(s.sq>0)s.sq=Math.max(0,s.sq-.07);
- return {th:th,flip:flip,grab:grab,sq:sq,munch:true,bm:s.L.bm,edge:s.edge||0,flash:s.flash>0,press:s.pr||0,KD:KD,foot:CFG.foot,spd:(s.spd||1)*s.brk*s.v/s.L.v*(1+.35*(s.tb||0)),turbo:s.tb||0,pw:PW,open:!!s.L.open,theme:s.L.theme||'day'};
+ return {th:th,flip:flip,grab:grab,sq:sq,munch:!!s.L.munch,bm:s.L.bm,edge:s.edge||0,flash:s.flash>0,press:s.pr||0,KD:KD,foot:CFG.foot,spd:(s.spd||1)*s.brk*s.v/s.L.v*(1+.35*(s.tb||0)+.3*(s.mos||0)),turbo:s.tb||0,pw:PW,open:!!s.L.open,theme:s.L.theme||'day'};
 }
 function draw(){
  if(window.R3&&R3.ok){R3.render(S,fox3());g.clearRect(0,0,W,H);hud();return}
@@ -1029,5 +1036,5 @@ function r3start(){try{R3.init($('root'),PW);R3.resize(W,H,DPR)}catch(e){console
 if(window.R3)r3start();else window.R3wait=r3start;
 </script>
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
-<script>const STAND="V5 · 26.12. 01:10";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
+<script>const STAND="V5 · 26.12. 02:00";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
 </body></html>

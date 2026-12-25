@@ -138,11 +138,12 @@ function rockMesh(k,sc){k=Math.abs(k)%3;if(!rockG[k]){let g=new T.IcosahedronGeo
   g.computeVertexNormals();const n=g.attributes.normal;for(let i=0;i<p.count;i+=3){const ny=(n.getY(i)+n.getY(i+1)+n.getY(i+2))/3,q=ny>.52?W1:(rnd(i+k)>.5?R1:R2);for(let e=0;e<3;e++)c.push(q.r,q.g,q.b)}
   g.setAttribute('color',new T.Float32BufferAttribute(c,3));rockG[k]=g}
  const m=mesh(rockG[k],treeM,0,.35*sc,0);m.scale.setScalar(sc);const g=new T.Group();g.add(m);return g}
-function chevTex(col){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.strokeStyle=col;g.lineWidth=24;g.lineCap='round';g.lineJoin='round';
- for(const y of [200,120]){g.beginPath();g.moveTo(70,y);g.lineTo(128,y-56);g.lineTo(186,y);g.stroke()}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
+function chevTex(col,xl){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.strokeStyle=col;g.lineWidth=24;g.lineCap='round';g.lineJoin='round';
+ if(xl){g.fillStyle=col;g.font='900 104px system-ui,sans-serif';g.textAlign='center';g.fillText('XL',128,246)}
+ for(const y of xl?[142,82]:[200,120]){g.beginPath();g.moveTo(70,y);g.lineTo(128,y-56);g.lineTo(186,y);g.stroke()}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
 const kickMats={};
 function kickMesh(o,K){
- const col=o.kind==='speed'?'#2f7fc4':o.kind==='boost'?'#2f9e58':'#e8642c',w=o.hw*X,L=K.dep*Z,h=K.top*Y,fl=P.natural?1.9:1.1,g=new T.Group(),n=10,v=[];
+ const col=o.kind==='xl'?'#c22f3d':o.kind==='speed'?'#2f7fc4':o.kind==='boost'?'#2f9e58':'#e8642c',w=o.hw*X,L=K.dep*Z,h=K.top*Y,fl=P.natural?1.9:1.1,g=new T.Group(),n=10,v=[];
  // oben genau die Fläche, auf der der Fuchs fährt; die Flanken laufen schräg in den Schnee aus, hinten fällt er steil ab
  const pt=(t,sd,out)=>{const y=h*t,wob=P.natural?.18*Math.sin(t*9+sd*2+o.x):0;return out?[sd*(w*(1-.06*t)+fl*(.25+t)+wob),-.25,-L*t]:[sd*w*(1-.06*t),y,-L*t]};
  const q=(a,b,c,d)=>v.push(...a,...b,...c,...a,...c,...d);
@@ -152,7 +153,7 @@ function kickMesh(o,K){
  g.add(mesh(geo,P.natural?mat.snow:mat.kick,0,0,0));
  if(P.natural){for(const sgn of [-1,1]){const tw=mesh(new T.CylinderGeometry(.03,.04,1.1,6),mat.wood,sgn*w*.94,h+.45,-L);tw.rotation.z=sgn*.2;g.add(tw)}return g}
  // aufgemalte Pfeile und Farblinie an der Kante, wie im Park
- if(!kickMats[o.kind]){const t=chevTex(col);kickMats[o.kind]=[new T.MeshStandardMaterial({map:t,roughness:.9,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),M(col,{roughness:.6})]}
+ if(!kickMats[o.kind]){const t=chevTex(col,o.kind==='xl');kickMats[o.kind]=[new T.MeshStandardMaterial({map:t,roughness:.9,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),M(col,{roughness:.6})]}
  const km=kickMats[o.kind],dw=Math.min(w*1.5,5.5),a=Math.atan2(h,L),dc=mesh(new T.PlaneGeometry(dw,Math.hypot(L,h)*.8),km[0],0,h*.5+.03,-L*.5,false);dc.rotation.x=-Math.PI/2+a;g.add(dc);
  const lip=mesh(new T.BoxGeometry(w*1.88,.04,.34),km[1],0,h+.02,-L+.17,false);lip.rotation.x=a;g.add(lip);
  for(const sgn of [-1,1]){g.add(mesh(new T.CylinderGeometry(.04,.04,1.7,6),mat.gog,sgn*(w*.94+.25),h+.5,-L));g.add(mesh(new T.BoxGeometry(.62,.42,.03),km[1],sgn*(w*.94+.25)+.33,h+1.12,-L))}

@@ -212,8 +212,8 @@ const LANES=[-4.3,0,4.3],LANEW=1.75; // offener Berg: drei Linien nebeneinander,
 // top = lift/.45: der Fuchs fährt genau auf der gezeichneten Fläche hoch und nicht durch den Kicker hindurch
 const KD={speed:{dep:8,lift:.38,top:1.42},tech:{dep:6.2,lift:.3,top:1.12},boost:{dep:5.4,lift:.25,top:.92}};
 const MUN=5; // so viele Snacks lösen den Fress-Flash aus
-// Munchies: nur jeder dritte Snack bleibt stehen; Gummibärli füllen den Fress-Flash, Pizza macht für ein paar Sekunden schneller
-function build(L){const o=build0(L);if(!(L.munch))return o;let n=0,k=0;return o.filter(q=>{if(q.t!=='star')return true;if(n++%3!==1)return false;q.k=k++%3===2?'pizza':'bear';return true})}
+// Munchies: nur jeder zweite Snack bleibt stehen; Gummibärli füllen den Fress-Flash, Pizza macht für ein paar Sekunden schneller
+function build(L){const o=build0(L);if(!(L.munch))return o;let n=0,k=0;return o.filter(q=>{if(q.t!=='star')return true;if(n++%2)return false;q.k=k++%5===3?'pizza':'bear';return true})}
 function build0(L){
  PW=L.open?6.6:L.theme==='park'?4.6:2.8;
  if(L.theme==='park'){const o=buildPark(L);o.push({t:'finish',x:0,z:L.len});return o}
@@ -470,7 +470,7 @@ function upd1(dt){
    }else if(o.t==='finish'){return win()}
   }
  }
- s.obj=s.obj.filter(o=>o.z>(o.t==="kick"?-7:o.t==='rail'?-o.len-2:-2)&&!o.gone);
+ s.obj=s.obj.filter(o=>o.z>(o.t==="kick"?-KD[o.kind].dep-6:o.t==='rail'?-o.len-2:-2)&&!o.gone);
  let tk=.14+Math.abs(s.lean)*.34+(1-s.brk)*.3+((s.spd||1)-1)*2.2+Math.sin(s.t*7)*.05;
  if(s.air)tk=s.trick?.85:(s.airT<.12?0:.45);else if(crouch)tk=.62;
  s.tuck+=(tk-s.tuck)*Math.min(1,dt*10);
@@ -948,5 +948,5 @@ function r3start(){try{R3.init($('root'),PW);R3.resize(W,H,DPR)}catch(e){console
 if(window.R3)r3start();else window.R3wait=r3start;
 </script>
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
-<script>const STAND="25.12. 23:40";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
+<script>const STAND="26.12. 02:00";document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
 </body></html>
