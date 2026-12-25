@@ -1,0 +1,16 @@
+name: iPhone-App ablegen
+# Legt die zuletzt gebaute App in den Zweig app-bau, damit sie direkt heruntergeladen werden kann
+on:
+  workflow_run: {workflows: ['iPhone-App bauen'], types: [completed], branches: [main]}
+  push: {branches: [main], paths: ['.github/workflows/app-ablegen.yml']}
+permissions: {contents: write, actions: read}
+jobs:
+  ablegen:
+    runs-on: ubuntu-latest
+    env: {GH_TOKEN: '${{ github.token }}', R: '${{ github.repository }}'}
+    steps:
+      - run: |
+          ID=$(gh run list -R $R -w app.yml -b main -s success -L 1 --json databaseId -q '.[0].databaseId')
+          gh run download $ID -R $R -n kantenfuchs-app -D aus
+          cd aus && git init -q -b app-bau && git add -A && git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "App aus Lauf $ID"
+          git push -f "https://x-access-token:$GH_TOKEN@github.com/$R.git" app-bau
