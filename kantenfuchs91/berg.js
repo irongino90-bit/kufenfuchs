@@ -4,7 +4,7 @@ const BERG={len:7180,rand:220,oben:3018,zonen:[
  {id:'firn',name:'Firnfeld',a:0,b:1500,sub:'Weiter Gletscher, Spalten und grosse Wellen'},
  {id:'sattel',name:'Windsattel',a:1500,b:2050,sub:'Breiter Rücken mit Wechten auf beiden Seiten'},
  {id:'hang',name:'Südhänge',a:2050,b:2900,sub:'Offene Hänge, Felsbänder und Rinne'},
- {id:'park',name:'Terrassenpark',a:2900,b:4120,sub:'Halfpipe unter der Mittelstation, drei Kickerlinien, Jib-Garten'},
+ {id:'park',name:'Terrassenpark',a:2900,b:4120,sub:'Halfpipe direkt unter der Mittelstation, drei Kickerlinien, Jib-Garten'},
  {id:'wald',name:'Arvenwald',a:4120,b:5720,sub:'Kissenfelder, Stämme und freie Linien'},
  {id:'tal',name:'Talabfahrt',a:5720,b:7180,sub:'Strassen-Gap, Scheunen und das Dorf im Abendlicht'}]};
 const klem=(v,a,b)=>v<a?a:v>b?b:v,glatt=t=>{t=klem(t,0,1);return t*t*(3-2*t)};
@@ -21,8 +21,8 @@ const pisteX=d=>0;
 const pisteW=d=>d<5000?150:36;
 function praep(x,d){if(SK)return stadtPraep(x,d);const g=Math.max(glatt((d-2930)/60)*(1-glatt((d-4080)/60)),glatt((d-5850)/80));if(g<=0)return 0;return g*(1-glatt((Math.abs(x)-pisteW(d))/5))}
 const hoeheM=d=>Math.round(BERG.oben+grundY(d)-grundY(0));
-// Halfpipes: die grosse im Terrassenpark und seit V9.1 eine weiter oben auf dem Firn. PIPE ist immer die, bei der man gerade ist
-let PIPES=[{x:-104,a:3070,b:3430,R:11,flach:4.4,tief:6.2},{x:70,a:1010,b:1330,R:11,flach:4.4,tief:6}],PIPE=PIPES[0];
+// Halfpipes: die grosse beginnt direkt unter der Mittelstation (Wunsch Nero: gleicher Ort wie im Skigebiet) und seit V9.1 eine weiter oben auf dem Firn. PIPE ist immer die, bei der man gerade ist
+let PIPES=[{x:-76,a:2962,b:3322,R:11,flach:4.4,tief:7},{x:70,a:1010,b:1330,R:11,flach:4.4,tief:6}],PIPE=PIPES[0];
 const pipeBei=d=>{let q=PIPES[0],m=1e9;for(const p of PIPES){const w=Math.max(p.a-d,d-p.b,0);if(w<m){m=w;q=p}}return q};
 // Kicker: dep = Länge der Auffahrt, top = Höhe der Kante, vh = Absprung ohne und mit Klatschen (m/s)
 const KICK={s:{dep:8,top:2.3,vh:[3.4,4.8]},m:{dep:12,top:3.8,vh:[3.6,6.7]},xl:{dep:19,top:6.2,vh:[6.2,10]}};
@@ -107,7 +107,7 @@ function bergBauen(vnom){
  {const sp=62+VNOM*6.2;for(let d=3050;d+12+VNOM*3.4<4060;d+=sp)tisch('m',14,d,7.5)}
  {const sp=84+VNOM*8;for(let d=3080;d+19+VNOM*4.6<4070;d+=sp)tisch('xl',52,d,8.5)}
  {const sp=54+VNOM*5.4;for(let d=3060;d+8+VNOM*3<4060;d+=sp)tisch('s',88,d,6)}
- tisch('m',-104,3490,7.5);tisch('m',-104,3490+70+VNOM*6.6,7.5);for(let i=0;i<4;i++)welle(-104,3900+i*31,2.4,8.7,14);
+ tisch('m',-86,3490,7.5);tisch('m',-86,3490+70+VNOM*6.6,7.5);for(let i=0;i<4;i++)welle(-86,3900+i*31,2.4,8.7,14);
  {const reihe=48+VNOM*2.3,X=[-24,-38,-52],F2=[
    (x,d,c)=>rail(x,d,26,{col:c}),
    (x,d,c)=>jib(x,d,28,{col:c,pf:[[0,1.3],[.3,1.3],[.55,.7],[1,.7]]}),
@@ -117,7 +117,7 @@ function bergBauen(vnom){
    (x,d,c)=>rail(x,d,30,{col:c,pf:[[0,.8],[.3,.8],[.45,1.45],[.6,1.45],[.75,.9],[1,.9]]}),
    (x,d,c)=>jib(x,d,30,{box:1,rh:1.2,col:c})];
   let n=0;for(let d=3075;d<4040-VNOM*2;d+=reihe,n++)X.forEach((x,i)=>F2[(n*3+i*2)%7](x,d+(i%2)*7,(n+i)%4))}
- for(let i=0;i<8;i++)O({t:'kanone',x:i%2?112:-80,d:3000+i*140,r:3});O({t:'katze',x:118,d:3960,r:4});for(let i=0;i<10;i++)O({t:'fahne',x:i%2?108:-72,d:2990+i*112,w:i%2?1:-1,k:i});
+ for(let i=0;i<8;i++)O({t:'kanone',x:i%2?112:-104,d:3000+i*140,r:3});O({t:'katze',x:118,d:3960,r:4});for(let i=0;i<10;i++)O({t:'fahne',x:i%2?108:-97,d:2990+i*112,w:i%2?1:-1,k:i});
  // ---- Arvenwald: sechs Schneisen, Stämme, Kissenfelder, Felsbänder ----
  const pfad=[[-1,34,.031,2],[-1,82,.024,4],[-1,134,.021,3],[1,34,.027,1],[1,82,.022,5],[1,134,.026,0]],pfadX=(p,d)=>p[0]*p[1]+8*Math.sin(d*p[2]+p[3]);
  [[0,4210,24],[1,4320,22],[3,4270,26],[4,4430,24],[0,4500,28],[1,4660,30],[3,4750,26],[5,4580,26],[2,4720,28],[4,4920,30],[0,4980,30],[1,5060,26],[3,5110,24],[2,5180,26],[0,5260,28],[4,5310,26],[3,5420,30],[1,5480,26]].forEach(q=>rail(pfadX(pfad[q[0]],q[1]+q[2]/2),q[1],q[2],{holz:1,rb:q[1]%3===0?1.1:0,rh:.8}));
