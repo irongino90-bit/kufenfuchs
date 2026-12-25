@@ -1,0 +1,11 @@
+const G=require('./sim91.js');G.CFG.diff=+(process.argv[2]||1.2);G.CFG.fig=+(process.argv[3]||0);G.weltSetzen('stadt');G.yaw(0);
+const H=[0,700,1400,2250,2900,3600].map(d=>Math.round(640+G.grundY(d)-G.grundY(0)));console.log('Höhen',H.join(' '),'Objekte',G.OBJ.length);
+function fahr(ev,at,ziel,o={}){G.start(ev,at);let n=0,cr={},was=0,L=[],vm=0,letzt=-9;while(G.mode!=='end'&&n++<60*420){G.tick();const s=G.S;if(G.mode==='fall'){if(!s.fall._l){s.fall._l=1;const k=s.fall.msg+'@'+s.x.toFixed(0)+'/'+s.d.toFixed(0);cr[k]=(cr[k]||0)+1}if(s.E.session&&s.fall.t>1.3)break;G.fallUpd(1/60);continue}
+ let tx=ziel(s.d+12,s);const ob=[];G.near(s.d+16,q=>{if((['baum','haus'].includes(q.t)||q.nk)&&q.d>s.d-2&&q.d<s.d+26)ob.push([q.x,(q.b?q.b/2:1.2)+1.4])});if(ob.some(q=>Math.abs(q[0]-tx)<q[1])||ob.some(q=>Math.abs(q[0]-s.x)<q[1])){let b=1e9,bx=tx;for(let x=-60;x<=60;x++)if(ob.every(q=>Math.abs(q[0]-x)>=q[1])){const c=Math.abs(x-s.x)+.4*Math.abs(x-tx);if(c<b){b=c;bx=x}}tx=bx}
+ G.tilt(Math.max(-1,Math.min(1,(tx-s.x)*.25)));if(o.clap&&(s.ramp||s.nah)&&!s.pop&&!s.air)G.clap();if(o.tr&&s.air&&s.airT>o.tr[0]&&s.airT<o.tr[1]&&s.t-letzt>.55&&s.from!=='roll'){letzt=s.t;G.clap()}
+ G.upd(1/60);G.hud();G.fox3();if(!Number.isFinite(G.S.x+G.S.d+G.S.y+G.S.v2))throw new Error('NaN');if(s.air)s.lt=s.airT;if(was&&!s.air)L.push(s.from||'',(s.lt||0).toFixed(1));was=s.air;vm=Math.max(vm,s.v2)}
+ const s=G.S;console.log((s.E.name+' '+(o.n||'')).padEnd(26),G.mode,s.t.toFixed(0)+'s',(s.d-s.d0)/s.t*3.6|0,'km/h max',vm*3.6|0,s.score+'P',JSON.stringify([...new Set(s.log.filter(l=>l.n).map(l=>l.n+(l.T?' '+l.T.toFixed(1):'')))].slice(0,9)),'| Sturz',JSON.stringify(cr),'|',G.els.et.textContent)}
+const O={k1:{clap:1,tr:[.3,.5]},k2:{clap:1,tr:[.3,.5]},k8:{clap:1,tr:[.3,1.8]},k9:{clap:1,tr:[.3,2]},k12:{clap:1,tr:[.3,.6]},k7:{pipe:1}};
+G.SPOTS.forEach((q,i)=>{G.start(0,i);const X=G.S.x;fahr(0,i,(O[q.id]||{}).pipe?(d,s)=>-43+(Math.floor(s.t/1.7)%2?16:-16):()=>X,O[q.id]||{})});
+for(const [n,z] of [['Mitte',()=>2],['links',()=>-24],['rechts',()=>22]])for(const c of [0,1])fahr(2,undefined,z,{n:n+(c?'+Tricks':''),clap:c,tr:c?[.3,1.4]:null});
+fahr(3,undefined,()=>0,{n:'gleiten'});fahr(3,undefined,d=>12*Math.sin(d/60),{n:'Tricks',clap:1,tr:[.3,1.6]});

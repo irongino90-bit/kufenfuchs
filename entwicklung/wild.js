@@ -1,0 +1,11 @@
+const G=require('/home/claude/kf-test/sim91.js');G.yaw(0);G.CFG.diff=+(process.argv[2]||1.2);
+function lauf(w,ev,at,ziel,o={}){if(!o.weiter){G.weltSetzen(w);G.start(ev,at)}if(o.x!==undefined){G.S.x=o.x;G.S.y=G.surf(o.x,G.S.d)}let n=0,cr=[],wn=[G.WE];while(G.mode!=='end'&&n++<(o.n||60*420)){G.tick();const s=G.S;if(G.mode==='fall'){if(!s.fall._l){s.fall._l=1;cr.push(s.fall.msg+'@'+s.x.toFixed(0)+'/'+s.d.toFixed(0))}if(s.E.session&&s.fall.t>1.3)break;G.fallUpd(1/60);continue}
+ let tx=G.WE==='grotte'?0:ziel(s.d+12,s);const ob=[];G.near(s.d+20,q=>{if(['baum','fels','huette','stamm'].includes(q.t)&&q.d>s.d&&q.d<s.d+26)ob.push([q.x,(q.r||(q.t==='stamm'?q.hw:1.2))+1.4])});if(ob.some(q=>Math.abs(q[0]-tx)<q[1])||ob.some(q=>Math.abs(q[0]-s.x)<q[1])){let b=1e9,bx=tx;for(let x=-180;x<=180;x++)if(ob.every(q=>Math.abs(q[0]-x)>=q[1])){const c=Math.abs(x-s.x)+.4*Math.abs(x-tx);if(c<b){b=c;bx=x}}tx=bx}
+ G.tilt(Math.max(-1,Math.min(1,(tx-s.x)*.25)));if(o.clap&&(s.ramp||s.nah)&&!s.pop&&!s.air)G.clap();if(o.tr&&s.air&&s.airT>.25&&s.airT<1.2&&Math.round(s.airT*60)%16===0&&s.from!=='roll')G.clap();G.upd(1/60);G.hud();G.fox3();const q=G.S;if(!Number.isFinite(q.x+q.d+q.y+q.v2))throw new Error('NaN '+q.d);if(G.WE!==wn[wn.length-1])wn.push(G.WE+'@'+Math.round(q.d)+'/'+Math.round(q.x)+' kr'+(q.kr||0)+' '+q.score+'P'),wn.push(G.WE)}
+ const s=G.S;console.log((s.E.name+' '+(o.n1||'')).padEnd(24),G.mode,s.t.toFixed(0)+'s d'+(s.d|0),s.score+'P',[...new Set(s.log.filter(l=>l.n).map(l=>l.n))].slice(0,7).join(', '),'| Sturz',cr.slice(0,6).join(' '),'|',G.els.et.textContent,wn.length>1?wn.join(' > '):'')}
+module.exports={G,lauf};if(require.main===module){
+G.weltSetzen('wild');console.log('Höhen',[0,1060,2060,3110,4150,5240].map(d=>Math.round(2760+G.grundY(d)-G.grundY(0))).join(' '),G.OBJ.length);
+const O={w2:{clap:1,tr:1},w6:{clap:1,tr:1},w12:{clap:1,tr:1},w11:{pipe:1}};
+G.SPOTS.forEach((q,i)=>{G.weltSetzen('wild');G.start(0,i);const X=G.S.x;lauf('wild',0,i,(O[q.id]||{}).pipe?(d,s)=>-72+(Math.floor(s.t/1.7)%2?16:-16):()=>X,O[q.id]||{})});
+for(const [n,z] of [['Mitte',()=>0],['links',()=>-34],['rechts',()=>30],['aussen',()=>120]])lauf('wild',2,undefined,z,{n1:n,clap:1});
+console.log('--- Tunnel');for(const w in G.TUNNEL)G.TUNNEL[w].forEach((t,i)=>{G.weltSetzen(w);lauf(w,1,t.d-90,()=>t.x,{x:t.x,n1:w+i,n:60*75})})}

@@ -1,0 +1,3 @@
+const {G,lauf}=require('/tmp/wild.js');for(const w of ['schnee','wild','stadt','wake']){G.weltSetzen(w);const mz=G.OBJ.filter(o=>o.mz);const v=G.SAVE.xp||0;G.weltSetzen(w);let m=0;lauf(w,2,undefined,()=>w==='schnee'?0:0,{clap:1,tr:1,n1:w});console.log('  Münzen',mz.length,'gesammelt',G.S.mz||0,'XP +',G.SAVE.xp-v,'gesamt',G.SAVE.xp)}
+// Sprung an der Railkante: grösster Höhensprung je Bild
+G.weltSetzen('schnee');G.start(1,3060);G.S.x=-24;let mx=0,l=0,g=0;for(let i=0;i<900;i++){G.tick();G.tilt(0);const y=G.S.y,b=G.surf(G.S.x,G.S.d);G.upd(1/60);const dy=G.S.y-y;if(G.S.grind&&!g){console.log('aufs Rail, Versatz',(G.S.grind.of||0).toFixed(2))}g=!!G.S.grind;if(g)mx=Math.max(mx,Math.abs(dy))}console.log('grösster Höhenschritt auf dem Rail',mx.toFixed(3),'m');
