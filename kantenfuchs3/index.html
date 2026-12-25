@@ -28,7 +28,7 @@ button.lv small{font-weight:500;font-size:13px;color:#ffe3d3}
 
 <div class="ov on" id="menu">
 <h1>Kantenfuchs 3</h1>
-<p>Handy aufs Brett legen, Brett längs zum Fernseher stellen und starten. Kippen lenkt, Klatschen oder Rufen springt. Der Fuchs steht so, wie dein Brett steht: Drehst du es auf der Piste mehr als 20 Grad aus der Längsrichtung, bremst er, ganz quer fährt er langsam. In der Luft zählt die echte Drehung: 180, 360 und mehr. Ein lang gezogener Ruf oder «Neu ausrichten» in der Pause setzt geradeaus neu.</p>
+<p>Handy aufs Brett legen, Brett längs zum Fernseher stellen und starten. Kippen lenkt, Klatschen oder Rufen springt. Der Fuchs steht so, wie dein Brett steht: Drehst du es auf der Piste mehr als 20 Grad aus der Längsrichtung, bremst er, ganz quer fährt er langsam. In der Luft zählt die echte Drehung: 180, 360 und mehr. Stell das Brett gerade vor den Fernseher, bevor du ein Level antippst: Das gilt als geradeaus, der Kompass hält es fest. «Neu ausrichten» in der Pause setzt es neu.</p>
 <div class="row" id="levels"></div>
 <p>Kleiner grüner Kicker: trägt dich ohne Klatschen über den Stamm dahinter. Grosser blauer Kicker: beim Absprung klatschen, dann fliegst du hoch zu den Sternen. Oranger Kicker: beim Absprung klatschen, sonst reicht es nicht über den hohen Stamm. Tannen umfahren. Der Balken unten zeigt, was das Mikrofon hört.</p>
 <div class="row"><button class="sec" id="toset1">Einstellungen</button></div>
@@ -97,13 +97,15 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hash=i=>{const s=Math.sin(i*12.9898)*43758.5453;return s-Math.floor(s)};
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
-let mode='menu',S=null,last=0,bet=0,gam=0,yaw=0,yawZero=0,prevAlpha=null,haveYaw=false,calm=0,tiltSm=0,keyTilt=0,lastClap=0,wasLoud=false,analyser=null,buf=null,fbuf=null,ready=false,micLvl=0,micFloor=.02,micThr=.1,setFrom='menu',lastJolt=-1e9,pendClap=0,micRej=-1e9,prevAcc=null,voiceFloor=.03,voiceRun=0;
+let mode='menu',S=null,last=0,bet=0,gam=0,yaw=0,yawZero=0,prevAlpha=null,haveYaw=false,head=null,headAcc=-1,headZero=null,headT=-1e9,calm=0,tiltSm=0,keyTilt=0,lastClap=0,wasLoud=false,analyser=null,buf=null,fbuf=null,ready=false,micLvl=0,micFloor=.02,micThr=.1,setFrom='menu',lastJolt=-1e9,pendClap=0,micRej=-1e9,prevAcc=null,voiceFloor=.03,voiceRun=0;
 // Einstellungen: jede Zeile ist ein Knopf, der durch seine Werte schaltet. Der erste Wert ist der Standard.
 const OPT={
  // Bildformat: fest heisst, das Bild dreht nicht mit, wenn das Handy kippt. Wert = Lage des Handys in Grad, -1 = dreht mit
  fmt:{l:'Bildformat',v:[['quer, fest',90],['quer, fest, andersherum',270],['hoch, fest',0],['dreht mit',-1]]},
  // Tricks: 1 = das Brett wirklich drehen (Drehsensor), 0 = wie in Variante 2 über die Zahl der Klatscher
  spin:{l:'Tricks',v:[['Brett drehen',1],['Klatschen zählen',0]]},
+ // Kompass: hält die Richtung «geradeaus» über lange Zeit fest, weil der Drehsensor langsam wegläuft. Aus, falls der Kompass im Raum gestört ist
+ comp:{l:'Kompass-Hilfe',v:[['an',1],['aus',0]]},
  // Dreh-Richtung: falls der Fuchs im Bild andersherum dreht als das Brett
  dir:{l:'Dreh-Richtung',v:[['normal',1],['umgekehrt',-1]]},
  inv:{l:'Lenkrichtung',v:[['normal',1],['umgekehrt',-1]]},
@@ -129,7 +131,8 @@ rs();
 function psi(){return CFG.spin&&haveYaw?yaw-yawZero:0}
 // Abweichung des Bretts von der Längsrichtung in Grad (-90 bis 90), egal ob vorwärts oder rückwärts gefahren wird
 function offDeg(){const ps=psi();return ps-Math.round(ps/180)*180}
-function calibrate(){yawZero=yaw;calm=0;if(S){S.sw=false;S.spinA=0;S.spin0=yaw;if(mode==='play')toast('Ausgerichtet')}}
+function compOk(){return CFG.comp&&head!==null&&headZero!==null&&headAcc>=0&&headAcc<=30&&performance.now()-headT<1500}
+function calibrate(){yawZero=yaw;headZero=head;calm=0;if(S){S.sw=false;S.spinA=0;S.spin0=yaw;if(mode==='play')toast('Ausgerichtet')}}
 // Lenkwert in Grad: Gefälle des Handys, umgerechnet auf die Bild-Richtung, auch wenn das Brett gedreht steht
 function steerDeg(){
  const ps=(psi()+CFG.axis*90)*Math.PI/180,dx=gam,dy=-bet,rx=Math.cos(ps)*dx-Math.sin(ps)*dy,ry=Math.sin(ps)*dx+Math.cos(ps)*dy;
@@ -260,8 +263,14 @@ function upd(dt){
    // nur auf der Piste: ab 20 Grad neben der Längsrichtung bremst er, frontside wie backside; ganz quer fährt er noch mit einem Drittel
    const tg=1-.68*clamp((ae-20)/70,0,1);s.brk+=(tg-s.brk)*Math.min(1,dt*3);
    // nur ganz kleine Abweichungen des Drehsensors bei ruhiger Fahrt langsam ausgleichen
-   if(Math.abs(tilt)<.3&&ae<6)calm+=dt;else calm=0;
-   if(calm>2)yawZero+=er*Math.min(1,dt*.6);
+   if(compOk()){
+    // Kompass sagt, wie das Brett gegenüber «geradeaus» wirklich steht; der Drehsensor wird sanft dorthin gezogen
+    let e=(yaw-yawZero)+(head-headZero);e-=Math.round(e/360)*360;
+    yawZero+=clamp(e,-40,40)*Math.min(1,dt*.7);
+   }else{
+    if(Math.abs(tilt)<.3&&ae<6)calm+=dt;else calm=0;
+    if(calm>2)yawZero+=er*Math.min(1,dt*.6);
+   }
   }
  }else s.brk=1;
  s.lean+=(tilt-s.lean)*Math.min(1,dt*8);
@@ -623,7 +632,7 @@ function hud(){
  const prog=clamp(s.dist/s.L.len,0,1);g.fillStyle='rgba(18,38,58,.35)';g.fillRect(W/2-w2/2+14,56,w2-28,4);g.fillStyle='#f7bd24';g.fillRect(W/2-w2/2+14,56,(w2-28)*prog,4);
  const bw=170,bx=14,by=H-40;pill(bx,by,bw,26,'#ffffff');g.fillStyle='#d5e7f5';g.fillRect(bx+16,by+10,bw-32,6);g.fillStyle='#5b7088';g.fillRect(bx+bw/2-1,by+6,2,14);
  ell(bx+bw/2+s.lean*(bw/2-22),by+13,8,8,'#e8452c');
- if(CFG.spin){const cx=bx+bw+10+120+10+13,cy=by+13,ps=-(haveYaw?yaw-yawZero:0)*CFG.dir*.017453;ell(cx,cy,13,13,s.brk<.95?'#ffd98a':'#ffffff');g.strokeStyle=haveYaw?'#12263a':'#c2410c';g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(cx-Math.sin(ps)*8,cy+Math.cos(ps)*8);g.lineTo(cx+Math.sin(ps)*8,cy-Math.cos(ps)*8);g.stroke();ell(cx+Math.sin(ps)*8,cy-Math.cos(ps)*8,3,3,'#e8452c')}
+ if(CFG.spin){const cx=bx+bw+10+120+10+13,cy=by+13,ps=-(haveYaw?yaw-yawZero:0)*CFG.dir*.017453;ell(cx,cy,13,13,s.brk<.95?'#ffd98a':'#ffffff');g.strokeStyle=!haveYaw?'#c2410c':compOk()?'#1f8f5a':'#12263a';g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(cx-Math.sin(ps)*8,cy+Math.cos(ps)*8);g.lineTo(cx+Math.sin(ps)*8,cy-Math.cos(ps)*8);g.stroke();ell(cx+Math.sin(ps)*8,cy-Math.cos(ps)*8,3,3,'#e8452c')}
  const mx=bx+bw+10,mw=120;pill(mx,by,mw,26,'#ffffff');g.fillStyle='#d5e7f5';g.fillRect(mx+14,by+10,mw-28,6);
  if(analyser){g.fillStyle=performance.now()-micRej<350?'#f7bd24':micLvl>micThr?'#e8452c':'#2f7fc4';g.fillRect(mx+14,by+10,(mw-28)*clamp(micLvl/.5,0,1),6);g.fillStyle='#12263a';g.fillRect(mx+14+(mw-28)*clamp(micThr/.5,0,1)-1,by+6,2,14)}
  else{g.font='700 11px system-ui,sans-serif';g.textAlign='center';g.fillStyle='#c2410c';g.fillText('kein Mikrofon',mx+mw/2,by+13)}
@@ -678,6 +687,7 @@ function onOri(e){
   if(prevAlpha!==null){let dA=e.alpha-prevAlpha;if(dA>180)dA-=360;else if(dA<-180)dA+=360;yaw+=dA}
   prevAlpha=e.alpha;haveYaw=true;
  }
+ if(typeof e.webkitCompassHeading==='number'&&e.webkitCompassHeading>=0){head=e.webkitCompassHeading;headAcc=typeof e.webkitCompassAccuracy==='number'?e.webkitCompassAccuracy:10;headT=performance.now();if(headZero===null&&S)headZero=head}
 }
 function onMot(e){
  const a=(e.acceleration&&e.acceleration.x!=null)?e.acceleration:e.accelerationIncludingGravity;if(!a||a.x==null)return;
