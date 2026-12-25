@@ -260,7 +260,9 @@ function upd(dt){
    const er=offDeg(),ae=Math.abs(er);
    // Brett schräg: der Fuchs zieht in die Richtung, in die die Brettspitze im Bild zeigt
    // er fährt dorthin, wohin die Brettspitze zeigt: je mehr quer, desto stärker seitwärts (Traverse)
-   if(ae>8)s.x=clamp(s.x-Math.sin((er-Math.sign(er)*8)*.019)*CFG.dir*.85*dt,-.92*PW,.92*PW);
+   // die Seite bleibt gemerkt, solange er mehr als 60 Grad quer steht, damit er bei genau quer nicht hin und her springt
+   if(ae<60||!s.side)s.side=Math.sign(er)||1;
+   if(ae>8)s.x=clamp(s.x-s.side*Math.sin((ae-8)*.019)*CFG.dir*.85*dt,-.92*PW,.92*PW);
    // nur auf der Piste: ab 20 Grad neben der Längsrichtung bremst er, frontside wie backside; ganz quer fährt er noch mit einem Drittel
    const tg=1-.68*clamp((ae-20)/70,0,1);s.brk+=(tg-s.brk)*Math.min(1,dt*3);
    // nur ganz kleine Abweichungen des Drehsensors bei ruhiger Fahrt langsam ausgleichen
