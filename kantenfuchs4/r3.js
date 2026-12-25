@@ -201,7 +201,7 @@ function render(S,st){
  let yaw=-st.th-last.cv-last.hd,pitch=0,drop=0;
  // Neigung: beim Lenken in die Kurve; steht das Brett quer, lehnt er sich bergwärts auf die Kante, wie ein Snowboarder beim Bremsen
  const cyw=Math.cos(yaw),syw=Math.sin(yaw),onSnow=!S.air&&!S.ramp&&!S.grind;
- let roll=(-(S.air?S.lean*.25:Math.max(-.5,Math.min(.5,(S.vx||0)*.2))+S.lean*.12)-(S.air?0:curv*(S.grind?30:9)))*cyw+(onSnow?syw*(.15*Math.abs(syw)+.36*(1-S.brk)):0)*st.foot;
+ let roll=(-(S.air?S.lean*.25:Math.max(-.4,Math.min(.4,(S.vx||0)*.15))+S.lean*.12)-(S.air?0:curv*(S.grind?30:9)))*cyw+(onSnow?syw*(.1*Math.abs(syw)+.24*(1-S.brk)):0)*st.foot;
  if(S.ramp){const K=st.KD[S.ramp.kind];pitch=Math.atan2(K.top*Y,K.dep*Z)}
  if(st.flip!==null)pitch+=st.flip*Math.PI*2;
  if(f){const t=f.t;if(f.kind==='splat'){pitch=-Math.min(1,t*4)*.5;roll=0;drop=0}else if(t<.6){pitch=-(t/.6)*Math.PI*2.5*f.dir;foxG.position.y=fy+Math.sin(t/.6*Math.PI)*1.6}else{roll=f.dir*Math.PI/2;drop=.25;foxG.position.y=.35}}
@@ -209,19 +209,21 @@ function render(S,st){
  foxG.rotation.set(0,yaw,0);foxT.rotation.set(pitch,0,roll);
  foxG.visible=!(S.safe>0&&Math.floor(S.t*9)%2); // nach dem Aufstehen blinkt er kurz: in dieser Zeit kann nichts passieren
  // Kauern, Strecken, Federn: in die Knie auf dem Kicker, strecken beim Absprung, anhocken im Flug, abfedern bei der Landung
- let crT=.05+Math.min(1,tk)*.3+(1-S.brk)*.12+Math.abs(vxn)*.1+(st.sq>0?.24*st.sq:0);
+ let crT=Math.min(.2,.05+Math.min(1,tk)*.3+(1-S.brk)*.08+Math.abs(vxn)*.05)+(st.sq>0?.22*st.sq:0); // am Boden steht er aufrecht über dem Brett
  if(S.ramp){const K=st.KD[S.ramp.kind];crT+=.22*Math.min(1,S.ramp.d/K.dep)}
  if(S.grind)crT+=.16;
  if(S.air)crT=S.airT<.18?-.06:.14+(st.grab?.14:0)+Math.abs(spinR)*.25+Math.min(1,tk)*.2;
  const crouch=f?0:cl(spr('cr',crT,170,15),-.07,.42);P.up.position.y=-crouch;
  let sy=1;if(st.sq>0)sy=1-.16*st.sq;else if(S.air&&S.airT<.25)sy=1+.1*Math.sin(S.airT/.25*Math.PI);foxT.scale.set(st.foot/Math.sqrt(sy),sy,1/Math.sqrt(sy)); // goofy = gespiegelt
  // Oberkörper: dreht in den Bogen vor, legt sich bei Tempo nach vorn, führt die Drehung im Flug an
- const uy=spr('uy',.45-vxn*.22*st.foot+spinR*st.foot,110,14),ux=spr('ux',f?0:-(st.spd-1)*.6-crouch*.25+(S.air?.08:0),100,14),uz=spr('uz',f?0:crouch*.35,100,14);
+ // Fakie: fährt er rückwärts, schaut er über die andere Schulter in die Fahrtrichtung
+ const fk=spr('fk',Math.cos(st.th)<-.2?-1:1,60,13);
+ const uy=spr('uy',.45*fk-vxn*.15*st.foot+spinR*st.foot,110,14),ux=spr('ux',f?0:(-Math.max(0,st.spd-1)*.5-crouch*.1)*fk,100,14),uz=spr('uz',f?0:-crouch*.25,100,14);
  P.up.rotation.set(ux,uy,uz);
  // Schwanz und Schal ziehen nach
  const tl=spr('tl',-vxn*.5*st.foot-spinR*.9,45,7);
  P.tail.rotation.z=Math.sin(S.t*6)*.12-.1+airK*.45-crouch*.4;P.tail.rotation.y=Math.sin(S.t*4.3)*.22+tl;P.flap.rotation.y=Math.sin(S.t*(8+S.v*.4))*.4+tl*.6;
- P.head.rotation.y=1.0-Math.max(-.5,Math.min(.5,(S.vx||0)*.2*st.foot))-uy+.45;
+ P.head.rotation.y=1.0*fk-Math.max(-.5,Math.min(.5,(S.vx||0)*.2*st.foot))-uy+.45*fk;
  const hipY=.74-crouch,kn=crouch*.22;
  setLimb(P.legF,.02+kn,hipY,-.14-kn*.5,.02,.3,-.34);setLimb(P.legB,.02+kn,hipY,.14+kn*.5,.02,.3,.34);
  // Arme: frei oder am Brett (Griff). Zehenkante = +x, Fersenkante = -x; vordere Hand = -z
@@ -249,7 +251,7 @@ const gs=!!S.grind&&!P.natural; // Funken auf Metall; im Backcountry liegt Schne
  const fast=Math.max(0,Math.min(1,(st.spd-1)/.35))+(S.air?.25:0);last.fov=(last.fov||0)+(fast-(last.fov||0))*.05;const bf=cam.aspect>1?52:70;if(Math.abs(cam.fov-(bf+last.fov*11))>.05){cam.fov=bf+last.fov*11;cam.updateProjectionMatrix()}
  P.streaks.forEach((l,i)=>{l.visible=last.fov>.25&&!f;if(l.visible){const ph=(S.t*(1.4+i*.07)+i*.37)%1,sd=i%2?1:-1;l.position.set(fx+sd*(3+((i*7)%5)*1.6),1+((i*5)%4)*.9+fy*.5,-26+ph*34);l.material.opacity=.45*last.fov*Math.sin(ph*Math.PI)}});
  last.cx=(last.cx||0)+(fx-(last.cx||0))*.12;
- const camx=(last.cx*.55+fx*.45)*(P.open?.9:.72),ch=fy*.62;last.ly+=(ch-last.ly)*.15;
+ const camx=(last.cx*.3+fx*.7)*(P.open?.96:.92) // Kamera bleibt hinter dem Fuchs, er bleibt in der Bildmitte,ch=fy*.62;last.ly+=(ch-last.ly)*.15;
  cam.position.set(camx,4.3+last.ly,9.6+Math.min(3,fy*.35));
  const tgt=new T.Vector3(fx*(P.open?.96:.86),1.3+fy*.78,-13);world.updateMatrixWorld();cam.up.set(0,1,0);
  // Blickrichtung im Hang-Koordinatensystem
