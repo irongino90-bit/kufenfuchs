@@ -49,7 +49,7 @@ function makeFox(){
  for(const k of ['armF','armB','legF','legB','pawF','pawB'])foxT.add(P[k]);
  foxG.scale.setScalar(1.25);
  // Fuchs aus Blender laden; gelingt das nicht, bleibt der einfache Fuchs aus Grundformen
- new GLTFLoader().load('fox.glb',g=>{try{
+ new GLTFLoader().load('fox.glb?v='+encodeURIComponent(window.STAND||''),g=>{try{
   const get=n=>{const o=g.scene.getObjectByName(n);if(!o)throw new Error(n);o.traverse(c=>{if(c.isMesh){c.castShadow=true;c.receiveShadow=true}});o.position.set(0,0,0);o.rotation.set(0,0,0);return o};
   const B=get('KF_Board'),Tr=get('KF_Torso'),Tl=get('KF_Tail'),H=get('KF_Head');
   P.board.clear();P.board.add(B);for(const m of P.prim)P.up.remove(m);P.up.add(Tr);P.tail.clear();P.tail.add(Tl);P.head.clear();P.head.add(H);api.model=true;
@@ -150,7 +150,7 @@ function init(root,pw){
  g2.strokeStyle='rgba(170,195,228,.55)';g2.lineWidth=1;for(let i=0;i<5;i++){g2.beginPath();g2.moveTo(8+i*12,0);g2.lineTo(8+i*12,256);g2.stroke()}
  gtex=new T.CanvasTexture(gc);gtex.wrapS=gtex.wrapT=T.RepeatWrapping;gtex.colorSpace=T.SRGBColorSpace;gtex.anisotropy=8;
  world.add(makeRibbon(pw));
- for(let i=0;i<110;i++){const t=treeMesh(.9+((i*7)%5)*.22),sd=i%2?1:-1;t.userData={sd:sd,o:((i*13)%17),k:i};world.add(t);sideTrees.push(t)}
+ for(let i=0;i<76;i++){const t=treeMesh(.9+((i*7)%5)*.22),sd=i%2?1:-1;t.userData={sd:sd,o:((i*13)%17),k:i};world.add(t);sideTrees.push(t)}
  for(let i=0;i<40;i++){const p=mesh(new T.CylinderGeometry(.06,.06,1.3,6),mat.pole,(i%2?1:-1)*pw*X*1.03,.65,0);world.add(p);poles.push(p)}
  for(let i=0;i<10;i++){const p=sph(.3,new T.MeshStandardMaterial({color:'#ffffff',transparent:true,opacity:.85,roughness:1}),0,0,0);p.castShadow=false;p.visible=false;world.add(p);puffs.push(p)}
  world.add(makeFox());
@@ -179,7 +179,7 @@ function render(S,st){
  poles.forEach((p,i)=>{p.visible=!P.open;const zz=((Math.floor(i/2)*9-dist)%180+180)%180,zm=zz-15;p.position.set((i%2?1:-1)*P.hw*1.03+offX(zm),offY(zm)+.65,-zm)});
  // Fuchs
  const fx=S.x*X,fy=S.h*Y,tk=S.tuck,f=S.fall;
- last.gr=(last.gr||0)+((S.grind?.2:0)-(last.gr||0))*.3;
+ last.gr=(last.gr||0)+((S.grind?.1:0)-(last.gr||0))*.3;
  foxG.position.set(fx,fy+last.gr,0);
  const curv=(dv(cx,D0+6)-dv(cx,D0-6))/12;
  // Carven: das Brett zeigt in die Fahrtrichtung des Bogens
@@ -187,7 +187,7 @@ function render(S,st){
  let yaw=-st.th-last.cv,pitch=0,drop=0;
  // Neigung: beim Lenken in die Kurve; steht das Brett quer, lehnt er sich bergwärts auf die Kante, wie ein Snowboarder beim Bremsen
  const cyw=Math.cos(yaw),syw=Math.sin(yaw),onSnow=!S.air&&!S.ramp&&!S.grind;
- let roll=(-(S.air?S.lean*.25:(S.vx||0)*.22+S.lean*.14)-(S.air?0:curv*9))*cyw+(onSnow?syw*(.22*Math.abs(syw)+.5*(1-S.brk)):0)*st.foot;
+ let roll=(-(S.air?S.lean*.25:(S.vx||0)*.22+S.lean*.14)-(S.air?0:curv*9))*cyw+(onSnow?syw*(.15*Math.abs(syw)+.36*(1-S.brk)):0)*st.foot;
  if(S.ramp){const K=st.KD[S.ramp.kind];pitch=Math.atan2(K.top*Y,K.dep*Z)}
  if(st.flip!==null)pitch+=st.flip*Math.PI*2;
  if(f){const t=f.t;if(f.kind==='splat'){pitch=-Math.min(1,t*4)*.5;roll=0;drop=0}else if(t<.6){pitch=-(t/.6)*Math.PI*2.5*f.dir;foxG.position.y=fy+Math.sin(t/.6*Math.PI)*1.6}else{roll=f.dir*Math.PI/2;drop=.25;foxG.position.y=.35}}
