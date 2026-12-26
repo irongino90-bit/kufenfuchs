@@ -201,9 +201,9 @@ SP_AARE.push(
  {id:'c10',name:'Kraftwerk: Start',t:'Über die erste Rampe und stehen',a:1288,b:1480,x:0,ok:hat(l=>l.T>.8)},
  {id:'c9',name:'Kraftwerk: Kanalmitte',t:'Dreissig Meter grinden, auf mehreren Slidern',a:1420,b:1760,x:-12,ok:s=>s.log.filter(l=>l.from==='grind').reduce((a,l)=>a+l.m,0)>=30});
 // ---- Tore, Uhr und Geist ----
-function funStart(s){s.gi=0;s.miss=0;s.rt=0;s.rec=[];if(typeof CFG!=='undefined'&&CFG.hand>0)CFG.spin=0;const T=PARKTORE[WE];if(T)s.gates=T.filter(q=>q.d>s.d+20&&q.d<s.ende).map(q=>Object.assign({},q));
+function funStart(s){s.gi=0;s.miss=0;s.rt=0;s.rec=[];if(typeof CFG!=='undefined'){if(CFG.hand>0){if(CFG.spinB===undefined)CFG.spinB=CFG.spin;CFG.spin=1;HAND.nul=8;HAND.z=HAND.zt=HAND.zr=0;yaw=yawZero;haveYaw=true}else if(CFG.spinB!==undefined){CFG.spin=CFG.spinB;delete CFG.spinB}}const T=PARKTORE[WE];if(T)s.gates=T.filter(q=>q.d>s.d+20&&q.d<s.ende).map(q=>Object.assign({},q));
  if(s.E.zeit&&!s.E.session){let g=null;try{g=JSON.parse(localStorage.getItem('kf91_geist_'+s.E.id))}catch(e){}if(g&&g.p&&g.p.length>4)s.opp=[{k:'hase',geist:g.p,x:g.p[0][1],d:g.p[0][0],v:0,vx:0,f:1,ph:0}]}}
-function funTick(s,dt){if(s.count>0||mode!=='play')return;s.rt+=dt;if(s.E.zeit&&s.rt>=s.rec.length*.2)s.rec.push([Math.round(s.d*10)/10,Math.round(s.x*10)/10])}
+function funTick(s,dt){if(s.count>0||mode!=='play')return;handTick(s,dt);s.rt+=dt;if(s.E.zeit&&s.rt>=s.rec.length*.2)s.rec.push([Math.round(s.d*10)/10,Math.round(s.x*10)/10])}
 function geistTick(o,s){const G=o.geist,q=s.rt/.2,i=Math.min(G.length-2,Math.floor(q)),f=Math.min(1,q-i),A=G[i],B=G[i+1];o.d=A[0]+(B[0]-A[0])*f;o.x=A[1]+(B[1]-A[1])*f;o.v=(B[0]-A[0])/.2;o.vx=(B[1]-A[1])/.2}
 function funEnde(s,m,txt,titel){const E=s.E;if(!E.zeit||E.session)return[m,txt,titel];const z=Math.round((s.rt+2*s.miss)*10)/10,k=E.id+'_t',alt=SAVE.best[k]||0;
  m=E.zeit.filter(q=>z<=q).length;titel=m?['','Bronze','Silber','Gold'][m]:'Im Ziel';
@@ -211,14 +211,44 @@ function funEnde(s,m,txt,titel){const E=s.E;if(!E.zeit||E.session)return[m,txt,t
  if(m>(SAVE.med[E.id]||0))SAVE.med[E.id]=m;if(!alt||z<alt){SAVE.best[k]=z;try{localStorage.setItem('kf91_geist_'+E.id,JSON.stringify({t:z,p:s.rec}))}catch(e){}}
  return[m,txt,titel]}
 // ---- Spielen in der Hand (Wunsch Nero 26.12.2026): Handy quer vor sich halten, auch im Liegen. Lenken durch Kippen wie ein Lenkrad oder mit den Daumen, Springen und Tricks über Knöpfe ----
-const HAND={deg:0};
-function handMot(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null||Math.abs(a.x)+Math.abs(a.y)<2)return;const w=Math.atan2(a.y,Math.abs(a.x))*57.3*(a.x>0?1:-1);HAND.deg+=(w-HAND.deg)*.35}
+const HAND={deg:0,nul:8,p0:null,t0:0,k:0};
+// Kippen in der Hand. Aufrecht gehalten oder auf der Seite liegend zählt die Drehung wie am Lenkrad, flach über dem Gesicht (auf dem Rücken liegend) das Kippen wie bei einem Tablett: rechte Seite tiefer = nach rechts.
+// Die Haltung beim Start ist «geradeaus» (HAND.nul). Das Vorzeichen ist auf iPhone und Android dasselbe, weil beide Achsen zusammen kehren.
+function handMot(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;const m=Math.hypot(a.x,a.y),g=Math.hypot(m,a.z||0);if(g<3)return;
+ const ow=typeof window.orientation==='number'?window.orientation:90;if(Math.abs(a.x)>3.5&&Math.abs(a.x)>Math.abs(a.y)){const q=Math.sign(a.x);if(q!==HAND.k||ow!==HAND.ow){HAND.k=q;HAND.ow=ow;try{localStorage.setItem('kf91_handk'+ow,q)}catch(x){}}}if(ow!==HAND.ow){HAND.ow=ow;let q=0;try{q=+localStorage.getItem('kf91_handk'+ow)||0}catch(x){}HAND.k=q}let k=HAND.k;
+ if(!k){const o=typeof window.orientation==='number'?window.orientation:90,ios=/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent);k=(o===-90?1:-1)*(ios?1:-1)}
+ const phi=Math.atan2(a.y,a.x)*57.3;let tr=Math.asin(klem(k*a.y/g,-1,1))*57.3;
+ if(HAND.nul>0){HAND.nul--;HAND.p0=m>4.5?phi:null;HAND.t0=Math.abs(tr)>50?0:tr;HAND.deg=0;return}
+ if(HAND.p0===null&&m>5.5)HAND.p0=Math.abs(a.x)>Math.abs(a.y)?(a.x>0?0:180):(a.y>0?90:-90);
+ let dp=HAND.p0===null?0:phi-HAND.p0;dp-=360*Math.round(dp/360);const wu=HAND.p0===null?0:klem((m-3)/3,0,1),w=klem(wu*dp+(1-wu)*(tr-HAND.t0),-80,80);HAND.deg+=(w-HAND.deg)*.35}
+// Tricks in der Hand, nach dem Muster der Snowboard- und Skate-Spiele fürs Handy (Wunsch Nero 26.12.2026): links ein Stick, rechts Knöpfe. Kippen bleibt zum Lenken.
+// Stick am Boden: lenken. Stick in der Luft: links oder rechts halten = drehen, beim Loslassen dreht er auf die nächste halbe Drehung fertig.
+// Knopf «Grab» greift bis zur Landung, die Stickrichtung wählt den Griff. Knopf «Flip»: Stick nach vorn = Frontflip, sonst Backflip; auf dem Skateboard dreht das Brett, die Stickrichtung wählt den Flip.
+Object.assign(HAND,{jx:0,jy:0,z:0,zt:0,zr:0,alt:0});
+function handGrab(){const s=S;if(mode!=='play'||!s||s.count>0||!s.air||s.trickGrab)return;const x=HAND.jx,y=HAND.jy,w=.5;
+ s.trickGrab=y<-w&&x<-w?'Method':y>w&&x>w?'Stalefish':y<-w?'Nosegrab':y>w?'Tailgrab':x<-w?'Melon':x>w?'Mute':'Indy';s.grabT=0;sfx('kick')}
+function handFlip(){const s=S;if(mode!=='play'||!s||s.count>0||!s.air)return;const x=HAND.jx,y=HAND.jy,w=.5;
+ if(SB()){const rz=restZeit();if(!s.bf){if(rz>.55)brettFlip(y<-w?'360 Flip':y>w?'Hardflip':x<-w?'Heelflip':x>w?'Varial Flip':'Kickflip')}else if(s.bf.t<s.bf.D&&s.bf.m<3&&rz>s.bf.D-s.bf.t+.5){s.bf.m++;s.bf.D+=.42;sfx('kick')}return}
+ if(s.flips>=maxFlips()){toast(maxFlips()>3?'Mehr geht nicht':'Mehr Flips mit dem nächsten Stern');return}
+ if(restZeit()<(s.flips-(s.flipP||0)+1)*flipDauer()*.94){toast('Zu wenig Höhe für den Flip');return}
+ if(!s.flips)s.flipDir=y<-w?1:-1;s.flips++;sfx('kick')}
+function handTick(s,dt){const H=HAND;if(!CFG.hand)return;haveYaw=true;const R=430*dt;
+ if(s.air&&s.airT>.06&&Math.abs(H.jx)>.6&&Math.abs(H.jy)<.75){H.zr=Math.sign(H.jx);H.zt=H.z+H.zr*90}
+ else if(H.zr){const q=H.z/180;H.zt=(H.zr>0?Math.ceil(q-.14):Math.floor(q+.14))*180;H.zr=0}
+ const d=klem(H.zt-H.z,-R,R);H.z+=d;yaw-=d*CFG.dir}
 if(typeof document!=='undefined'&&document.body){
- const st=document.createElement('style');st.textContent='#handui{position:fixed;left:0;right:0;bottom:0;height:0;z-index:5;display:none;touch-action:none;user-select:none;-webkit-user-select:none}#handui button{position:absolute;bottom:18px;width:84px;height:84px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(10,20,36,.42);color:#fff;font:700 15px system-ui,sans-serif;padding:0;touch-action:none}#handui button:active{background:rgba(255,210,74,.55)}#handui .hl{left:calc(18px + env(safe-area-inset-left))}#handui .hr{left:calc(116px + env(safe-area-inset-left))}#handui .h1{right:calc(18px + env(safe-area-inset-right))}#handui .h2{right:calc(112px + env(safe-area-inset-right));bottom:64px}#handui .h3{right:calc(64px + env(safe-area-inset-right));bottom:112px;width:72px;height:72px}#handui .hl,#handui .hr{font-size:30px}';document.head.appendChild(st);
- const U=document.createElement('div');U.id='handui';U.innerHTML='<button class="hl" aria-label="links">◀</button><button class="hr" aria-label="rechts">▶</button><button class="h1">Sprung</button><button class="h2">360</button><button class="h3">Flip</button>';document.body.appendChild(U);
- const B=c=>U.querySelector('.'+c),mal=n=>{for(let i=0;i<n;i++)setTimeout(()=>{if(typeof clap==='function')clap()},i*215)},ab=(el,f,g)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();f()});if(g)for(const k of ['pointerup','pointercancel','pointerleave'])el.addEventListener(k,e=>{e.preventDefault();g()});el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation()},{passive:false})};
- ab(B('hl'),()=>{keyTilt=-1},()=>{keyTilt=0});ab(B('hr'),()=>{keyTilt=1},()=>{keyTilt=0});ab(B('h1'),()=>mal(1));ab(B('h2'),()=>mal(2));ab(B('h3'),()=>mal(3));
- setInterval(()=>{const an=typeof CFG!=='undefined'&&CFG.hand>0&&typeof mode!=='undefined'&&mode==='play';U.style.display=an?'block':'none';if(an){const d=CFG.hand===2?'block':'none';B('hl').style.display=d;B('hr').style.display=d}},250)}
+ const st=document.createElement('style');st.textContent='#handui{position:fixed;left:0;right:0;bottom:0;height:0;z-index:5;display:none;touch-action:none;user-select:none;-webkit-user-select:none}#handui button{position:absolute;bottom:18px;width:88px;height:88px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(10,20,36,.42);color:#fff;font:700 15px system-ui,sans-serif;padding:0;touch-action:none}#handui button:active{background:rgba(255,210,74,.55)}#handui .hz{position:fixed;left:0;top:76px;bottom:0;width:46%;touch-action:none;display:none}#handui .hj{position:fixed;left:calc(20px + env(safe-area-inset-left));bottom:18px;width:128px;height:128px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(10,20,36,.34);touch-action:none}#handui .hj i{position:absolute;left:35px;top:35px;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.82);pointer-events:none}#handui .h1{right:calc(18px + env(safe-area-inset-right))}#handui .h2{right:calc(116px + env(safe-area-inset-right));bottom:58px;width:76px;height:76px}#handui .h3{right:calc(58px + env(safe-area-inset-right));bottom:116px;width:76px;height:76px}#handui .hm{left:auto;right:calc(18px + env(safe-area-inset-right));bottom:206px;width:64px;height:38px;border-radius:19px;font-size:13px}';document.head.appendChild(st);
+ const U=document.createElement('div');U.id='handui';U.innerHTML='<div class="hz"></div><div class="hj" aria-label="Stick"><i></i></div><button class="hm">Mitte</button><button class="h1">Sprung</button><button class="h2">Grab</button><button class="h3">Flip</button>';document.body.appendChild(U);
+ const B=c=>U.querySelector('.'+c),ab=(el,f)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();f()});el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation()},{passive:false})};
+ {const J=B('hj'),K=J.firstChild,Z=B('hz');let id=null,cx=0,cy=0;
+  const setz=e=>{let x=(e.clientX-cx)/46,y=(e.clientY-cy)/46;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}HAND.jx=x;HAND.jy=y;keyTilt=x;K.style.transform='translate('+x*46+'px,'+y*46+'px)'},
+   los=e=>{if(e.pointerId!==id)return;id=null;HAND.jx=HAND.jy=0;keyTilt=0;K.style.transform='';J.style.left=J.style.top=J.style.bottom=''},
+   an=(el,frei)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(id!==null)return;id=e.pointerId;try{el.setPointerCapture(id)}catch(x){}
+     if(frei){cx=e.clientX;cy=e.clientY;J.style.left=cx-64+'px';J.style.top=cy-64+'px';J.style.bottom='auto'}else{const r=J.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2}setz(e)});
+    el.addEventListener('pointermove',e=>{if(e.pointerId===id)setz(e)});el.addEventListener('pointerup',los);el.addEventListener('pointercancel',los);el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation()},{passive:false})};
+  an(J,0);an(Z,1)}
+ ab(B('hm'),()=>{HAND.nul=8});ab(B('h1'),()=>{if(typeof clap==='function')clap()});ab(B('h2'),handGrab);ab(B('h3'),handFlip);
+ setInterval(()=>{const an=typeof CFG!=='undefined'&&CFG.hand>0&&typeof mode!=='undefined'&&mode==='play';U.style.display=an?'block':'none';if(an){B('hm').style.display=CFG.hand===1?'block':'none';B('hz').style.display=CFG.stick?'block':'none'}},250)}
 // Tageszeit wählbar (Wunsch Nero 26.12.2026): Einstellung «Tageszeit» gilt für alle Welten. 1 = Tag, 2 = Abend, 3 = Nacht mit Vollmond voraus über der Strecke
 const ZL=q=>[Object.assign({d:0},q),Object.assign({d:9500},q)];
 const ZEITLICHT={1:ZL({o:'#1450a6',m:'#68a4e6',h:'#e8f1f8',f:'#d6e4f0',hs:'#a4c6f4',hg:'#ecf0f6',hi:.95,s:'#fff2de',si:4.8,p:[.5,.6,-.62],n:0}),

@@ -165,8 +165,8 @@ function upd(dt){const s=S;PIPE=pipeBei(s.d);if(s.flash>0){s.flash-=dt;dt*=.74}
  s.t+=dt;if(s.toastT>0)s.toastT-=dt;if(s.safe>0)s.safe-=dt;if(s.popT>0&&(s.popT-=dt)<=0&&!s.air)s.pop=false;
  const zn=zoneAn(s.d);if(zn!==s.zone){s.zone=zn;s.zT=4}if(s.trickT>0)s.trickT-=dt;if(s.zT>0)s.zT-=dt;
  // Lenken: Kippen zieht direkt zur Seite, Loslassen beendet den Bogen
- let raw=CFG.hand===1?klem(HAND.deg/Math.max(14,CFG.fine),-1,1):CFG.hand===2?0:klem(steerDeg()/CFG.fine,-1,1);if(Math.abs(raw)<.04)raw=0;tiltSm+=(raw-tiltSm)*Math.min(1,dt*CFG.lag);
- const tilt=klem(tiltSm*CFG.inv+keyTilt,-1,1),edge=Math.sign(tilt)*Math.pow(Math.abs(tilt),1.3),pr=praep(s.x,s.d),imPipe=Math.abs(s.x-PIPE.x)<PIPE.R&&s.d>PIPE.a&&s.d<PIPE.b;
+ let raw=CFG.hand===1?klem(HAND.deg/26,-1,1):CFG.hand===2?0:klem(steerDeg()/CFG.fine,-1,1);if(Math.abs(raw)<.04)raw=0;tiltSm+=(raw-tiltSm)*Math.min(1,dt*CFG.lag);
+ const tilt=klem(tiltSm*(CFG.hand?1:CFG.inv)+keyTilt,-1,1),edge=Math.sign(tilt)*Math.pow(Math.abs(tilt),1.3),pr=praep(s.x,s.d),imPipe=Math.abs(s.x-PIPE.x)<PIPE.R&&s.d>PIPE.a&&s.d<PIPE.b;
  s.lean+=(tilt-s.lean)*Math.min(1,dt*8);
  // Bogen: Kippen zieht weiterhin direkt zur Seite. Neu: seitwärts nie viel schneller als das eigene Tempo (runde Bögen statt Rutschen), beim Aufkanten baut sich der Druck kurz auf, beim Loslassen kommt er sofort zurück
  const lat=FR().lat*Math.min(LAT*(1.2-.2*Math.max(pr,parkMix(s.d))),(s.v2||0)*1.15+2.5),auf=edge*s.vx>=0&&Math.abs(edge)*lat>Math.abs(s.vx),qg=(s.air||imPipe)?0:(bergY(s.x+1.5,s.d,1)-bergY(s.x-1.5,s.d,1))/3;
