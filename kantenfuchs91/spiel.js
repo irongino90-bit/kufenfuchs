@@ -115,16 +115,16 @@ function clap(){
  const dreh=flipDauer(),rest=restZeit(),offen=s.flips-(s.flipP||0);if(rest<(offen+1)*dreh*.94){toast('Zu wenig Höhe für den Flip');return}
  if(!s.flips)s.flipDir=pressDeg()*(Math.cos(psi()*Math.PI/180)<0?-1:1)>7?1:-1;s.flips++;sfx('kick')}
 // Kippen gegen die Fahrtrichtung in Grad, egal welches Brettende vorne ist: minus = nach hinten, weg vom Fernseher
-function whipDeg(){return (CFG.hand?-HAND.jy*14:pressDeg())*(Math.cos(psi()*Math.PI/180)<0?-1:1)}
+function whipDeg(){if(CFG.hand)return -HAND.jy*14+(CFG.hand===1?HAND.bw||0:0);return pressDeg()*(Math.cos(psi()*Math.PI/180)<0?-1:1)}
 const WHIP={0:[11,70],1:[6.5,42],2:[4.5,28],3:[3.2,18]}; // je Stufe: nötiger Ausschlag in Grad und nötiges Tempo in Grad pro Sekunde
 function whipSpur(s,dt){const q=whipDeg(),W=WHIP[CFG.whs===undefined?1:CFG.whs],e=s.wp||(s.wp={b:klem(q,-10,10),l:q,v:0,k:null});if(dt<=0)return 0;
  e.v+=((q-e.l)/dt-e.v)*.6;e.l=q;let x=q-e.b;if(Math.abs(x)<5||Math.abs(e.v)<8)e.b=klem(e.b+(q-e.b)*Math.min(1,dt/(Math.abs(x)<5?.9:2.5)),-12,12);x=q-e.b;
- const r=x<0?-1:1;if(!e.k){if(Math.abs(x)>W[0]*.45&&e.v*r>W[1]*.5&&(SB()||r<0))e.k={t:0,r:r,p:0,v:0};else return 0}
+ const r=x<0?-1:1;if(!e.k){if(Math.abs(x)>W[0]*.45&&e.v*r>W[1]*.5&&(SB()||CFG.hand||r<0))e.k={t:0,r:r,p:0,v:0};else return 0}
  const k=e.k,y=x*k.r;k.t+=dt;k.p=Math.max(k.p,y);k.v=Math.max(k.v,e.v*k.r);
  if(k.t>.6||y<W[0]*.2&&k.p<W[0]){e.k=null;return 0}
  if(k.p>=W[0]&&k.v>=W[1]&&y<k.p*.72&&e.v*k.r<-W[1]*.35){e.k=null;return k.p*k.r}
  return 0}
-function whip(st,vor){const s=S;if(s.nah){if(!s.pop){s.pop=true;s.popG=.86;s.popP=false;sfx('boost')}return}hebAb('jump',4*FR().pop);s.vy+=.9+klem((st-6)/14,0,1)*1.6;s.sprung=SB()?(vor?'Nollie':'Ollie'):'Whip-Ollie';s.whCd=.8;sfx(SK?'pop':'boost')}
+function whip(st,vor){const s=S;if(s.nah){if(!s.pop){s.pop=true;s.popG=.86;s.popP=false;sfx('boost')}return}hebAb('jump',4*FR().pop);s.vy+=.9+klem((st-6)/14,0,1)*1.6;s.sprung=SB()||CFG.hand?(vor?'Nollie':'Ollie'):'Whip-Ollie';s.whCd=.8;sfx(SK?'pop':'boost')}
 function grabStart(){const s=S,p=pressDeg()*(Math.cos(psi()*Math.PI/180)<0?-1:1),l=s.lean;s.trickGrab=p>9?'Nosegrab':p<-9?'Tailgrab':l<-.65?'Method':l<-.25?'Melon':l>.35?'Mute':'Indy';s.grabT=0}
 function drehName(){const s=S,n=Math.round(Math.abs(s.spinA)/180)*180;if(n<180)return'';return(s.swStart?'Switch ':'')+(s.spinA*CFG.dir*CFG.foot>0?'Frontside ':'Backside ')+n}
 function land(kick){
