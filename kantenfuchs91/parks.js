@@ -950,11 +950,18 @@ function funStart(s){s.gi=0;s.miss=0;s.rt=0;s.rec=[];if(typeof CFG!=='undefined'
 function handPush(){const s=S;if(mode!=='play'||!s||s.count>0||!SB()||s.air||s.grind||(s.puCd||0)>0)return;s.v=Math.min(s.v+2.4,V0*(CFG.diff||1)*.95);s.puCd=.45;sfx('boost')}
 function parkTick(s,dt){
  // Auf dem Rail ausbalancieren, nur in der Hand (Nero: auf dem Vew-Do bleibt man eingerastet): wer Nose oder Tail zu fest drückt, rutscht seitwärts ab
- if(s.grind&&CFG.hand){const g=s.grind,o=Math.abs(pressDeg())>19||Math.abs(HAND.jy)>.95;g.ab=Math.max(0,(g.ab||0)+(o?dt:-dt*2));
-  if(g.ab>.3&&!g.wn){g.wn=1;toast('Balance!')}if(g.ab<.05)g.wn=0;
-  if(g.ab>.85){const sg=Math.sign(keyTilt||tiltSm||(s.x>g.o.x?1:-1))||1;endGrind();s.vx=sg*5;s.x+=sg*.9;toast('Abgerutscht')}}
- // Auf dem Rail lebendiger (Nero 04:04): die Figur lehnt sich mit der Bewegung und verschiebt sich leicht auf dem Rail, auch auf dem Balanceboard
- if(s.grind){const t=klem(tiltSm*(CFG.hand?1:CFG.inv)+keyTilt,-1,1);s.lean+=(t*.85-s.lean)*Math.min(1,dt*7);s.x+=t*.05}
+ // Balance auf dem Rail (Wunsch Nero 26.12., 09:00): er steht nicht mehr fest. Das Brett wandert von selbst leicht zur Seite, im Nose oder Tail Press stärker; zur Seite lehnen (Brett, Handy kippen oder Stick) gleicht aus. Wer zu weit draussen ist, rutscht seitwärts ab.
+ // «Rail fängt» (CFG.fang) bestimmt auch, wie gut er hält: schwach = sauber anfahren und selber balancieren, sehr stark = fast wie eingerastet. Auf dem Balanceboard hält er besser als in der Hand. «Auf dem Rail: eingerastet» (CFG.rutsch=0) schaltet das Abrutschen aus.
+ if(!s.grind)s.lvx=s.vx;
+ if(s.grind){const g=s.grind,F=CFG.fang||1,hd=CFG.hand?1:0,X=railX(g.o,s.d),t=klem((CFG.hand===2?HAND.jx:tiltSm*(CFG.hand?1:CFG.inv))+keyTilt,-1,1);
+  if(g.bal===undefined){const dx=s.x-X;g.bal=(Math.sign(dx)||1)*klem(Math.abs(dx)/(1.5*F)+Math.abs(s.lvx||0)/(9*F)-.25,0,.92);g.ph=(s.t*7.3)%6.28;g.bt=0} // schief oder mit viel Seitwärtstempo aufs Rail: er steht schon neben der Mitte
+  g.bt+=dt;const pr=g.press?1.6:1,A=(hd?.62:.3)*pr/F,wob=A*(Math.sin(g.bt*1.7+g.ph)+.3*Math.sin(g.bt*3.1+g.ph*2))*Math.min(1,g.bt/.4),G=(hd?1.9:1.5)/Math.pow(F,.7),D=(hd?1.1:1.3)*F;
+  // zu fest Nose oder Tail drücken (nur in der Hand) macht ihn zusätzlich unruhig
+  const ueber=hd&&(Math.abs(pressDeg())>19||Math.abs(HAND.jy)>.95)?1.2*Math.sign(g.bal||1):0;
+  g.bal+=(wob+t*G+ueber-g.bal*D)*dt*2.2;if(CFG.rutsch===0)g.bal=klem(g.bal,-.8,.8);
+  if(Math.abs(g.bal)>.6&&!g.wn){g.wn=1;toast('Balance!')}if(Math.abs(g.bal)<.35)g.wn=0;
+  s.lean+=(klem(t*.5+g.bal*.9,-1,1)-s.lean)*Math.min(1,dt*7);s.x+=g.bal*.07;
+  if(Math.abs(g.bal)>=1){const sg=Math.sign(g.bal);endGrind();s.vx=sg*4.5;s.x+=sg*.9;toast('Abgerutscht')}}
  // Skateboard: schnell links-rechts lenken (Tic-Tac) gibt Tempo, auch auf dem Balanceboard
  if(s.puCd>0)s.puCd-=dt;
  if(SB()&&!s.air&&!s.grind){const t=klem(tiltSm*(CFG.hand?1:CFG.inv)+keyTilt,-1,1),q=s.tt||(s.tt={s:0,t:0});q.t+=dt;if(Math.abs(t)>.5&&Math.sign(t)!==q.s){if(q.s&&q.t<.75&&s.v<V0*(CFG.diff||1)*.8){s.v+=1.2;sfx('kick')}q.s=Math.sign(t);q.t=0}}

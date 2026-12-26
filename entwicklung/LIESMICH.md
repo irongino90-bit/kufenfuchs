@@ -84,3 +84,7 @@ Alles in `kantenfuchs91/parks.js` (von Hand, wird nach `spiel.js` geladen): vier
 - Kompass: `kr`, `kp`, `rp` als Kombinationen neben `alle` (karte.js, `SET`).
 - `zoneAn` fällt auf die letzte Zone zurück (Welten mit drei Zonen stürzten sonst hinter dem Ziel ab).
 - Test: `node entwicklung/parks.js 1.2 phaus,schule,graben,brand,eis,gracht,slider`.
+
+## Runde zehn (26.12.2026, 09:05): Balance auf dem Rail, Fakie in der Hand
+- `parkTick` (parks.js): `s.grind.bal` (-1 bis 1) wandert durch ein langsames Schwanken (im Press stärker) und durch Lehnen; ab 1 rutscht er ab. `CFG.fang` bestimmt Halt und Schwanken, auf dem Brett hält er besser als in der Hand. Einstellung `rutsch` (0 = eingerastet). Messung: `node /tmp/bal.js`.
+- `compOk()` gilt in der Hand nicht mehr: der Kompass zog die Brettrichtung sonst langsam zurück (Fakie blieb nicht).
