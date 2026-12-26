@@ -41,6 +41,7 @@ function formY(x,d){const L=FB[Math.floor(d/FZ)+2];if(!L)return 0;let y=0;
   else if(f.t==='treppe'){const u=d-f.c;y+=w*f.h*(u<0?glatt((u+58)/52):1-klem(u/f.l,0,1))}
   else if(f.t==='landung'){const u=d-f.a;y+=w*f.h*glatt((u-3)/(f.k*.8-3))*(1-glatt((u-f.k)/(f.k*.95)))}
   else if(f.t==='vulkan'){const q2=Math.hypot(x-f.x,d-f.c);if(q2<f.R)y+=f.h*(1-glatt((q2-f.kr)/(f.R-f.kr)))-(q2<f.kr?f.h*.34*(1-(q2/f.kr)**2):0)}
+  else if(f.t==='couloir'){const u=(d-f.a)/f.wl,e=glatt((d-f.a)/40)*glatt((f.b-d)/40),bw=f.bw*(1-.4*(f.eng||0)*Math.max(0,Math.sin(u*12.566)));y-=e*f.h*(1-glatt((Math.abs(x-f.x-f.amp*Math.sin(u*6.2832+f.ph))-bw)/f.wd))}
   else if(f.t==='rinne'){const e=glatt((d-f.a)/60)*glatt((f.b-d)/60);y-=(1-glatt(q/(f.hw+f.rd)))*f.h*e}}
  return y}
 // Tiefe der Gletscherspalten an einer Stelle, für die blaue Farbe

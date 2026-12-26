@@ -81,12 +81,32 @@ WELTEN.welle={len:3000,rand:116,oben:2540,park:()=>1,pisteW:()=>100,praep:d=>.92
   {id:'vulkan2',name:'Vulkanfeld',a:2300,b:3000,sub:'Krater, ein Grat mit Hüften nach beiden Seiten und der Megakicker'}],
  gef:[[-80,.05],[0,.1],[40,.22],[2880,.22],[2960,.1],[3200,.04],[9300,.03]],
  pipes:[{x:-52,a:1440,b:1680,R:11,flach:4,tief:6},{x:52,a:1740,b:1980,R:11,flach:4,tief:6},{x:0,a:2040,b:2290,R:13,flach:5,tief:7.5}]};
+// ---- Schwarzhorn (Wunsch Nero 26.12.2026, 03:12: «topografisch viel anspruchsvoller, mehr Couloirs, alles näher beieinander»). Steile Wand mit gewundenen Couloirs zwischen Felsrippen, Felsstufen, eine tiefe Schlucht, Blockwald. ----
+PARKS.horn={name:'Schwarzhorn',unter:'Schwarzhorn. Steil und eng: drei gewundene Couloirs zwischen Felsrippen, Felsstufen über die ganze Wand, eine tiefe Schlucht und ein Wald voller Blöcke. Alle paar Meter kommt etwas.',licht:[
+ {d:0,o:'#0a3690',m:'#4a8ee2',h:'#d2e6fa',f:'#c8dcf2',hs:'#98c2fa',hg:'#e6eefa',hi:.95,s:'#fff6e8',si:5,p:[.5,.6,-.62],n:0},
+ {d:1750,o:'#1048a2',m:'#62a0e6',h:'#e2eef8',f:'#d4e2f0',hs:'#a2c6f6',hg:'#eaf0f6',hi:.95,s:'#fff0da',si:4.8,p:[.58,.48,-.66],n:0},
+ {d:3800,o:'#2a5aa4',m:'#88aede',h:'#f8e0c2',f:'#e0dad6',hs:'#aac2e8',hg:'#eee6e0',hi:.96,s:'#ffdcaa',si:4.8,p:[.66,.3,-.7],n:0}]};
+WELTEN.horn={len:3800,rand:150,oben:3340,park:d=>glatt((d-3440)/40),pisteW:()=>120,praep:d=>.9*glatt((d-3440)/40),
+ zonen:[{id:'wand',name:'Nordwand',a:0,b:1000,sub:'Drei gewundene Couloirs. Eng, steil, mit Stufen und Kickern'},
+  {id:'stufen',name:'Felsstufen',a:1000,b:1750,sub:'Fünf Felsbänder quer durch die Wand: Durchgang suchen oder springen'},
+  {id:'schlucht',name:'Schlucht',a:1750,b:2750,sub:'Tief zwischen Felswänden, Kurve um Kurve'},
+  {id:'block',name:'Blockwald',a:2750,b:3450,sub:'Blöcke, Kissen, Stämme und zwei kleine Rinnen im Wald'},
+  {id:'aus',name:'Auslauf',a:3450,b:3800,sub:'Big Air, Hüfte und Step-up'}],
+ gef:[[-80,.05],[0,.14],[40,.42],[1000,.43],[1750,.4],[2750,.35],[3440,.29],[3680,.27],[3760,.1],[4000,.04],[9300,.03]],
+ pipes:[{x:0,a:-900,b:-880,R:1,flach:.5,tief:1}],
+ // Couloirs: Mitte x, Schwung amp, Wellenlänge wl, Phase ph, Tiefe h, halbe Sohle bw, Wandbreite wd
+ cl:[{x:-88,amp:15,wl:240,ph:0,a:70,b:1010,h:17,bw:6.5,wd:11,eng:1},{x:0,amp:19,wl:300,ph:1.5,a:70,b:1010,h:18,bw:7,wd:11,eng:1},{x:90,amp:15,wl:220,ph:3,a:70,b:1010,h:17,bw:6.5,wd:11,eng:1},
+  {x:0,amp:40,wl:400,ph:0,a:1740,b:2760,h:24,bw:9,wd:16,eng:.6},{x:112,amp:9,wl:170,ph:1,a:1800,b:2700,h:9,bw:5.5,wd:8,eng:0},
+  {x:-58,amp:10,wl:180,ph:0,a:2780,b:3430,h:7,bw:5.5,wd:8,eng:0},{x:60,amp:10,wl:200,ph:2,a:2780,b:3430,h:7,bw:5.5,wd:8,eng:0}]};
+function coulX(c,d){return c.x+c.amp*Math.sin((d-c.a)/c.wl*6.2832+c.ph)}
+function coulW(w,i,d){return coulX(WELTEN[w].cl[i],d)}
+TUNNEL.horn=[];
 for(const w of ['kar','arena','welle'])TUNNEL[w]=[];
 for(const w in PARKS)TUNNEL[w]=[];
 {const W=weltWahl;weltWahl=w=>{W(w);GRAV=6.6*(WELTEN[w]&&WELTEN[w].grav||1)}}
 const PARKTORE={};
 // Reihenfolge der Welten beim Knopf «Welt»
-const WELTNACH={};{const F=['schnee','linie','kar','form','arena','mond','welle','kurve','zwerg','wild','stadt','wake','aare'];F.forEach((w,i)=>WELTNACH[w]=F[(i+1)%F.length])}
+const WELTNACH={};{const F=['schnee','horn','linie','kar','form','arena','mond','welle','kurve','zwerg','wild','stadt','wake','aare'];F.forEach((w,i)=>WELTNACH[w]=F[(i+1)%F.length])}
 function parkBau(H){const {kick,rail,welle,tisch,platt,jib,O,F,frei,r,wechte,klippe,band,grat,kissen}=H,V=VNOM,R=BERG.rand;
  const flug=k=>V*flugT(k,0)*.82;
  const hip=(kind,x,d,hw,q)=>{const K=KICK[kind],k=flug(kind),o=kick(kind,x,d,hw,0,-1);o.q=q;o.sk=Math.sign(q)*hw*.55;const X=x+o.sk+q*flugT(kind,0)*.62;F({t:'tisch',x:X,a:d+K.dep+2,b:d+K.dep+k*1.9,k:k,h:K.top*.72,hw:hw+3.5,rd:8});frei.push([X,d-10,d+K.dep+k*2+30,hw+8]);return o};
@@ -177,6 +197,10 @@ function parkBau(H){const {kick,rail,welle,tisch,platt,jib,O,F,frei,r,wechte,kli
   wechte(-136,1850,6,30);klippe(136,2110,7,24);spalte(-150,1720,26,4);spalte(150,1900,26,4);spalte(-10,2440,40,3.5);kick('weit',-10,2400,9,1);
   for(let i=0;i<5;i++){welle(-120,2180+i*34,2.4,9,20);welle(120,1640+i*34,2.4,9,20)}
   for(let i=0;i<26;i++)O({t:'fels',eis:1,x:-160+r()*320,d:1620+r()*860,s:1+r()*1.6});
+  // Zusätze 03:25: dichter, zwischen den bestehenden Dingen
+  kick('pop',-78,95,6,1);kick('m',84,215,6.5,1);sd('m',-116,270,7,4.5);kick('pop',40,340,6,1);kick('weit',-100,505,7,1);kick('pop',-40,545,6,1);sd('m',96,470,7,5);wechte(40,650,5,20);
+  for(const [x,L] of [[-95,[900,960,1160,1230,1420,1490]],[0,[770,950,1010,1230,1290,1480]],[95,[780,840,1030,1100,1270,1330,1500]]])L.forEach((d,i)=>{if(i%2)wechte(x,d,4,7,.8);else kick(i%4?'pop':'m',x,d,5.5,1)});
+  gap('pop',-110,1650,7);gap('m',100,1700,7.5);kick('pop',-70,1800,6,1);gap('m',70,1840,7.5);wechte(-70,1960,5,18);gap('pop',-64,2010,7);kick('m',100,2120,6.5,1);gap('weit',-30,2130,8);kick('pop',-110,2250,6,1);gap('m',96,2400,7.5);
   // ---- Kissenfelder ----
   frei.push([0,2500,3500,11],[-90,2500,3500,10],[98,2500,3500,10],[150,2860,2980,8],[-150,3260,3380,8]);
   feld(-92,2560,5,6,2.4);feld(58,2630,6,7,2.6);feld(-30,2890,5,6,2.4);feld(100,3040,5,6,2.5);feld(-100,3190,5,6,2.4);
@@ -192,6 +216,38 @@ function parkBau(H){const {kick,rail,welle,tisch,platt,jib,O,F,frei,r,wechte,kli
   // ---- Talboden ----
   tisch('pro',0,4590,9.5);tisch('xxl',0,4790,11);hip('xl',-72,4600,8.5,6);stepup('xl',72,4600,8);tisch('l',-72,4850,8);tisch('pop',72,4830,7.5);tisch('pop',72,4925,7.5);
   for(let i=0;i<4;i++)welle(0,5010+i*24,2,8,16);O({t:'huette',x:44,d:5130,s:1.2,w:1,k:2,r:8});fahnen(8,4560,150,153);wald(4515,5600,154,0)}
+ // ===== Schwarzhorn =====
+ else if(WE==='horn'){const {feld,spalte}=H,C=WELTEN.horn.cl;
+  for(const c of C){F(Object.assign({t:'couloir',hw:c.amp+c.bw,rd:c.wd},c));for(let d=c.a;d<c.b;d+=60)frei.push([coulX(c,d+30),d,d+60,c.bw+3])}
+  const stufe=(x,d,h,hw)=>wechte(x,d,h,hw,.8);
+  frei.push([0,-60,75,R+40],[0,3440,4000,124]);O({t:'huette',x:-30,d:14,s:1.05,w:-1,k:3,r:8});
+  // ---- Nordwand: in jedem Couloir alle 55 bis 75 m etwas, versetzt ----
+  C.slice(0,3).forEach((c,n)=>{stufe(coulX(c,84),84,5,7);const A=['pop','st','m','w','weit','st','pop','w','xl','st','m','st'];
+   for(let d=150+n*18,i=n*2;d<960;d+=62+((i*7)%3)*6,i++){const x=coulX(c,d+6),a=A[i%A.length];
+    if(a==='st')stufe(x,d,4.2+.9*(i%3),6.5);else if(a==='w'){welle(x,d,2.2,7,6);welle(coulX(c,d+22),d+22,2.2,7,6)}else kick(a,x,d,a==='xl'?6.5:5.5,1)}});
+  for(const rx of [-44,46,-136,138])for(let d=90;d<1000;d+=17){const w=rx+9*Math.sin(d/60+rx);if(r()<.8)O({t:'fels',x:w+r()*8-4,d:d+r()*10,s:1.3+r()*1.9})}
+  // ---- Felsstufen: fünf Bänder quer, dazwischen Kissen, Wechten und Absprünge ----
+  for(let i=0;i<5;i++){const d=1075+i*132,sg=i%2?1:-1;band(-78,d,9.5+i%2*1.5,62);band(78,d+22,10+((i+1)%2)*1.5,62);
+   {const K=KICK.weit;kick('weit',sg*18,d-K.dep-4,7,1,-1)}kick(i%2?'pop':'m',-sg*104,d+58,6,1);kick('pop',sg*46,d+70,6,1);
+   feld(-sg*40,d+46,4,3,2.4);stufe(sg*112,d+84,4.5,12);for(let k=0;k<2;k++)welle(0,d+88+k*20,2.2,7,10)}
+  for(let i=0;i<34;i++)O({t:'fels',x:-140+r()*280,d:1040+r()*690,s:1.2+r()*2.2});
+  // ---- Schlucht ----
+  {const c=C[3],A=['m','st','pop','w','weit','st','xl','w','pop','st','m','weit','st','xl'];stufe(coulX(c,1760),1760,6,10);
+   for(let d=1820,i=0;d<2710;d+=64,i++){const x=coulX(c,d+8),a=A[i%A.length];if(a==='st')stufe(x,d,5,8.5);else if(a==='w'){welle(x,d,2.6,8,8);welle(coulX(c,d+24),d+24,2.6,8,8)}else kick(a,x,d,a==='xl'?7.5:6.5,1)}
+   const e=C[4];for(let d=1850,i=0;d<2660;d+=58,i++){const x=coulX(e,d+5);if(i%3===2)stufe(x,d,3.6,5.5);else kick(i%3?'pop':'m',x,d,5,1)}
+   for(let d=1790;d<2720;d+=74){const x=-112+10*Math.sin(d/70);if((d/74|0)%2)wechte(x,d,6,16);else kick('m',x,d,6,1)}frei.push([-112,1760,2760,14]);
+   for(let d=1780;d<2740;d+=15)for(const sg of [-1,1]){const x=coulX(c,d)+sg*(c.bw+c.wd+5+r()*9);if(r()<.6&&Math.abs(x)<98&&Math.abs(x-coulX(e,d))>18)O({t:'fels',x:x,d:d+r()*9,s:1.4+r()*2})}}
+  wald(2380,2760,150,.05);
+  // ---- Blockwald ----
+  frei.push([0,2750,3450,9],[112,2750,3450,9],[-112,2750,3450,9]);
+  for(let i=0;i<9;i++){const d=2790+i*72;kick(['m','pop','weit'][i%3],0+6*Math.sin(i),d,6,1);if(i%2)kissen(-112,d,3,2.3);else feld(112,d,3,3,2.4);if(i%2)kick('pop',112,d+10,5.5,1);else kick('m',-112,d+10,5.5,1)}
+  C.slice(5).forEach((c,n)=>{for(let d=2830+n*20,i=0;d<3400;d+=56,i++){const x=coulX(c,d+5);if(i%3===1)stufe(x,d,3.4,5.5);else kick(i%3?'m':'pop',x,d,5,1)}});
+  rail(28,2830,42,{holz:1,rh:.8,col:0});rail(-28,2990,42,{holz:1,rh:.9,col:0});rail(28,3150,42,{holz:1,rh:.8,col:0});rail(-28,3310,42,{holz:1,rh:.9,col:0});frei.push([28,2800,3200,5],[-28,2960,3360,5]);
+  for(let i=0;i<46;i++){const x=-140+r()*280,d=2770+r()*660;let ok=true;for(const f of frei)if(d>f[1]-6&&d<f[2]+6&&Math.abs(x-f[0])<f[3]+5)ok=false;if(ok)O({t:'fels',x:x,d:d,s:2+r()*2.6})}
+  wald(2760,3440,150,.3);
+  // ---- Auslauf ----
+  tisch('xxl',0,3475,11);hip('xl',-72,3470,8.5,6);stepup('xl',72,3470,8);tisch('m',-72,3640,7.5);tisch('pop',72,3640,7.5);tisch('m',0,3650,8);
+  O({t:'huette',x:46,d:3740,s:1.2,w:1,k:2,r:8});fahnen(6,3460,60,124);wald(3440,4200,126,0)}
  // ===== Arena: Slopestyle-Kurs =====
  else if(WE==='arena'){
   const knuckle=(x,d,hw,h)=>{F({t:'treppe',x:x,c:d,h:h,l:11,a:d-60,b:d+11,hw:hw,rd:7});frei.push([x,d-60,d+80,hw+6])};
@@ -331,6 +387,25 @@ PARKS.welle.sp=[
  {id:'v8',name:'Krater',t:'Vom Krater abheben, mit Trick',a:2390,b:2620,x:0,ok:s=>luft(s,1)&&s.log.some(l=>l.gr||l.fl||l.deg)},
  {id:'v9',name:'Grat',t:'Über die Hüfte auf die andere Seite',a:2570,b:2800,x:-34,ok:hat(l=>l.T>.8)},
  {id:'v10',name:'Megakicker',t:'Drei Tricks in einem Sprung',a:2740,b:2975,x:0,ok:hat(l=>l.from==='mega'&&(l.fl?1:0)+(l.gr?1:0)+(l.deg>=180?1:0)>=3)}];
+PARKS.horn.ev=[SESS('hsession'),{id:'frei',name:'Freeride',sub:'Such dir deine Linie durch die Wand. Start wählen.',a:12,x:0},
+ {id:'hline',name:'Die Schwarzhorn-Linie',sub:'Vom Gipfel bis in den Auslauf. Jeder Trick zählt.',a:12,x:0,med:[1200,3000,6000]},
+ {id:'hwand',name:'Nordwand',sub:'Durchs mittlere Couloir und über die Felsstufen.',a:12,b:1750,x:0,med:[600,1500,3000]},
+ {id:'hschlucht',name:'Schluchtfahrt',sub:'Die ganze Schlucht, Kurve um Kurve.',a:1745,b:2760,x:0,med:[500,1300,2600]},
+ {id:'hwald',name:'Blockwald',sub:'Blöcke, Rinnen, Stämme und der Big Air.',a:2755,x:0,med:[500,1200,2400]},
+ {id:'hgas',name:'Vollgas',sub:'Fun-Level: Dauer-Turbo durch die ganze Wand.',a:12,x:0,turbo:1,med:[1200,3000,6000]}];
+{const C=WELTEN.horn.cl;PARKS.horn.sp=[
+ {id:'h1',name:'Einstieg',t:'Über die Kante ins mittlere Couloir und stehen',a:40,b:200,x:coulX(C[1],84),ok:hat(l=>l.T>.5)},
+ {id:'h2',name:'Linkes Couloir',t:'Drei Sprünge stehen, ohne Sturz',a:130,b:520,x:coulX(C[0],150),ok:s=>s.log.filter(l=>l.T>.5).length>=3&&!s.falls},
+ {id:'h3',name:'Rechtes Couloir',t:'Ein Grab im Couloir',a:400,b:760,x:coulX(C[2],420),ok:hat(l=>l.gr)},
+ {id:'h4',name:'Engstelle',t:'Ein 360 im mittleren Couloir',a:560,b:1000,x:coulX(C[1],580),ok:hat(l=>l.deg>=360)},
+ {id:'h5',name:'Erstes Band',t:'Über das Felsband springen und stehen',a:1010,b:1190,x:-18,ok:hat(l=>l.T>.9)},
+ {id:'h6',name:'Bänderlauf',t:'Drei Felsbänder hintereinander, ohne Sturz',a:1010,b:1480,x:0,ok:s=>s.log.filter(l=>l.T>.6).length>=3&&!s.falls},
+ {id:'h7',name:'Schluchteingang',t:'Hinein in die Schlucht, der erste Kicker mit Trick',a:1745,b:1960,x:coulX(C[3],1760),ok:hat(l=>l.gr||l.fl||l.deg>=180)},
+ {id:'h8',name:'Schluchtmitte',t:'Ein Flip in der Schlucht',a:2150,b:2480,x:coulX(C[3],2170),ok:hat(l=>l.fl>0)},
+ {id:'h9',name:'Kleine Rinne',t:'Fünfmal abheben',a:1800,b:2300,x:coulX(C[4],1820),ok:s=>s.log.length>=5},
+ {id:'h10',name:'Stämme',t:'Zwei Stämme rutschen',a:2790,b:3080,x:28,ok:s=>s.log.filter(l=>l.from==='grind').length>=2},
+ {id:'h11',name:'Waldrinne',t:'Drei Sprünge stehen, ohne Sturz',a:2790,b:3160,x:coulX(C[5],2810),ok:s=>s.log.filter(l=>l.T>.5).length>=3&&!s.falls},
+ {id:'h12',name:'Big Air',t:'Zwei Tricks in einem Sprung',a:3420,b:3760,x:0,ok:hat(l=>l.from==='xxl'&&(l.fl?1:0)+(l.gr?1:0)+(l.deg>=180?1:0)>=2)}]}
 // ---- Fun-Levels und mehr Spots in den bestehenden Welten ----
 EV_SCHNEE.push({id:'smond',name:'Mondsprung',sub:'Fun-Level: halbe Schwerkraft am ganzen Berg.',a:12,x:0,grav:.5,med:[1000,2400,4500]},{id:'sgas',name:'Vollgas',sub:'Fun-Level: Dauer-Turbo von der Bergstation bis ins Dorf.',a:12,x:0,turbo:1,med:[700,1600,3000]});
 EV_FORM.push({id:'fmond',name:'Mondsprung',sub:'Fun-Level: halbe Schwerkraft über Hüften und Vulkane.',a:12,x:0,grav:.5,med:[1200,3000,6000]},{id:'fgas',name:'Vollgas',sub:'Fun-Level: Dauer-Turbo durch den ganzen Park.',a:12,x:0,turbo:1,med:[900,2200,4500]});
@@ -404,28 +479,30 @@ function handFlip(fd,bn){const s=S;if(mode!=='play'||!s||s.count>0||!s.air)retur
  if(restZeit()<(s.flips-(s.flipP||0)+1)*flipDauer()*.94){toast('Zu wenig Höhe für den Flip');return}
  if(!s.flips)s.flipDir=fd?fd:y<-w?1:-1;s.flips++;sfx('kick')}
 // eine ganze Drehung auf einmal, für den Knopf «Dreh» und fürs Wischen
-function handSpin(r){const s=S,H=HAND;if(mode!=='play'||!s||s.count>0||!s.air&&!s.grind)return;H.zr=0;H.zl=r;H.zt=s.grind?Math.round(H.zt/90)*90+r*90:Math.round(H.zt/180)*180+r*360;sfx('kick')}
+function handSpin(r){const s=S,H=HAND;if(mode!=='play'||!s||s.count>0)return;H.zr=0;H.zl=r;H.zt=s.air?Math.round(H.zt/180)*180+r*360:Math.round(H.zt/90)*90+r*90;sfx('kick')} // am Boden und auf dem Rail eine Vierteldrehung: Brett quer stellen wie auf dem Balanceboard
 function handTick(s,dt){const H=HAND;if(!CFG.hand)return;haveYaw=true;const R=430*dt;
  // Stick halten dreht: in der Luft auf halbe Drehungen, auf dem Rail auf Vierteldrehungen (quer = Boardslide). Wer quer vom Rail kommt, dreht von selbst fertig
- if((s.air&&s.airT>.06||s.grind)&&Math.abs(H.jx)>.6&&Math.abs(H.jy)<.75){H.zr=H.zl=Math.sign(H.jx);H.zt=H.z+H.zr*90}
- else if(H.zr){const n=s.grind?90:180,q=H.z/n;H.zt=(H.zr>0?Math.ceil(q-.14):Math.floor(q+.14))*n;H.zr=0}
- if(!s.grind&&!H.zr&&Math.abs(Math.round(H.zt/90))%2===1)H.zt+=(H.zl||1)*90;
+ if((s.air&&s.airT>.06||s.grind||H.dh)&&Math.abs(H.jx)>.6&&Math.abs(H.jy)<.75){H.zr=H.zl=Math.sign(H.jx);H.zt=H.z+H.zr*90}
+ else if(H.zr){const n=s.air?180:90,q=H.z/n;H.zt=(H.zr>0?Math.ceil(q-.14):Math.floor(q+.14))*n;H.zr=0}
+ // Buttern auf der Piste wie auf dem Balanceboard (Wunsch Nero 26.12., 03:15): stark einlenken und dazu nach vorn oder hinten drücken stellt das Brett quer, es rutscht seitwärts. Loslassen stellt es wieder gerade
+ {const pr=pressDeg(),t=klem(tiltSm+keyTilt,-1,1);if(!s.air&&!s.grind&&!H.dh&&Math.abs(pr)>9&&Math.abs(t)>.5){if(!H.bu){H.bu=1;H.zb=Math.round(H.zt/180)*180}H.zr=0;H.zl=Math.sign(t);H.zt=H.zb+Math.sign(t)*90*klem((Math.abs(t)-.42)/.4,0,1)}else if(H.bu){H.bu=0;if(!s.air&&!s.grind)H.zt=H.zb}}
+ if(s.air&&s.airT>.1&&!H.zr&&Math.abs(Math.round(H.zt/90))%2===1)H.zt+=(H.zl||1)*90;
  const d=klem(H.zt-H.z,-R,R);H.z+=d;yaw-=d*CFG.dir}
 if(typeof document!=='undefined'&&document.body){
  const st=document.createElement('style');st.textContent='#handui{position:fixed;left:0;right:0;bottom:0;height:0;z-index:5;display:none;touch-action:none;user-select:none;-webkit-user-select:none}#handui button{position:absolute;bottom:18px;width:88px;height:88px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(10,20,36,.42);color:#fff;font:700 15px system-ui,sans-serif;padding:0;touch-action:none}#handui button:active{background:rgba(255,210,74,.55)}#handui .hz{position:fixed;left:0;top:76px;bottom:0;width:46%;touch-action:none;display:none}#handui .hj{position:fixed;left:calc(20px + env(safe-area-inset-left));bottom:18px;width:128px;height:128px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(10,20,36,.34);touch-action:none}#handui .hj i{position:absolute;left:35px;top:35px;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.82);pointer-events:none}#handui .h1{right:calc(18px + env(safe-area-inset-right))}#handui .h2{right:calc(116px + env(safe-area-inset-right));bottom:58px;width:76px;height:76px}#handui .h3{right:calc(58px + env(safe-area-inset-right));bottom:116px;width:76px;height:76px}#handui .h4{right:calc(150px + env(safe-area-inset-right));bottom:140px;width:68px;height:68px}#handui .hw{position:fixed;right:0;top:76px;bottom:0;width:52%;touch-action:none;display:none}#handui .hm{left:auto;right:calc(18px + env(safe-area-inset-right));bottom:206px;width:64px;height:38px;border-radius:19px;font-size:13px}';document.head.appendChild(st);
  const U=document.createElement('div');U.id='handui';U.innerHTML='<div class="hz"></div><div class="hj" aria-label="Stick"><i></i></div><button class="hm">Mitte</button><button class="h1">Sprung</button><button class="h2">Grab</button><button class="h3">Flip</button><button class="h4">Dreh</button><div class="hw"></div>';document.body.appendChild(U);
  const B=c=>U.querySelector('.'+c),ab=(el,f)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();f()});el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation()},{passive:false})};
  {const J=B('hj'),K=J.firstChild,Z=B('hz');let id=null,cx=0,cy=0;
-  const setz=e=>{let x=(e.clientX-cx)/46,y=(e.clientY-cy)/46;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}HAND.jx=x;HAND.jy=y;keyTilt=x;K.style.transform='translate('+x*46+'px,'+y*46+'px)'},
+  const setz=e=>{let x=(e.clientX-cx)/46,y=(e.clientY-cy)/46;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}HAND.jx=x;HAND.jy=y;keyTilt=HAND.dh?0:x;K.style.transform='translate('+x*46+'px,'+y*46+'px)'},
    los=e=>{if(e.pointerId!==id)return;id=null;HAND.jx=HAND.jy=0;keyTilt=0;K.style.transform='';J.style.left=J.style.top=J.style.bottom=''},
    an=(el,frei)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(id!==null)return;id=e.pointerId;try{el.setPointerCapture(id)}catch(x){}
      if(frei){cx=e.clientX;cy=e.clientY;J.style.left=cx-64+'px';J.style.top=cy-64+'px';J.style.bottom='auto'}else{const r=J.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2}setz(e)});
     el.addEventListener('pointermove',e=>{if(e.pointerId===id)setz(e)});el.addEventListener('pointerup',los);el.addEventListener('pointercancel',los);el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation()},{passive:false})};
   an(J,0);an(Z,1)}
- ab(B('hm'),()=>{HAND.nul=8});ab(B('h1'),()=>{if(typeof clap==='function')clap()});ab(B('h2'),handGrab);ab(B('h3'),()=>handFlip());ab(B('h4'),()=>handSpin(HAND.jx<-.3?-1:1));
+ ab(B('hm'),()=>{HAND.nul=8});ab(B('h1'),()=>{if(typeof clap==='function')clap()});ab(B('h2'),handGrab);ab(B('h3'),()=>handFlip());{const D=B('h4');D.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();HAND.dh=1;if(Math.abs(HAND.jx)<=.6)handSpin(HAND.jx<-.3?-1:HAND.jx>.3?1:(HAND.zl||1))});for(const k of ['pointerup','pointercancel','pointerleave'])D.addEventListener(k,()=>{HAND.dh=0});D.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation()},{passive:false})}
  // Wischen statt Knöpfe: tippen = Sprung, halten = Grab, links oder rechts wischen = ganze Drehung, hoch = Frontflip, runter = Backflip. Skateboard: wischen dreht das Brett (hoch Kickflip, runter Hardflip, links Heelflip, rechts Varial Flip)
  {const Z=B('hw');let id=null,x0=0,y0=0,tm=0,halt=0;const los=e=>{if(e.pointerId!==id)return;id=null;clearTimeout(tm);const dx=e.clientX-x0,dy=e.clientY-y0,m=Math.hypot(dx,dy);if(halt)return;
-   if(S&&S.grind&&m>=22&&Math.abs(dx)>Math.abs(dy)){handSpin(dx>0?1:-1);return}if(m<22||!S||!S.air){if(typeof clap==='function')clap();return}const q=Math.abs(dx)>Math.abs(dy);
+   if(S&&!S.air&&m>=22&&Math.abs(dx)>Math.abs(dy)){handSpin(dx>0?1:-1);return}if(m<22||!S||!S.air){if(typeof clap==='function')clap();return}const q=Math.abs(dx)>Math.abs(dy);
    if(SB())handFlip(0,q?(dx>0?'Varial Flip':'Heelflip'):(dy<0?'Kickflip':'Hardflip'));else if(q)handSpin(dx>0?1:-1);else handFlip(dy<0?1:-1)};
   Z.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(id!==null)return;id=e.pointerId;x0=e.clientX;y0=e.clientY;halt=0;try{Z.setPointerCapture(id)}catch(x){}tm=setTimeout(()=>{if(S&&S.air){halt=1;handGrab()}},260)});
   Z.addEventListener('pointermove',e=>{if(e.pointerId===id&&Math.hypot(e.clientX-x0,e.clientY-y0)>22)clearTimeout(tm)});Z.addEventListener('pointerup',los);Z.addEventListener('pointercancel',e=>{if(e.pointerId===id){id=null;clearTimeout(tm)}});Z.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation()},{passive:false})}
