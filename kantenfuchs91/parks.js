@@ -136,12 +136,26 @@ WELTEN.fjord={len:2800,rand:20,ufer:23,oben:70,zonen:[
   {id:'fall',name:'Hinterer Fjord',a:2200,b:2800,sub:'Die grösste Welle und der Schlusssprung'}],
  gef:[[-80,.012],[0,.015],[2760,.015],[2860,.01],[9300,.005]],pipes:[{x:0,a:-900,b:-880,R:1,flach:.5,tief:1}]};
 for(const w of ['plaza','beton','kabel','fjord'])TUNNEL[w]=[];
+// ---- Wildspitz (Wunsch Nero 26.12.2026, 03:35: «Big Mountain, über das Ganze ein wilder Park, kürzere Abstände, mehr Täler und Gaps, mehr Rails und Kicker»). Zwei gewundene Täler nebeneinander, dann ein grosses Tal, überall Park. ----
+PARKS.spitz={name:'Wildspitz',unter:'Wildspitz. Ein Berg, der ein einziger Park ist: zwei gewundene Täler voller Tische, Rails an den Talrändern, dazwischen ein Grat mit Jibs und Gaps. Unten ein grosses Tal mit den dicken Sprüngen und der Kessel mit dem Big Air.',licht:[
+ {d:0,o:'#0c3a94',m:'#5094e4',h:'#d8e8fa',f:'#cee0f4',hs:'#9cc4fa',hg:'#e8f0fa',hi:.95,s:'#fff6e6',si:5,p:[.46,.62,-.63],n:0},
+ {d:2300,o:'#164ca4',m:'#6aa2e4',h:'#e8eef4',f:'#d6e2ee',hs:'#a4c4f2',hg:'#ecf0f4',hi:.95,s:'#ffeed4',si:4.8,p:[.56,.46,-.68],n:0},
+ {d:4400,o:'#304f9c',m:'#9690c2',h:'#ffbe8e',f:'#dec0b2',hs:'#a4a0e0',hg:'#d0b8c8',hi:1.02,s:'#ffb672',si:4.7,p:[.68,.24,-.69],n:.04}]};
+WELTEN.spitz={len:4400,rand:160,oben:3260,park:()=>.75,pisteW:()=>130,praep:(d)=>.5+.42*glatt((d-3700)/40),
+ zonen:[{id:'dtal',name:'Doppeltal',a:0,b:1200,sub:'Zwei Täler, in jedem Tisch an Tisch. Rails an den Rändern, Jibs auf dem Grat'},
+  {id:'gaps',name:'Gap-Strecke',a:1200,b:2300,sub:'Die Täler werden wilder: Spalten quer, davor Absprünge, dazu Step-downs vom Grat'},
+  {id:'gtal',name:'Grosses Tal',a:2300,b:3700,sub:'Ein breites Tal mit den grossen Sprüngen, Hüften an die Talwände, Rails links und rechts'},
+  {id:'kessel3',name:'Kessel',a:3700,b:4400,sub:'Big Air, Megakicker, Step-up und sechs Rails'}],
+ gef:[[-80,.05],[0,.13],[40,.36],[1500,.36],[3000,.33],[4000,.3],[4260,.28],[4350,.1],[4600,.04],[9300,.03]],
+ pipes:[{x:0,a:-900,b:-880,R:1,flach:.5,tief:1}],
+ cl:[{x:-72,amp:22,wl:520,ph:0,a:110,b:2310,h:11,bw:15,wd:20,eng:0},{x:74,amp:22,wl:460,ph:2,a:110,b:2310,h:11,bw:15,wd:20,eng:0},{x:0,amp:34,wl:600,ph:1,a:2350,b:3710,h:13,bw:21,wd:24,eng:0}]};
+TUNNEL.spitz=[];
 for(const w of ['kar','arena','welle'])TUNNEL[w]=[];
 for(const w in PARKS)TUNNEL[w]=[];
 {const W=weltWahl;weltWahl=w=>{W(w);if(WAW[w]||SKW[w])SK=true;GRAV=6.6*(WELTEN[w]&&WELTEN[w].grav||1)}}
 const PARKTORE={};
 // Reihenfolge der Welten beim Knopf «Welt»
-const WELTNACH={};{const F=['schnee','horn','linie','kar','form','arena','mond','welle','kurve','zwerg','wild','stadt','plaza','beton','wake','kabel','fjord','aare'];F.forEach((w,i)=>WELTNACH[w]=F[(i+1)%F.length])}
+const WELTNACH={};{const F=['schnee','spitz','horn','linie','kar','form','arena','mond','welle','kurve','zwerg','wild','stadt','plaza','beton','wake','kabel','fjord','aare'];F.forEach((w,i)=>WELTNACH[w]=F[(i+1)%F.length])}
 function parkBau(H){const {kick,rail,welle,tisch,platt,jib,O,F,frei,r,wechte,klippe,band,grat,kissen}=H,V=VNOM,R=BERG.rand;
  const flug=k=>V*flugT(k,0)*.82;
  const hip=(kind,x,d,hw,q)=>{const K=KICK[kind],k=flug(kind),o=kick(kind,x,d,hw,0,-1);o.q=q;o.sk=Math.sign(q)*hw*.55;const X=x+o.sk+q*flugT(kind,0)*.62;F({t:'tisch',x:X,a:d+K.dep+2,b:d+K.dep+k*1.9,k:k,h:K.top*.72,hw:hw+3.5,rd:8});frei.push([X,d-10,d+K.dep+k*2+30,hw+8]);return o};
@@ -340,6 +354,33 @@ function parkBau(H){const {kick,rail,welle,tisch,platt,jib,O,F,frei,r,wechte,kli
   for(let d=-30;d<BERG.len+300;d+=9)for(const sd of [-1,1]){const u=uferX(d);if(r()<(K?.5:.8))O({t:'baum',x:sd*(u+9+r()*16),d:d+r()*7,s:.8+r()*.8,k:Math.floor(r()*3)});if(r()<.75)O({t:'baum',x:sd*(u+27+r()*60),d:d+r()*7,s:1+r()*1.1,k:Math.floor(r()*3)});if(!K&&r()<.4)O({t:'fels',x:sd*(u+4+r()*5),d:d+r()*7,s:1.2+r()*2.2})}
   if(K){for(let d=2120;d<2980;d+=34)for(const sd of [-1,1])O({t:'lampe',x:sd*(uferX(d)+3),d:d});for(let i=0;i<10;i++)O({t:'stand',x:(i%2?1:-1)*(uferX(40+i*62)+5.5),d:40+i*62,k:i,w:i%2?1:-1})}
   for(let i=0;i<8;i++){const d=180+i*330;O({t:'plakat',x:(i%2?-1:1)*(uferX(d)+5),d:d,w:i%2?-1:1,k:i})}}
+ // ===== Wildspitz: der ganze Berg ein Park =====
+ else if(WE==='spitz'){const {feld,spalte}=H,C=WELTEN.spitz.cl,L=k=>KICK[k].dep+flug(k)*1.8;
+  for(const c of C){F(Object.assign({t:'couloir',hw:c.amp+c.bw,rd:c.wd},c));for(let d=c.a;d<c.b;d+=60)frei.push([coulX(c,d+30),d,d+60,c.bw+4])}
+  const sd=(kind,x,d,hw,h)=>{const K=KICK[kind];wechte(x,d+K.dep+3,h,hw+10);return kick(kind,x,d,hw,1,-1)};
+  const RA=[(x,d,c)=>rail(x,d,30,{box:1,rh:.6,col:c}),(x,d,c)=>rail(x,d,36,{col:c,rh:.95,pf:PF.knick}),(x,d,c)=>rail(x,d,34,{col:c,rh:.7,rb:2}),(x,d,c)=>rail(x,d,40,{col:c,rh:1.1,pf:PF.dfd}),(x,d,c)=>rail(x,d,32,{holz:1,rh:.8,col:0}),(x,d,c)=>rail(x,d,36,{col:c,rh:.8,pf:PF.dach}),(x,d,c)=>rail(x,d,30,{box:1,rh:.8,col:c,rb:.5}),(x,d,c)=>rail(x,d,38,{col:c,rh:.9,pf:PF.hoch})];
+  frei.push([0,-60,115,R+40],[0,3700,4600,134]);O({t:'huette',x:-30,d:14,s:1.05,w:-1,k:4,r:8});
+  // ---- Doppeltal und Gap-Strecke: in jedem Tal Tisch an Tisch, an den Talrändern Rails ----
+  C.slice(0,2).forEach((c,n)=>{const K=n?['pop','m','xl','seite','l','m','weit','pop','pro','m','xl','pop','l']:['m','pop','l','seite','xl','m','pop','weit','m','pro','pop','xl','m'];
+   for(let d=150+n*20,i=0;d<2230;i++){const k=K[i%K.length],x=coulX(c,d+12),gp=d>1200&&i%3===1;
+    if(gp){kick(k==='seite'?'m':k,x,d,6.5,1);spalte(x,d+KICK[k==='seite'?'m':k].dep+flug(k==='seite'?'m':k)*.55,22,4)}else tisch(k,x,d,k==='pro'?9:k==='xl'||k==='l'?8:6.5);d+=L(k==='seite'&&gp?'m':k)+(gp?26:10)}
+   for(let d=160+n*23,i=n*3;d<2260;d+=47,i++){const sg=i%2?1:-1;RA[i%8](coulX(c,d+15)+sg*13.5,d,i%4)}});
+  // Grat zwischen den Tälern: Jibs, Container, Stufen und Step-downs
+  for(let d=140,i=0;d<2260;d+=43,i++){const x=1+7*Math.sin(d/90),a=i%6;
+   if(a===0)jib(x,d,30,{col:i%4});else if(a===1)wechte(x,d,4.5,12,.8);else if(a===2)platt('container',x,d,24,1.6,1.3,1.3,{rampe:1});else if(a===3)RA[(i+3)%8](x,d,(i+1)%4);else if(a===4){if(d>1200)sd('m',x,d,6.5,5);else kick('pop',x,d,6,1)}else feld(x,d,3,2,2.2)}
+  // Aussenflanken: Wechten, Klippen und weite Absprünge
+  for(let d=200,i=0;d<2240;d+=66,i++)for(const sg of [-1,1]){const x=sg*(134+6*Math.sin(d/50));if((i+(sg>0?1:0))%3===0)sd('weit',x,d,7,5);else if((i+(sg>0?1:0))%3===1)wechte(x,d,5,14);else kick('pop',x,d,6,1)}
+  for(let d=160;d<2280;d+=21)for(const rx of [-32,36])if(r()<.4)O({t:'fels',x:rx+r()*8-4+6*Math.sin(d/70),d:d+r()*12,s:1.1+r()*1.5});
+  // ---- Grosses Tal ----
+  {const c=C[2],K=['xl','pro','l','mega','pop','xxl','xl','lang','pro','m'];
+   for(let d=2380,i=0;d<3640-90;i++){const k=K[i%K.length];tisch(k,coulX(c,d+14),d,k==='mega'||k==='xxl'?10.5:k==='pro'||k==='lang'?9:8);d+=L(k)+12}
+   for(let d=2390,i=0;d<3660;d+=52,i++){const sg=i%2?1:-1,x=coulX(c,d+15)+sg*18;if(i%4===3)hip('m',x-sg*3,d,6,sg*4.5);else RA[(i*3)%8](x,d,i%4)}
+   for(let d=2400,i=0;d<3660;d+=58,i++)for(const sg of [-1,1]){const x=coulX(c,d)+sg*(c.bw+c.wd+16);if(Math.abs(x)>146)continue;const a=(i+(sg>0?2:0))%4;if(a===0)sd('m',x,d,6.5,4.5);else if(a===1)RA[(i+5)%8](x,d,(i+2)%4);else if(a===2)kissen(x,d,2,2.2);else kick('pop',x,d,6,1)}}
+  wald(2500,3700,150,.04);
+  // ---- Kessel ----
+  tisch('xxl',0,3750,11);tisch('mega',0,3890,10.5);tisch('m',0,4020,8);tisch('pro',-72,3745,9);tisch('xl',-72,3860,8.5);tisch('l',-72,3950,8);stepup('xl',72,3745,8);hip('xl',72,3880,8.5,-6);tisch('pop',72,4010,7.5);tisch('pop',-40,4090,7);tisch('pop',40,4090,7);tisch('m',0,4170,8);
+  for(let i=0;i<6;i++){RA[(i*3+1)%8](i%2?36:-36,3740+i*56,i%4);RA[(i*5)%8](i%2?-110:110,3760+i*56,(i+2)%4)}
+  O({t:'huette',x:50,d:4340,s:1.2,w:1,k:2,r:8});fahnen(12,3720,56,135);for(let i=0;i<10;i++)O({t:'mast',x:(i%2?1:-1)*138,d:3720+i*70,w:i%2?1:-1,r:0});wald(3700,4800,136,0)}
  // ===== Arena: Slopestyle-Kurs =====
  else if(WE==='arena'){
   const knuckle=(x,d,hw,h)=>{F({t:'treppe',x:x,c:d,h:h,l:11,a:d-60,b:d+11,hw:hw,rd:7});frei.push([x,d-60,d+80,hw+6])};
@@ -549,6 +590,26 @@ PARKS.fjord.sp=[
  {id:'j4',name:'Enge',t:'Fünfmal abheben, ohne Sturz',a:700,b:1200,x:0,ok:s=>s.log.length>=5&&!s.falls},
  {id:'j5',name:'Kessel',t:'Ein Flip im Kessel',a:1500,b:1800,x:0,ok:hat(l=>l.fl>0)},
  {id:'j6',name:'Schlusssprung',t:'Zwei Tricks über die letzte Rampe',a:2620,b:2790,x:0,ok:hat(l=>(l.fl?1:0)+(l.gr?1:0)+(l.deg>=180?1:0)>=2)}];
+PARKS.spitz.ev=[SESS('ysession'),{id:'frei',name:'Freeride',sub:'Der ganze Berg ist Park. Start wählen.',a:12,x:0},
+ {id:'yline',name:'Die Wildspitz-Linie',sub:'Vom Gipfel durchs linke Tal bis in den Kessel. Jeder Trick zählt.',a:12,x:-72,med:[2500,6000,12000]},
+ {id:'ytal',name:'Doppeltal',sub:'Tisch an Tisch durchs rechte Tal.',a:12,b:1200,x:74,med:[800,2000,4000]},
+ {id:'ygap',name:'Gap-Strecke',sub:'Über alle Spalten.',a:1205,b:2300,x:-72,med:[800,2000,4000]},
+ {id:'ygross',name:'Grosses Tal',sub:'Die dicken Sprünge, einer nach dem anderen.',a:2340,b:3700,x:0,med:[1000,2600,5200]},
+ {id:'yjam',name:'Kessel-Jam',sub:'Big Air, Megakicker und sechs Rails.',a:3705,x:0,med:[600,1500,3000]},
+ {id:'ygas',name:'Vollgas',sub:'Fun-Level: Dauer-Turbo durch den ganzen Park.',a:12,x:-72,turbo:1,med:[2500,6000,12000]}];
+{const C=WELTEN.spitz.cl;PARKS.spitz.sp=[
+ {id:'y1',name:'Erster Tisch',t:'Springen und stehen',a:100,b:260,x:coulX(C[0],150),ok:hat(l=>l.T>.5)},
+ {id:'y2',name:'Talrand',t:'Zwei Rails am Talrand',a:120,b:330,x:coulX(C[0],175)-13.5,ok:s=>s.log.filter(l=>l.from==='grind').length>=2},
+ {id:'y3',name:'Vier am Stück',t:'Vier Tische stehen, ohne Sturz',a:120,b:560,x:coulX(C[1],170),ok:s=>s.log.filter(l=>l.T>.5).length>=4&&!s.falls},
+ {id:'y4',name:'Grat-Jib',t:'Vom Kicker aufs Rail',a:100,b:260,x:1,ok:hat(l=>l.m>=8)},
+ {id:'y5',name:'Erste Spalte',t:'Über die Spalte, mit Grab',a:1200,b:1420,x:coulX(C[0],1230),ok:hat(l=>l.gr)},
+ {id:'y6',name:'Step-down',t:'Vom Grat hinunter und stehen',a:1260,b:1460,x:1,ok:hat(l=>l.T>.8)},
+ {id:'y7',name:'Grosses Tal',t:'Ein 360 über den ersten grossen Tisch',a:2330,b:2560,x:coulX(C[2],2394),ok:hat(l=>l.deg>=360)},
+ {id:'y8',name:'Talwand',t:'Über die Hüfte an die Talwand',a:2500,b:2700,x:coulX(C[2],2561)-15,ok:hat(l=>l.T>.5)},
+ {id:'y9',name:'Megakicker',t:'Zwei Tricks in einem Sprung',a:2700,b:3100,x:coulX(C[2],2800),ok:hat(l=>(l.fl?1:0)+(l.gr?1:0)+(l.deg>=180?1:0)>=2)},
+ {id:'y10',name:'Kessel-Rails',t:'Drei Rails hintereinander',a:3705,b:3960,x:-36,ok:s=>s.log.filter(l=>l.from==='grind').length>=3},
+ {id:'y11',name:'Big Air',t:'Drei Tricks in einem Sprung',a:3700,b:3890,x:0,ok:hat(l=>l.from==='xxl'&&(l.fl?1:0)+(l.gr?1:0)+(l.deg>=180?1:0)>=3)},
+ {id:'y12',name:'Step-up',t:'Hinauf aufs Plateau, mit Grab',a:3700,b:3890,x:72,ok:hat(l=>l.gr)}]}
 // ---- Fun-Levels und mehr Spots in den bestehenden Welten ----
 EV_SCHNEE.push({id:'smond',name:'Mondsprung',sub:'Fun-Level: halbe Schwerkraft am ganzen Berg.',a:12,x:0,grav:.5,med:[1000,2400,4500]},{id:'sgas',name:'Vollgas',sub:'Fun-Level: Dauer-Turbo von der Bergstation bis ins Dorf.',a:12,x:0,turbo:1,med:[700,1600,3000]});
 EV_FORM.push({id:'fmond',name:'Mondsprung',sub:'Fun-Level: halbe Schwerkraft über Hüften und Vulkane.',a:12,x:0,grav:.5,med:[1200,3000,6000]},{id:'fgas',name:'Vollgas',sub:'Fun-Level: Dauer-Turbo durch den ganzen Park.',a:12,x:0,turbo:1,med:[900,2200,4500]});

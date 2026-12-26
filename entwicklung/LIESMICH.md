@@ -57,3 +57,9 @@ Alles in `kantenfuchs91/parks.js` (von Hand, wird nach `spiel.js` geladen): vier
 - **Wasserwelten:** `WAW[welt]=1` und `WELTEN[welt].ufer`. Welten: `kabel`, `fjord`.
 - **In der Hand:** Lenken wie ein Steuerrad (`HAND.rad`), Neigen nach vorn oder hinten drückt (`HAND.pr`), stark einlenken plus Druck stellt das Brett quer (`HAND.bu`), Knopf «Dreh» am Boden eine Vierteldrehung.
 - Test: `node /tmp/parks.js 1.2 horn,kar,plaza,beton,kabel,fjord`.
+
+## Stand 26.12. 03:4x: Wildspitz, Tempo, Hand-Steuerung dritte Fassung
+- **Wildspitz** (`spitz`): zwei gewundene Täler (Form `couloir`, breit), darin Tisch an Tisch, Rails an den Talrändern, Grat mit Jibs, Spalten mit Absprung, grosses Tal, Kessel. 163 Kicker.
+- **Tempo** (Block am Ende von `patch91.py`): `s.ger` wächst beim Geradeausfahren (bis 14 Prozent schneller), fällt beim Carven; `s.tk` gibt 7 Prozent, wenn leicht nach vorn gelehnt wird (`s.pf` zwischen 2.5 und 9.5). Gilt für alle Spielweisen.
+- **Hand:** Knöpfe als Raute; `CFG.wisch` 0 Knöpfe, 1 Richtung, 2 Schnippen (`HAND.q`); schneller Ruck nach hinten oder vorn = Ollie oder Nollie (`whipDeg` nimmt in der Hand `HAND.bw` und den Stick; `CFG.press` und `CFG.whip` werden in der Hand umgestellt und danach zurückgesetzt, wie `CFG.spin`); Steuerrad dreht in der Luft (Shifty, bei längerem Einlenken weiter) und auf dem Rail (leicht = quer, fest = weiterdrehen); Skate fakie bleibt, Powerslide (ganz stark einlenken, 0,28 s) dreht um; Press auf dem Rail wechselbar.
+- Prüfen: `/tmp/hand4.py` (Fakie, Powerslide, Ruck), nicht im Repository.

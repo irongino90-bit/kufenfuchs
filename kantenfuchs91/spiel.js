@@ -225,7 +225,7 @@ function upd(dt){const s=S;PIPE=pipeBei(s.d);if(s.flash>0){s.flash-=dt;dt*=.74}
   // Quer zum Hang geht weniger Tempo talwärts; der Druck im Bogen wird gespeichert und kommt beim Kantenwechsel als Schub zurück
   const kb=s.air||s.grind?0:Math.min(1,Math.abs(s.vx)/LAT);s.bog=(s.bog||0)+(kb*kb-(s.bog||0))*Math.min(1,dt*5);
   if(!s.air&&!s.grind&&kb>.45)s.druck=Math.min(1,(s.druck||0)+dt*1.1*kb);else if(s.druck>0){if(kb<.3&&s.druck>.35){s.mo=Math.min(1,s.mo+s.druck*.3);s.sq=Math.max(s.sq,.18);s.druck=0}else s.druck=Math.max(0,s.druck-dt*1.5)}
-  s.v2=s.v*s.brk*s.spd*(1+.28*s.mos+.35*s.tb+.12*s.flow)*(1-.2*s.bog)}
+  {const gr=!s.air&&!s.grind&&kb<.12&&Math.abs(offDeg())<20;s.ger=klem((s.ger||0)+dt*(gr?.28:s.air||s.grind?0:-1.2),0,1);const tf=!s.air&&!s.grind&&s.pf>2.5&&s.pf<9.5;s.tk=(s.tk||0)+((tf?1:0)-(s.tk||0))*Math.min(1,dt*3)}s.v2=s.v*s.brk*s.spd*(1+.28*s.mos+.35*s.tb+.12*s.flow)*(1-.2*s.bog)*(1+.14*s.ger+.07*s.tk)}
  const dz=s.v2*dt,x0=s.x,y0=s.y,dv=s.d;s.x+=s.vx*dt;s.d+=dz;
  {const R=randAn(s.d,s.x);if(Math.abs(s.x)>R){s.x=Math.sign(s.x)*R;if(s.vx*s.x>0)s.vx=0}}
  // Schienen
