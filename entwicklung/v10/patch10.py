@@ -23,7 +23,7 @@ const OFFEN={re:false,th:0,c:1,s:0,ax:0,ad:0,nah:[],sicht:[],KR:null,PR:null,PIR
 '''
 T='if(OFFEN.an&&!OFFEN.re){const X_=OFFEN.ax+x*OFFEN.c+d*OFFEN.s,D_=OFFEN.ad-x*OFFEN.s+d*OFFEN.c;x=X_;d=D_}'
 N('berg.js',[
- ("const grundY=d=>{const q=klem(d+100,0,9399)",KERN+"const grundY=d=>OFFEN.an?(OFFEN.re?OFFEN.W.Y(0,d,1):bergY(typeof S!=='undefined'&&S?S.x:0,d,1)):grundY0(d);\nconst grundY0=d=>{const q=klem(d+100,0,9399)"),
+ ("const grundY=d=>{const q=klem(d+100,0,9399)",KERN+"const grundY=d=>OFFEN.an?(OFFEN.re?(OFFEN.W.grund?OFFEN.W.grund(d):OFFEN.W.Y(0,d,1)):bergY(typeof S!=='undefined'&&S?S.x:0,d,1)):grundY0(d);\nconst grundY0=d=>{const q=klem(d+100,0,9399)"),
  ("function bergY(x,d,ohne){if(SK)return","function bergY(x,d,ohne){if(OFFEN.an){"+T+"return OFFEN.W.Y(x,d,ohne)}if(SK)return"),
  ("function praep(x,d){if(SK)return stadtPraep(x,d);","function praep(x,d){if(OFFEN.an){"+T+"if(OFFEN.W.praep)return OFFEN.W.praep(x,d)}if(SK)return stadtPraep(x,d);"),
  ("const hoeheM=d=>Math.round(","const hoeheM=d=>OFFEN.an&&OFFEN.W.muem?OFFEN.W.muem(d):Math.round("),
@@ -35,7 +35,7 @@ N('stadt.js',[
  ("const wasserY=(x,d)=>WA()?","const wasserY=(x,d)=>{if(OFFEN.an){"+T+"return OFFEN.W.wasser?OFFEN.W.wasser(x,d):-1e9}return wasserY0(x,d)};const wasserY0=(x,d)=>WA()?"),
 ])
 N('aare.js',[("const randAn=(d,x)=>WE==='aare'?","const randAn=(d,x)=>OFFEN.an?1e9:WE==='aare'?")])
-N('wake.js',[("const uferX=(d,x)=>WE==='aare'?","const uferX=(d,x)=>OFFEN.an&&OFFEN.W.ufer?OFFEN.W.ufer(d):WE==='aare'?")])
+N('wake.js',[("const SB=()=>SK&&!WA();","const SB=()=>SK&&!WA()&&!(OFFEN.an&&OFFEN.W.mx);"),("const uferX=(d,x)=>WE==='aare'?","const uferX=(d,x)=>OFFEN.an&&OFFEN.W.ufer?OFFEN.W.ufer(d):WE==='aare'?")])
 N('spiel.js',[
  ("// Kantenfuchs 9.1:","// Kantenfuchs 10 (offene Welten):"),
  ("const zoneAn=d=>BERG.zonen.find(z=>d<z.b)","const zoneAn=d=>OFFEN.an?(OFFEN.W.zone?OFFEN.W.zone(OFFEN.px,OFFEN.pd):BERG.zonen.find(z=>OFFEN.pd<z.b)||BERG.zonen[BERG.zonen.length-1]):BERG.zonen.find(z=>d<z.b)"),
@@ -56,7 +56,7 @@ N('r3.js',[
  ("q.copy(w).lerp(gr,SK?glatt(","q.copy(w).lerp(gr,OFFEN.an&&OFFEN.W.fernWald?OFFEN.W.fernWald(x,d):SK?glatt("),
  ("function dinge(d,weg,t){","function dinge(d,weg,t,x0d){"),
  ("function dingBau(o){","function dingBau(o){if(o.t==='kabel'){const g=new T.Group(),m=new T.Mesh(new T.BoxGeometry(.07,.07,o.len),MM.stahl);m.position.set(0,o.h,-o.len/2);g.add(m);return g}"),
- (" welt(R.d,R.x,uhr);dinge(R.d,R.weg,uhr);sonne(R.x,g,R.d);"," if(OFFEN.an){OFFEN.real(()=>{welt(OFFEN.pd,OFFEN.px,uhr);dinge(OFFEN.pd,R.weg,uhr,OFFEN.px)});P.himmel.position.set(R.x,cam.position.y,-R.d);P.rg.position.set(R.x,cam.position.y-150,-R.d);P.rgS.position.set(R.x,cam.position.y-60,-R.d);P.himmel.rotation.y=P.rg.rotation.y=P.rgS.rotation.y=OFFEN.th}else{welt(R.d,R.x,uhr);dinge(R.d,R.weg,uhr)}weltLage();sonne(R.x,g,R.d);"),
+ (" welt(R.d,R.x,uhr);dinge(R.d,R.weg,uhr);sonne(R.x,g,R.d);"," if(OFFEN.an){OFFEN.real(()=>{welt(OFFEN.pd,OFFEN.px,uhr);dinge(OFFEN.pd,R.weg,uhr,OFFEN.px)});P.himmel.position.set(R.x,cam.position.y,-R.d);P.rg.position.set(R.x,cam.position.y-150,-R.d);P.rgS.position.set(R.x,cam.position.y-60,-R.d);P.himmel.rotation.y=P.rg.rotation.y=P.rgS.rotation.y=OFFEN.th}else{welt(R.d,R.x,uhr);dinge(R.d,R.weg,uhr)}weltLage();motoBild();sonne(R.x,g,R.d);"),
  ("function sonne(x,y,d){const p=P.sp;","function sonne(x,y,d){const p=OFFEN.an&&OFFEN.th?{x:P.sp.x*OFFEN.c+P.sp.z*OFFEN.s,y:P.sp.y,z:-P.sp.x*OFFEN.s+P.sp.z*OFFEN.c}:P.sp;"),
  ("surf(klem(cx,-BERG.rand,BERG.rand),cd)","surf(OFFEN.an?cx:klem(cx,-BERG.rand,BERG.rand),cd)"),
  (" welt(d,x,t);dinge(d,null,t);P.fall.visible=!SK&&QL.lv<3;"," if(OFFEN.an){if(OFFEN.th||OFFEN.ax||OFFEN.ad)OFFEN.ident();P.himmel.rotation.y=P.rg.rotation.y=P.rgS.rotation.y=0}welt(d,x,t);dinge(d,null,t,x);weltLage();P.fall.visible=!SK&&QL.lv<3;"),
@@ -70,7 +70,7 @@ W=open(E+'welten10.js').read()
 N('parks.js',[
  ("for(const w of ['kar','arena','welle'])TUNNEL[w]=[];",W+"\nfor(const w of ['kar','arena','welle'])TUNNEL[w]=[];"),
  ("\n // ===== Arena: Slopestyle-Kurs =====","\n else if(typeof OW!=='undefined'&&OW[WE]){OW[WE].bau(H)}\n // ===== Arena: Slopestyle-Kurs ====="),
- ("Skateboard:['stadt',","Skateboard:['ostadt','stadt',"),("Wakeboard:['wake',","Wakeboard:['osee','wake',"),("Snowboard:['schnee',","Snowboard:['laax','schnee',"),
+ ("Skateboard:['stadt',","Skateboard:['ostadt','stadt',"),("Winchsurfen:['aare'","Winchsurfen:['oinsel','aare'"),("Winchsurfen:['oinsel','aare']","Winchsurfen:['oinsel','aare'],Motocross:['omx']"),("Wakeboard:['wake',","Wakeboard:['osee','wake',"),("Snowboard:['schnee',","Snowboard:['laax','schnee',"),
 ])
 N('karte.js',[("function miniKarte(k){","function miniKarte(k){if(OFFEN.an)return offenRadar(k);"),("function bergBand(k){","function bergBand(k){if(OFFEN.an)return;"),("function kompassZiel(s){","function kompassZiel(s){if(OFFEN.an)return null;"),("function kompass(k){","function kompass(k){if(OFFEN.an)return;"),
  ("function karteZeichnen(){","function karteZeichnen(){if(!OFFEN.an||OFFEN.re)return karteZeichnen0();const s=typeof S!=='undefined'&&S&&S.offen?S:null,x=s&&s.x,d=s&&s.d;if(s){s.x=OFFEN.px;s.d=OFFEN.pd}try{return OFFEN.real(karteZeichnen0)}finally{if(s){s.x=x;s.d=d}}}\nfunction karteZeichnen0(){")])

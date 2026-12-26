@@ -503,6 +503,13 @@ function weltO(d,x,t){const W=OFFEN.W,N=Math.max(1,(W.kacheln||2)-(QL.lv>=3?1:0)
  for(const [k,g] of ST){const a=Math.abs(g.userData.ki-kd),b=Math.abs(g.userData.kj-kx);if(a>N||b>N){world.remove(g);g.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.isMesh)o.geometry.dispose()});ST.delete(k)}else{g.visible=true;const n=a<=1&&b<=1&&QL.lv<4;g.userData.nah.visible=n;g.userData.fern.visible=!n}}
  WU.t.value=t;P.himmel.position.set(x,cam.position.y,-d);P.himmel.material.uniforms.t.value=t;P.rg.position.set(x*.9,cam.position.y-150,-d);P.rgS.position.set(x*.9,cam.position.y-60,-d);licht(W.lichtD===undefined?d:W.lichtD)}
 function weltLage(){if(OFFEN.an){world.rotation.y=OFFEN.th;world.position.set(-(OFFEN.ax*OFFEN.c-OFFEN.ad*OFFEN.s),0,OFFEN.ax*OFFEN.s+OFFEN.ad*OFFEN.c)}else if(world.rotation.y||world.position.x||world.position.z){world.rotation.y=0;world.position.set(0,0,0)}}
+// Motocross: eine einfache Maschine statt des Bretts, der Fahrer schaut nach vorn
+function motoBau(){const g=new T.Group(),sw=M('#16181c',{roughness:.9}),rt=M('#d8321e',{roughness:.45,metalness:.2}),st=MM.stahl,ad=(geo,m,x,y,z,rx)=>{const q=new T.Mesh(geo,m);q.position.set(x,y,z);if(rx)q.rotation.x=rx;q.castShadow=true;g.add(q);return q};
+ for(const z of [-.72,.68]){ad(new T.TorusGeometry(.3,.085,8,18).rotateY(Math.PI/2),sw,0,.38,z);ad(new T.CylinderGeometry(.21,.21,.05,12).rotateZ(Math.PI/2),st,0,.38,z)}
+ ad(new T.BoxGeometry(.2,.26,.62),rt,0,.74,-.08);ad(new T.BoxGeometry(.22,.1,.6),sw,0,.9,.22);ad(new T.BoxGeometry(.26,.3,.36),st,0,.5,-.02);
+ ad(new T.CylinderGeometry(.035,.035,.74,6),st,0,.68,-.6,-.42);ad(new T.CylinderGeometry(.03,.03,.7,6).rotateZ(Math.PI/2),st,0,1.04,-.46);ad(new T.BoxGeometry(.3,.05,.34),rt,0,.74,-.74);
+ ad(new T.BoxGeometry(.07,.07,.62),st,0,.45,.4,.12);ad(new T.BoxGeometry(.24,.05,.4),rt,0,.8,.62,-.25);ad(new T.BoxGeometry(.5,.04,.12),st,0,.36,.02);return g}
+function motoBild(){const an=OFFEN.an&&OFFEN.W.mx;if(an&&!P.moto){P.moto=motoBau();foxT.add(P.moto)}if(P.moto)P.moto.visible=!!an;if(P.mensch){if(an){if(P.mgr0===undefined)P.mgr0=P.mensch.g.rotation.y;P.mensch.g.rotation.y=P.mgr0+Math.PI/2*(OFFEN.W.mxR||1);P.mensch.g.position.y=.36}else if(P.mgr0!==undefined){P.mensch.g.rotation.y=P.mgr0;P.mensch.g.position.y=0;P.mgr0=undefined}}}
 
 function welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}if(OFFEN.an)return weltO(d,x,t);
  const k0=Math.floor((d-30)/CL),k1=Math.floor((d+300)/CL);let neu=0;for(let k=k0;k<=Math.min(KM,k1);k++)if(k>=-1&&!ST.has(k)){ST.set(k,stueck(k));neu++}
@@ -637,7 +644,7 @@ function render(R,st,film){
   if(last.film!==film){last.film=film;const a=film[Math.floor(film.length*.6)].s,sd=a.x>8?-1:1,x=a.x+sd*15,d=a.d+3;C.fp=[x,surf(x,d)+3,d]}
   const q=C.fp;cam.position.set(q[0],q[1],-q[2]);cam.up.set(0,1,0);cam.lookAt(R.x,R.y+.25,-R.d);const ab=Math.hypot(q[0]-R.x,q[1]-R.y,q[2]-R.d);cam.fov=klem(2*Math.atan(3/ab)*57.3,14,62);cam.updateProjectionMatrix()}
  if(api.test){const q=api.test;cam.position.set(R.x+q[0],R.y+q[1],-R.d+q[2]);cam.lookAt(R.x,R.y+(q[4]||1),-R.d);cam.fov=q[3];cam.updateProjectionMatrix()}
- if(OFFEN.an){OFFEN.real(()=>{welt(OFFEN.pd,OFFEN.px,uhr);dinge(OFFEN.pd,R.weg,uhr,OFFEN.px)});P.himmel.position.set(R.x,cam.position.y,-R.d);P.rg.position.set(R.x,cam.position.y-150,-R.d);P.rgS.position.set(R.x,cam.position.y-60,-R.d);P.himmel.rotation.y=P.rg.rotation.y=P.rgS.rotation.y=OFFEN.th}else{welt(R.d,R.x,uhr);dinge(R.d,R.weg,uhr)}weltLage();sonne(R.x,g,R.d);
+ if(OFFEN.an){OFFEN.real(()=>{welt(OFFEN.pd,OFFEN.px,uhr);dinge(OFFEN.pd,R.weg,uhr,OFFEN.px)});P.himmel.position.set(R.x,cam.position.y,-R.d);P.rg.position.set(R.x,cam.position.y-150,-R.d);P.rgS.position.set(R.x,cam.position.y-60,-R.d);P.himmel.rotation.y=P.rg.rotation.y=P.rgS.rotation.y=OFFEN.th}else{welt(R.d,R.x,uhr);dinge(R.d,R.weg,uhr)}weltLage();motoBild();sonne(R.x,g,R.d);
  if(st.flash){P.hemi.color.setHSL((uhr*.11)%1,.8,.7);P.hemi.groundColor.setHSL((uhr*.11+.4)%1,.8,.7);scene.fog.color.setHSL((uhr*.11+.2)%1,.6,.8)}
  if(!api.leer)zeig()}
 const api={ok:false,figur:()=>P.mensch&&P.mensch.g,dbg:()=>({f:foxP.position.toArray(),c:cam.position.toArray(),v:foxG.visible,r:foxT.rotation.toArray(),gr:foxP.rotation.toArray(),h:P.sk&&P.sk.armF2.matrix.elements[12],b:P.sk&&P.sk.huefte.matrix.elements.slice(12)}),info:()=>api.zahl||rn.info.render,schaerfe,graf:0,ql:QL,ST:()=>ST.size,init,resize,render,menu,spur:()=>P.tr};window.R3=api;

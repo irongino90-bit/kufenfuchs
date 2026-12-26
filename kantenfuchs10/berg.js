@@ -24,7 +24,7 @@ const OFFEN={re:false,th:0,c:1,s:0,ax:0,ad:0,nah:[],sicht:[],KR:null,PR:null,PIR
  real(f){const r=this.re,K=KICKS,L=PLATT,Q=PIPES;this.re=true;if(this.KR){KICKS=this.KR;PLATT=this.PR;PIPES=this.PIR}try{return f()}finally{this.re=r;KICKS=K;PLATT=L;PIPES=Q}},
  lokal(o,f){const m=[this.re,this.th,this.ax,this.ad],K=KICKS,L=PLATT,Q=PIPES;if(this.KR){KICKS=this.KR;PLATT=this.PR;PIPES=this.PIR}const ro=o.ro||0,c=Math.cos(ro),s=Math.sin(ro);this.re=false;this.setz(ro,o.x-(o.x*c+o.d*s),o.d-(-o.x*s+o.d*c));try{return f()}finally{this.re=m[0];this.setz(m[1],m[2],m[3]);KICKS=K;PLATT=L;PIPES=Q}},
  ident(){this.setz(0,0,0);this.re=false;if(this.KR){KICKS=this.KR;PLATT=this.PR;PIPES=this.PIR;PIPE=PIPES[0];this.KR=null;this.PR=null;this.PIR=null}this.nah=[];this.sicht=[];this.um=null}};
-const grundY=d=>OFFEN.an?(OFFEN.re?OFFEN.W.Y(0,d,1):bergY(typeof S!=='undefined'&&S?S.x:0,d,1)):grundY0(d);
+const grundY=d=>OFFEN.an?(OFFEN.re?(OFFEN.W.grund?OFFEN.W.grund(d):OFFEN.W.Y(0,d,1)):bergY(typeof S!=='undefined'&&S?S.x:0,d,1)):grundY0(d);
 const grundY0=d=>{const q=klem(d+100,0,9399),i=Math.floor(q),f=q-i;return BT[i]*(1-f)+BT[i+1]*f};
 // Mitte und halbe Breite der präparierten Piste; oben am Gipfel gibt es keine
 const parkMix=d=>OFFEN.an?(OFFEN.W.mix||0):WE!=='schnee'&&!SK?WELTEN[WE].park(d):Math.max(glatt((d-2900)/90)*(1-glatt((d-4070)/90)),.8*glatt((d-5820)/90));

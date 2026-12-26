@@ -44,7 +44,8 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
    // kurz vor einem Kicker oder Rail: genau ausrichten
    let b=null,bd=1e9;for(const p of O.nah){if(p.rel===undefined)continue;const u=p.d-s.d;if(u>-.5&&u<15&&Math.abs(p.x-s.x)<(p.hw||.7)+1.5&&u<bd){bd=u;b=p}}
    if(b)dth+=klem(b.rel,-3.2*dt,3.2*dt)}
-  if(W.schub&&s.v<W.schub&&!(O.wend>0))s.v+=2.6*dt}
+  if(W.schub&&s.v<W.schub&&!(O.wend>0))s.v+=(W.schubA||2.6)*dt;
+  if(W.mx&&pressDeg()>9)s.v=Math.max(3,s.v-11*dt)} // Motocross: nach vorn lehnen bremst
  if(dth){const frei=boden&&!eng&&!(PIPE&&PIPE.rel!==undefined&&s.d>PIPE.a-12&&s.d<PIPE.b&&Math.abs(s.x-PIPE.x)<PIPE.R+3);O.rot(dth,s);if(frei)s.vx-=s.v2*Math.sin(dth)*.85}
  if(boden&&!(O.wend>0)){const Q=O.v2r(s.x,s.d);if(!W.innen||W.innen(Q[0],Q[1])){O.lp=Q;O.ly=s.y}}else if(!boden)O.ly=undefined}
 // Radar statt Streckenkarte: Fahrtrichtung zeigt nach oben
@@ -182,3 +183,44 @@ function offenRadar(k){const s=S,O=OFFEN,W=O.W,w=150*k,h=150*k,x0=Math.max(18*k,
    for(let i=0;i<520;i++){const x=(r()*2-1)*820,d=820+r()*1500;if(sl(d)<.25||praepL(x,d)>.02||vnoise(x/70+2,d/90)<.52)continue;O({t:'fels',x:x,d:d,s:.8+r()*1.6})}
    // Wald
    for(let d=1990;d<3570;d+=12.5)for(let x=-860;x<=860;x+=12.5){const X=x+(r()-.5)*11,D=d+(r()-.5)*11;if(r()<waldD(X,D)*.8)O({t:'baum',x:X,d:D,s:.8+r()*.9,k:Math.floor(r()*3)})}}};}
+
+// ================= Inselsee (Winchsurfen) =================
+{const CX=0,CD=180,RX=120,RD=170,IX=42,ID=78,ro=(x,d)=>Math.hypot((x-CX)/RX,(d-CD)/RD),ri=(x,d)=>Math.hypot((x-CX)/IX,(d-CD)/ID);
+ OW.oinsel={grund:()=>0,grenze:[-120,120,10,350],saum:90,kacheln:2,vmin:6,dreh:1.5,radar:95,sicht:320,mitte:[-80,180],
+  Y:(x,d)=>{const o=(ro(x,d)-1)*130,i=ri(x,d);if(i<1.12)return 2.4*glatt((1.12-i)*5)+(vnoise(x/9,d/11)-.5)*.5*glatt((1-i)*4);return o>0?Math.min(o,6)*.16+Math.max(0,o-6)*.05+(vnoise(x/13,d/17)-.5)*Math.min(1,o/8):formY(x,d)*(1-glatt((o+6)/6))},
+  boden:(x,d)=>{const o=(ro(x,d)-1)*130,i=ri(x,d),g=Math.max(glatt((o-4.5)/2.5),glatt((1.1-i)*12));return[g,0,0,1-g]},
+  wasser:(x,d)=>ro(x,d)<1&&ri(x,d)>1.02?.05:-1e9,
+  ufer:d=>Math.max(.6,RX*Math.sqrt(Math.max(0,1-((d-CD)/RD)**2))),
+  innen:(x,d)=>ro(x,d)<.955&&ri(x,d)>1.2,
+  flug:t=>[90*Math.sin(t*.15),180+120*Math.cos(t*.15)],
+  bau(H){const {kick,rail,jib,O,r}=H;
+   // rundherum auf der Mitte zwischen Insel und Ufer: abwechselnd Kicker und Slider, in Fahrtrichtung (im Uhrzeigersinn), Rails gehen in beide Richtungen
+   for(let i=0;i<16;i++){const w=i/16*6.2832,x=CX+82*Math.sin(w),d=CD+125*Math.cos(w),t=Math.atan2(82*Math.cos(w),-125*Math.sin(w)),q=(i%2?1:-1)*7,qx=Math.cos(t)*q,qd=-Math.sin(t)*q;
+    if(i%2){const o=rail(x+qx,d+qd,22+4*(i%3),{box:i%4===1?1:0,rh:.7,col:i%4,rb:i%4===3?1.4:0});o.ro=t}
+    else{const o=kick(['m','pop','xl','m'][(i/2)%4],x+qx,d+qd,5.5,0,-1);o.ro=i%4?t:t+Math.PI}}
+   O({t:'huette',x:CX,d:CD,s:.8});for(let i=0;i<26;i++){const w=r()*6.28,q=r()*.75;if(q<.25)continue;O({t:'baum',x:CX+IX*q*Math.sin(w),d:CD+ID*q*Math.cos(w),s:.8+r()*.6,k:Math.floor(r()*3)})}
+   for(let a=0;a<360;a+=4){const w=a*Math.PI/180,q=1.07+r()*.3;O({t:'baum',x:CX+RX*q*Math.sin(w)+r()*4,d:CD+RD*q*Math.cos(w)+r()*4,s:.9+r()*.9,k:Math.floor(r()*3)})}}};}
+
+// ================= Kiesgrube (Motocross, Idee Nero 26.12.2026, 08:51) =================
+// Erste Fassung: die Maschine zieht von selbst (W.schub), lenken wie sonst, nach vorn lehnen bremst. Sprünge sind Gelände: Tables und Wellen auf der Piste
+{const X0=-150,X1=150,D0=0,D1=400,PT=[[-100,60],[90,60],[118,150],[45,200],[112,270],[80,350],[-90,350],[-122,250],[-50,200],[-122,140]],N=PT.length,SEG=[];let LG=0;
+ for(let i=0;i<N;i++){const a=PT[i],b=PT[(i+1)%N],l=Math.hypot(b[0]-a[0],b[1]-a[1]);SEG.push({a:a,b:b,l:l,u0:LG,ex:(b[0]-a[0])/l,ed:(b[1]-a[1])/l});LG+=l}
+ const an=(x,d)=>{let m=1e9,u=0;for(const s of SEG){const t=klem(((x-s.a[0])*s.ex+(d-s.a[1])*s.ed),0,s.l),q=Math.hypot(x-s.a[0]-t*s.ex,d-s.a[1]-t*s.ed);if(q<m){m=q;u=s.u0+t}}return[m,u]};
+ // Sprünge entlang der Piste: [Ort, Höhe, halbe Länge]; dazwischen ein Wellenfeld
+ const SP=[];for(let u=55;u<LG-30;u+=62)SP.push([u,1.5+((u*7)%10)/9,7+((u*3)%4)]);
+ const Y=(x,d)=>{const e=Math.min(x-X0,X1-x,d-D0,D1-d),[q,u]=an(x,d),t=1-glatt((q-7)/5);let y=(vnoise(x/60+2,d/70)-.5)*7*(1-t)+(vnoise(x/17,d/21+3)-.5)*1.1*(1-t);
+  if(e<10)y+=4.5*Math.pow(1-Math.max(e,-4)/10,2);
+  if(t>.01){for(const s of SP){const w=(u-s[0])/s[2];if(Math.abs(w)<1.6)y+=t*s[1]*Math.exp(-w*w*2.2)*(Math.abs(w)<.45?1:1)}
+   if(u>LG*.47&&u<LG*.47+60)y+=t*.7*(.5-.5*Math.cos((u-LG*.47)/7.5*6.2832))}
+  return y+formY(x,d)};
+ OW.omx={mx:1,Y:Y,grenze:[X0,X1,D0,D1],saum:80,kacheln:2,vmin:3,schub:19,schubA:7,dreh:1.35,radar:110,sicht:320,mitte:[0,200],
+  boden:(x,d)=>{const t=1-glatt((an(x,d)[0]-7)/3);return[1-t,0,0,t]},
+  innen:(x,d)=>x>X0+2&&x<X1-2&&d>D0+2&&d<D1-2,
+  flug:t=>[80*Math.sin(t*.13),200+130*Math.sin(t*.09)],
+  radarZ(G,f,k){G.strokeStyle='rgba(120,90,50,.7)';G.lineWidth=6*k;G.lineJoin='round';G.beginPath();PT.forEach((p,i)=>{const q=f(p[0],p[1]);if(i)G.lineTo(q[0],q[1]);else G.moveTo(q[0],q[1])});G.closePath();G.stroke()},
+  bau(H){const {kick,O,r}=H;
+   // Rampen auf den langen Geraden, in Pistenrichtung
+   for(const s of SEG){if(s.l<110)continue;const ro=Math.atan2(s.ex,s.ed);for(const f of [.33,.72]){const o=kick(f<.5?'m':'l',s.a[0]+s.ex*s.l*f+Math.cos(ro)*4.5,s.a[1]+s.ed*s.l*f-Math.sin(ro)*4.5,3.4,0,-1);o.ro=ro}}
+   for(let i=0;i<260;i++){const x=X0+r()*300,d=D0+r()*400,q=an(x,d)[0];if(q<22)continue;if(r()<.2)O({t:'fels',x:x,d:d,s:.5+r()*1.1});else O({t:'baum',x:x,d:d,s:.7+r()*.8,k:Math.floor(r()*3)})}
+   for(let a=0;a<360;a+=3){const w=a*Math.PI/180;O({t:'baum',x:Math.sin(w)*(170+r()*40),d:200+Math.cos(w)*(225+r()*40),s:1+r(),k:Math.floor(r()*3)})}}};}
+const MX=()=>OFFEN.an&&!!OFFEN.W.mx;

@@ -1,6 +1,6 @@
 // Kantenfuchs 9.1: Wakepark (Wunsch Nero 25.12.2026). Eigene Welt auf dem Wasser: das Seil zieht, dazu Kicker, Slider und eine Brandung zum Surfen.
 // Aussehen wie die Stadt (SK = true: Sommer, Laubbäume), Tricks wie auf dem Snowboard (SB() = false).
-const SB=()=>SK&&!WA();
+const SB=()=>SK&&!WA()&&!(OFFEN.an&&OFFEN.W.mx);
 WELTEN.wake={len:2640,rand:25,oben:420,zonen:[
   {id:'bucht',name:'Badebucht',a:0,b:560,sub:'Ruhiges Wasser, das Seil zieht dich los'},
   {id:'seil',name:'Seilpark',a:560,b:1380,sub:'Kicker, Slider und Boxen auf dem Wasser'},

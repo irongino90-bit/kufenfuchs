@@ -32,3 +32,8 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 - Wer einen Kicker schräg anfährt, wird in den letzten Metern gerade gezogen; von der Seite ist er eine Wand.
 - Motocross (elektrisch oder nicht, Wunsch Nero 08:51) ist nicht gebaut. Winchsurfen hat keine offene Welt. Lifte am Laax-Berg fehlen, die Fahrt endet im Tal.
 - Karte in der Pause: zeigt die offene Welt, «Tippe auf eine Stelle» startet nur nach d.
+
+## Nachtrag 09:48: Inselsee und Motocross
+- `oinsel` Inselsee (Winchsurfen): See rund um eine Insel, Kicker und Slider rundherum. `grund:()=>0` in der Welt, weil die Insel sonst die Wasserfläche anhebt.
+- `omx` Kiesgrube (Motocross, neue Sportart): `mx:1` in der Welt. Die Maschine zieht von selbst (`schub` 19 m/s, `schubA`), nach vorn lehnen bremst, Sprünge sind Gelände (Tables, Wellen), dazu Rampen. `SB()` ist dort aus (Tricks wie Snowboard). Maschine und Blick nach vorn: `motoBau`, `motoBild` in r3zusatz.js.
+- Offen beim Motocross: kein Motorton, keine Wahl Elektro oder Benzin, die Piste hat die Farbe von Beton, Tricknamen sind die vom Snowboard, nur eine Welt.
