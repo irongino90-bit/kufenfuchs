@@ -701,3 +701,14 @@ N('index.html',[("function onMot(e){\n sinnMot(e,performance.now());","function 
 
 # ---- Echte Häuser von Aarau (26.12.2026): aarekarte.js, erzeugt von karte_aarau.py ----
 N('index.html',[("'aare.js','wake.js',","'aare.js','aarekarte.js','wake.js',"),("26.12. 03:30","26.12. 02:25 Häuser")])
+
+# ---- Nacht mit Vollmond für einzelne Levels (26.12.2026) ----
+N('r3.js',[("const LICHT=PARKS[WE]?(PARKS[WE].L||","const LICHT=CFG.zeit&&WE!=='grotte'?(ZEITL[CFG.zeit]||(ZEITL[CFG.zeit]=lichtListe(ZEITLICHT[CFG.zeit]))):PARKS[WE]?(PARKS[WE].L||")])
+N('index.html',[("const OPT={\n","const OPT={\n // Tageszeit: wie die Welt sie vorgibt, oder fest Tag, Abend, Nacht\n zeit:{l:'Tageszeit',v:[['wie die Welt',0],['Tag',1],['Abend',2],['Nacht mit Vollmond',3]]},\n"),
+ ("'graf','kart',","'graf','zeit','kart',"),("DESC={hand:","DESC={zeit:'Gilt für alle Welten und Levels. «Wie die Welt» lässt jede Welt ihre eigene Stimmung.',hand:")])
+N('index.html',[("26.12. 02:25 Häuser","26.12. 02:40")])
+
+# ---- Der Fuchs hält am Seil einen Griff mit beiden Pfoten (26.12.2026, Meldung Nero: beim Fuchs fehlte der Griff) ----
+N('r3.js',[(" if(fl){tF.set(.4*Math.sin(u*17),1.35+.3*Math.sin(u*13),-.6);tB.set(.4*Math.cos(u*15),1.3+.3*Math.cos(u*12),.6)}\n tF.applyMatrix4(P.up.matrix);tB.applyMatrix4(P.up.matrix);\n",
+ " if(fl){tF.set(.4*Math.sin(u*17),1.35+.3*Math.sin(u*13),-.6);tB.set(.4*Math.cos(u*15),1.3+.3*Math.cos(u*12),.6)}\n const amSeil=WA()&&!fl&&S.d<BERG.len&&(WE!=='aare'||!!windeBei(S.d));if(amSeil){const zug=.04*Math.sin(u*2.3);tF.set(.42,1.02+zug,-.62);tB.set(.04,1.0+zug,-.57)}\n tF.applyMatrix4(P.up.matrix);tB.applyMatrix4(P.up.matrix);\n if(!P.foxGriff){P.foxGriff=new T.Mesh(new T.CylinderGeometry(.024,.024,.56,10),new T.MeshStandardMaterial({color:'#191d24',roughness:.7}));P.foxGriff.castShadow=true;foxT.add(P.foxGriff)}P.foxGriff.visible=amSeil;if(amSeil){P.foxGriff.position.copy(tF).add(tB).multiplyScalar(.5);P.foxGriff.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),tF.clone().sub(tB).normalize())}\n"),
+ ("if(!mm&&P.pawF)P.pawF.getWorldPosition(a);","if(!mm&&P.foxGriff&&P.foxGriff.visible){foxP.updateMatrixWorld(true);P.foxGriff.getWorldPosition(a)}else if(!mm&&P.pawF)P.pawF.getWorldPosition(a);")])

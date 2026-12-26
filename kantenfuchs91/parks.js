@@ -219,3 +219,8 @@ if(typeof document!=='undefined'&&document.body){
  const B=c=>U.querySelector('.'+c),mal=n=>{for(let i=0;i<n;i++)setTimeout(()=>{if(typeof clap==='function')clap()},i*215)},ab=(el,f,g)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();f()});if(g)for(const k of ['pointerup','pointercancel','pointerleave'])el.addEventListener(k,e=>{e.preventDefault();g()});el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation()},{passive:false})};
  ab(B('hl'),()=>{keyTilt=-1},()=>{keyTilt=0});ab(B('hr'),()=>{keyTilt=1},()=>{keyTilt=0});ab(B('h1'),()=>mal(1));ab(B('h2'),()=>mal(2));ab(B('h3'),()=>mal(3));
  setInterval(()=>{const an=typeof CFG!=='undefined'&&CFG.hand>0&&typeof mode!=='undefined'&&mode==='play';U.style.display=an?'block':'none';if(an){const d=CFG.hand===2?'block':'none';B('hl').style.display=d;B('hr').style.display=d}},250)}
+// Tageszeit wählbar (Wunsch Nero 26.12.2026): Einstellung «Tageszeit» gilt für alle Welten. 1 = Tag, 2 = Abend, 3 = Nacht mit Vollmond voraus über der Strecke
+const ZL=q=>[Object.assign({d:0},q),Object.assign({d:9500},q)];
+const ZEITLICHT={1:ZL({o:'#1450a6',m:'#68a4e6',h:'#e8f1f8',f:'#d6e4f0',hs:'#a4c6f4',hg:'#ecf0f6',hi:.95,s:'#fff2de',si:4.8,p:[.5,.6,-.62],n:0}),
+ 2:ZL({o:'#34448c',m:'#9c84b8',h:'#ffb480',f:'#dcb8ac',hs:'#a09adc',hg:'#c8b2c8',hi:1.05,s:'#ffa864',si:4.6,p:[.6,.17,-.78],n:.12}),
+ 3:ZL({o:'#050a24',m:'#13235a',h:'#34509a',f:'#2c3c66',hs:'#7c94e4',hg:'#6c7cb0',hi:1.35,s:'#e6ecff',si:3,p:[.12,.42,-.9],n:.85})},ZEITL={};

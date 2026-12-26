@@ -38,3 +38,7 @@ Alles in `kantenfuchs91/parks.js` (von Hand, wird nach `spiel.js` geladen): vier
 - Gebaut werden sie in `aareFest` (Ende von `patch91.py`): Grundriss hochgezogen, Schrägdach als Walm, in Stücken von 200 m.
 - Häuser, die die Abwicklung in den Innenkurven stark verzerrt, fallen weg (rund 200). Westlich von Länge 8.02 fehlen die Gebäudedaten, dort stehen fast nur Wald und Felder.
 - Noch nicht genutzt aus der Datei: Wege und Strassen, Wald- und Parkflächen, 867 einzelne Bäume, das Höhenraster.
+
+## Tageszeit wählbar, Griff beim Fuchs (26.12.2026, 02:40)
+- Einstellung «Tageszeit» (`CFG.zeit`): 0 = wie die Welt, 1 = Tag, 2 = Abend, 3 = Nacht mit Vollmond. Listen `ZEITLICHT` in `parks.js`, gilt für alle Welten ausser der Grotte.
+- Der Fuchs hält am Seil einen Griff mit beiden Pfoten (`P.foxGriff`), das Seil setzt dort an. Bei Mika war der Griff schon da.
