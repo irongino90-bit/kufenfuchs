@@ -88,7 +88,7 @@ function bergBauen(vnom){
  const jib=(x,d,len,o)=>{kick('s',x,d,5.5);rail(x,d+8+VNOM*1.05,len,Object.assign({rh:1.15},o))}; // Kicker aufs Rail
  const spalte=(x,c,hw,h)=>{F({t:'spalte',x:x,c:c,h:h||4.5,a:c-10,b:c+10,hw:hw,rd:12});for(let i=0;i<5;i++)O({t:'fels',eis:1,x:x+(i%2?1:-1)*(hw+9+r()*9),d:c-9+r()*18,s:.8+r()*1.3})};
 
- const HB={nach:[],kick,rail,welle,tisch,platt,jib,O,F,frei,r,wechte,klippe,band,grat,feld,kissen,spalte};if(WE==='aare')aareBau(HB);else if(WA()){wakeBau(HB);wakeSpots()}else if(SK){stadtBau(HB);tunnelBau(HB)}else if(WE==='wild')wildBau(HB);else if(typeof PARKS!=='undefined'&&PARKS[WE])parkBau(HB);else if(WE==='form')formBau(HB);else if(WE==='grotte')grotteBau(HB);else{tunnelBau(HB);
+ const HB={nach:[],kick,rail,welle,tisch,platt,jib,O,F,frei,r,wechte,klippe,band,grat,feld,kissen,spalte};if(WE==='aare')aareBau(HB);else if(WA()&&typeof PARKS!=='undefined'&&PARKS[WE])parkBau(HB);else if(WA()){wakeBau(HB);wakeSpots()}else if(SK){stadtBau(HB);tunnelBau(HB)}else if(WE==='wild')wildBau(HB);else if(typeof PARKS!=='undefined'&&PARKS[WE])parkBau(HB);else if(WE==='form')formBau(HB);else if(WE==='grotte')grotteBau(HB);else{tunnelBau(HB);
  frei.push([0,-60,110,90]);O({t:'station',x:-46,d:22,w:1,k:0,r:13});
  // ---- Firnfeld: Bergstation, grosse Wellen, Wechten, Spalten zum Überspringen ----
  wechte(-130,430,6,52,1.1);wechte(120,540,7.5,56,1.1);wechte(-140,1080,7,55,1.1);wechte(140,1290,6,50,1.1);

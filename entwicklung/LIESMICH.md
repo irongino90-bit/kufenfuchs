@@ -25,3 +25,10 @@ Alles in `kantenfuchs91/parks.js` (von Hand, wird nach `spiel.js` geladen): vier
 - Ein Level kann `grav` (Schwerkraft, 1 = normal) und `turbo` setzen, eine Welt `grav`. Die Welt wird dann mit passenden Landungen neu gebaut.
 - Tore: `PARKTORE[welt]`, Wertung auf Zeit über `zeit:[Bronze,Silber,Gold]` in Sekunden. Der Geist ist die beste Fahrt, gespeichert im Gerät unter `kf91_geist_<Level>`.
 - Tests: `node /tmp/parks.js 1.2` (neue Welten), `node /tmp/fun.js 1.2` (Fun-Levels und neue Spots).
+
+## Homespot am echten Ort, Spielen in der Hand (26.12.2026, 03:30)
+- Lage der Spots von aaresurfaarau.ch: Homespot 47°23'16.5"N 8°01'05.0"E (flache Fussgängerbrücke mit Mittelpfeiler, 750 m oberhalb des alten Achsenbeginns), «Kraftwerk» 47°23'39.9"N 8°01'38.5"E (der Steg bei `d` = 1849), Vogelinseli 47°23'41.0"N 8°02'17.5"E.
+- Die Strecke ist darum 900 m länger: `AL` = 2950, `e` = 2950 − `d`. Alle `d` flussabwärts bleiben gleich. Neu `HSTEG` = 2900 (Brücke am Homespot, Winde). Homespot: `d` 1857 bis 2892, ein Kilometer. «Kraftwerk» ist ein eigenes Level: `d` 1283 bis 1841.
+- Kanal am Homespot: 38 m breit, rechts ein schmaler Damm (bei den Surfern «Mittelinsel») und der Seitenkanal auf gleicher Höhe.
+- Spielen in der Hand: Einstellung «Spielweise» (`CFG.hand`): 1 = Handy quer halten und wie ein Lenkrad kippen (`handMot` in `parks.js`, aus der Schwerkraft), 2 = Daumen. Knöpfe Sprung, 360, Flip lösen 1, 2 oder 3 Klatscher aus.
+- Kartendaten als Datei: `aarau-karte.json` (Gebäude, Wege, Wasser, Höhen, Achse), von Nero freigegeben und über Chrome in seinen Downloads-Ordner gespeichert. Sobald sie in der Sitzung ist: echte Häuser bauen.

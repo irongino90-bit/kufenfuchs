@@ -47,6 +47,8 @@ WELTEN.kurve={len:2000,rand:72,oben:2210,park:()=>1,pisteW:()=>62,praep:d=>.9*gl
 for(const w in PARKS)TUNNEL[w]=[];
 {const W=weltWahl;weltWahl=w=>{W(w);GRAV=6.6*(WELTEN[w]&&WELTEN[w].grav||1)}}
 const PARKTORE={};
+// Reihenfolge der Welten beim Knopf «Welt»
+const WELTNACH={};{const F=['schnee','linie','form','mond','kurve','zwerg','wild','stadt','wake','aare'];F.forEach((w,i)=>WELTNACH[w]=F[(i+1)%F.length])}
 function parkBau(H){const {kick,rail,welle,tisch,platt,jib,O,F,frei,r,wechte,klippe,band,grat,kissen}=H,V=VNOM,R=BERG.rand;
  const flug=k=>V*flugT(k,0)*.82;
  const hip=(kind,x,d,hw,q)=>{const K=KICK[kind],k=flug(kind),o=kick(kind,x,d,hw,0,-1);o.q=q;o.sk=Math.sign(q)*hw*.55;const X=x+o.sk+q*flugT(kind,0)*.62;F({t:'tisch',x:X,a:d+K.dep+2,b:d+K.dep+k*1.9,k:k,h:K.top*.72,hw:hw+3.5,rd:8});frei.push([X,d-10,d+K.dep+k*2+30,hw+8]);return o};
@@ -196,9 +198,10 @@ SP_FORM.push(
 SP_AARE.push(
  {id:'c7',name:'Rechter Arm',t:'Über die erste Rampe und stehen',a:22,b:170,x:0,ok:hat(l=>l.T>.6)},
  {id:'c8',name:'Vor dem Inseli',t:'Ein Flip über die letzte grosse Rampe',a:820,b:1015,x:6,ok:hat(l=>l.fl>0)},
- {id:'c9',name:'Kanalmitte',t:'Dreissig Meter grinden, auf mehreren Slidern',a:1420,b:1760,x:-12,ok:s=>s.log.filter(l=>l.from==='grind').reduce((a,l)=>a+l.m,0)>=30});
+ {id:'c10',name:'Kraftwerk: Start',t:'Über die erste Rampe und stehen',a:1288,b:1480,x:0,ok:hat(l=>l.T>.8)},
+ {id:'c9',name:'Kraftwerk: Kanalmitte',t:'Dreissig Meter grinden, auf mehreren Slidern',a:1420,b:1760,x:-12,ok:s=>s.log.filter(l=>l.from==='grind').reduce((a,l)=>a+l.m,0)>=30});
 // ---- Tore, Uhr und Geist ----
-function funStart(s){s.gi=0;s.miss=0;s.rt=0;s.rec=[];const T=PARKTORE[WE];if(T)s.gates=T.filter(q=>q.d>s.d+20&&q.d<s.ende).map(q=>Object.assign({},q));
+function funStart(s){s.gi=0;s.miss=0;s.rt=0;s.rec=[];if(typeof CFG!=='undefined'&&CFG.hand>0)CFG.spin=0;const T=PARKTORE[WE];if(T)s.gates=T.filter(q=>q.d>s.d+20&&q.d<s.ende).map(q=>Object.assign({},q));
  if(s.E.zeit&&!s.E.session){let g=null;try{g=JSON.parse(localStorage.getItem('kf91_geist_'+s.E.id))}catch(e){}if(g&&g.p&&g.p.length>4)s.opp=[{k:'hase',geist:g.p,x:g.p[0][1],d:g.p[0][0],v:0,vx:0,f:1,ph:0}]}}
 function funTick(s,dt){if(s.count>0||mode!=='play')return;s.rt+=dt;if(s.E.zeit&&s.rt>=s.rec.length*.2)s.rec.push([Math.round(s.d*10)/10,Math.round(s.x*10)/10])}
 function geistTick(o,s){const G=o.geist,q=s.rt/.2,i=Math.min(G.length-2,Math.floor(q)),f=Math.min(1,q-i),A=G[i],B=G[i+1];o.d=A[0]+(B[0]-A[0])*f;o.x=A[1]+(B[1]-A[1])*f;o.v=(B[0]-A[0])/.2;o.vx=(B[1]-A[1])/.2}
@@ -207,3 +210,12 @@ function funEnde(s,m,txt,titel){const E=s.E;if(!E.zeit||E.session)return[m,txt,t
  txt=z.toFixed(1)+' Sekunden'+(s.miss?', davon '+2*s.miss+' Strafe für '+s.miss+(s.miss===1?' verpasstes Tor':' verpasste Tore'):', alle Tore')+(alt?(z<alt?' · neue Bestzeit, vorher '+alt.toFixed(1):' · Bestzeit '+alt.toFixed(1)):'')+(m<3?' · '+['Bronze','Silber','Gold'][m]+' unter '+E.zeit[m]:'');
  if(m>(SAVE.med[E.id]||0))SAVE.med[E.id]=m;if(!alt||z<alt){SAVE.best[k]=z;try{localStorage.setItem('kf91_geist_'+E.id,JSON.stringify({t:z,p:s.rec}))}catch(e){}}
  return[m,txt,titel]}
+// ---- Spielen in der Hand (Wunsch Nero 26.12.2026): Handy quer vor sich halten, auch im Liegen. Lenken durch Kippen wie ein Lenkrad oder mit den Daumen, Springen und Tricks über Knöpfe ----
+const HAND={deg:0};
+function handMot(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null||Math.abs(a.x)+Math.abs(a.y)<2)return;const w=Math.atan2(a.y,Math.abs(a.x))*57.3*(a.x>0?1:-1);HAND.deg+=(w-HAND.deg)*.35}
+if(typeof document!=='undefined'&&document.body){
+ const st=document.createElement('style');st.textContent='#handui{position:fixed;left:0;right:0;bottom:0;height:0;z-index:5;display:none;touch-action:none;user-select:none;-webkit-user-select:none}#handui button{position:absolute;bottom:18px;width:84px;height:84px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(10,20,36,.42);color:#fff;font:700 15px system-ui,sans-serif;padding:0;touch-action:none}#handui button:active{background:rgba(255,210,74,.55)}#handui .hl{left:calc(18px + env(safe-area-inset-left))}#handui .hr{left:calc(116px + env(safe-area-inset-left))}#handui .h1{right:calc(18px + env(safe-area-inset-right))}#handui .h2{right:calc(112px + env(safe-area-inset-right));bottom:64px}#handui .h3{right:calc(64px + env(safe-area-inset-right));bottom:112px;width:72px;height:72px}#handui .hl,#handui .hr{font-size:30px}';document.head.appendChild(st);
+ const U=document.createElement('div');U.id='handui';U.innerHTML='<button class="hl" aria-label="links">◀</button><button class="hr" aria-label="rechts">▶</button><button class="h1">Sprung</button><button class="h2">360</button><button class="h3">Flip</button>';document.body.appendChild(U);
+ const B=c=>U.querySelector('.'+c),mal=n=>{for(let i=0;i<n;i++)setTimeout(()=>{if(typeof clap==='function')clap()},i*215)},ab=(el,f,g)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();f()});if(g)for(const k of ['pointerup','pointercancel','pointerleave'])el.addEventListener(k,e=>{e.preventDefault();g()});el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation()},{passive:false})};
+ ab(B('hl'),()=>{keyTilt=-1},()=>{keyTilt=0});ab(B('hr'),()=>{keyTilt=1},()=>{keyTilt=0});ab(B('h1'),()=>mal(1));ab(B('h2'),()=>mal(2));ab(B('h3'),()=>mal(3));
+ setInterval(()=>{const an=typeof CFG!=='undefined'&&CFG.hand>0&&typeof mode!=='undefined'&&mode==='play';U.style.display=an?'block':'none';if(an){const d=CFG.hand===2?'block':'none';B('hl').style.display=d;B('hr').style.display=d}},250)}

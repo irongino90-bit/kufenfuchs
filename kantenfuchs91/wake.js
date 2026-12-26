@@ -8,7 +8,7 @@ WELTEN.wake={len:2640,rand:25,oben:420,zonen:[
   {id:'lagune',name:'Lagune',a:1980,b:2640,sub:'Abendlicht, Lampen und der grosse Schlusssprung'}],
  gef:[[-80,.012],[0,.015],[2600,.015],[2700,.01],[9300,.005]],pipes:[{x:0,a:-900,b:-880,R:1,flach:.5,tief:1}]};
 // Auf der Aare sind die Ufer links und rechts verschieden: uferX(d, x) nimmt die Seite von x
-const uferX=(d,x)=>WE==='aare'?aareUfer(d,x):28+2.5*Math.sin(d/47)+1.5*Math.sin(d/19);
+const uferX=(d,x)=>WE==='aare'?aareUfer(d,x):(WELTEN[WE].ufer||28)+2.5*Math.sin(d/47)+1.5*Math.sin(d/19);
 const wakeY=(x,d)=>{if(WE==='aare')return aareY(x,d);const ax=Math.abs(x),o=ax-uferX(d);let y=grundY(d);if(o>0)y+=Math.min(o,6)*.16+Math.max(0,o-6)*.05+Math.max(0,o-60)*.2*(.6+.8*vnoise(x/90,d/160))+(vnoise(x/13,d/17)-.5)*Math.min(1,o/8);else y+=formY(x,d)*(1-glatt((ax-uferX(d)+6)/6));return y};
 const wakeBoden=(x,d)=>{if(WE==='aare')return aareBoden(x,d);const o=Math.abs(x)-uferX(d),g=glatt((o-4.5)/2.5);return[g,0,0,1-g]};
 function wakeBau(H){const {kick,rail,welle,tisch,jib,O,frei,r}=H,V=VNOM;
