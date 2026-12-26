@@ -115,7 +115,7 @@ function clap(){
  const dreh=flipDauer(),rest=restZeit(),offen=s.flips-(s.flipP||0);if(rest<(offen+1)*dreh*.94){toast('Zu wenig Höhe für den Flip');return}
  if(!s.flips)s.flipDir=pressDeg()*(Math.cos(psi()*Math.PI/180)<0?-1:1)>7?1:-1;s.flips++;sfx('kick')}
 // Kippen gegen die Fahrtrichtung in Grad, egal welches Brettende vorne ist: minus = nach hinten, weg vom Fernseher
-function whipDeg(){return pressDeg()*(Math.cos(psi()*Math.PI/180)<0?-1:1)}
+function whipDeg(){return (CFG.hand?-HAND.jy*14:pressDeg())*(Math.cos(psi()*Math.PI/180)<0?-1:1)}
 const WHIP={0:[11,70],1:[6.5,42],2:[4.5,28],3:[3.2,18]}; // je Stufe: nötiger Ausschlag in Grad und nötiges Tempo in Grad pro Sekunde
 function whipSpur(s,dt){const q=whipDeg(),W=WHIP[CFG.whs===undefined?1:CFG.whs],e=s.wp||(s.wp={b:klem(q,-10,10),l:q,v:0,k:null});if(dt<=0)return 0;
  e.v+=((q-e.l)/dt-e.v)*.6;e.l=q;let x=q-e.b;if(Math.abs(x)<5||Math.abs(e.v)<8)e.b=klem(e.b+(q-e.b)*Math.min(1,dt/(Math.abs(x)<5?.9:2.5)),-12,12);x=q-e.b;

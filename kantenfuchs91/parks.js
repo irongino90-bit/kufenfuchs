@@ -385,7 +385,10 @@ function handMot(e){const A=e.accelerationIncludingGravity;if(!A||A.x==null)retu
  if(!k){const ios=/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent);k=(ow===-90?1:-1)*(ios?1:-1)}
  // Ein Mass für alle Haltungen von aufrecht über schräg bis flach: wie weit die rechte Seite des Bildschirms tiefer liegt als die linke. Nur in Seitenlage (Schwerkraft quer zum Bild) zählt stattdessen die Drehung wie am Lenkrad.
  const tr=Math.asin(klem(k*a.y/g,-1,1))*57.3,phi=Math.atan2(a.y,a.x)*57.3;
- if(HAND.nul>0){HAND.nul--;HAND.seite=Math.abs(tr)>50;HAND.p0=phi;HAND.t0=tr;HAND.deg=0;return}
+ // Nach vorn oder hinten neigen (obere Kante weg von dir oder zu dir) drückt Nose oder Tail, gemessen ab der Haltung beim Start, mit totem Bereich: so buttert er, wenn du es willst, und nicht dauernd
+ const ios=/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent),be=Math.atan2(a.z,m)*57.3*(ios?-1:1);
+ if(HAND.nul>0){HAND.nul--;HAND.seite=Math.abs(tr)>50;HAND.p0=phi;HAND.t0=tr;HAND.b0=be;HAND.deg=0;HAND.pr=0;return}
+ {const d=be-HAND.b0,q=Math.sign(d)*Math.max(0,Math.abs(d)-9);HAND.pr=(HAND.pr||0)+(klem(q*1.2,-22,22)-(HAND.pr||0))*.3}
  let w;if(HAND.seite){w=phi-HAND.p0;w-=360*Math.round(w/360)}else w=tr-HAND.t0;
  HAND.deg+=(klem(w,-80,80)-HAND.deg)*.5}
 // Tricks in der Hand, nach dem Muster der Snowboard- und Skate-Spiele fürs Handy (Wunsch Nero 26.12.2026): links ein Stick, rechts Knöpfe. Kippen bleibt zum Lenken.
