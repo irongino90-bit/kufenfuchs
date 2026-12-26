@@ -61,7 +61,7 @@ function brettFlip(nn,D){const s=S,p=whipDeg(),l=s.lean,q=l*(Math.cos(psi()*Math
 let SAVE={spot:{},med:{},best:{}};
 try{SAVE=Object.assign(SAVE,JSON.parse(localStorage.getItem('kf91_save')||localStorage.getItem('kf9_save')||localStorage.getItem('kf8_save')||'{}'))}catch(e){}
 function sichern(){try{localStorage.setItem('kf91_save',JSON.stringify(SAVE))}catch(e){}}
-const zoneAn=d=>BERG.zonen.find(z=>d<z.b)||BERG.zonen[3];
+const zoneAn=d=>BERG.zonen.find(z=>d<z.b)||BERG.zonen[BERG.zonen.length-1];
 
 // y = eigene Höhe: ein Container oder Dach trägt nur, wer von oben kommt; darunter gilt der Schnee
 const surf=(x,d,y)=>{const k=kickAn(x,d),g=bergY(x,d)+(k?k.h:0),p=plattAn(x,d,y),w=S&&S.hover?wasserY(x,d):-1e9,b=w>g?w:g;return p&&p.y>b?p.y:b};

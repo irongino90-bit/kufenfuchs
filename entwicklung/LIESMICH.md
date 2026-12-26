@@ -77,3 +77,10 @@ Alles in `kantenfuchs91/parks.js` (von Hand, wird nach `spiel.js` geladen): vier
 - **Pushen:** `handPush` (Knopf «Push», nur Skate) und Tic-Tac (schnell links-rechts) in `parkTick`.
 - **Rail:** in der Hand rutscht ab, wer Nose oder Tail zu fest drückt (`g.ab`); in allen Spielweisen lehnt die Figur mit und verschiebt sich leicht.
 - Regattasee: Reifen an jeder Boje als sichtbares Tor.
+
+## Runde neun (26.12.2026, Vormittag): bis zehn Welten für Skate und Wakeboard
+- Skate neu: `phaus` (Parkhaus, acht Decks, Gefälle-Stufen über `gef`), `schule` (vier grosse Treppen mit Hubbas), `graben` (Betongraben, drei lange Pipes mit R 13).
+- Wasser neu: `brand` (Brandung, Wellen in Sätzen), `eis` (Eissee, Eisberge als Felsen mit `eis:1`), `gracht` (schmaler Stadtkanal, rand 13), `slider` (Slider-Meile, 60 Slider).
+- Kompass: `kr`, `kp`, `rp` als Kombinationen neben `alle` (karte.js, `SET`).
+- `zoneAn` fällt auf die letzte Zone zurück (Welten mit drei Zonen stürzten sonst hinter dem Ziel ab).
+- Test: `node entwicklung/parks.js 1.2 phaus,schule,graben,brand,eis,gracht,slider`.
