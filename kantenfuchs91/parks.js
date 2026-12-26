@@ -690,7 +690,7 @@ function handTick(s,dt){const H=HAND;if(!CFG.hand)return;haveYaw=true;const R=43
  {const lu=s.air&&s.airT>.06||s.grind,tw=CFG.hand===1?tiltSm:0;let dr=0;H.sh=0;
   if((lu||H.dh)&&Math.abs(H.jx)>.6&&Math.abs(H.jy)<.75)dr=Math.sign(H.jx);
   // In der Luft: leicht einlenken = Shifty, länger fest einlenken = weiterdrehen. Auf dem Rail: leicht einlenken stellt das Brett quer (Boardslide), fest einlenken dreht weiter (Nero 03:28)
-  else if(lu&&Math.abs(tw)>.2){const g=s.grind,fest=g?.85:.6;H.sht=(H.sht||0)+(Math.abs(tw)>fest?dt:0);if(H.sht>(g?.35:.45))dr=Math.sign(tw);else if(!H.zr)H.sh=Math.sign(tw)*(g?90*klem((Math.abs(tw)-.2)/.4,0,1):Math.max(0,Math.abs(tw)-.3)*80)}else H.sht=0;
+  else if(lu&&Math.abs(tw)>.06){const g=s.grind,fest=g?.85:.78;H.sht=(H.sht||0)+(Math.abs(tw)>fest?dt:0);if(H.sht>(g?.35:.45))dr=Math.sign(tw);else if(!H.zr)H.sh=Math.sign(tw)*(g?90*klem((Math.abs(tw)-.15)/.4,0,1):Math.min(62,(Math.abs(tw)-.06)*125))}else H.sht=0; // Shifty schon bei ganz leichtem Einlenken (Nero 03:43)
   if(dr){H.zr=H.zl=dr;H.zt=H.z+dr*90}
   else if(H.zr){const n=s.air?180:90,q=H.z/n;H.zt=(H.zr>0?Math.ceil(q-.14):Math.floor(q+.14))*n;H.zr=0}}
  // Buttern auf der Piste wie auf dem Balanceboard (Wunsch Nero 26.12., 03:15): stark einlenken und dazu nach vorn oder hinten drücken stellt das Brett quer, es rutscht seitwärts. Loslassen stellt es wieder gerade
