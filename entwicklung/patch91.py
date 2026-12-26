@@ -643,6 +643,14 @@ s=s[:i]+r'''function aareFest(){const E=d=>AL-d,G=e=>grundY(AL-e),TY=e=>tiefY(AL
  // Schlössli: gedrungener Wohnturm über dem Ufer
  {const e=2425,x=165,y=bY(x,e);B.add(box(12,17,15),stein,x,y+7.5,-e);for(let i=0;i<3;i++)for(const q of [-4,0,4])B.add(box(.2,1.6,1.1),fen,x-6.05,y+5+i*4,-e+q);B.add(new T.ConeGeometry(11,9,4),dach,x,y+20.5,-e,0,Math.PI/4);B.add(box(9,6,8),putz,x+9,y+2.5,-e+2);giebel(8.6,3.4,9.6,dach,x+9,y+5.5,-e+2,Math.PI/2)}
  AG.add(B.fertig());
+ // Echte Häuser von Aarau (aarekarte.js): Grundriss hochgezogen, Schrägdach als Walm zur Mitte, Flachdach eben. In Stücken von 200 m, damit nur gezeichnet wird, was im Bild ist
+ if(typeof AKH!=='undefined'){const ST={},WAND=['#efe8d8','#e6dcc6','#d9cdb4','#f3efe6','#cfc4ae','#e9d9c0','#d2d6d8','#c8b79c'].map(c=>new T.Color(c)),ZIEGEL=['#8a4a34','#7a4030','#96553a','#6e3a2c'].map(c=>new T.Color(c)),GRAU=['#8d9296','#7c8286','#9a9c98'].map(c=>new T.Color(c)),hm=new T.MeshStandardMaterial({vertexColors:true,roughness:.9,side:T.DoubleSide});
+  AKH.forEach((h,n)=>{const P=[];for(let i=2;i<h.length;i+=2)P.push([h[i]/2,h[i+1]/2]);let cx=0,ce=0,lo=1e9,hi=-1e9;for(const p of P){cx+=p[0]/P.length;ce+=p[1]/P.length;const y=bY(p[0],p[1]);lo=Math.min(lo,y);hi=Math.max(hi,y)}
+   const k=Math.floor(ce/200),S=ST[k]||(ST[k]={p:[],c:[]}),schraeg=h[1]&1,alt=h[1]&2,w=WAND[(n*7+(alt?3:0))%WAND.length],dc=schraeg?ZIEGEL[n%ZIEGEL.length]:GRAU[n%GRAU.length],y0=lo-.6,dh=schraeg?Math.min(3.2,h[0]*.3):0,y1=hi+h[0]-dh,sock=w.clone().multiplyScalar(.78);
+   const V=(x,y,e,c)=>{S.p.push(x,y,-e);S.c.push(c.r,c.g,c.b)};
+   P.forEach((a,i)=>{const b=P[(i+1)%P.length];V(a[0],y0,a[1],sock);V(b[0],y0,b[1],sock);V(b[0],y1,b[1],w);V(a[0],y0,a[1],sock);V(b[0],y1,b[1],w);V(a[0],y1,a[1],w);if(schraeg){V(a[0],y1,a[1],dc);V(b[0],y1,b[1],dc);V(cx,y1+dh,ce,dc)}});
+   if(!schraeg){const tr=T.ShapeUtils.triangulateShape(P.map(p=>new T.Vector2(p[0],p[1])),[]);for(const t of tr)for(const i of t)V(P[i][0],y1,P[i][1],dc)}});
+  for(const k in ST){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(ST[k].p,3));g.setAttribute('color',new T.Float32BufferAttribute(ST[k].c,3));g.computeVertexNormals();g.computeBoundingSphere();const m=new T.Mesh(g,hm);m.receiveShadow=true;AG.add(m)}}
  // Wasser hinter den Landstreifen: alte Aare rechts, Kanalarm hinter der Zurlindeninsel links
  for(const sd of [-1,1]){const p=[],uv=[],ix=[];let n=0,vor=false;for(let e=-330;e<=AL+62;e+=6){const b=bandE(e,sd),d=AL-e;if(!b){vor=false;continue}const y=(bandOben(e,sd)?grundY(d):tiefY(d))+.04;for(const a of [b[0]-1.5,(b[0]+b[1])/2,b[1]+1.5]){p.push(-sd*a,y,-d);uv.push(-sd*a,-d)}if(vor){const o=n*3;for(const k of [0,1]){const A=o-3+k,C=o+k;sd>0?ix.push(A,A+1,C,A+1,C+1,C):ix.push(A,C,A+1,A+1,C,C+1)}}n++;vor=true}
   if(n>1){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();const w=new T.Mesh(g,P.wasM);w.receiveShadow=true;w.frustumCulled=false;P.fest.add(w)}}
@@ -690,3 +698,6 @@ N('index.html',[("function onMot(e){\n sinnMot(e,performance.now());","function 
  ("const OPT={\n","const OPT={\n // Spielweise: auf dem Balanceboard oder mit dem Handy in der Hand\n hand:{l:'Spielweise',v:[['auf dem Brett',0],['in der Hand: kippen',1],['in der Hand: Daumen',2]]},\n"),
  ("['Steuerung',['fang',","['Steuerung',['hand','fang',"),
  ("DESC={stern:","DESC={hand:'Auf dem Brett wie bisher. In der Hand: Handy quer vor dir halten, auch im Liegen, und wie ein Lenkrad kippen oder mit den Daumen lenken. Springen und Tricks über die Knöpfe am Rand. Lenkt es verkehrt, «Kippen umkehren» wählen.',stern:")])
+
+# ---- Echte Häuser von Aarau (26.12.2026): aarekarte.js, erzeugt von karte_aarau.py ----
+N('index.html',[("'aare.js','wake.js',","'aare.js','aarekarte.js','wake.js',"),("26.12. 03:30","26.12. 02:25 Häuser")])

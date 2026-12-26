@@ -67,7 +67,7 @@ function aareBau(H){const {kick,rail,welle,jib,r}=H,V=VNOM,O=o=>H.O(Object.assig
  {const s=78+V*4;for(let d=1900,i=0;d<2830;d+=s,i++){kick(['m','m','xl'][i%3],i%4===3?-6:0,d,i%3===2?6.5:5.5,0,-1);if(d<2780)rail(i%2?9:-9,d+16,40,[{box:1,rh:.7,col:1},{col:2,rh:.8},{col:0,rb:1.4,rh:.7},{box:1,rh:.7,col:3}][i%4])}}
  tunnelBau(H);
  // ---- Bäume: an den Dämmen des Kanals, auf dem Inseli und auf der Zurlindeninsel, Wald am Hungerberg. Gerechnet flussabwärts ----
- const baum=(xe,e,s)=>{if(!aareNassE(xe,e)&&Math.abs(xe)>uferE(e,xe)+2.5)O({t:'baum',x:xe,d:e,s:s||.85+r()*.9,k:Math.floor(r()*3)})};
+ const baum=(xe,e,s)=>{if(!aareNassE(xe,e)&&Math.abs(xe)>uferE(e,xe)+2.5&&!(typeof aareHausAn==='function'&&aareHausAn(xe,e)))O({t:'baum',x:xe,d:e,s:s||.85+r()*.9,k:Math.floor(r()*3)})};
  for(let e=-250;e<AL+40;e+=9){const uL=uferE(e,-1),uR=uferE(e,1),kan=e<1660,bru=[HSTEG,STEG,KWBR,PONT,ZURL].some(q=>Math.abs(AL-q-e)<12)||(e>1670&&e<1780);if(bru)continue;
   if(r()<(kan?.7:.45))baum(-(uL+5+r()*(kan?5:12)),e+r()*7);if(r()<(kan?.7:e>1940&&e<2230?.5:e<1940?.8:.25))baum(uR+5+r()*(kan?5:10),e+r()*7);
   if(e<1950){if(r()<.8)baum(-(150+r()*90),e+r()*8,1.1+r());if(r()<.6)baum(-(240+r()*90),e+r()*8,1.2+r())}            // Hungerberg
@@ -75,18 +75,7 @@ function aareBau(H){const {kick,rail,welle,jib,r}=H,V=VNOM,O=o=>H.O(Object.assig
   if(e>1780&&e<1945){baum(uR+12+r()*30,e+r()*8);if(r()<.6)baum(uR+18+r()*24,e+4+r()*6)}                                   // Inseli
   if(e>2650){const a=akI(AK.L1,e,25),b=akI(AK.L2,e,25);if(b-a>8)for(let k=0;k<3;k++)if(r()<.75)baum(-(a+4+r()*(b-a-8)),e+r()*8,1+r()*.9)} // Zurlindeninsel
   if(e>2050&&e<2230&&r()<.35)baum(uR+30+r()*90,e+r()*8)}
- // ---- Häuser: vorläufig in Reihen gesetzt, an den Orten und in der Grösse wie auf der Karte. Die genauen Umrisse folgen ----
- const reihe=(seite,a,e0,e1,b0,b1,h0,h1,z,luecke)=>{let e=e0;while(e<e1){const w=b0+r()*(b1-b0);if(r()>(luecke||0)&&!aareNassE(seite*a,e+w/2)&&a>uferE(e+w/2,seite)+12)O({t:'haus',x:seite*a,d:e+w/2,b:w,h:h0+r()*(h1-h0),k:Math.floor(r()*1e4),w:seite,z:z});e+=w+(z===1?.5:4+r()*8)}};
- reihe(-1,112,60,940,9,13,6,9,4,.6);for(let e=40;e<900;e+=9){if(r()<.75)baum(66+r()*60,e+r()*8,1+r()*.9);if(r()<.5)baum(130+r()*120,e+r()*8,1.1+r())}
- reihe(-1,104,940,1900,9,13,6,9,4,.45);reihe(-1,150,1200,1860,9,13,6,9,4,.6);                  // Erlinsbacherstrasse am Fuss des Hungerbergs
- reihe(-1,92,1910,2210,16,22,12,16,4,.25);reihe(-1,140,1910,2220,12,18,9,13,4,.3);          // Gewerbe und Zeilen vor der Brücke
- reihe(-1,78,2245,2640,12,18,10,14,4,.2);reihe(-1,112,2245,2660,12,18,10,14,4,.25);reihe(-1,150,2245,2680,12,18,9,13,4,.3);reihe(-1,195,2230,2700,12,18,9,13,4,.35); // Scheibenschachen
- reihe(1,92,1340,1460,26,34,6,8,4,0);                                                           // Hallen im Schachen
- reihe(1,112,2040,2200,10,14,5,8,4,.5);                                                       // Pontonierhaus, Flösserplatz
- reihe(1,128,2245,2540,9,13,10,14,4,.15);                                                     // Häuser am Ufer unter der Altstadt
- for(const [a,h] of [[205,13],[232,15],[262,16],[296,17],[330,15]])reihe(1,a,2115,2460,7,11,h-2,h+3,1,.06);   // Altstadt auf dem Felsen
- reihe(1,150,2560,2940,18,30,14,20,4,.2);reihe(1,215,2500,2940,18,30,14,22,4,.25);reihe(1,290,2500,2940,16,26,12,20,4,.3);
- O({t:'haus',x:254,d:2857,b:24,h:36,k:77,w:1,z:4});                                           // Balänenhochhaus
+ // ---- Häuser: die echten Umrisse stehen in aarekarte.js und werden in aareFest gebaut ----
  for(let e=2245;e<2540;e+=26)O({t:'lampe',x:uferE(e,1)+5,d:e});
  for(let i=0;i<6;i++){const e=[1020,1330,1600,2080,2400,2800][i],s=i%2?-1:1;O({t:'plakat',x:s*(uferE(e,s)+5),d:e,w:s,k:i})}}
 const EV_AARE=[{id:'bsession',name:'Session',sub:'Ein Spot, eine Aufgabe. Danach geht es von selbst weiter.',session:true},

@@ -1,7 +1,7 @@
 // Autopilot über den ganzen Berg, ohne Bild. Aufruf: node sim6.js [diff]
 const fs=require('fs'),dir='/home/claude/kufenfuchs/kantenfuchs91/';const html=fs.readFileSync(dir+'index.html','utf8');
 const inl=html.split('<script>\n// ---- Stellschrauben')[1].split('</script>\n<script type="importmap"')[0];
-const js=fs.readFileSync(dir+'berg.js','utf8')+fs.readFileSync(dir+'stadt.js','utf8')+fs.readFileSync(dir+'wild.js','utf8')+fs.readFileSync(dir+'form.js','utf8')+fs.readFileSync(dir+'aare.js','utf8')+fs.readFileSync(dir+'wake.js','utf8')+fs.readFileSync(dir+'fortschritt.js','utf8')+fs.readFileSync(dir+'spiel.js','utf8')+fs.readFileSync(dir+'parks.js','utf8')+fs.readFileSync(dir+'ruf.js','utf8')+fs.readFileSync(dir+'sinn.js','utf8')+'\n// '+inl;
+const js=fs.readFileSync(dir+'berg.js','utf8')+fs.readFileSync(dir+'stadt.js','utf8')+fs.readFileSync(dir+'wild.js','utf8')+fs.readFileSync(dir+'form.js','utf8')+fs.readFileSync(dir+'aare.js','utf8')+fs.readFileSync(dir+'aarekarte.js','utf8')+fs.readFileSync(dir+'wake.js','utf8')+fs.readFileSync(dir+'fortschritt.js','utf8')+fs.readFileSync(dir+'spiel.js','utf8')+fs.readFileSync(dir+'parks.js','utf8')+fs.readFileSync(dir+'ruf.js','utf8')+fs.readFileSync(dir+'sinn.js','utf8')+'\n// '+inl;
 const noop=()=>{};const ctx=new Proxy({},{get:(t,k)=>k==='measureText'?()=>({width:50}):/Gradient/.test(k)?()=>({addColorStop:noop}):k in t?t[k]:noop,set:(t,k,v)=>{t[k]=v;return true}});
 const els={},mk=id=>({id,style:{},classList:{toggle:noop},appendChild:noop,addEventListener:noop,getContext:()=>ctx});
 global.document={querySelectorAll:()=>[],querySelector:()=>null,getElementById:id=>els[id]||(els[id]=mk(id)),createElement:()=>mk('x'),addEventListener:noop};

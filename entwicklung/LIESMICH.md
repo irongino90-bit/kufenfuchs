@@ -32,3 +32,9 @@ Alles in `kantenfuchs91/parks.js` (von Hand, wird nach `spiel.js` geladen): vier
 - Kanal am Homespot: 38 m breit, rechts ein schmaler Damm (bei den Surfern «Mittelinsel») und der Seitenkanal auf gleicher Höhe.
 - Spielen in der Hand: Einstellung «Spielweise» (`CFG.hand`): 1 = Handy quer halten und wie ein Lenkrad kippen (`handMot` in `parks.js`, aus der Schwerkraft), 2 = Daumen. Knöpfe Sprung, 360, Flip lösen 1, 2 oder 3 Klatscher aus.
 - Kartendaten als Datei: `aarau-karte.json` (Gebäude, Wege, Wasser, Höhen, Achse), von Nero freigegeben und über Chrome in seinen Downloads-Ordner gespeichert. Sobald sie in der Sitzung ist: echte Häuser bauen.
+
+## Echte Häuser von Aarau (26.12.2026)
+- Quelle: `entwicklung/karte/aarau-karte.json` (von Nero freigegeben, OpenStreetMap und swisstopo). `python3 entwicklung/karte_aarau.py` wickelt die Gebäude entlang der Achse ab und schreibt `kantenfuchs91/aarekarte.js` (643 Häuser, 45 KB): `AKH` = Häuser, `aareHausAn(xe, e)` = steht dort ein Haus (für die Bäume).
+- Gebaut werden sie in `aareFest` (Ende von `patch91.py`): Grundriss hochgezogen, Schrägdach als Walm, in Stücken von 200 m.
+- Häuser, die die Abwicklung in den Innenkurven stark verzerrt, fallen weg (rund 200). Westlich von Länge 8.02 fehlen die Gebäudedaten, dort stehen fast nur Wald und Felder.
+- Noch nicht genutzt aus der Datei: Wege und Strassen, Wald- und Parkflächen, 867 einzelne Bäume, das Höhenraster.
