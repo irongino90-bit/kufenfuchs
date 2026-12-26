@@ -645,3 +645,28 @@ s=s[:i]+r'''function aareFest(){const E=d=>AL-d,G=e=>grundY(AL-e),TY=e=>tiefY(AL
  for(const [x,d] of WINDEN){const W=new Bau(),y=x?bergY(x,d)+.05:grundY(d)+8.1;W.add(box(1.5,.12,2.2),mat.gog,0,.1,0);for(const s of [-.6,.6]){W.add(box(.1,1.5,.1),MM.farbe[1],s,.8,.7);W.add(box(.1,.1,1.7),MM.farbe[1],s,1.45,0)}W.add(zyl(.5,.5,.12,22),MM.stahl,-.42,1.25,.3,0,0,Math.PI/2);W.add(zyl(.5,.5,.12,22),MM.stahl,.42,1.25,.3,0,0,Math.PI/2);W.add(zyl(.36,.36,.8,18),MM.weiss,0,1.25,.3,0,0,Math.PI/2);W.add(box(.8,.7,.8),MM.farbe[0],0,.6,-.6);W.add(zyl(.09,.09,.6,8),MM.stahl,.5,1,-.8);const g=W.fertig();g.scale.setScalar(1.25);g.position.set(x,y,-d);P.fest.add(g)}}'''+s[j:]
 open(P+'r3.js','w').write(s)
 N('index.html',[("Aare bei Aarau. Zwei Spots, je eine Winde, ein Kilometer Seil: Homespot im Kanal und Pont Neuf.","Aare in Aarau, nach der Karte gebaut. Zwei Spots, je eine Winde: Homespot im Kanal und Pont Neuf. Karte © OpenStreetMap-Mitwirkende, Höhen © swisstopo."),("26.12. 22:00","25.12. 22:45 Karte")])
+
+# ---- Neue Welten, Fun-Levels, Tore und Geist (26.12.2026): parks.js ----
+N('berg.js',[
+ ("const GRAV=6.6;","let GRAV=6.6;"),
+ ("const key=vnom+(WE==='stadt'?'s':WE==='schnee'?'':WE);","const key=vnom+(WE==='stadt'?'s':WE==='schnee'?'':WE)+(GRAV===6.6?'':'g'+GRAV);"),
+ ("else if(WE==='form')formBau(HB);","else if(typeof PARKS!=='undefined'&&PARKS[WE])parkBau(HB);else if(WE==='form')formBau(HB);")])
+N('spiel.js',[
+ ("const E0=EVENTS[ev];bergBauen(V0*(CFG.diff||1));","const E0=EVENTS[ev];GRAV=6.6*(E0.grav||WELTEN[WE].grav||1);bergBauen(V0*(CFG.diff||1));"),
+ ("S.v2=S.v;FILMRING.length=0;","S.v2=S.v;if(typeof funStart==='function')funStart(S);FILMRING.length=0;"),
+ ("if(s.turbo>0)s.turbo-=dt;","if(s.E.turbo)s.turbo=1;if(s.turbo>0)s.turbo-=dt;"),
+ ("function gegner(dt){const s=S;for(const o of s.opp){if(s.count>0)continue;","function gegner(dt){const s=S;if(typeof funTick==='function')funTick(s,dt);for(const o of s.opp){if(s.count>0)continue;if(o.geist){geistTick(o,s);continue}"),
+ ("sichern();s.med=m;if(!alleFrei())txt+=","if(typeof funEnde==='function'){const q=funEnde(s,m,txt,titel);m=q[0];txt=q[1];titel=q[2]}sichern();s.med=m;if(!alleFrei())txt+="),
+ ("EVENTS=WE==='form'?EV_FORM:","EVENTS=typeof PARKS!=='undefined'&&PARKS[WE]?PARKS[WE].ev:WE==='form'?EV_FORM:"),
+ ("SPOTS=WE==='form'?SP_FORM:","SPOTS=typeof PARKS!=='undefined'&&PARKS[WE]?PARKS[WE].sp:WE==='form'?SP_FORM:")])
+N('r3.js',[
+ ("WE==='form'?LICHT_FO:","PARKS[WE]?(PARKS[WE].L||(PARKS[WE].L=lichtListe(PARKS[WE].licht))):WE==='form'?LICHT_FO:"),
+ ("if(WE==='wild'||WE==='form'){world.add(P.fest);return}","if(WE==='wild'||WE==='form'||PARKS[WE]){world.add(P.fest);return}"),
+ ("P.opp=R.opp.map(o=>{const m=gegnerBau(o.k);","P.opp=R.opp.map(o=>{const m=gegnerBau(o.k);if(o.geist)m.traverse(c=>{if(c.material&&!Array.isArray(c.material)){c.material=c.material.clone();c.material.transparent=true;c.material.opacity=.4;c.material.depthWrite=false;c.castShadow=false}});")])
+N('index.html',[
+ ("'fortschritt.js','spiel.js',","'fortschritt.js','spiel.js','parks.js',"),
+ ("$('unter').textContent=(WELT==='form'?","$('unter').textContent=(PARKS[WELT]?PARKS[WELT].unter:WELT==='form'?"),
+ ("$('weltb').textContent=st?'Welt: Stadt, Skateboard':","$('weltb').textContent=PARKS[WELT]?'Welt: '+PARKS[WELT].name+', Snowboard':st?'Welt: Stadt, Skateboard':"),
+ ("if(w==='wild'||w==='wake'||w==='aare'||w==='form')WELT=w","if(w==='wild'||w==='wake'||w==='aare'||w==='form'||PARKS[w])WELT=w"),
+ ("{schnee:'form',form:'wild',wild:'stadt',stadt:'wake',wake:'aare',aare:'schnee'}","{schnee:'linie',linie:'form',form:'mond',mond:'kurve',kurve:'zwerg',zwerg:'wild',wild:'stadt',stadt:'wake',wake:'aare',aare:'schnee'}"),
+ ("25.12. 22:45 Karte","26.12. 02:30")])

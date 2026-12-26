@@ -19,3 +19,9 @@ Einrichten: `git clone` nach `/home/claude/kufenfuchs`, dann `bash entwicklung/e
 `kantenfuchs91/aare.js` enthält die Vermessung in `AK`: Ufer links und rechts alle 25 m, Wasser hinter den Landstreifen (alte Aare, Kanalarm hinter der Zurlindeninsel) und Geländehöhen alle 75 m. Quelle: OpenStreetMap (Wasserfläche, Brücken) und swisstopo (Höhen), entlang der Flussachse abgewickelt. `e` = Meter flussabwärts ab 200 m oberhalb des Kanalstegs, `d` = 2050 − `e`.
 Lage als `d`: Kanalsteg 1849 (Winde Homespot), Brücke beim Kraftwerk 1269, Kraftwerk 1198 (Stufe von 6.6 m im Wasser), Spitze des Inseli 1030 (Winde Pont Neuf), Pont Neuf 724 (10 Grad schräg), Spitze der Zurlindeninsel 305, Zurlindensteg 186.
 Noch offen: die Häuser stehen in Reihen am richtigen Ort, aber nicht mit echtem Umriss. Dafür braucht es die Gebäudedaten als Datei, die Sitzung selber darf die Kartenserver nicht abfragen.
+
+## Neue Welten, Fun-Levels, Tore und Geist (26.12.2026)
+Alles in `kantenfuchs91/parks.js` (von Hand, wird nach `spiel.js` geladen): vier Schneewelten (`linie` Kammlinie, `zwerg` Übungshang, `mond` Mondpark mit halber Schwerkraft, `kurve` Steilkurven mit Toren), dazu Fun-Levels und zusätzliche Spots für die bestehenden Welten. Eingehängt über die letzten Blöcke in `patch91.py`.
+- Ein Level kann `grav` (Schwerkraft, 1 = normal) und `turbo` setzen, eine Welt `grav`. Die Welt wird dann mit passenden Landungen neu gebaut.
+- Tore: `PARKTORE[welt]`, Wertung auf Zeit über `zeit:[Bronze,Silber,Gold]` in Sekunden. Der Geist ist die beste Fahrt, gespeichert im Gerät unter `kf91_geist_<Level>`.
+- Tests: `node /tmp/parks.js 1.2` (neue Welten), `node /tmp/fun.js 1.2` (Fun-Levels und neue Spots).

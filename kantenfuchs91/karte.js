@@ -1,15 +1,15 @@
 // Kantenfuchs 9.1: Karte (Wunsch Nero 25.12.2026). Kleine Karte beim Fahren mit Wegweiser zur nächsten Pipe, grosse Karte im Menü und in der Pause.
 // Beide Karten sind aus der Sicht des Fahrers gebaut und nicht gespiegelt. Klein: oben ist vorn. Gross: der Berg liegt quer, links ist oben am Berg.
-const pipeName=p=>{if(SK)return 'Betonpipe';if(WE==='wild')return 'Nachtpipe';if(WE==='form')return p.R>10?'Superpipe':'Minipipe';return p.a<2000?'Firnpipe':'Halfpipe'};
+const pipeName=p=>{if(SK)return 'Betonpipe';if(WE==='wild')return 'Nachtpipe';if(typeof PARKS!=='undefined'&&PARKS[WE])return 'Naturpipe';if(WE==='form')return p.R>10?'Superpipe':'Minipipe';return p.a<2000?'Firnpipe':'Halfpipe'};
 // Kompass (Wunsch Nero): Ziel wählen, der Pfeil zeigt den Weg zum nächsten, das noch erreichbar ist
 function pipeZiel(d){return PIPES.filter(p=>p.b>d+40).sort((a,b)=>a.a-b.a)[0]||null}
 let kompZ=null,kompT=-9,kompS=null,kompArt=null;
 function kompassZiel(s){const w=CFG.ziel==='pipe'&&WA()?'kick':CFG.ziel;if(!w)return null;if(w==='pipe'){const p=pipeZiel(s.d);return p&&{n:pipeName(p),x:p.x,a:p.a,b:p.b,R:p.R}}
  // Ziel festhalten, bis es vorbei oder nicht mehr zu erreichen ist, sonst springt der Pfeil hin und her
  const geht=z=>z.a>s.d+3&&Math.abs(z.x-s.x)<(z.a-s.d)*.6+z.R;if(kompZ&&kompS===s.gen&&kompArt===w+SK&&geht(kompZ))return kompZ;if(kompS===s.gen&&kompArt===w+SK&&Math.abs(s.t-kompT)<.4)return null;kompS=s.gen;kompArt=w+SK;kompT=s.t;
- let b=null;for(const o of w==='kick'?KICKS:OBJ){if(w==='rail'&&o.t!=='rail'||o.nat||o.d<s.d+35)continue;const z={n:w==='kick'?(o.q?(o.q>0?'Hüfte rechts':'Hüfte links'):o.kind==='mega'?'Megakicker':o.kind==='xl'?'Grosser Kicker':'Kicker'):'Rail',x:o.x,a:o.d,b:o.d+8,R:w==='kick'?o.hw*.7:1.2};if(geht(z)&&(!b||z.a+Math.abs(z.x-s.x)<b.a+Math.abs(b.x-s.x)))b=z}
+ let b=null;for(const o of w==='kick'?KICKS:OBJ){if(w==='rail'&&o.t!=='rail'||o.nat||o.d<s.d+35)continue;const z={n:w==='kick'?(o.q?(o.q>0?'Hüfte rechts':'Hüfte links'):o.kind==='mega'?'Megakicker':o.kind==='xxl'?'Big Air':o.kind==='pro'?'Profi-Tisch':o.kind==='xl'?'Grosser Kicker':'Kicker'):'Rail',x:o.x,a:o.d,b:o.d+8,R:w==='kick'?o.hw*.7:1.2};if(geht(z)&&(!b||z.a+Math.abs(z.x-s.x)<b.a+Math.abs(b.x-s.x)))b=z}
  return kompZ=b}
-function kompass(k){const s=S,w=CFG.ziel==='pipe'&&WA()?'kick':CFG.ziel;if(!w)return;const z=kompassZiel(s);if(!z){if(w==='pipe')schrift('Halfpipe liegt hinter dir',W/2,(CFG.kart?58:24)*k,15*k,'#cfe2f2','center',700);return}
+function kompass(k){const s=S,w=CFG.ziel==='pipe'&&(WA()||WELTEN[WE].pipes.every(p=>p.a<0))?'kick':CFG.ziel;if(!w)return;const z=kompassZiel(s);if(!z){if(w==='pipe')schrift('Halfpipe liegt hinter dir',W/2,(CFG.kart?58:24)*k,15*k,'#cfe2f2','center',700);return}
  const q=z.x-s.x,n=z.a-s.d,da=Math.abs(q)<z.R,drin=da&&n<=0,m=Math.round(Math.abs(q)/5)*5,t=z.n+': '+(drin?'du bist drin':(da?'geradeaus':Math.max(5,m)+' m '+(q>0?'rechts':'links'))+(n>0?', noch '+Math.max(10,Math.round(n/10)*10)+' m':'')),c=da?'#8ff0b0':'#ffd24a';
  F(17*k,750);const br=g.measureText(t).width+50*k,x=W/2-br/2,y=(CFG.kart?60:26)*k;g.fillStyle='rgba(10,20,36,.62)';g.beginPath();if(g.roundRect)g.roundRect(x,y-17*k,br,34*k,17*k);else g.rect(x,y-17*k,br,34*k);g.fill();
  g.save();g.translate(x+20*k,y);g.rotate(da?0:Math.atan2(q,klem(n,12,70)));const r=9*k;g.beginPath();g.moveTo(0,-r*1.2);g.lineTo(r,r);g.lineTo(0,r*.45);g.lineTo(-r,r);g.closePath();g.fillStyle=c;g.fill();g.restore();

@@ -64,12 +64,12 @@ function plattAn(x,d,y){for(const o of PLATT)if(d>=o.d-rampeL(o)&&d<=o.d+o.len&&
 // Höhe eines Rails über dem Schnee; pf = Form als Liste [Anteil, Höhe], rb = Regenbogen
 function rhAt(o,u){const t=klem(u/o.len,0,1);if(o.rb)return o.rh+o.rb*Math.sin(Math.PI*t);if(!o.pf)return o.rh;let i=0;while(i<o.pf.length-2&&t>o.pf[i+1][0])i++;const A=o.pf[i],B=o.pf[i+1];return A[1]+(B[1]-A[1])*klem((t-A[0])/(B[0]-A[0]),0,1)}
 function flugT(kind,mit){const K=KICK[kind],v=K.vh[mit?1:0];return (v+Math.sqrt(v*v+2*GRAV*K.top*1.25))/GRAV}
-const GRAV=6.6; // etwas leichter als echt, damit das Brett auf dem Board Zeit zum Drehen hat
+let GRAV=6.6; // etwas leichter als echt, damit das Brett auf dem Board Zeit zum Drehen hat
 
 let BAU='';
 const STRASSE={c:6012,hb:4.6}; // Forststrasse, über die der Gap geht
 function bergBauen(vnom){
- const key=vnom+(WE==='stadt'?'s':WE==='schnee'?'':WE);if(key===BAU)return;BAU=key;
+ const key=vnom+(WE==='stadt'?'s':WE==='schnee'?'':WE)+(GRAV===6.6?'':'g'+GRAV);if(key===BAU)return;BAU=key;
  VNOM=vnom;FORM=[];OBJ=[];KICKS=[];PLATT=[];const r=zufall(414),F=o=>{FORM.push(Object.assign({rd:9},o))},O=o=>{OBJ.push(o);return o},frei=[];
  const kick=(kind,x,d,hw,nat,ab)=>{const K=KICK[kind],L=d+K.dep,k=VNOM*flugT(kind,0)*.82,o=O({t:'kick',kind:kind,x:x,d:d,hw:hw,nat:!!nat});KICKS.push(o);
   if(ab!==-1){const v=ab||0;F({t:'landung',x:x,a:L+v,b:L+v+k*2,k:k,hw:hw+3,h:kind==='xl'?4.4:kind==='m'?2.4:1.2})}frei.push([x,d-45,L+VNOM*1.65*flugT(kind,1)+35,hw+5]);return o};
@@ -88,7 +88,7 @@ function bergBauen(vnom){
  const jib=(x,d,len,o)=>{kick('s',x,d,5.5);rail(x,d+8+VNOM*1.05,len,Object.assign({rh:1.15},o))}; // Kicker aufs Rail
  const spalte=(x,c,hw,h)=>{F({t:'spalte',x:x,c:c,h:h||4.5,a:c-10,b:c+10,hw:hw,rd:12});for(let i=0;i<5;i++)O({t:'fels',eis:1,x:x+(i%2?1:-1)*(hw+9+r()*9),d:c-9+r()*18,s:.8+r()*1.3})};
 
- const HB={nach:[],kick,rail,welle,tisch,platt,jib,O,F,frei,r,wechte,klippe,band,grat,feld,kissen,spalte};if(WE==='aare')aareBau(HB);else if(WA()){wakeBau(HB);wakeSpots()}else if(SK){stadtBau(HB);tunnelBau(HB)}else if(WE==='wild')wildBau(HB);else if(WE==='form')formBau(HB);else if(WE==='grotte')grotteBau(HB);else{tunnelBau(HB);
+ const HB={nach:[],kick,rail,welle,tisch,platt,jib,O,F,frei,r,wechte,klippe,band,grat,feld,kissen,spalte};if(WE==='aare')aareBau(HB);else if(WA()){wakeBau(HB);wakeSpots()}else if(SK){stadtBau(HB);tunnelBau(HB)}else if(WE==='wild')wildBau(HB);else if(typeof PARKS!=='undefined'&&PARKS[WE])parkBau(HB);else if(WE==='form')formBau(HB);else if(WE==='grotte')grotteBau(HB);else{tunnelBau(HB);
  frei.push([0,-60,110,90]);O({t:'station',x:-46,d:22,w:1,k:0,r:13});
  // ---- Firnfeld: Bergstation, grosse Wellen, Wechten, Spalten zum Überspringen ----
  wechte(-130,430,6,52,1.1);wechte(120,540,7.5,56,1.1);wechte(-140,1080,7,55,1.1);wechte(140,1290,6,50,1.1);

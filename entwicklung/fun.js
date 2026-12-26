@@ -1,0 +1,3 @@
+const {G,lauf}=require('/tmp/wild.js');G.SAVE.xp=700;
+for(const w of ['schnee','form','wild','stadt','wake','aare','linie','zwerg','mond']){G.weltSetzen(w);G.EVENTS.forEach((e,i)=>{if(!e.grav&&!e.turbo)return;for(const c of [0,1])lauf(w,i,undefined,()=>e.x||0,{n1:w+c,clap:c,tr:c})})}
+for(const [w,ids] of [['schnee',['s17','s18','s19','s20']],['stadt',['k13','k14','k15']],['wake',['a7','a8','a9']],['wild',['w13','w14','w15']],['form',['f11','f12','f13']],['aare',['c7','c8','c9']]]){G.weltSetzen(w);G.SPOTS.forEach((q,i)=>{if(!ids.includes(q.id))return;G.weltSetzen(w);G.start(0,i);const X=G.S.x;lauf(w,0,i,()=>X,{clap:1,tr:1})})}

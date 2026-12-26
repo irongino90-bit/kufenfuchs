@@ -51,7 +51,7 @@ const SP_STADT=[
  {id:'k11',name:'Hafenkante',t:'Mindestens zwanzig Meter rutschen',a:2385,b:2510,x:-42,ok:hat(l=>l.m>=20)},
  {id:'k12',name:'Schwebebrett',t:'Übers Wasser und ein Trick in der Luft',a:2945,b:3190,x:0,hover:1,ok:hat(l=>l.bf||l.gr||l.fl||l.deg>=180)}];
 let EVENTS=EV_SCHNEE,SPOTS=SP_SCHNEE;
-function weltSetzen(w){weltWahl(w);EVENTS=WE==='form'?EV_FORM:WE==='aare'?EV_AARE:WA()?EV_WAKE:SK?EV_STADT:WE==='wild'?EV_WILD:WE==='grotte'?EV_GROTTE:EV_SCHNEE;SPOTS=WE==='form'?SP_FORM:WE==='aare'?SP_AARE:WA()?SP_WAKE:SK?SP_STADT:WE==='wild'?SP_WILD:WE==='grotte'?SP_GROTTE:SP_SCHNEE;bergBauen(V0*(CFG.diff||1))}
+function weltSetzen(w){weltWahl(w);EVENTS=typeof PARKS!=='undefined'&&PARKS[WE]?PARKS[WE].ev:WE==='form'?EV_FORM:WE==='aare'?EV_AARE:WA()?EV_WAKE:SK?EV_STADT:WE==='wild'?EV_WILD:WE==='grotte'?EV_GROTTE:EV_SCHNEE;SPOTS=typeof PARKS!=='undefined'&&PARKS[WE]?PARKS[WE].sp:WE==='form'?SP_FORM:WE==='aare'?SP_AARE:WA()?SP_WAKE:SK?SP_STADT:WE==='wild'?SP_WILD:WE==='grotte'?SP_GROTTE:SP_SCHNEE;bergBauen(V0*(CFG.diff||1))}
 // Auf Rollen heissen die Tricks anders
 const SKN=[['Nose Press','Nosegrind'],['Tail Press','5-0 Grind'],['Nose Butter','Nose Manual'],['Tail Butter','Manual'],['Slash','Powerslide']];
 const skn=n=>{if(SB()&&n)for(const q of SKN)n=n.split(q[0]).join(q[1]);return n};
@@ -66,13 +66,13 @@ const zoneAn=d=>BERG.zonen.find(z=>d<z.b)||BERG.zonen[3];
 // y = eigene Höhe: ein Container oder Dach trägt nur, wer von oben kommt; darunter gilt der Schnee
 const surf=(x,d,y)=>{const k=kickAn(x,d),g=bergY(x,d)+(k?k.h:0),p=plattAn(x,d,y),w=S&&S.hover?wasserY(x,d):-1e9,b=w>g?w:g;return p&&p.y>b?p.y:b};
 function start(ev,at){
- const E0=EVENTS[ev];bergBauen(V0*(CFG.diff||1));if(E0.session&&at===undefined)at=0;
+ const E0=EVENTS[ev];GRAV=6.6*(E0.grav||WELTEN[WE].grav||1);bergBauen(V0*(CFG.diff||1));if(E0.session&&at===undefined)at=0;
  const P=E0.session?SPOTS[at]:null,E=P?Object.assign({},E0,P,{id:'session',spot:P.id}):E0;let x=P?P.x:E.x;if(typeof x==='string'){const o=OBJ.find(o=>o.t==='rail'&&o.d===+x.slice(4));x=o.x}
  const a=(typeof aareStart==='function'?aareStart:q=>q)(P?P.a:at===undefined?E.a:at),vs=V0*(CFG.diff||1);
  S=null;S={ev:ev,E:E,at:at,hover:WA()||E.hover||SK&&a>=2880?1:0,bf:null,d0:a,ende:E.b||(WE==='aare'?aareEnde(a):WE==='stadt'&&!E.hover&&a<2880?2925:BERG.len-25),d:a,x:x,y:surf(x,a),vy:0,vx:0,v:P?vs*.72:4,spd:1,edge:0,lean:0,brk:1,air:false,airT:0,pk:0,claps:0,from:'',trick:null,
   score:0,taler:0,combo:null,flow:0,mo:0,mos:0,tb:0,pr:0,safe:.8,sq:0,t:0,falls:0,toast:'',toastT:0,spin0:0,spinA:0,spinMax:0,gen:Math.random(),
   weg:new Set(),zone:null,zT:0,best:0,bestN:'',maxAir:0,count:P?1.1:1.6,gates:[],opp:[],L:{},log:[],namen:{},stilB:0};
- S.v2=S.v;FILMRING.length=0;calibrate();S.toastT=0;mode='play';show('');last=performance.now();
+ S.v2=S.v;if(typeof funStart==='function')funStart(S);FILMRING.length=0;calibrate();S.toastT=0;mode='play';show('');last=performance.now();
 }
 function toast(s,gross){S.toast=s;S.toastT=gross?2.2:1.5;S.toastG=!!gross}
 // Punkte gehen direkt auf die Line. Derselbe Trick nochmals zählt nur noch die Hälfte, ab dem dritten Mal ein Viertel
@@ -219,7 +219,7 @@ function upd(dt){const s=S;PIPE=pipeBei(s.d);if(s.flash>0){s.flash-=dt;dt*=.74}
   const w=-(bergY(s.x,s.d+1.5,1)-bergY(s.x,s.d-1.5,1))/3+(grundY(s.d+1.5)-grundY(s.d-1.5))/3; // >0: steiler als der Berg = Rückseite einer Welle
   s.pf=((!s.air||s.from==='roll')&&!kk&&!s.grind&&Math.abs(offDeg())<40)?pressDeg()*(Math.cos(psi()*Math.PI/180)<0?-1:1):0;
   if(w<-.1&&!s.air){s.pmp=.5;s.pmT=s.t}else if(w>.1&&!s.air&&s.pmp&&s.pf>6){s.mo=Math.min(1,s.mo+s.pmp);s.pmp=0;sfx('boost')}else if(s.t-(s.pmT||0)>2.5)s.pmp=0;
-  s.mo=Math.max(0,s.mo-dt*.2);s.mos+=(s.mo-s.mos)*Math.min(1,dt*4);if(s.turbo>0)s.turbo-=dt;s.tb+=((s.turbo>0?1:0)-s.tb)*Math.min(1,dt*3);
+  s.mo=Math.max(0,s.mo-dt*.2);s.mos+=(s.mo-s.mos)*Math.min(1,dt*4);if(s.E.turbo)s.turbo=1;if(s.turbo>0)s.turbo-=dt;s.tb+=((s.turbo>0?1:0)-s.tb)*Math.min(1,dt*3);
   if(SK&&!s.air&&!s.grind&&!s.hover){const nass=wasserY(s.x,s.d)>s.y+.2;s.nass=nass;s.v=Math.max(nass?6:7,s.v-dt*((1-pr)*3.2+(nass?7:0)))}
   s.flow=Math.max(0,s.flow-dt*(s.combo?.008:.03));
   // Quer zum Hang geht weniger Tempo talwärts; der Druck im Bogen wird gespeichert und kommt beim Kantenwechsel als Schub zurück
@@ -283,7 +283,7 @@ function stoesse(d0){const s=S,hoch=s.y-bergY(s.x,s.d);
  })}
 const dtR3=1/60;
 function tore(d0){const s=S;for(const q of s.gates)if(q.d>d0&&q.d<=s.d){q.ok=Math.abs(q.x-s.x)<q.hw+1;if(q.ok){s.gi++;sfx('star')}else{s.miss++;s.spd*=.75;toast('Tor verpasst: das kostet Tempo')}}}
-function gegner(dt){const s=S;for(const o of s.opp){if(s.count>0)continue;const vz=V0*(CFG.diff||1)*1.08*o.f*klem(1+(s.d-o.d)/900,.95,1.06);o.v+=(vz-o.v)*Math.min(1,dt*1.1);const q=s.gates.find(q=>q.d>o.d+3),tx=q?q.x+Math.sin(o.ph)*2.5:pisteX(o.d+20)+Math.sin(o.ph+o.d*.03)*6,w=q?klem((tx-o.x)/Math.max(.5,(q.d-o.d)/o.v),-15,15):klem((tx-o.x)*.8,-12,12);o.vx+=(w-o.vx)*Math.min(1,dt*3.5);o.x+=o.vx*dt;o.d+=o.v*dt;if(o.d>=s.ende&&!o.fin)o.fin=s.t}}
+function gegner(dt){const s=S;if(typeof funTick==='function')funTick(s,dt);for(const o of s.opp){if(s.count>0)continue;if(o.geist){geistTick(o,s);continue}const vz=V0*(CFG.diff||1)*1.08*o.f*klem(1+(s.d-o.d)/900,.95,1.06);o.v+=(vz-o.v)*Math.min(1,dt*1.1);const q=s.gates.find(q=>q.d>o.d+3),tx=q?q.x+Math.sin(o.ph)*2.5:pisteX(o.d+20)+Math.sin(o.ph+o.d*.03)*6,w=q?klem((tx-o.x)/Math.max(.5,(q.d-o.d)/o.v),-15,15):klem((tx-o.x)*.8,-12,12);o.vx+=(w-o.vx)*Math.min(1,dt*3.5);o.x+=o.vx*dt;o.d+=o.v*dt;if(o.d>=s.ende&&!o.fin)o.fin=s.t}}
 const platz=()=>1+S.opp.filter(o=>o.d>S.d).length;
 function lawine(dt){const s=S;if(s.law===undefined)return;const v=V0*(CFG.diff||1);s.law+=Math.max(v*.86,Math.min(v*1.2,(s.d-s.law-34)*.3+v*.86))*glatt(s.t/5)*dt;s.lawD=s.d-s.law;if(s.lawD<4&&mode!=='end'){s.begraben=true;s.fall=s.fall||{t:0,kind:'tumble',dir:1};fertig()}}
 let endT=0;const FILMRING=[]; // die letzten Sekunden für die Wiederholung, 30 Bilder pro Sekunde
@@ -296,4 +296,4 @@ function fertig(){const s=S,E=s.E;if(s.filmT>0||!s.film&&s.best)s.film=FILMRING.
  const min=Math.floor(s.t/60)+':'+('0'+Math.floor(s.t%60)).slice(-2);let titel='',txt='',m=0;s.bestN=skn(s.bestN);
  if(E.session){const g=E.ok(s),st=s.stilB;m=g?(st>=88?3:st>=72?2:1):0;titel=g?['','Geschafft','Stark','Perfekt'][m]:'Noch nicht';txt=E.name+(s.bestN?' · '+s.bestN+', Stil '+st:'')+(g?'':' · '+E.t);if(m>(SAVE.spot[E.spot]||0))SAVE.spot[E.spot]=m}
  else{m=E.med?E.med.filter(q=>s.score>=q).length:0;titel=E.med?(m?['','Bronze','Silber','Gold'][m]:'Unten'):'Unten angekommen';txt=s.score+' Punkte in '+min+(s.bestN?' · bester Trick: '+s.bestN:'')+(E.med&&m<3?' · '+['Bronze','Silber','Gold'][m]+' ab '+E.med[m]:'');if(E.med&&m>(SAVE.med[E.id]||0))SAVE.med[E.id]=m;if(s.score>(SAVE.best[E.id]||0))SAVE.best[E.id]=s.score}
- sichern();s.med=m;if(!alleFrei())txt+=' · '+sternText();mode='end';endT=performance.now();$('et').textContent=titel;$('em').textContent=txt;show('end');if(m||!E.session)sfx('win')}
+ if(typeof funEnde==='function'){const q=funEnde(s,m,txt,titel);m=q[0];txt=q[1];titel=q[2]}sichern();s.med=m;if(!alleFrei())txt+=' · '+sternText();mode='end';endT=performance.now();$('et').textContent=titel;$('em').textContent=txt;show('end');if(m||!E.session)sfx('win')}
