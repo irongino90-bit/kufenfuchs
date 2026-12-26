@@ -13,12 +13,12 @@ const WELTEN={
   pipes:[{x:-43,a:1500,b:1800,R:11,flach:4.4,tief:4.6}]}};
 // Untergrund: Anteile von Gras, Asphalt, Pflaster und Beton
 const strW=d=>d<690?17+3*Math.sin(d/90):15;
-function bodenAn(x,d){if(WA())return wakeBoden(x,d);const ax=Math.abs(x),z=(a,b)=>glatt((d-a)/12)*(1-glatt((d-b)/12));
+function bodenAn(x,d){if(WA())return wakeBoden(x,d);if(typeof SKW!=='undefined'&&SKW[WE])return SKW[WE](x,d);const ax=Math.abs(x),z=(a,b)=>glatt((d-a)/12)*(1-glatt((d-b)/12));
  const alt=z(700,1400),beton=z(1400,2250),hafen=z(2250,2900),kanal=glatt((d-2900)/12),st=1-glatt((ax-strW(d))/1.2),rand=1-glatt((ax-46)/2);
  const pf=alt*rand*(1-st*.999)+(1-alt-beton-hafen-kanal>.01?(1-glatt((ax-strW(d)-3.2)/.8))*(1-st)*(1-alt-beton-hafen-kanal):0),as=st*(1-beton)*(1-kanal)+hafen*(1-glatt((ax-56)/3))*(1-st)*.999,be=beton*(1-glatt((ax-57)/3))+kanal*(1-glatt((ax-46)/3));
  const g=Math.max(0,1-pf-as-be);return[g,Math.min(1,as),Math.min(1,pf),Math.min(1,be)]}
-const kanalTief=(x,d)=>glatt((d-2935)/30)*(1-glatt((d-3560)/20))*(1-glatt((Math.abs(x)-23)/8));
-const wasserY=(x,d)=>WA()?(Math.abs(x)<uferX(d)?wakeY(x,d)+.05:-1e9):SK&&d>2948&&d<3565&&Math.abs(x)<27?grundY(d)-1.55:-1e9;
+const kanalTief=(x,d)=>typeof SKW!=='undefined'&&SKW[WE]?0:glatt((d-2935)/30)*(1-glatt((d-3560)/20))*(1-glatt((Math.abs(x)-23)/8));
+const wasserY=(x,d)=>WA()?(Math.abs(x)<uferX(d)?wakeY(x,d)+.05:-1e9):SK&&WE==='stadt'&&d>2948&&d<3565&&Math.abs(x)<27?grundY(d)-1.55:-1e9;
 function stadtY(x,d,ohne){const ax=Math.abs(x),b=bodenAn(x,d);let y=grundY(d);
  y+=b[0]*(vnoise(x/17+4,d/23)-.5)*1.5*glatt((ax-20)/8)-b[1]*Math.min(ax,18)*.006;y-=2.1*kanalTief(x,d);
  if(ax>BERG.rand-6){const o=ax-BERG.rand+6;y+=o*.045+Math.max(0,o-70)*.32*(.6+.8*vnoise(x/90,d/160))}

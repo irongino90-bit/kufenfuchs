@@ -69,7 +69,7 @@ function start(ev,at){
  const E0=EVENTS[ev];GRAV=6.6*(E0.grav||WELTEN[WE].grav||1);bergBauen(V0*(CFG.diff||1));if(E0.session&&at===undefined)at=0;
  const P=E0.session?SPOTS[at]:null,E=P?Object.assign({},E0,P,{id:'session',spot:P.id}):E0;let x=P?P.x:E.x;if(typeof x==='string'){const o=OBJ.find(o=>o.t==='rail'&&o.d===+x.slice(4));x=o.x}
  const a=(typeof aareStart==='function'?aareStart:q=>q)(P?P.a:at===undefined?E.a:at),vs=V0*(CFG.diff||1);
- S=null;S={ev:ev,E:E,at:at,hover:WA()||E.hover||SK&&a>=2880?1:0,bf:null,d0:a,ende:E.b||(WE==='aare'?aareEnde(a):WE==='stadt'&&!E.hover&&a<2880?2925:BERG.len-25),d:a,x:x,y:surf(x,a),vy:0,vx:0,v:P?vs*.72:4,spd:1,edge:0,lean:0,brk:1,air:false,airT:0,pk:0,claps:0,from:'',trick:null,
+ S=null;S={ev:ev,E:E,at:at,hover:WA()||E.hover||WE==='stadt'&&a>=2880?1:0,bf:null,d0:a,ende:E.b||(WE==='aare'?aareEnde(a):WE==='stadt'&&!E.hover&&a<2880?2925:BERG.len-25),d:a,x:x,y:surf(x,a),vy:0,vx:0,v:P?vs*.72:4,spd:1,edge:0,lean:0,brk:1,air:false,airT:0,pk:0,claps:0,from:'',trick:null,
   score:0,taler:0,combo:null,flow:0,mo:0,mos:0,tb:0,pr:0,safe:.8,sq:0,t:0,falls:0,toast:'',toastT:0,spin0:0,spinA:0,spinMax:0,gen:Math.random(),
   weg:new Set(),zone:null,zT:0,best:0,bestN:'',maxAir:0,count:P?1.1:1.6,gates:[],opp:[],L:{},log:[],namen:{},stilB:0};
  S.v2=S.v;if(typeof funStart==='function')funStart(S);FILMRING.length=0;calibrate();S.toastT=0;mode='play';show('');last=performance.now();

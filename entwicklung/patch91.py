@@ -720,9 +720,16 @@ N('index.html',[("yaw+=dA;sinnOri","if(!CFG.hand)yaw+=dA;sinnOri"),("26.12. 02:4
 # In der Hand zählt die Neigung des Handys nicht als Druck auf Nose oder Tail (Meldung Nero 26.12.: die Figur buttert dauernd; er will aber buttern können). Es zählt die Neigung ab der Haltung beim Start (HAND.pr) und der Stick: nach vorn Nose, nach hinten Tail. Der Whip-Ollie kommt in der Hand nur vom Stick, sonst springt er bei jedem Wackeln
 N('index.html',[("function pressDeg(){\n","function pressDeg(){\n if(CFG.hand)return -HAND.jy*14+(CFG.hand===1?HAND.pr||0:0);\n")])
 # Kompass: «alles» zeigt aufs nächste Ding (Wunsch Nero 26.12.)
-N('index.html',[("ziel:{l:'Kompass',v:[['Halfpipe','pipe'],","ziel:{l:'Kompass',v:[['alles: das nächste Ding','alle'],['Halfpipe','pipe'],"),("26.12. 02:45 Hand","26.12. 03:18 Horn")])
+N('index.html',[("ziel:{l:'Kompass',v:[['Halfpipe','pipe'],","ziel:{l:'Kompass',v:[['alles: das nächste Ding','alle'],['Halfpipe','pipe'],"),("26.12. 02:45 Hand","26.12. 03:23 Welten")])
 # Farben der neuen Kickerformen
 N('r3.js',[("mega:'#e0247a'},kM={}","mega:'#e0247a',pop:'#ff6a2a',weit:'#18b6c8',seite:'#8ac926'},kM={}")])
 N('spiel.js',[("function whipDeg(){return pressDeg()*","function whipDeg(){return (CFG.hand?-HAND.jy*14:pressDeg())*")])
 # Gewundenes Couloir: Rinne mit steilen Felswänden, deren Mitte hin und her schwingt und die sich an Engstellen zusammenzieht (Wunsch Nero 26.12.: Gelände wie bei Shredders, mehr Couloirs)
 N('berg.js',[("  else if(f.t==='rinne'){","  else if(f.t==='couloir'){const u=(d-f.a)/f.wl,e=glatt((d-f.a)/40)*glatt((f.b-d)/40),bw=f.bw*(1-.4*(f.eng||0)*Math.max(0,Math.sin(u*12.566)));y-=e*f.h*(1-glatt((Math.abs(x-f.x-f.amp*Math.sin(u*6.2832+f.ph))-bw)/f.wd))}\n  else if(f.t==='rinne'){")])
+# Neue Skate- und Wasserwelten aus parks.js (Wunsch Nero 26.12.): Stadtboden, Kanal und Schweben gelten nur in der alten Stadt
+N('stadt.js',[("function bodenAn(x,d){if(WA())return wakeBoden(x,d);","function bodenAn(x,d){if(WA())return wakeBoden(x,d);if(typeof SKW!=='undefined'&&SKW[WE])return SKW[WE](x,d);"),
+ ("const kanalTief=(x,d)=>","const kanalTief=(x,d)=>typeof SKW!=='undefined'&&SKW[WE]?0:"),
+ (":SK&&d>2948&&d<3565&&Math.abs(x)<27?",":SK&&WE==='stadt'&&d>2948&&d<3565&&Math.abs(x)<27?")])
+N('berg.js',[("else if(SK){stadtBau(HB);tunnelBau(HB)}","else if(SK&&typeof PARKS!=='undefined'&&PARKS[WE])parkBau(HB);else if(SK){stadtBau(HB);tunnelBau(HB)}")])
+N('spiel.js',[("hover:WA()||E.hover||SK&&a>=2880?1:0","hover:WA()||E.hover||WE==='stadt'&&a>=2880?1:0")])
+N('r3.js',[("P.mensch.wake.visible=mm&&WE==='wake'","P.mensch.wake.visible=mm&&wk&&WE!=='aare'")])

@@ -49,3 +49,11 @@ Alles in `kantenfuchs91/parks.js` (von Hand, wird nach `spiel.js` geladen): vier
 - Prüfen: `/tmp/handtest.js` rechnet alle Haltungen nach (nicht im Repository), `hand.py` und `hand3.py` drücken Stick und Knöpfe auf der Seite. Auf keinem echten Handy geprüft.
 - **Welten** `kar` (Eiskar), `arena` (Arena), `welle` (Wellental) in `parks.js`. Neue Kicker `pop`, `weit`, `seite`; Helfer `sd` (Step-down), `gap` (Sprung über Spalte), `knuckle`. Test: `node /tmp/parks.js 1.2 kar,arena,welle`.
 - **Kompass** `CFG.ziel==='alle'` in `karte.js`: nächstes Ding, egal ob Kicker, Rail oder Pipe.
+
+## Stand 26.12. 03:23: Schwarzhorn, zwei Skate-Welten, zwei Wasserwelten, Buttern in der Hand
+- **Neue Form `couloir`** in `berg.js` (Block am Ende von `patch91.py`): Rinne mit steilen Wänden, deren Mitte schwingt (`amp`, `wl`, `ph`) und die sich an Engstellen zusammenzieht (`eng`). Steile Wände zeichnet der Schnee-Shader von selbst als Fels. `coulX(c,d)` gibt die Mitte, `coulW(welt,i,d)` dasselbe für Tests.
+- **Schwarzhorn** (`horn`): Couloirs stehen in `WELTEN.horn.cl`. Eiskar hat Zusätze («Zusätze 03:25» im Code).
+- **Skate-Welten aus `parks.js`:** `SKW[welt]` ist die Bodenfunktion (Gras, Asphalt, Pflaster, Beton). `weltWahl` setzt `SK` für `SKW` und `WAW`. Kanal, Schweben und Stadtboden gelten nur noch für `stadt`. Welten: `plaza`, `beton`.
+- **Wasserwelten:** `WAW[welt]=1` und `WELTEN[welt].ufer`. Welten: `kabel`, `fjord`.
+- **In der Hand:** Lenken wie ein Steuerrad (`HAND.rad`), Neigen nach vorn oder hinten drückt (`HAND.pr`), stark einlenken plus Druck stellt das Brett quer (`HAND.bu`), Knopf «Dreh» am Boden eine Vierteldrehung.
+- Test: `node /tmp/parks.js 1.2 horn,kar,plaza,beton,kabel,fjord`.

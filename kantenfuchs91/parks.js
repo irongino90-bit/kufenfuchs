@@ -101,12 +101,47 @@ WELTEN.horn={len:3800,rand:150,oben:3340,park:d=>glatt((d-3440)/40),pisteW:()=>1
 function coulX(c,d){return c.x+c.amp*Math.sin((d-c.a)/c.wl*6.2832+c.ph)}
 function coulW(w,i,d){return coulX(WELTEN[w].cl[i],d)}
 TUNNEL.horn=[];
+// ---- Zwei Skate-Welten und zwei Wasserwelten (Wunsch Nero 26.12.2026: je Sportart viele Welten, Vorbild sind die grossen Skate- und Wake-Spiele). Eigener Aufbau, eigene Namen. ----
+const SOMMER=[{d:0,o:'#2a6ac0',m:'#7ab4ea',h:'#eaf2f6',f:'#dce8ee',hs:'#b0d0f4',hg:'#e8ecdc',hi:1,s:'#fff2d8',si:4.6,p:[.5,.56,-.66],n:0},{d:9000,o:'#2a6ac0',m:'#7ab4ea',h:'#eaf2f6',f:'#dce8ee',hs:'#b0d0f4',hg:'#e8ecdc',hi:1,s:'#fff2d8',si:4.6,p:[.5,.56,-.66],n:0}];
+const ABEND=[{d:0,o:'#34509a',m:'#8a94c8',h:'#ffc89a',f:'#e2c4b4',hs:'#a8a8e0',hg:'#d8c0b8',hi:1.02,s:'#ffbc7c',si:4.6,p:[.66,.24,-.7],n:.03},{d:9000,o:'#2c3a84',m:'#8a6eb0',h:'#ff9e70',f:'#c8a0a4',hs:'#9c96de',hg:'#baa4c4',hi:1.08,s:'#ff9e60',si:4.2,p:[.72,.15,-.68],n:.18}];
+PARKS.plaza={name:'Plaza',sport:'Skateboard',unter:'Plaza. Street-Skaten: Treppen mit Handläufen, Ledges und Hubbas, ein flacher Platz für die Technik, Banks und Dächer, zum Schluss der Schulhof mit der grossen Treppe.',licht:SOMMER};
+PARKS.beton={name:'Betonwelle',sport:'Skateboard',unter:'Betonwelle. Ein Skatepark aus einem Guss: Pumptrack, Bowls und Hüften, zwei Halfpipes, zum Schluss die Megarampe.',licht:ABEND};
+PARKS.kabel={name:'Kabelsee',sport:'Wakeboard',unter:'Kabelsee. Ein grosser Seilpark mit drei Bahnen: Kicker in allen Grössen, lange Slider, ein Wellenfeld und die Big-Air-Bucht.',licht:SOMMER};
+PARKS.fjord={name:'Fjord',sport:'Wakeboard',unter:'Fjord. Schmal und wild: hohe Dünung von Anfang bis Ende, Rampen auf den Wellen, Treibholz zum Rutschen, Abendlicht.',licht:ABEND};
+const SKW={plaza:(x,d)=>{const ax=Math.abs(x),fl=glatt((d-880)/20)*(1-glatt((d-1120)/20)),pf=(1-glatt((ax-44)/2))*(1-fl),be=Math.max((1-glatt((ax-56)/3))*(1-pf),fl*(1-glatt((ax-56)/3)));return[Math.max(0,1-pf-be),0,pf*(1-fl),Math.min(1,be)]},
+ beton:(x,d)=>{const be=1-glatt((Math.abs(x)-58)/3);return[1-be,0,0,be]}};
+WAW.kabel=1;WAW.fjord=1;
+WELTEN.plaza={len:2500,rand:62,oben:560,zonen:[
+  {id:'treppen',name:'Treppenviertel',a:0,b:860,sub:'Vier Treppen mit Handläufen, Hubbas und Ledges'},
+  {id:'flach',name:'Flacher Platz',a:860,b:1140,sub:'Kaum Gefälle: Ledges, Manual-Pads, niedrige Rails. Technik statt Tempo'},
+  {id:'banks',name:'Banks und Dächer',a:1140,b:1800,sub:'Schrägen, Hüften, Container und zwei Dachgaps'},
+  {id:'hof',name:'Schulhof',a:1800,b:2500,sub:'Die grosse Treppe, das lange Rail und die Holzrampe'}],
+ gef:[[-80,.04],[0,.1],[40,.175],[850,.175],[900,.075],[1100,.075],[1150,.185],[2380,.185],[2460,.06],[2700,.02],[9300,.02]],pipes:[{x:0,a:-900,b:-880,R:1,flach:.5,tief:1}]};
+WELTEN.beton={len:2600,rand:62,oben:520,zonen:[
+  {id:'pumpt',name:'Pumptrack',a:0,b:600,sub:'Wellen und Steilkurven aus Beton'},
+  {id:'bowls',name:'Bowls',a:600,b:1300,sub:'Schüsseln, Buckel und Hüften nach beiden Seiten'},
+  {id:'zweip',name:'Zwei Pipes',a:1300,b:2000,sub:'Halfpipe links, dann Halfpipe rechts, daneben Kicker und Rails'},
+  {id:'megar',name:'Megarampe',a:2000,b:2600,sub:'Die grösste Rampe, danach der Big Air'}],
+ gef:[[-80,.04],[0,.1],[40,.185],[2480,.185],[2560,.06],[2800,.02],[9300,.02]],pipes:[{x:-32,a:1340,b:1610,R:11,flach:4.4,tief:4.6},{x:32,a:1690,b:1960,R:11,flach:4.4,tief:4.6}]};
+WELTEN.kabel={len:3000,rand:31,ufer:34,oben:430,zonen:[
+  {id:'steg',name:'Einstieg',a:0,b:500,sub:'Das Seil zieht an: kleine Kicker und Boxen'},
+  {id:'bahnen',name:'Drei Bahnen',a:500,b:1500,sub:'Links Slider, Mitte Kicker, rechts beides gemischt'},
+  {id:'wfeld',name:'Wellenfeld',a:1500,b:2100,sub:'Hohe Wellen, dazwischen Booter'},
+  {id:'bucht2',name:'Big-Air-Bucht',a:2100,b:3000,sub:'Grosse Rampen und die längsten Slider'}],
+ gef:[[-80,.012],[0,.015],[2960,.015],[3060,.01],[9300,.005]],pipes:[{x:0,a:-900,b:-880,R:1,flach:.5,tief:1}]};
+WELTEN.fjord={len:2800,rand:20,ufer:23,oben:70,zonen:[
+  {id:'muend',name:'Mündung',a:0,b:700,sub:'Die Dünung rollt herein'},
+  {id:'enge',name:'Enge',a:700,b:1500,sub:'Hohe Wellen, Treibholz und Rampen'},
+  {id:'kessel2',name:'Kessel',a:1500,b:2200,sub:'Welle an Welle, darauf Booter'},
+  {id:'fall',name:'Hinterer Fjord',a:2200,b:2800,sub:'Die grösste Welle und der Schlusssprung'}],
+ gef:[[-80,.012],[0,.015],[2760,.015],[2860,.01],[9300,.005]],pipes:[{x:0,a:-900,b:-880,R:1,flach:.5,tief:1}]};
+for(const w of ['plaza','beton','kabel','fjord'])TUNNEL[w]=[];
 for(const w of ['kar','arena','welle'])TUNNEL[w]=[];
 for(const w in PARKS)TUNNEL[w]=[];
-{const W=weltWahl;weltWahl=w=>{W(w);GRAV=6.6*(WELTEN[w]&&WELTEN[w].grav||1)}}
+{const W=weltWahl;weltWahl=w=>{W(w);if(WAW[w]||SKW[w])SK=true;GRAV=6.6*(WELTEN[w]&&WELTEN[w].grav||1)}}
 const PARKTORE={};
 // Reihenfolge der Welten beim Knopf «Welt»
-const WELTNACH={};{const F=['schnee','horn','linie','kar','form','arena','mond','welle','kurve','zwerg','wild','stadt','wake','aare'];F.forEach((w,i)=>WELTNACH[w]=F[(i+1)%F.length])}
+const WELTNACH={};{const F=['schnee','horn','linie','kar','form','arena','mond','welle','kurve','zwerg','wild','stadt','plaza','beton','wake','kabel','fjord','aare'];F.forEach((w,i)=>WELTNACH[w]=F[(i+1)%F.length])}
 function parkBau(H){const {kick,rail,welle,tisch,platt,jib,O,F,frei,r,wechte,klippe,band,grat,kissen}=H,V=VNOM,R=BERG.rand;
  const flug=k=>V*flugT(k,0)*.82;
  const hip=(kind,x,d,hw,q)=>{const K=KICK[kind],k=flug(kind),o=kick(kind,x,d,hw,0,-1);o.q=q;o.sk=Math.sign(q)*hw*.55;const X=x+o.sk+q*flugT(kind,0)*.62;F({t:'tisch',x:X,a:d+K.dep+2,b:d+K.dep+k*1.9,k:k,h:K.top*.72,hw:hw+3.5,rd:8});frei.push([X,d-10,d+K.dep+k*2+30,hw+8]);return o};
@@ -248,6 +283,63 @@ function parkBau(H){const {kick,rail,welle,tisch,platt,jib,O,F,frei,r,wechte,kli
   // ---- Auslauf ----
   tisch('xxl',0,3475,11);hip('xl',-72,3470,8.5,6);stepup('xl',72,3470,8);tisch('m',-72,3640,7.5);tisch('pop',72,3640,7.5);tisch('m',0,3650,8);
   O({t:'huette',x:46,d:3740,s:1.2,w:1,k:2,r:8});fahnen(6,3460,60,124);wald(3440,4200,126,0)}
+ // ===== Skate: Plaza =====
+ else if(WE==='plaza'){
+  const treppe=(x,c,h,l,hw,ge)=>{F({t:'treppe',x:x,c:c,h:h,l:l,a:c-60,b:c+l+1,hw:hw+2,rd:6});O({t:'treppe',x:x,d:c,len:l,h:h,hw:hw,r:0});frei.push([x,c-35,c+l+V*2.4,hw+4]);for(const q of ge)rail(x+q[0],c-9,l+18,{rh:q[1]||.95,col:q[2]||0,dorf:1})};
+  const bank=(x,d,len,hw,h)=>platt('mauer',x,d,len,hw||1.1,h||.75,(h||.75)-.05,{rampe:1});
+  frei.push([0,-60,90,30]);
+  // ---- Treppenviertel: vier Treppen, dazwischen Ledges, Hubbas, Rails ----
+  [[150,3,9,8],[330,3.6,11,9],[520,4.2,12,9],[720,4.8,14,10]].forEach((q,i)=>{const [c,h,l,hw]=q;treppe(0,c,h,l,hw,[[-hw+2.5,.95,2],[0,i%2?1:.9,i%4],[hw-2.5,.95,2]]);
+   bank(-22,c-30,34);bank(22,c-16,34);bank(-34,c+40,30,1.4,1);rail(34,c+36,30,{col:(i+1)%4,pf:i%2?PF.knick:undefined});
+   tisch(i%2?'m':'s',-12+i*6,c+70,6);jib(-40,c+90,26,{col:(i+2)%4});rail(40,c+96,26,{box:1,rh:.7,col:i%4});bank(14,c+110,26)});
+  // ---- Flacher Platz: alles niedrig und dicht ----
+  for(let i=0;i<7;i++){const d=880+i*34,sg=i%2?1:-1;bank(sg*10,d,22,1.3,.5);rail(-sg*14,d+6,20,{rh:.45,col:i%4});bank(sg*30,d+12,24,1.1,.7);rail(-sg*34,d+14,22,{box:1,rh:.5,col:(i+1)%4});if(i%2)tisch('seite',0,d+4,4.5)}
+  // ---- Banks und Dächer ----
+  for(let i=0;i<5;i++){const d=1180+i*122,sg=i%2?1:-1;F({t:'vulkan',x:sg*46,c:d+10,h:4.2,R:20,kr:1,a:d-10,b:d+30,hw:20,rd:1});hip('m',-sg*10,d,6.5,sg*4.5);
+   kick('m',sg*24,d+48,5.5,0,-1);platt('dach',sg*24,d+48+12+V*.55,22,4,3.9,3.1);platt('container',-sg*30,d+40,26,1.6,2.7,2.7,{n:2,rampe:1});rail(-sg*30,d+78,30,{col:i%4});tisch('pop',0,d+62,6.5);bank(sg*8,d+100,24)}
+  // ---- Schulhof ----
+  treppe(0,1880,6,16,11,[[-8,.95,2],[0,1,3],[8,.95,2]]);bank(-26,1850,40);bank(26,1860,40);tisch('m',-30,1950,7);tisch('m',30,1960,7);
+  rail(0,1990,70,{col:1,rh:1.1,pf:PF.dfd});tisch('xl',-22,2060,8);tisch('l',22,2070,8);treppe(0,2190,5,13,10,[[-7,.95,2],[7,.95,2]]);bank(-26,2170,36);rail(28,2180,44,{col:3,rb:1.6,rh:.7});tisch('lang',0,2280,9);
+  // ---- Häuser, Bäume, Laternen ----
+  for(const sd of [-1,1]){let d=-40;while(d<2540){const w=11+r()*7;O({t:'haus',x:sd*(70+w*.1),d:d+w/2,b:w,h:9+r()*11,k:Math.floor(r()*1e4),w:sd,z:d>860&&d<1140?2:1});d+=w+.8+r()*(d>860&&d<1140?9:2)}
+   for(let d2=-20;d2<2540;d2+=24+r()*16)O({t:'haus',x:sd*(112+r()*40),d:d2,b:13+r()*9,h:11+r()*22,k:Math.floor(r()*1e4),w:sd,z:4});
+   for(let d2=30;d2<2500;d2+=32){O({t:'lampe',x:sd*58,d:d2+(sd>0?16:0)});O({t:'baum',x:sd*(62.5+r()*2),d:d2+9+(sd>0?16:0),s:.7+r()*.3,k:Math.floor(r()*3)})}}
+  for(let i=0;i<8;i++)O({t:'plakat',x:(i%2?-1:1)*60,d:120+i*290,w:i%2?-1:1,k:i})}
+ // ===== Skate: Betonwelle =====
+ else if(WE==='beton'){
+  frei.push([0,-60,90,30]);
+  // ---- Pumptrack ----
+  for(let i=0;i<14;i++){const d=90+i*36;welle(-22,d,1.3,5.8,8);welle(22,d+18,1.3,5.8,8);if(i%2)welle(0,d+9,1.9,7,7)}
+  for(let i=0;i<6;i++){const sg=i%2?1:-1,c=120+i*84;F({t:'vulkan',x:sg*47,c:c,h:4.6,R:21,kr:1,a:c-21,b:c+21,hw:21,rd:1})}tisch('s',0,180,6);tisch('m',0,400,6.5);tisch('seite',-40,300,4.5);tisch('seite',40,470,4.5);
+  // ---- Bowls: Schüsseln (Krater) und Buckel, dazwischen Hüften ----
+  for(const q of [[-26,660,3.6,22,13],[26,740,3.6,22,13],[0,850,4.2,24,14],[-30,960,3.6,22,13],[30,1040,3.6,22,13],[0,1150,4.4,25,15]]){F({t:'vulkan',x:q[0],c:q[1],h:q[2],R:q[3],kr:q[4],a:q[1]-q[3],b:q[1]+q[3],hw:q[3],rd:1});frei.push([q[0],q[1]-q[3],q[1]+q[3]+40,q[3]])}
+  hip('m',26,640,6,-4.5);hip('m',-26,730,6,4.5);hip('m',30,940,6,-4.5);hip('m',-30,1030,6,4.5);tisch('pop',0,1220,6.5);
+  for(const sg of [-1,1]){rail(sg*52,700,40,{col:sg>0?1:3,rh:.8});rail(sg*52,900,44,{col:sg>0?0:2,rh:.7,rb:1.4});rail(sg*52,1100,44,{box:1,col:sg>0?2:0,rh:.8})}
+  // ---- Zwei Pipes ----
+  {const sp=58+V*5.2;for(let d=1350;d+60<1620;d+=sp)tisch('m',20,d,6.5);for(let d=1700;d+60<1960;d+=sp)tisch('m',-20,d,6.5)}
+  rail(46,1360,40,{col:1,pf:PF.dfd,rh:1});rail(46,1480,44,{col:2,rh:.8});rail(-46,1700,40,{col:3,pf:PF.knick,rh:1});rail(-46,1830,44,{box:1,col:0,rh:.9});tisch('xl',0,1620,7.5);
+  // ---- Megarampe ----
+  tisch('mega',0,2040,10);tisch('xxl',0,2230,10);tisch('xl',-36,2060,8);tisch('lang',36,2060,8.5);rail(-36,2200,60,{col:1,rh:1.1,pf:PF.dach});rail(36,2220,60,{col:3,rb:2.2,rh:.7});tisch('m',0,2420,7);
+  for(const sd of [-1,1]){for(let d=40;d<2600;d+=58)O({t:'mast',x:sd*60,d:d+(sd>0?29:0),w:sd});for(let d=-20;d<2640;d+=13)O({t:'baum',x:sd*(66+r()*20),d:d+r()*9,s:.8+r()*.7,k:Math.floor(r()*3)});
+   for(let d2=-20;d2<2640;d2+=24+r()*16)O({t:'haus',x:sd*(104+r()*40),d:d2,b:13+r()*9,h:11+r()*22,k:Math.floor(r()*1e4),w:sd,z:4})}
+  for(let i=0;i<8;i++)O({t:'plakat',x:(i%2?-1:1)*59,d:150+i*300,w:i%2?-1:1,k:i})}
+ // ===== Wasser: Kabelsee und Fjord =====
+ else if(WE==='kabel'||WE==='fjord'){const K=WE==='kabel',wk=(k,x,d,hw)=>kick(k,x,d,hw,0,-1);
+  if(K){
+   wk('s',0,140,5);rail(-16,170,26,{box:1,rh:.6,col:2});wk('m',14,250,6);rail(-14,300,30,{col:3,rh:.7});wk('m',0,360,6.5);rail(16,400,30,{box:1,rh:.7,col:0});wk('pop',-14,440,5.5);
+   // Drei Bahnen: links Slider, Mitte Kicker, rechts gemischt
+   const SL=[(x,d,c)=>rail(x,d,36,{box:1,rh:.7,col:c}),(x,d,c)=>rail(x,d,40,{col:c,rh:.8,rb:1.5}),(x,d,c)=>rail(x,d,44,{col:c,pf:PF.dach}),(x,d,c)=>jib(x,d,32,{box:1,col:c,rh:1.1}),(x,d,c)=>rail(x,d,56,{col:c,pf:PF.dfd,rh:1})];
+   for(let i=0;i<14;i++){const d=540+i*68;SL[i%5](-20,d,i%4);wk(['m','pop','xl','weit','m','xl'][i%6],0,d+20,i%6===2||i%6===5?7:6);if(i%2)SL[(i+2)%5](20,d+34,(i+1)%4);else wk(i%4?'m':'pop',20,d+30,5.5)}
+   for(let i=0;i<12;i++)welle(Math.sin(i*1.7)*9,1540+i*46,1.9+.7*Math.sin(i*1.1+1),9.2,16);wk('pop',-16,1640,5.5);wk('pop',16,1760,5.5);wk('m',0,1900,6.5);wk('pop',-16,2010,5.5);
+   wk('xl',0,2150,7.5);rail(-20,2160,60,{box:1,rh:.7,col:0});rail(20,2200,60,{col:2,rb:1.6,rh:.7});wk('xxl',0,2330,9);jib(-20,2360,40,{col:3});rail(20,2400,70,{col:1,pf:PF.dfd,rh:1});wk('m',-18,2520,6);wk('xl',14,2560,7.5);wk('mega',0,2700,9.5);rail(-20,2700,60,{col:2,pf:PF.dach});wk('m',0,2880,6.5)}
+  else{
+   for(let i=0;i<50;i++){const d=90+i*53;welle(6*Math.sin(i*1.3),d,2.3+.8*Math.sin(i*.9+1)+(d>2200?.6:0),10.5,22)}
+   for(let i=0;i<17;i++){const d=150+i*150,x=(i%3-1)*10;wk(['m','pop','m','xl','pop'][i%5],x,d,i%5===3?7:5.5);rail(-x+(x?0:11),d+62,34+i%3*8,{holz:1,rh:.7+.1*(i%2),col:0});if(i%2)wk('pop',-x,d+100,5.5)}
+   wk('mega',0,2690,9)}
+  // Ufer: Bäume, Felsen, Lampen, Stände
+  for(let d=-30;d<BERG.len+300;d+=9)for(const sd of [-1,1]){const u=uferX(d);if(r()<(K?.5:.8))O({t:'baum',x:sd*(u+9+r()*16),d:d+r()*7,s:.8+r()*.8,k:Math.floor(r()*3)});if(r()<.75)O({t:'baum',x:sd*(u+27+r()*60),d:d+r()*7,s:1+r()*1.1,k:Math.floor(r()*3)});if(!K&&r()<.4)O({t:'fels',x:sd*(u+4+r()*5),d:d+r()*7,s:1.2+r()*2.2})}
+  if(K){for(let d=2120;d<2980;d+=34)for(const sd of [-1,1])O({t:'lampe',x:sd*(uferX(d)+3),d:d});for(let i=0;i<10;i++)O({t:'stand',x:(i%2?1:-1)*(uferX(40+i*62)+5.5),d:40+i*62,k:i,w:i%2?1:-1})}
+  for(let i=0;i<8;i++){const d=180+i*330;O({t:'plakat',x:(i%2?-1:1)*(uferX(d)+5),d:d,w:i%2?-1:1,k:i})}}
  // ===== Arena: Slopestyle-Kurs =====
  else if(WE==='arena'){
   const knuckle=(x,d,hw,h)=>{F({t:'treppe',x:x,c:d,h:h,l:11,a:d-60,b:d+11,hw:hw,rd:7});frei.push([x,d-60,d+80,hw+6])};
@@ -406,6 +498,57 @@ PARKS.horn.ev=[SESS('hsession'),{id:'frei',name:'Freeride',sub:'Such dir deine L
  {id:'h10',name:'Stämme',t:'Zwei Stämme rutschen',a:2790,b:3080,x:28,ok:s=>s.log.filter(l=>l.from==='grind').length>=2},
  {id:'h11',name:'Waldrinne',t:'Drei Sprünge stehen, ohne Sturz',a:2790,b:3160,x:coulX(C[5],2810),ok:s=>s.log.filter(l=>l.T>.5).length>=3&&!s.falls},
  {id:'h12',name:'Big Air',t:'Zwei Tricks in einem Sprung',a:3420,b:3760,x:0,ok:hat(l=>l.from==='xxl'&&(l.fl?1:0)+(l.gr?1:0)+(l.deg>=180?1:0)>=2)}]}
+PARKS.plaza.ev=[SESS('qsession'),{id:'frei',name:'Freeride',sub:'Durch die Plaza rollen. Start wählen.',a:12,x:0},
+ {id:'qline',name:'Die Plaza-Line',sub:'Von der ersten Treppe bis zur Holzrampe. Jeder Trick zählt.',a:12,x:0,med:[500,1300,2600]},
+ {id:'qflach',name:'Technik-Session',sub:'Nur der flache Platz: Ledges, Pads und niedrige Rails.',a:865,b:1140,x:0,med:[150,400,800]},
+ {id:'qmond',name:'Mondskate',sub:'Fun-Level: halbe Schwerkraft über alle Treppen.',a:12,x:0,grav:.5,med:[700,1800,3600]}];
+PARKS.plaza.sp=[
+ {id:'q1',name:'Erste Treppe',t:'Die Treppe hinunterspringen und stehen',a:90,b:240,x:0,ok:hat(l=>l.T>.4)},
+ {id:'q2',name:'Handlauf',t:'Zehn Meter auf dem Handlauf',a:280,b:420,x:0,ok:hat(l=>l.m>=10)},
+ {id:'q3',name:'Kickflip',t:'Ein Kickflip über die dritte Treppe',a:460,b:620,x:4,ok:hat(l=>l.bf)},
+ {id:'q4',name:'Ledge-Linie',t:'Drei Grinds hintereinander',a:860,b:1130,x:-14,ok:s=>s.log.filter(l=>l.from==='grind').length>=3},
+ {id:'q5',name:'Hüfte',t:'Über die Hüfte und stehen',a:1150,b:1290,x:10,ok:hat(l=>l.T>.5)},
+ {id:'q6',name:'Dachgap',t:'Vom Kicker aufs Dach',a:1180,b:1320,x:-24,ok:s=>s.log.length>=1&&!s.falls},
+ {id:'q7',name:'Grosse Treppe',t:'Ein Flip-Trick über die grosse Treppe',a:1820,b:1980,x:4,ok:hat(l=>l.bf&&l.T>.6)},
+ {id:'q8',name:'Langes Rail',t:'Zwanzig Meter auf dem langen Rail',a:1930,b:2090,x:0,ok:hat(l=>l.m>=20)},
+ {id:'q9',name:'Holzrampe',t:'Ein 360 über die lange Rampe',a:2200,b:2440,x:0,ok:hat(l=>l.deg>=360)}];
+PARKS.beton.ev=[SESS('tsession'),{id:'frei',name:'Freeride',sub:'Durch den Park fliessen. Start wählen.',a:12,x:0},
+ {id:'tline',name:'Die Betonlinie',sub:'Vom Pumptrack bis zur Megarampe. Jeder Trick zählt.',a:12,x:0,med:[600,1500,3000]},
+ {id:'tpipe',name:'Pipe-Doppel',sub:'Beide Halfpipes hintereinander.',a:1305,b:2000,x:-32,med:[300,800,1600]},
+ {id:'tgas',name:'Vollgas',sub:'Fun-Level: Dauer-Turbo durch den ganzen Park.',a:12,x:0,turbo:1,med:[600,1500,3000]}];
+PARKS.beton.sp=[
+ {id:'t1',name:'Pumpen',t:'Dreimal von den Wellen abheben',a:60,b:400,x:0,ok:s=>luft(s,3)},
+ {id:'t2',name:'Steilkurve',t:'Über die Steilkurve und zurück auf die Bahn',a:80,b:330,x:-22,ok:s=>s.d>300&&!s.falls},
+ {id:'t3',name:'Erste Schüssel',t:'Aus der Schüssel springen, mit Trick',a:600,b:820,x:-26,ok:hat(l=>l.gr||l.bf||l.deg>=180)},
+ {id:'t4',name:'Hüften',t:'Zwei Hüften stehen, ohne Sturz',a:600,b:1090,x:26,ok:s=>s.log.filter(l=>l.T>.5).length>=2&&!s.falls},
+ {id:'t5',name:'Linke Pipe',t:'Zwei Sprünge über die Kante',a:1324,b:1608,x:-32,ok:s=>s.log.filter(l=>l.from==='pipe').length>=2},
+ {id:'t6',name:'Rechte Pipe',t:'Zwei Sprünge, einer mit Grab',a:1674,b:1958,x:32,ok:s=>s.log.filter(l=>l.from==='pipe').length>=2&&s.log.some(l=>l.gr)},
+ {id:'t7',name:'Megarampe',t:'Zwei Tricks in einem Sprung',a:1980,b:2230,x:0,ok:hat(l=>l.from==='mega'&&(l.bf?1:0)+(l.gr?1:0)+(l.deg>=180?1:0)>=2)},
+ {id:'t8',name:'Big Air',t:'Ein 360 über den Big Air',a:2170,b:2420,x:0,ok:hat(l=>l.deg>=360&&l.from==='xxl')}];
+PARKS.kabel.ev=[SESS('lsession'),{id:'frei',name:'Freeride',sub:'Einmal über den See. Start wählen.',a:12,x:0},
+ {id:'lline',name:'Die Seelinie',sub:'Vom Einstieg bis in die Big-Air-Bucht. Jeder Trick zählt.',a:12,x:0,med:[600,1500,3000]},
+ {id:'lslide',name:'Slider-Bahn',sub:'Nur die linke Bahn: ein Slider nach dem anderen.',a:505,b:1500,x:-20,med:[300,700,1400]},
+ {id:'lair',name:'Big-Air-Bucht',sub:'Die grossen Rampen am Ende.',a:2105,x:0,med:[400,1000,2000]},
+ {id:'lgas',name:'Vollgas',sub:'Fun-Level: die Winde zieht mit voller Kraft.',a:12,x:0,turbo:1,med:[600,1500,3000]}];
+PARKS.kabel.sp=[
+ {id:'l1',name:'Erster Kicker',t:'Springen und stehen',a:80,b:240,x:0,ok:hat(l=>l.T>.5)},
+ {id:'l2',name:'Erste Box',t:'Fünfzehn Meter rutschen',a:100,b:260,x:-16,ok:hat(l=>l.m>=15)},
+ {id:'l3',name:'Slider-Serie',t:'Drei Slider hintereinander',a:505,b:800,x:-20,ok:s=>s.log.filter(l=>l.from==='grind').length>=3},
+ {id:'l4',name:'Kickerbahn',t:'Drei Kicker stehen, ohne Sturz',a:505,b:800,x:0,ok:s=>s.log.filter(l=>l.T>.5).length>=3&&!s.falls},
+ {id:'l5',name:'Wellen-Booter',t:'Ein Flip im Wellenfeld',a:1580,b:1800,x:-16,ok:hat(l=>l.fl>0)},
+ {id:'l6',name:'Grosse Rampe',t:'Ein 360 über die grosse Rampe',a:2090,b:2320,x:0,ok:hat(l=>l.deg>=360)},
+ {id:'l7',name:'Big Air',t:'Zwei Tricks in einem Sprung',a:2270,b:2520,x:0,ok:hat(l=>l.from==='xxl'&&(l.fl?1:0)+(l.gr?1:0)+(l.deg>=180?1:0)>=2)},
+ {id:'l8',name:'Schlussrampe',t:'Ein Flip über die Megarampe',a:2640,b:2880,x:0,ok:hat(l=>l.fl>0&&l.from==='mega')}];
+PARKS.fjord.ev=[SESS('jsession'),{id:'frei',name:'Freeride',sub:'Mit der Dünung durch den Fjord. Start wählen.',a:12,x:0},
+ {id:'jline',name:'Die Fjordlinie',sub:'Von der Mündung bis zur grössten Welle. Jeder Trick zählt.',a:12,x:0,med:[500,1300,2600]},
+ {id:'jmond',name:'Fliegender Fisch',sub:'Fun-Level: halbe Schwerkraft auf den Wellen.',a:12,x:0,grav:.5,med:[700,1800,3600]}];
+PARKS.fjord.sp=[
+ {id:'j1',name:'Dünung',t:'Dreimal von den Wellen abheben',a:60,b:420,x:0,ok:s=>luft(s,3)},
+ {id:'j2',name:'Treibholz',t:'Zwölf Meter über den Stamm rutschen',a:150,b:300,x:10,ok:hat(l=>l.m>=12)},
+ {id:'j3',name:'Wellenrampe',t:'Ein Grab über die Rampe',a:540,b:720,x:10,ok:hat(l=>l.gr)},
+ {id:'j4',name:'Enge',t:'Fünfmal abheben, ohne Sturz',a:700,b:1200,x:0,ok:s=>s.log.length>=5&&!s.falls},
+ {id:'j5',name:'Kessel',t:'Ein Flip im Kessel',a:1500,b:1800,x:0,ok:hat(l=>l.fl>0)},
+ {id:'j6',name:'Schlusssprung',t:'Zwei Tricks über die letzte Rampe',a:2620,b:2790,x:0,ok:hat(l=>(l.fl?1:0)+(l.gr?1:0)+(l.deg>=180?1:0)>=2)}];
 // ---- Fun-Levels und mehr Spots in den bestehenden Welten ----
 EV_SCHNEE.push({id:'smond',name:'Mondsprung',sub:'Fun-Level: halbe Schwerkraft am ganzen Berg.',a:12,x:0,grav:.5,med:[1000,2400,4500]},{id:'sgas',name:'Vollgas',sub:'Fun-Level: Dauer-Turbo von der Bergstation bis ins Dorf.',a:12,x:0,turbo:1,med:[700,1600,3000]});
 EV_FORM.push({id:'fmond',name:'Mondsprung',sub:'Fun-Level: halbe Schwerkraft über Hüften und Vulkane.',a:12,x:0,grav:.5,med:[1200,3000,6000]},{id:'fgas',name:'Vollgas',sub:'Fun-Level: Dauer-Turbo durch den ganzen Park.',a:12,x:0,turbo:1,med:[900,2200,4500]});
