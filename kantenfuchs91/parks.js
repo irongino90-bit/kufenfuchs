@@ -383,14 +383,15 @@ function handMot(e){const A=e.accelerationIncludingGravity;if(!A||A.x==null)retu
  const a=HAND.g||(HAND.g={x:A.x,y:A.y,z:A.z||0}),f=HAND.nul>0?.6:.22;a.x+=(A.x-a.x)*f;a.y+=(A.y-a.y)*f;a.z+=((A.z||0)-a.z)*f;const m=Math.hypot(a.x,a.y),g=Math.hypot(m,a.z);if(g<3)return;
  const ow=typeof window.orientation==='number'?window.orientation:90;if(Math.abs(a.x)>3.5&&Math.abs(a.x)>Math.abs(a.y)){const q=Math.sign(a.x);if(q!==HAND.k||ow!==HAND.ow){HAND.k=q;HAND.ow=ow;try{localStorage.setItem('kf91_handk'+ow,q)}catch(x){}}}if(ow!==HAND.ow){HAND.ow=ow;let q=0;try{q=+localStorage.getItem('kf91_handk'+ow)||0}catch(x){}HAND.k=q}let k=HAND.k;
  if(!k){const ios=/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent);k=(ow===-90?1:-1)*(ios?1:-1)}
- // Ein Mass für alle Haltungen von aufrecht über schräg bis flach: wie weit die rechte Seite des Bildschirms tiefer liegt als die linke. Nur in Seitenlage (Schwerkraft quer zum Bild) zählt stattdessen die Drehung wie am Lenkrad.
+ // Wie ein Steuerrad (Wunsch Nero 26.12., 03:08): es zählt die Drehung des Handys um die Achse, die aus dem Bildschirm zeigt, egal ob aufrecht, schräg oder in Seitenlage. Nur wenn das Handy fast flach liegt, ist diese Drehung nicht messbar; dann zählt, welche Seite tiefer liegt.
  const tr=Math.asin(klem(k*a.y/g,-1,1))*57.3,phi=Math.atan2(a.y,a.x)*57.3;
  // Nach vorn oder hinten neigen (obere Kante weg von dir oder zu dir) drückt Nose oder Tail, gemessen ab der Haltung beim Start, mit totem Bereich: so buttert er, wenn du es willst, und nicht dauernd
  const ios=/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent),be=Math.atan2(a.z,m)*57.3*(ios?-1:1);
- if(HAND.nul>0){HAND.nul--;HAND.seite=Math.abs(tr)>50;HAND.p0=phi;HAND.t0=tr;HAND.b0=be;HAND.deg=0;HAND.pr=0;return}
+ if(HAND.nul>0){HAND.nul--;HAND.rad=m>3.3;HAND.p0=phi;HAND.t0=tr;HAND.b0=be;HAND.deg=0;HAND.w=0;HAND.pr=0;return}
  {const d=be-HAND.b0,q=Math.sign(d)*Math.max(0,Math.abs(d)-9);HAND.pr=(HAND.pr||0)+(klem(q*1.2,-22,22)-(HAND.pr||0))*.3}
- let w;if(HAND.seite){w=phi-HAND.p0;w-=360*Math.round(w/360)}else w=tr-HAND.t0;
- HAND.deg+=(klem(w,-80,80)-HAND.deg)*.5}
+ // Die Art der Messung gilt ab dem Ausrichten bis zum nächsten Ausrichten (Start oder Knopf «Mitte»), sonst springt die Lenkung beim Wechsel
+ let w;if(HAND.rad){if(m<1.2)w=HAND.w;else{w=phi-HAND.p0;w-=360*Math.round(w/360)}}else w=tr-HAND.t0;
+ HAND.w=w=klem(w,-80,80);HAND.deg+=(w-HAND.deg)*.5}
 // Tricks in der Hand, nach dem Muster der Snowboard- und Skate-Spiele fürs Handy (Wunsch Nero 26.12.2026): links ein Stick, rechts Knöpfe. Kippen bleibt zum Lenken.
 // Stick am Boden: lenken. Stick in der Luft: links oder rechts halten = drehen, beim Loslassen dreht er auf die nächste halbe Drehung fertig.
 // Knopf «Grab» greift bis zur Landung, die Stickrichtung wählt den Griff. Knopf «Flip»: Stick nach vorn = Frontflip, sonst Backflip; auf dem Skateboard dreht das Brett, die Stickrichtung wählt den Flip.
