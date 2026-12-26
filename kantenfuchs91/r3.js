@@ -50,7 +50,7 @@ function poseSkel(o){
  const u=S.t,fl=f&&f.kind!=='splat'?1:0,aU=o.aUp+(first?.2:0);
  const tF=new T.Vector3(.27+o.aOut*.25,.95+o.sw+aU+o.aTl,-.58-o.aOut*.7),tB=new T.Vector3(.06+o.aOut*.2,.92-o.sw+aU-o.aTl,.58+o.aOut*.7);
  if(fl){tF.set(.4*Math.sin(u*17),1.35+.3*Math.sin(u*13),-.6);tB.set(.4*Math.cos(u*15),1.3+.3*Math.cos(u*12),.6)}
- const amSeil=WA()&&!fl&&S.d<BERG.len&&(WE!=='aare'||!!windeBei(S.d));if(amSeil){const zug=.04*Math.sin(u*2.3);tF.set(.42,1.02+zug,-.62);tB.set(.04,1.0+zug,-.57)}
+ const amSeil=WA()&&!fl&&!S.aus&&S.d<BERG.len&&(WE!=='aare'||!!windeBei(S.d));if(amSeil){const zug=.04*Math.sin(u*2.3);tF.set(.42,1.02+zug,-.62);tB.set(.04,1.0+zug,-.57)}
  tF.applyMatrix4(P.up.matrix);tB.applyMatrix4(P.up.matrix);
  if(!P.foxGriff){P.foxGriff=new T.Mesh(new T.CylinderGeometry(.024,.024,.56,10),new T.MeshStandardMaterial({color:'#191d24',roughness:.7}));P.foxGriff.castShadow=true;foxT.add(P.foxGriff)}P.foxGriff.visible=amSeil;if(amSeil){P.foxGriff.position.copy(tF).add(tB).multiplyScalar(.5);P.foxGriff.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),tF.clone().sub(tB).normalize())}
  if(gk){const q={Indy:[tB,.3,.1],Stalefish:[tB,-.3,.1],Mute:[tF,.3,-.1],Melon:[tF,-.3,-.1],Method:[tF,-.32,.05],Nosegrab:[tF,.04,-.86],Tailgrab:[tB,.04,.86]}[G]||[tB,.3,.1],w=q[1];q[0].lerp(new T.Vector3(w,.16,q[2]),gk)}

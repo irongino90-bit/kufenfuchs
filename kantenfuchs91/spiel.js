@@ -213,7 +213,7 @@ function upd(dt){const s=S;PIPE=pipeBei(s.d);if(s.flash>0){s.flash-=dt;dt*=.74}
   if(s.bu){s.bu.t-=dt;const w=Math.abs(yaw-s.bu.y),v=Math.round(w/180)*180;if(w>50)s.brk=Math.max(s.brk,.85);if(v>=180&&Math.abs(offDeg())<25){const n=s.bu.n+' Butter '+v,st=Math.round(klem(60+v/12,0,98));punkte(v/3,n);s.log.push({T:0,butter:v,stil:st,p:v/3,n:n,from:'schnee'});s.trickN=n;s.trickS=st;s.trickT=2.4;s.stilB=Math.max(s.stilB,st);s.bu=null}else if(s.bu.t<0)s.bu=null}}
  // Tempo: Gefälle, Schnee, Carven, Pumpen, Flow
  // Schwung: das Gefälle unter dem Brett beschleunigt, der Schnee bremst mit dem Quadrat des Tempos. Nichts wird direkt gesetzt: Wellen, Landehänge und Absätze geben von selbst Tempo, flache Stellen und Gegenhänge nehmen es
- {const vT=V0*(CFG.diff||1)*(1.09+.05*pr)*FR().ende,A=11*FR().zug,ae=Math.abs(s.edge),g0=(WA()?(WE==='aare'&&!windeBei(s.d)?.06:.185):0)-(bergY(s.x,s.d+2.5,1)-bergY(s.x,s.d-2.5,1))/5;
+ {const vT=V0*(CFG.diff||1)*(1.09+.05*pr)*FR().ende,A=11*FR().zug,ae=Math.abs(s.edge),g0=(WA()?(s.aus?0:WE==='aare'&&!windeBei(s.d)?.06:.185):0)-(bergY(s.x,s.d+2.5,1)-bergY(s.x,s.d-2.5,1))/5;
   if(!s.air&&!s.grind)s.v=klem(s.v+(A*klem(g0,-.25,.75)-A*(SK?s.hover?.17:.19:.28)*(s.v*s.v)/(vT*vT)*(1+.1*ae*(1-pr)))*dt,5.5,vT*1.5);
   s.spd+=((1+.06*pr*ae)-s.spd)*Math.min(1,dt*1.2);
   const w=-(bergY(s.x,s.d+1.5,1)-bergY(s.x,s.d-1.5,1))/3+(grundY(s.d+1.5)-grundY(s.d-1.5))/3; // >0: steiler als der Berg = Rückseite einer Welle
@@ -256,7 +256,7 @@ function upd(dt){const s=S;PIPE=pipeBei(s.d);if(s.flash>0){s.flash-=dt;dt*=.74}
  stoesse(dv);if(mode!=='play')return;tunnelTick(dt);if(S!==s)return;
  if(s.filmT>0&&(s.filmT-=dt)<=0)s.film=FILMRING.slice();
  gegner(dt);tore(dv);lawine(dt);if(mode!=='play')return;
- if(s.d>=s.ende&&!s.air&&!s.grind)return fertig();
+ if(s.d>=s.ende&&WE==='aare'&&!s.E.session&&!s.aus){s.aus={d0:s.d};toast('Seil los: ausfahren!');sfx('boost')}if(s.aus){const m=s.d-s.aus.d0;if(!s.air&&!s.grind&&(m>=100||s.v2<8.2||s.d>BERG.len-8)){const b=Math.round(Math.min(100,m));punkte(b*4,'Ausfahren '+b+' m');return fertig()}}else if(s.d>=s.ende&&!s.air&&!s.grind)return fertig();
  s.tuck=.15+(s.spd-1)*2.2+Math.abs(s.lean)*.34;
 }
 function stoesse(d0){const s=S,hoch=s.y-bergY(s.x,s.d);

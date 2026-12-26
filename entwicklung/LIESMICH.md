@@ -68,3 +68,4 @@ Alles in `kantenfuchs91/parks.js` (von Hand, wird nach `spiel.js` geladen): vier
 - Steiler: `horn` bis 0.56, `spitz` bis 0.46, `kar` bis 0.46 (Zahlen in `gef`). Nero 03:49: «steilere Hänge».
 - Skate: `kai` (Hafenkai), `gasse` (Steile Gasse), `rampen` (Rampenwerk). Wasser: `strom` (Wildwasser, Felsen im Wasser sind Hindernisse), `bojen` (Regattasee, Slalom auf Zeit über `PARKTORE.bojen`), `becken` (Hafenbecken, Nachtlicht von `mond`).
 - Medaillenzeiten im Bojenslalom (128, 116, 108 s) sind vom Testfahrer abgeleitet (107 s ohne Fehler), nicht von Nero gefahren.
+- **Ausfahren (26.12. 03:56):** Auf der Aare lässt er an der Winde das Seil los (`s.aus`) und fährt bis zu 100 m aus, 4 Punkte je Meter. Am Homespot sind es nur rund 50 m bis zum Ende der Strecke.
