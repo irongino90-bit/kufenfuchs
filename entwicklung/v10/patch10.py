@@ -1,0 +1,84 @@
+# Baut Variante 10 (offene Welten) aus Variante 9.1. Aufruf: python3 entwicklung/v10/patch10.py
+# 9.1 bleibt unberührt. Eigene Dateien von V10: entwicklung/v10/offen.js (Motor und Welten), entwicklung/v10/welten10.js (Weltdaten, kommt in parks.js)
+import shutil,os,sys
+R='/home/claude/kufenfuchs/';Q=R+'kantenfuchs91/';P=R+'kantenfuchs10/';E=R+'entwicklung/v10/'
+if os.path.exists(P):shutil.rmtree(P)
+shutil.copytree(Q,P)
+def N(n,L):
+    s=open(P+n).read()
+    for a,b,*c in L:
+        k=s.count(a);m=c[0] if c else 1;assert (k==m if m else k>0),(n,k,a[:90]);s=s.replace(a,b)
+    open(P+n,'w').write(s)
+STAND=sys.argv[1] if len(sys.argv)>1 else 'Bau'
+KERN='''// Variante 10: offene Welten. Das Spiel rechnet weiter in seinem eigenen Rahmen (x quer, d voraus). Neu ist, dass dieser Rahmen in der Welt liegt und sich mit der Fahrtrichtung dreht:
+// echter Ort = (ax,ad) + x*(c,-s) + d*(s,c). OFFEN.re = true heisst: gerade wird in echten Koordinaten gerechnet (Weltbau, Karte)
+const OFFEN={re:false,th:0,c:1,s:0,ax:0,ad:0,nah:[],sicht:[],KR:null,PR:null,PIR:null,px:0,pd:0,
+ get an(){return typeof OW!=='undefined'&&typeof WE!=='undefined'&&!!OW[WE]},get W(){return OW[WE]},
+ setz(th,ax,ad){this.th=th;this.c=Math.cos(th);this.s=Math.sin(th);this.ax=ax;this.ad=ad},
+ v2r(x,d){return[this.ax+x*this.c+d*this.s,this.ad-x*this.s+d*this.c]},
+ r2v(X,D){const a=X-this.ax,b=D-this.ad;return[a*this.c-b*this.s,a*this.s+b*this.c]},
+ real(f){const r=this.re,K=KICKS,L=PLATT,Q=PIPES;this.re=true;if(this.KR){KICKS=this.KR;PLATT=this.PR;PIPES=this.PIR}try{return f()}finally{this.re=r;KICKS=K;PLATT=L;PIPES=Q}},
+ lokal(o,f){const m=[this.re,this.th,this.ax,this.ad],K=KICKS,L=PLATT,Q=PIPES;if(this.KR){KICKS=this.KR;PLATT=this.PR;PIPES=this.PIR}const ro=o.ro||0,c=Math.cos(ro),s=Math.sin(ro);this.re=false;this.setz(ro,o.x-(o.x*c+o.d*s),o.d-(-o.x*s+o.d*c));try{return f()}finally{this.re=m[0];this.setz(m[1],m[2],m[3]);KICKS=K;PLATT=L;PIPES=Q}},
+ ident(){this.setz(0,0,0);this.re=false;if(this.KR){KICKS=this.KR;PLATT=this.PR;PIPES=this.PIR;PIPE=PIPES[0];this.KR=null;this.PR=null;this.PIR=null}this.nah=[];this.sicht=[];this.um=null}};
+'''
+T='if(OFFEN.an&&!OFFEN.re){const X_=OFFEN.ax+x*OFFEN.c+d*OFFEN.s,D_=OFFEN.ad-x*OFFEN.s+d*OFFEN.c;x=X_;d=D_}'
+N('berg.js',[
+ ("const grundY=d=>{const q=klem(d+100,0,9399)",KERN+"const grundY=d=>OFFEN.an?(OFFEN.re?OFFEN.W.Y(0,d,1):bergY(typeof S!=='undefined'&&S?S.x:0,d,1)):grundY0(d);\nconst grundY0=d=>{const q=klem(d+100,0,9399)"),
+ ("function bergY(x,d,ohne){if(SK)return","function bergY(x,d,ohne){if(OFFEN.an){"+T+"return OFFEN.W.Y(x,d,ohne)}if(SK)return"),
+ ("function praep(x,d){if(SK)return stadtPraep(x,d);","function praep(x,d){if(OFFEN.an){"+T+"if(OFFEN.W.praep)return OFFEN.W.praep(x,d)}if(SK)return stadtPraep(x,d);"),
+ ("const hoeheM=d=>Math.round(","const hoeheM=d=>OFFEN.an&&OFFEN.W.muem?OFFEN.W.muem(d):Math.round("),
+ ("const parkMix=d=>WE!=='schnee'","const parkMix=d=>OFFEN.an?(OFFEN.W.mix||0):WE!=='schnee'"),
+ ("const inDerNaehe=(d,f)=>{const k=","const inDerNaehe=(d,f)=>{if(OFFEN.an&&!OFFEN.re){for(const o of OFFEN.nah)f(o);return}const k="),
+])
+N('stadt.js',[
+ ("function bodenAn(x,d){if(WA())return wakeBoden(x,d);","function bodenAn(x,d){if(OFFEN.an){"+T+"if(OFFEN.W.boden)return OFFEN.W.boden(x,d)}if(WA())return wakeBoden(x,d);"),
+ ("const wasserY=(x,d)=>WA()?","const wasserY=(x,d)=>{if(OFFEN.an){"+T+"return OFFEN.W.wasser?OFFEN.W.wasser(x,d):-1e9}return wasserY0(x,d)};const wasserY0=(x,d)=>WA()?"),
+])
+N('aare.js',[("const randAn=(d,x)=>WE==='aare'?","const randAn=(d,x)=>OFFEN.an?1e9:WE==='aare'?")])
+N('wake.js',[("const uferX=(d,x)=>WE==='aare'?","const uferX=(d,x)=>OFFEN.an&&OFFEN.W.ufer?OFFEN.W.ufer(d):WE==='aare'?")])
+N('spiel.js',[
+ ("// Kantenfuchs 9.1:","// Kantenfuchs 10 (offene Welten):"),
+ ("const zoneAn=d=>BERG.zonen.find(z=>d<z.b)","const zoneAn=d=>OFFEN.an?(OFFEN.W.zone?OFFEN.W.zone(OFFEN.px,OFFEN.pd):BERG.zonen.find(z=>OFFEN.pd<z.b)||BERG.zonen[BERG.zonen.length-1]):BERG.zonen.find(z=>d<z.b)"),
+ ("function upd(dt){const s=S;PIPE=pipeBei(s.d);","function upd(dt){if(!OFFEN.an||!S||!S.offen)return upd0(dt);offenVor(S,dt);upd0(dt);if(S&&S.offen)offenNach(S,dt)}\nfunction upd0(dt){const s=S;PIPE=pipeBei(s.d);"),
+ ("*(1+.1*ae*(1-pr)))*dt,5.5,vT*1.5);","*(1+.1*ae*(1-pr)))*dt,OFFEN.an?OFFEN.W.vmin||1.5:5.5,vT*1.5);"),
+ ("s.v=Math.max(nass?6:7,s.v-dt*((1-pr)*3.2+(nass?7:0)))","s.v=Math.max(OFFEN.an?OFFEN.W.vmin||1.5:nass?6:7,s.v-dt*((1-pr)*3.2+(nass?7:0)))"),
+ ("-BERG.rand,BERG.rand)","-(OFFEN.an?1e9:BERG.rand),OFFEN.an?1e9:BERG.rand)"),
+])
+N('r3.js',[
+ ("world=scene;","world=new T.Group();scene.add(world);"),
+ ("function welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}",open(E+'r3zusatz.js').read()+"\nfunction welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}if(OFFEN.an)return weltO(d,x,t);"),
+ ("if(o.t==='baum'&&o.d>=k*CL&&o.d<(k+1)*CL)L[o.k].push(o);","if(o.t==='baum'&&o.d>=k*CL&&o.d<(k+1)*CL&&(TKX===null||o.x>=TKX*CL&&o.x<(TKX+1)*CL))L[o.k].push(o);"),
+ ("if(SK){const t=teile().stueckTeile(k*CL,(k+1)*CL);G.add(t)}","if(SK&&(TKX===null||TKX===0)){const t=teile().stueckTeile(k*CL,(k+1)*CL);G.add(t)}"),
+ ("pos.push(x,bergY(x,d,1)-(in_?14:.5),-d);","pos.push(x,bergY(x,d,1)-(in_?(OFFEN.an?1.6:14):.5),-d);"),
+ ("const a=o.d-d;if(a<-22-(o.len||0)","const a=OFFEN.an?0:o.d-d;if(a<-22-(o.len||0)"),
+ ("if(!m){m=dingBau(o);const y=bergY(o.x,o.d);","if(!m){m=o.ro?OFFEN.lokal(o,()=>dingBau(o)):dingBau(o);if(o.ro)m.rotation.y=-o.ro;const y=bergY(o.x,o.d);"),
+ (" for(let k=Math.max(0,Math.floor((d-60)/FZ)+2);k<=Math.floor((d+330)/FZ)+2;k++)if(OB[k])OB[k].forEach(f);"," if(OFFEN.an)OFFEN.sichtBau(x0d===undefined?0:x0d,d).forEach(f);else for(let k=Math.max(0,Math.floor((d-60)/FZ)+2);k<=Math.floor((d+330)/FZ)+2;k++)if(OB[k])OB[k].forEach(f);"),
+ ("q.copy(w).lerp(gr,SK?glatt(","q.copy(w).lerp(gr,OFFEN.an&&OFFEN.W.fernWald?OFFEN.W.fernWald(x,d):SK?glatt("),
+ ("function dinge(d,weg,t){","function dinge(d,weg,t,x0d){"),
+ ("function dingBau(o){","function dingBau(o){if(o.t==='kabel'){const g=new T.Group(),m=new T.Mesh(new T.BoxGeometry(.07,.07,o.len),MM.stahl);m.position.set(0,o.h,-o.len/2);g.add(m);return g}"),
+ (" welt(R.d,R.x,uhr);dinge(R.d,R.weg,uhr);sonne(R.x,g,R.d);"," if(OFFEN.an){OFFEN.real(()=>{welt(OFFEN.pd,OFFEN.px,uhr);dinge(OFFEN.pd,R.weg,uhr,OFFEN.px)});P.himmel.position.set(R.x,cam.position.y,-R.d);P.rg.position.set(R.x,cam.position.y-150,-R.d);P.rgS.position.set(R.x,cam.position.y-60,-R.d);P.himmel.rotation.y=P.rg.rotation.y=P.rgS.rotation.y=OFFEN.th}else{welt(R.d,R.x,uhr);dinge(R.d,R.weg,uhr)}weltLage();sonne(R.x,g,R.d);"),
+ ("function sonne(x,y,d){const p=P.sp;","function sonne(x,y,d){const p=OFFEN.an&&OFFEN.th?{x:P.sp.x*OFFEN.c+P.sp.z*OFFEN.s,y:P.sp.y,z:-P.sp.x*OFFEN.s+P.sp.z*OFFEN.c}:P.sp;"),
+ ("surf(klem(cx,-BERG.rand,BERG.rand),cd)","surf(OFFEN.an?cx:klem(cx,-BERG.rand,BERG.rand),cd)"),
+ (" welt(d,x,t);dinge(d,null,t);P.fall.visible=!SK&&QL.lv<3;"," if(OFFEN.an){if(OFFEN.th||OFFEN.ax||OFFEN.ad)OFFEN.ident();P.himmel.rotation.y=P.rg.rotation.y=P.rgS.rotation.y=0}welt(d,x,t);dinge(d,null,t,x);weltLage();P.fall.visible=!SK&&QL.lv<3;"),
+ ("function menu(t){if(!BAU)return;const d=120+(t*15)%(BERG.len-560),x=8*Math.sin(t*.13);","function menu(t){if(!BAU)return;const MF=OFFEN.an&&OFFEN.W.flug?OFFEN.W.flug(t):null,d=MF?MF[1]:120+(t*15)%(BERG.len-560),x=MF?MF[0]:8*Math.sin(t*.13);"),
+ ("if(WE==='aare'){aareFest();}else{\n const B=new Bau();for(let d=20;d<BERG.len-20;d+=80)","if(WE==='aare'){aareFest();}else if(!OFFEN.an){\n const B=new Bau();for(let d=20;d<BERG.len-20;d+=80)"),
+ ("A[e]=q.x+X[j];A[e+1]=q.y[j];A[e+2]=z;","A[e]=q.x+X[j]*(q.cs===undefined?1:q.cs);A[e+1]=q.y[j];A[e+2]=z+X[j]*(q.sn||0);"),
+ ("init,resize,render,menu};","init,resize,render,menu,spur:()=>P.tr};"),
+])
+# Welten: Daten in parks.js (vor den abgeleiteten Listen), Bau über OW[WE].bau
+W=open(E+'welten10.js').read()
+N('parks.js',[
+ ("for(const w of ['kar','arena','welle'])TUNNEL[w]=[];",W+"\nfor(const w of ['kar','arena','welle'])TUNNEL[w]=[];"),
+ ("\n // ===== Arena: Slopestyle-Kurs =====","\n else if(typeof OW!=='undefined'&&OW[WE]){OW[WE].bau(H)}\n // ===== Arena: Slopestyle-Kurs ====="),
+ ("Skateboard:['stadt',","Skateboard:['ostadt','stadt',"),("Wakeboard:['wake',","Wakeboard:['osee','wake',"),("Snowboard:['schnee',","Snowboard:['laax','schnee',"),
+])
+N('karte.js',[("function miniKarte(k){","function miniKarte(k){if(OFFEN.an)return offenRadar(k);"),("function bergBand(k){","function bergBand(k){if(OFFEN.an)return;"),("function kompassZiel(s){","function kompassZiel(s){if(OFFEN.an)return null;"),("function kompass(k){","function kompass(k){if(OFFEN.an)return;"),
+ ("function karteZeichnen(){","function karteZeichnen(){if(!OFFEN.an||OFFEN.re)return karteZeichnen0();const s=typeof S!=='undefined'&&S&&S.offen?S:null,x=s&&s.x,d=s&&s.d;if(s){s.x=OFFEN.px;s.d=OFFEN.pd}try{return OFFEN.real(karteZeichnen0)}finally{if(s){s.x=x;s.d=d}}}\nfunction karteZeichnen0(){")])
+shutil.copy(E+'offen.js',P+'offen.js')
+s=open(P+'index.html').read()
+import re
+m=re.search(r'window\.STAND="[^"]*"',s);s=s.replace(m.group(0),'window.STAND="V10 · '+STAND+'"')
+assert s.count("'parks.js',")==1;s=s.replace("'parks.js',","'parks.js','offen.js',")
+s=s.replace('Kantenfuchs 9.1','Kantenfuchs 10')
+open(P+'index.html','w').write(s)
+print('V10 gebaut:',STAND)

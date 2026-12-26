@@ -1,0 +1,34 @@
+# Variante 10: offene Welten (26.12.2026)
+
+Auftrag Nero: frei fahren und umdrehen, bei allen Sportarten, als eigene Variante 10. 9.1 bleibt unberührt.
+
+## Bauen
+`python3 entwicklung/v10/patch10.py "26.12. 09:27 Offen"` baut `kantenfuchs10/` aus `kantenfuchs91/` (Ordner wird jedes Mal neu erzeugt, nie von Hand ändern).
+Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt in parks.js), `r3zusatz.js` (Kacheln und Weltlage für die Grafik), `patch10.py` (alle Eingriffe).
+
+## Wie es geht
+- Der Fahr-Motor ist der alte. Er rechnet in seinem Rahmen (x quer, d voraus). Neu liegt dieser Rahmen in der Welt und dreht sich mit der Fahrtrichtung: `OFFEN` in berg.js (`v2r`, `r2v`, `rot`). `OFFEN.re = true` heisst: es wird in echten Koordinaten gerechnet (Weltbau, Karte), `OFFEN.real(f)` und `OFFEN.lokal(o,f)` schalten um.
+- `bergY`, `praep`, `bodenAn`, `wasserY` rechnen den Ort um und rufen dann die Welt (`OW[WE].Y` usw.).
+- `offenVor` (vor jedem Schritt): Kicker, Rails, Flächen und Halfpipes in der Nähe bekommen Stellvertreter im Rahmen des Motors, wenn sie bis rund 30 Grad in Fahrtrichtung liegen (`OTOL`). Rails gehen in beide Richtungen, Kicker nur in ihre.
+- `offenNach` (nach jedem Schritt): die Fahrtrichtung folgt dem Bogen (`W.dreh`), kurz vor einem Hindernis richtet sie sich genau aus, langsam bergauf dreht er zur Falllinie, an Wänden, quer getroffenen Rampen und am Weltrand wendet er (`O.wend`).
+- Grafik: die Welt ist eine Gruppe (`world`), die pro Bild gedreht und verschoben wird (`weltLage`). Gelände kommt als Kacheln von 96 m rund um den Fahrer (`weltO`). Gedrehte Dinge (`o.ro`, Bogenmass) baut `OFFEN.lokal`.
+- Statt der Streckenkarte gibt es ein Radar, Fahrtrichtung oben (`offenRadar`).
+
+## Welten
+- `ostadt` Freistadt (Skate): Platz oben mit Treppe, zwei Rampen und Kante, unten Rails, Ledges und Kicker in alle Richtungen, Bowl, Pyramide, Hip, Buckel, rundherum eine Bank.
+- `osee` Kabelpark (Wakeboard): See als Oval, Seil im Fünfeck mit Masten, an jeder Seite Kicker und Slider in Seilrichtung.
+- `laax` Laax, der ganze Berg (Snowboard): frei nach dem Skigebiet, Massstab rund 1:3, aus dem Gedächtnis, nicht aus Kartendaten. Vier Starts (Vorab, Crap Masegn, Crap Sogn Gion, Nagens), acht Pisten, Snowpark mit Halfpipe, Wald, Ziel im Tal (d > 3415).
+
+## Tests
+- `node entwicklung/v10/fahr10.js <welt> [sekunden] [start]`: fünf Testfahrer frei durch die Welt.
+- `node entwicklung/v10/spur10.js laax '()=>0' 400 0 60`: eine Fahrt Schritt für Schritt.
+- `node entwicklung/v10/park10.js`: Parklinien, Rails und Halfpipe am Laax-Berg.
+- `python3 entwicklung/v10/bild10.py <welt> <start> '[[sek,lenken,"js"],...]' /tmp/bild_`: Bilder aus dem Browser.
+- `python3 entwicklung/v10/seite10.py`: Session-Ende und Ziel im Tal im Browser.
+- Alte Welten in V10: `/tmp/parks10.js` (parks.js mit sim10.js) gibt dieselben Zeilen wie in 9.1.
+
+## Offen
+- Nichts davon ist auf einem echten Handy oder Brett geprüft, auch nicht, ob der Laax-Berg flüssig läuft (bis 49 Kacheln).
+- Wer einen Kicker schräg anfährt, wird in den letzten Metern gerade gezogen; von der Seite ist er eine Wand.
+- Motocross (elektrisch oder nicht, Wunsch Nero 08:51) ist nicht gebaut. Winchsurfen hat keine offene Welt. Lifte am Laax-Berg fehlen, die Fahrt endet im Tal.
+- Karte in der Pause: zeigt die offene Welt, «Tippe auf eine Stelle» startet nur nach d.

@@ -1,0 +1,11 @@
+// Autopilot über den ganzen Berg, ohne Bild. Aufruf: node sim6.js [diff]
+const fs=require('fs'),dir='/home/claude/kufenfuchs/kantenfuchs10/';const html=fs.readFileSync(dir+'index.html','utf8');
+const inl=html.split('<script>\n// ---- Stellschrauben')[1].split('</script>\n<script type="importmap"')[0];
+const js=fs.readFileSync(dir+'berg.js','utf8')+fs.readFileSync(dir+'stadt.js','utf8')+fs.readFileSync(dir+'wild.js','utf8')+fs.readFileSync(dir+'form.js','utf8')+fs.readFileSync(dir+'aare.js','utf8')+fs.readFileSync(dir+'aarekarte.js','utf8')+fs.readFileSync(dir+'wake.js','utf8')+fs.readFileSync(dir+'fortschritt.js','utf8')+fs.readFileSync(dir+'spiel.js','utf8')+fs.readFileSync(dir+'parks.js','utf8')+fs.readFileSync(dir+'offen.js','utf8')+fs.readFileSync(dir+'ruf.js','utf8')+fs.readFileSync(dir+'sinn.js','utf8')+'\n// '+inl;
+const noop=()=>{};const ctx=new Proxy({},{get:(t,k)=>k==='measureText'?()=>({width:50}):/Gradient/.test(k)?()=>({addColorStop:noop}):k in t?t[k]:noop,set:(t,k,v)=>{t[k]=v;return true}});
+const els={},mk=id=>({id,style:{},classList:{toggle:noop},appendChild:noop,addEventListener:noop,getContext:()=>ctx});
+global.document={querySelectorAll:()=>[],querySelector:()=>null,getElementById:id=>els[id]||(els[id]=mk(id)),createElement:()=>mk('x'),addEventListener:noop};
+global.window=global;Object.assign(global,{innerWidth:844,innerHeight:390,devicePixelRatio:2,STAND:'t',addEventListener:noop,screen:{orientation:{angle:90}},localStorage:{getItem:()=>null,setItem:noop}});
+let now=0;Object.defineProperty(global,'performance',{value:{now:()=>now}});global.requestAnimationFrame=noop;
+module.exports=new Function(js+`;return{OFFEN,OW,fertig,weltSetzen,coulW:typeof coulW==='function'?coulW:null,now:()=>performance.now(),steer:()=>steerDeg(),TUNNEL,get WE(){return WE},onMot,SI,RUF,rufHoer,rufMuster,rufAbstand,whipDeg,pipes:()=>PIPES,clr:()=>{lastClap=-1e9},wasserY,grundY,start,clap,upd,get SPOTS(){return SPOTS},grundY,fallUpd,get EVENTS(){return EVENTS},SAVE,CFG,hud,fox3,pf:pisteX,near:inDerNaehe,surf,bergY,KICK,rebuild:bergBauen,get OBJ(){return OBJ},get KICKS(){return KICKS},get S(){return S},get mode(){return mode},ori:(b,g)=>{bet=b;gam=g},tilt:v=>{keyTilt=v},yaw:v=>{haveYaw=true;yaw=v},get yawv(){return yaw}}`)();
+module.exports.tick=()=>{now+=1000/60;};module.exports.els=els;

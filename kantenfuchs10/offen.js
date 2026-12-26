@@ -1,0 +1,184 @@
+// Kantenfuchs 10: offene Welten (Wunsch Nero 26.12.2026: frei fahren, umdrehen, bei allen Sportarten).
+// Der Fahr-Motor bleibt der alte. Er rechnet in seinem Rahmen (x quer, d voraus); dieser Rahmen dreht sich hier mit der Fahrtrichtung durch die Welt (OFFEN in berg.js).
+// Kicker, Rails und Flächen der Welt bekommen pro Bild Stellvertreter im Rahmen des Motors, sobald sie ungefähr in Fahrtrichtung liegen; kurz davor richtet sich die Fahrt genau auf sie aus.
+const OW={};
+const OTOL=.52; // bis rund 30 Grad schräg nimmt er ein Hindernis an
+{const s0=start;start=function(ev,at){OFFEN.ident();return s0(ev,at)}}
+{const f0=funStart;funStart=function(s){f0(s);if(OFFEN.an)offenStart(s)}}
+OFFEN.rot=function(dth,s){const P=this.v2r(s.x,s.d),th=this.th+dth,c=Math.cos(th),sn=Math.sin(th);this.setz(th,P[0]-(s.x*c+s.d*sn),P[1]-(-s.x*sn+s.d*c));
+ // Spur im Schnee und auf dem Wasser mitdrehen, damit sie in der Welt liegen bleibt
+ if(typeof R3!=='undefined'&&R3.spur){const T=R3.spur(),cc=Math.cos(dth),ss=Math.sin(dth);if(T)for(const q of T){const a=q.x-s.x,b=q.d-s.d;q.x=s.x+a*cc-b*ss;q.d=s.d+a*ss+b*cc;const c0=q.cs===undefined?1:q.cs,s0=q.sn||0;q.cs=c0*cc+s0*ss;q.sn=s0*cc-c0*ss}}};
+OFFEN.sichtBau=function(x,d){const t=typeof performance!=='undefined'?performance.now():0;if(this.sicht.length&&this.sT!==undefined&&t-this.sT<400&&Math.hypot(x-this.sX,d-this.sD)<25)return this.sicht;this.sT=t;this.sX=x;this.sD=d;const R=this.W.sicht||330,L=[];for(const o of OBJ)if(o.t!=='baum'&&Math.abs(o.x-x)<R+(o.len||0)&&Math.abs(o.d-d)<R+(o.len||0))L.push(o);return this.sicht=L};
+function offenStart(s){const O=OFFEN,W=O.W;O.KR=KICKS;O.PR=PLATT;O.PIR=PIPES;O.FERN={x:0,a:-9e5,b:-9e5+1,R:1,flach:.5,tief:1};O.um=null;O.prox=new Map();O.sT=undefined;s.offen=1;s.ende=1e12;O.px=s.x;O.pd=s.d;O.lp=[s.x,s.d];O.wend=0;
+ const th=(s.E.th||0)*Math.PI/180;if(th)O.rot(th,s);s.y=surf(s.x,s.d);offenVor(s,0)}
+// vor jedem Rechenschritt: Stellvertreter für alles in der Nähe
+function offenVor(s,dt){const O=OFFEN,P=O.v2r(s.x,s.d);O.px=P[0];O.pd=P[1];
+ if(!O.um||Math.abs(s.t-O.umT)>.4||Math.hypot(P[0]-O.umX,P[1]-O.umD)>12){O.umT=s.t;O.umX=P[0];O.umD=P[1];O.um=[];for(const o of OBJ){const R=75+(o.len||0);if(Math.abs(o.x-P[0])<R&&Math.abs(o.d-P[1])<R)O.um.push(o)}}
+ const K=[],PL=[],N=[],g=s.grind?s.grind.o:null,rp=s.ramp||null;
+ for(const o of O.um){let p=O.prox.get(o);if(!p){p=Object.create(o);O.prox.set(o,p)}const ro=o.ro||0;let rel=ro-O.th;rel-=Math.round(rel/6.2832)*6.2832;
+  if(o.t==='kick'){if(Math.abs(rel)>OTOL&&rp!==p){p.rel=undefined;continue}const v=O.r2v(o.x,o.d);p.x=v[0];p.d=v[1];p.rel=rel;K.push(p);N.push(p)}
+  else if(o.t==='rail'||o.t==='platt'){let fl;if(g===p)fl=p.fl||0;else if(Math.abs(rel)<=OTOL)fl=0;else if(Math.PI-Math.abs(rel)<=OTOL&&!o.rampe&&!o.einweg)fl=1;else{p.rel=undefined;continue}
+   let X=o.x,D=o.d;if(fl){X+=o.len*Math.sin(ro);D+=o.len*Math.cos(ro)}const v=O.r2v(X,D);p.x=v[0];p.d=v[1];p.fl=fl;p.rel=fl?rel-Math.sign(rel||1)*Math.PI:rel;
+   if(o.kr)p.kr=fl?-o.kr:o.kr;if(o.t==='platt'){p.y0=fl?o.y1:o.y0;p.y1=fl?o.y0:o.y1;PL.push(p)}N.push(p)}
+  else{const v=O.r2v(o.x,o.d);p.x=v[0];p.d=v[1];N.push(p)}}
+ // Halfpipes: nur wenn man ungefähr längs hineinfährt
+ {const Q=[];for(const o of O.PIR){if(o.a<0)continue;let rel=-O.th;rel-=Math.round(rel/6.2832)*6.2832;let fl;if(Math.abs(rel)<=OTOL)fl=0;else if(Math.PI-Math.abs(rel)<=OTOL)fl=1;else continue;const v=O.r2v(o.x,fl?o.b:o.a);if(Math.abs(v[1]-s.d)>600)continue;let p=O.prox.get(o);if(!p){p=Object.create(o);O.prox.set(o,p)}p.x=v[0];p.a=v[1];p.b=v[1]+(o.b-o.a);p.rel=fl?rel-Math.sign(rel||1)*Math.PI:rel;Q.push(p)}if(!Q.length)Q.push(O.FERN);PIPES=Q}
+ KICKS=K;PLATT=PL;O.nah=N}
+// nach jedem Rechenschritt: die Fahrtrichtung folgt dem Bogen, Hindernisse ziehen gerade, Rand und Wände drehen ihn um
+function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v2r(s.x,s.d);O.px=P[0];O.pd=P[1];if(s.count>0)return;
+ if(s.E.zeitO&&s.t>=s.E.zeitO&&!s.air&&!s.grind)return fertig();
+ if(W.ziel&&!s.air&&!s.grind&&W.ziel(P[0],P[1],s))return fertig();
+ let dth=0;const boden=!s.air&&!s.grind&&!s.pipe,eng=s.grind?s.grind.o:(s.ramp||null);
+ if(eng&&eng.rel!==undefined)dth=klem(eng.rel,-5*dt,5*dt);
+ else if(typeof PIPE!=='undefined'&&PIPE&&PIPE.rel!==undefined&&s.d>PIPE.a-12&&s.d<PIPE.b&&Math.abs(s.x-PIPE.x)<PIPE.R+3)dth=klem(PIPE.rel,-3*dt,3*dt); // in der Halfpipe gilt der alte Motor: quer die Wand hoch
+ else if(boden){
+  // Wand oder Weltrand: zurück auf den letzten guten Ort und umdrehen
+  // von der Seite oder von hinten in einen Kicker oder eine Fläche: das ist eine Wand
+  let quer=false;for(const o of O.um||[]){if(o.t!=='kick'&&o.t!=='platt')continue;const p=O.prox.get(o);if(!p||p.rel!==undefined)continue;const ro=o.ro||0,a=P[0]-o.x,b=P[1]-o.d,u=a*Math.sin(ro)+b*Math.cos(ro),q=a*Math.cos(ro)-b*Math.sin(ro),L=o.t==='kick'?KICK[o.kind].dep:o.len;if(u>.3&&u<L&&Math.abs(q)<o.hw){quer=true;break}}
+  const raus=W.innen&&!W.innen(P[0],P[1]),stufe=quer||O.ly!==undefined&&s.y-O.ly>.75&&!(s.safe>1.5);
+  if(raus||stufe){const c=Math.cos(O.th),sn=Math.sin(O.th);O.setz(O.th,O.lp[0]-(s.x*c+s.d*sn),O.lp[1]-(-s.x*sn+s.d*c));s.y=surf(s.x,s.d);s.v=Math.max(W.vmin||1.5,s.v*.55);s.vx=0;if(!O.wend){O.wend=Math.PI*.95;O.ws=tiltSm<0?-1:1;if(raus&&W.mitte){const m=W.mitte,w=Math.atan2(m[0]-O.lp[0],m[1]-O.lp[1]);let e=w-O.th;e-=Math.round(e/6.2832)*6.2832;O.ws=Math.sign(e)||1;O.wend=Math.abs(e)}}}
+  if(O.wend>0){const q=Math.min(O.wend,4.2*dt);O.wend-=q;dth=O.ws*q}
+  else{dth=Math.atan2(s.vx,Math.max(s.v2,3))*(W.dreh||1.5)*dt;
+   // langsam bergauf: er dreht von selbst zur Falllinie (Kickturn an der Bank)
+   const gd=(bergY(s.x,s.d+1.2,1)-bergY(s.x,s.d-1.2,1))/2.4;if(gd>.07&&s.v<(W.vmin||1.5)+1.6){const gx=(bergY(s.x+1.2,s.d,1)-bergY(s.x-1.2,s.d,1))/2.4;dth+=(gx>0?-1:1)*(Math.abs(gx)>.01||tiltSm===0?1:Math.sign(tiltSm)*(gx>0?-1:1))*3.4*dt}
+   // kurz vor einem Kicker oder Rail: genau ausrichten
+   let b=null,bd=1e9;for(const p of O.nah){if(p.rel===undefined)continue;const u=p.d-s.d;if(u>-.5&&u<15&&Math.abs(p.x-s.x)<(p.hw||.7)+1.5&&u<bd){bd=u;b=p}}
+   if(b)dth+=klem(b.rel,-3.2*dt,3.2*dt)}
+  if(W.schub&&s.v<W.schub&&!(O.wend>0))s.v+=2.6*dt}
+ if(dth){const frei=boden&&!eng&&!(PIPE&&PIPE.rel!==undefined&&s.d>PIPE.a-12&&s.d<PIPE.b&&Math.abs(s.x-PIPE.x)<PIPE.R+3);O.rot(dth,s);if(frei)s.vx-=s.v2*Math.sin(dth)*.85}
+ if(boden&&!(O.wend>0)){const Q=O.v2r(s.x,s.d);if(!W.innen||W.innen(Q[0],Q[1])){O.lp=Q;O.ly=s.y}}else if(!boden)O.ly=undefined}
+// Radar statt Streckenkarte: Fahrtrichtung zeigt nach oben
+function offenRadar(k){const s=S,O=OFFEN,W=O.W,w=150*k,h=150*k,x0=Math.max(18*k,window.RANDL||0),y0=(s.E.med?78:46)*k,R=W.radar||70,m=w/2/R,cx=x0+w/2,cy=y0+h*.62,G=g;
+ G.save();G.beginPath();if(G.roundRect)G.roundRect(x0,y0,w,h,10*k);else G.rect(x0,y0,w,h);G.fillStyle='rgba(200,212,228,.5)';G.fill();G.clip();
+ if(W.grenze){const q=W.grenze,E=[[q[0],q[2]],[q[1],q[2]],[q[1],q[3]],[q[0],q[3]]].map(p=>O.r2v(p[0],p[1]));G.strokeStyle='rgba(20,40,60,.55)';G.lineWidth=2*k;G.beginPath();E.forEach((p,i)=>{const X=cx+(p[0]-s.x)*m,Y=cy-(p[1]-s.d)*m;if(i)G.lineTo(X,Y);else G.moveTo(X,Y)});G.closePath();G.stroke()}
+ for(const o of O.sicht){const v=O.r2v(o.x,o.d),X=cx+(v[0]-s.x)*m,Y=cy-(v[1]-s.d)*m;if(X<x0-20||X>x0+w+20||Y<y0-20||Y>y0+h+20)continue;const a=(o.ro||0)-O.th;
+  if(o.t==='kick'){G.fillStyle='#d9641e';G.save();G.translate(X,Y);G.rotate(a);G.fillRect(-3*k,-7*k,6*k,7*k);G.restore()}
+  else if(o.t==='rail'){G.strokeStyle='#d6336c';G.lineWidth=2.2*k;G.beginPath();G.moveTo(X,Y);G.lineTo(X+Math.sin(a)*o.len*m,Y-Math.cos(a)*o.len*m);G.stroke()}
+  else if(o.t==='platt'){G.strokeStyle='#5a6672';G.lineWidth=3*k;G.beginPath();G.moveTo(X,Y);G.lineTo(X+Math.sin(a)*o.len*m,Y-Math.cos(a)*o.len*m);G.stroke()}}
+ if(W.radarZ)W.radarZ(G,(X,D)=>{const v=O.r2v(X,D);return[cx+(v[0]-s.x)*m,cy-(v[1]-s.d)*m]},k);
+ G.fillStyle='#ffd24a';G.strokeStyle='#1a2a3a';G.lineWidth=1.5*k;G.beginPath();G.moveTo(cx,cy-9*k);G.lineTo(cx+6*k,cy+7*k);G.lineTo(cx,cy+3*k);G.lineTo(cx-6*k,cy+7*k);G.closePath();G.fill();G.stroke();G.restore();
+ // Norden
+ {const a=-O.th,X=x0+w-14*k,Y=y0+14*k;G.save();G.translate(X,Y);G.rotate(a);G.fillStyle='rgba(20,40,60,.8)';G.beginPath();G.moveTo(0,-8*k);G.lineTo(4*k,4*k);G.lineTo(-4*k,4*k);G.closePath();G.fill();G.restore()}}
+
+// ================= Freistadt (Skate) =================
+// Platz oben (d < 84, 1,8 m höher), unten der Park. Rundherum eine Bank wie eine Quarterpipe. Alle Masse in Metern, x quer, d nach Süden
+{const X0=-60,X1=60,D0=0,D1=220,HO=1.8;
+ const uebergang=x=>{const ax=Math.abs(x);return ax<9?7:ax>22&&ax<42?13:.9}; // Treppe in der Mitte, zwei Rampen, sonst Kante
+ const Y=(x,d,ohne)=>{const e=Math.min(x-X0,X1-x,d-D0,D1-d);let y=0;
+  // Platz oben mit Treppe, Rampen und Kante
+  {const L=uebergang(x);y+=HO*(1-klem((d-(84-L))/L,0,1))}
+  // Rand: Bank, die steiler wird
+  if(e<7)y+=3.2*Math.pow(1-Math.max(e,-3)/7,2);
+  // Bowl
+  {const r=Math.hypot(x+33,d-172);if(r<15)y-=2.3*glatt((15-r)/7)}
+  // Pyramide mit flachem Dach
+  {const q=Math.max(Math.abs(x-30),Math.abs(d-112));if(q<9)y+=1.25*klem((9-q)/5.5,0,1)}
+  // Hip: zwei Schrägen, die sich im Grat treffen
+  {const a=Math.abs(x+8),b=Math.abs(d-196);if(a<16&&b<5.5)y+=1.5*(1-b/5.5)*klem((16-a)/3,0,1)}
+  // Buckel-Linie zum Pumpen
+  if(Math.abs(x-44)<5&&d>132&&d<186)y+=.55*(.5-.5*Math.cos((d-132)/9*6.2832))*klem((5-Math.abs(x-44))/1.5,0,1);
+  return y+formY(x,d)};
+ OW.ostadt={Y:Y,grenze:[X0,X1,D0,D1],saum:70,kacheln:2,vmin:1.6,schub:8.4,dreh:1.7,radar:60,sicht:260,mitte:[0,110],
+  innen:(x,d)=>x>X0+1.2&&x<X1-1.2&&d>D0+1.2&&d<D1-1.2,
+  flug:t=>[25*Math.sin(t*.21),40+70*(1+Math.sin(t*.13))],
+  bau(H){const {kick,rail,platt,O,r}=H,G=Math.PI/180;
+   const K=(kind,x,d,ro,hw)=>{const o=kick(kind,x,d,hw||3.2,0,-1);o.ro=ro*G;return o},Rl=(x,d,len,ro,o)=>{const q=rail(x,d,len,Object.assign({rh:.55,dorf:1},o||{}));q.ro=ro*G;return q};
+   // oben auf dem Platz
+   Rl(-4.5,70,22,0,{rh:.85,col:2});Rl(4.5,70,22,0,{rh:.85,col:2});Rl(0,62,30,0,{rh:.9,col:1}); // Handläufe an der Treppe
+   Rl(-30,30,16,0,{box:1,rh:.45,col:0});Rl(30,22,16,0,{box:1,rh:.45,col:3});Rl(-18,48,14,90,{box:1,rh:.4,col:1});Rl(40,52,12,-90,{rh:.5,col:2});
+   Rl(-48,60,18,0,{rh:.6,col:3});Rl(14,30,12,45,{rh:.5,col:0});K('s',16,74,0,3);K('s',-16,74,0,3);K('pop',50,70,0,3); // über die Kante
+   // unten: Linien in alle Richtungen
+   K('m',0,104,0,3.4);K('m',0,150,180,3.4);Rl(-3,118,18,0,{rh:.6,col:1});
+   K('s',-20,128,90,3);K('s',20,150,-90,3);Rl(-22,140,20,90,{box:1,rh:.45,col:2});Rl(-46,96,22,0,{box:1,rh:.5,col:0});
+   Rl(8,128,16,45,{rh:.55,col:3});Rl(18,170,16,-45,{rh:.55,col:0});Rl(-10,160,14,135,{box:1,rh:.4,col:1});
+   Rl(30,190,22,-90,{rh:.7,col:2});Rl(52,96,26,0,{rh:.6,col:1});K('pop',-50,140,0,3);K('pop',-50,128,180,3);
+   Rl(-52,186,20,0,{box:1,rh:.45,col:3});K('s',10,204,-90,3);K('s',-26,204,90,3);
+   // rundherum: Bäume, Lampen, Häuser an den Längsseiten
+   for(const sd of [-1,1]){let d=-30;while(d<250){const w=13+r()*9;O({t:'haus',x:sd*(74+w*.3),d:d+w/2,b:w,h:9+r()*11,k:Math.floor(r()*1e4),w:sd,z:2});d+=w+3+r()*8}
+    for(let d2=8;d2<216;d2+=26){O({t:'baum',x:sd*(65.5+r()*2),d:d2+r()*6,s:.8+r()*.4,k:Math.floor(r()*3)});O({t:'lampe',x:sd*63.5,d:d2+13})}}
+   for(let x=-58;x<=58;x+=9){O({t:'baum',x:x+r()*3,d:-6-r()*8,s:.8+r()*.5,k:Math.floor(r()*3)});O({t:'baum',x:x+r()*3,d:226+r()*8,s:.8+r()*.5,k:Math.floor(r()*3)})}}};}
+
+// ================= Kabelpark (Wakeboard) =================
+// Ein See als Oval, darüber das Seil im Fünfeck (Wunsch Nero: Lift im Kreis, aber als Vieleck). An jeder Seite Kicker und Slider in Seilrichtung
+{const CX=0,CD=150,RX=100,RD=140,rho=(x,d)=>Math.hypot((x-CX)/RX,(d-CD)/RD);
+ const ECK=[];for(let i=0;i<5;i++){const a=(i*72-126)*Math.PI/180;ECK.push([CX+68*Math.sin(a),CD+100*Math.cos(a)])}
+ OW.osee={ECK:ECK,grenze:[-100,100,10,290],saum:90,kacheln:2,vmin:6,dreh:1.5,radar:95,sicht:300,mitte:[CX,CD],
+  Y:(x,d)=>{const o=(rho(x,d)-1)*110;return o>0?Math.min(o,6)*.16+Math.max(0,o-6)*.05+(vnoise(x/13,d/17)-.5)*Math.min(1,o/8):formY(x,d)*(1-glatt((o+6)/6))},
+  boden:(x,d)=>{const o=(rho(x,d)-1)*110,g=glatt((o-4.5)/2.5);return[g,0,0,1-g]},
+  wasser:(x,d)=>rho(x,d)<1?.05:-1e9,
+  ufer:d=>Math.max(.6,RX*Math.sqrt(Math.max(0,1-((d-CD)/RD)**2))),
+  innen:(x,d)=>rho(x,d)<.955,
+  flug:t=>[60*Math.sin(t*.17),150+90*Math.sin(t*.11)],
+  radarZ(G,f,k){G.strokeStyle='rgba(30,40,50,.75)';G.lineWidth=1.3*k;G.beginPath();ECK.forEach((p,i)=>{const q=f(p[0],p[1]);if(i)G.lineTo(q[0],q[1]);else G.moveTo(q[0],q[1])});G.closePath();G.stroke()},
+  bau(H){const {kick,rail,jib,O,r}=H;
+   ECK.forEach((A,i)=>{const B=ECK[(i+1)%5],L=Math.hypot(B[0]-A[0],B[1]-A[1]),ro=Math.atan2(B[0]-A[0],B[1]-A[1]),fx=Math.sin(ro),fd=Math.cos(ro),qx=Math.cos(ro),qd=-Math.sin(ro);
+    // Mast und Seil
+    O({t:'mast',x:A[0],d:A[1],w:1});O({t:'kabel',x:A[0],d:A[1],len:L,h:11.2,ro:ro});
+    // an jeder Seite: Kicker, Slider, Kicker; innen und aussen versetzt
+    const an=(u,q)=>[A[0]+fx*u+qx*q,A[1]+fd*u+qd*q];
+    {const p=an(L*.2,0),o=kick(['m','pop','m','xl','m'][i],p[0],p[1],5.5,0,-1);o.ro=ro}
+    {const p=an(L*.42,(i%2?1:-1)*6),o=rail(p[0],p[1],26,{box:i%2===0?1:0,rh:.7,col:i%4,rb:i%2?1.4:0});o.ro=ro}
+    {const p=an(L*.5,(i%2?-1:1)*8),o=kick(i%2?'m':'pop',p[0],p[1],5,0,-1);o.ro=ro}
+    {const p=an(L*.72,0),o=rail(p[0],p[1],22,{rh:.85,col:(i+2)%4});o.ro=ro}});
+   // quer über den See
+   {const o=kick('xl',0,128,7,0,-1);o.ro=0}{const o=kick('xl',0,172,7,0,-1);o.ro=Math.PI}{const o=rail(-20,140,30,{box:1,rh:.7,col:1});o.ro=Math.PI/2}
+   // Ufer: Bäume rundherum, Steg und Stände am Start
+   for(let a=0;a<360;a+=4){const w=a*Math.PI/180,q=1.07+r()*.25;O({t:'baum',x:CX+RX*q*Math.sin(w)+r()*4,d:CD+RD*q*Math.cos(w)+r()*4,s:.9+r()*.8,k:Math.floor(r()*3)})}
+   for(let a=0;a<360;a+=7){const w=a*Math.PI/180,q=1.4+r()*.5;O({t:'baum',x:CX+RX*q*Math.sin(w),d:CD+RD*q*Math.cos(w),s:1.1+r(),k:Math.floor(r()*3)})}}};}
+
+// ================= Laax: der ganze Berg (Snowboard) =================
+// Frei nach dem Skigebiet (Wunsch Nero 26.12.2026): Vorab-Gletscher hinten oben, Crap Masegn, Crap Sogn Gion in der Mitte, Nagens gegen Flims, Curnius gegen Falera, unten drei Talstationen.
+// Massstab rund 1:3, Lage und Formen aus dem Gedächtnis, nicht aus Kartendaten. x: West (minus, Falera) nach Ost (plus, Flims). d: talwärts.
+{const LX=880,LEN=3600;
+ const SEG=[[-100,.11],[150,.18],[800,.30],[1300,.15],[1750,.13],[1900,.27],[2600,.20],[3300,.10],[3480,0]];
+ const sl=d=>{let v=SEG[0][1];for(const q of SEG)if(d>=q[0])v=q[1];return v};
+ const HT=new Float32Array(9600);{let y=0;for(let i=0;i<9600;i++){HT[i]=y;y-=sl(i-100)}const e=HT[3700];for(let i=0;i<9600;i++)HT[i]-=e}
+ const H0=d=>{const q=klem(d+100,0,9598),i=Math.floor(q),f=q-i;return HT[i]*(1-f)+HT[i+1]*f};
+ const KOPF=[[100,1750,175,40],[-200,1150,165,34],[550,1340,175,40],[-330,40,230,22],[-430,780,150,24]];
+ const RINNE=[[-455,1850,3450,85,20],[310,1960,2700,75,16],[-60,2000,2500,45,10],[560,2250,3450,70,14]];
+ // Pisten: Linienzüge mit halber Breite
+ const PIS=[[20,[[-330,20],[-300,400],[-230,800],[-205,1130],[-70,1480],[90,1730]]],
+  [22,[[104,1790],[70,2100],[110,2500],[40,2900],[0,3300],[0,3560]]],
+  [20,[[60,1840],[-240,2090],[-440,2480],[-555,3000],[-600,3560]]],
+  [46,[[190,1830],[320,2090],[330,2460],[170,2660],[60,2900]]],
+  [20,[[550,1380],[565,1800],[490,2300],[555,2800],[600,3560]]],
+  [18,[[-185,1185],[150,1300],[520,1375]]],
+  [18,[[-420,60],[-530,500],[-420,860],[-230,1130]]],
+  [16,[[420,2440],[500,2640],[560,2800]]]];
+ const GR=12,NX=Math.ceil(2*LX/GR)+1,ND=Math.ceil(LEN/GR)+1;let PG=null;
+ const pgBau=()=>{PG=new Float32Array(NX*ND);for(const [w,L] of PIS)for(let k=0;k<L.length-1;k++){const a=L[k],b=L[k+1],x0=Math.min(a[0],b[0])-w-10,x1=Math.max(a[0],b[0])+w+10,d0=Math.min(a[1],b[1])-w-10,d1=Math.max(a[1],b[1])+w+10,ex=b[0]-a[0],ed=b[1]-a[1],ll=ex*ex+ed*ed;
+   for(let j=Math.max(0,Math.floor(d0/GR));j<=Math.min(ND-1,Math.ceil(d1/GR));j++)for(let i=Math.max(0,Math.floor((x0+LX)/GR));i<=Math.min(NX-1,Math.ceil((x1+LX)/GR));i++){const x=i*GR-LX,d=j*GR,t=klem(((x-a[0])*ex+(d-a[1])*ed)/ll,0,1),q=Math.hypot(x-a[0]-t*ex,d-a[1]-t*ed),g=1-glatt((q-w)/9);if(g>PG[j*NX+i])PG[j*NX+i]=g}}};
+ const praepL=(x,d)=>{if(!PG)pgBau();const u=(x+LX)/GR,v=d/GR;if(u<0||v<0||u>=NX-1||v>=ND-1)return 0;const i=Math.floor(u),j=Math.floor(v),fu=u-i,fv=v-j,o=j*NX+i;return (PG[o]*(1-fu)+PG[o+1]*fu)*(1-fv)+(PG[o+NX]*(1-fu)+PG[o+NX+1]*fu)*fv};
+ const waldD=(x,d)=>{const g=praepL(x,d);if(g>.03||d<1980)return 0;return glatt((d-1980)/330)*(.25+.75*glatt((vnoise(x/95+11,d/120+4)-.38)*4))*(1-glatt((d-3470)/40))};
+ const Y=(x,d,ohne)=>{const g=praepL(x,d),ax=Math.abs(x),s=klem((H0(d-110)-H0(d+110))/44,.35,1.4);let y=H0(d);
+  for(const k of KOPF){const q=1-Math.hypot(x-k[0],d-k[1])/k[2];if(q>0)y+=k[3]*q*q*(3-2*q)}
+  for(const k of RINNE){if(d<k[1]-150||d>k[2]+150)continue;const f=glatt((d-k[1]+150)/150)*(1-glatt((d-k[2])/150)),u=(x-k[0]-30*Math.sin(d/260+k[0]))/k[3];y-=k[4]*f*Math.exp(-u*u)}
+  y+=(vnoise(x/420+3,d/520+1)-.5)*34*s*s+(vnoise(x/140+7,d/170)-.5)*13*s*s*(1-.7*g);
+  const r=1-g;if(r>.01)y+=r*((vnoise(x/34+7,d/52)-.5)*6*s+(vnoise(x/11+3,d/17+9)-.5)*.85+(vnoise(x/4.3,d/5.1)-.5)*.16);
+  if(ax>790){const e=ax-790;y+=e*e*.0045*(.6+.8*vnoise(x/60,d/150+5))+Math.min(e,60)*.25*(vnoise(x/23+1,d/31)-.3)}if(d<12)y+=(12-d)*1.4;
+  y+=formY(x,d);if(!ohne){const sv=PIPES;if(OFFEN.PIR)PIPES=OFFEN.PIR;y+=pipeY(x,d);PIPES=sv}return y};
+ const ZN=()=>WELTEN.laax.zonen;
+ OW.laax={Y:Y,praep:praepL,grenze:[-LX,LX,0,LEN],saum:10,kacheln:3,vmin:1.5,dreh:1.25,radar:230,sicht:330,mitte:[0,1800],mix:0,
+  innen:(x,d)=>Math.abs(x)<LX-8&&d>6&&d<LEN-10,
+  ziel:(x,d)=>d>3415,
+  zone:(x,d)=>{let b=null,m=1e9;for(const z of ZN()){const q=Math.hypot(x-z.p[0],(d-z.p[1])*.8);if(q<m){m=q;b=z}}return b},
+  muem:a=>a>900?a:Math.round(1100+Y(OFFEN.px,OFFEN.pd,1)*2.72),
+  fernWald:(x,d)=>.85*waldD(x,d),
+  flug:t=>[300*Math.sin(t*.05),300+(t*22)%2900],
+  radarZ(G,f,k){G.strokeStyle='rgba(255,255,255,.75)';G.lineWidth=5*k;G.lineJoin='round';for(const [w,L] of PIS){G.beginPath();L.forEach((p,i)=>{const q=f(p[0],p[1]);if(i)G.lineTo(q[0],q[1]);else G.moveTo(q[0],q[1])});G.stroke()}},
+  bau(H){const {kick,rail,tisch,jib,O,F,r}=H;
+   // Snowpark unter Crap Sogn Gion: drei Linien, daneben die Halfpipe
+   {const A=[['m','m','l','m','xl'],['s','m','m','l','m'],['m','l','xl','l','xl']];[292,326,360].forEach((x,li)=>{for(let i=0;i<5;i++){const d=2125+i*64;tisch(A[li][i],x,d,6+(A[li][i]==='xl'?1.5:0))}});
+    for(let i=0;i<5;i++){const d=2150+i*64;rail(309,d,20,{col:i%4,rh:.9});rail(343,d+8,18,{box:1,rh:.7,col:(i+1)%4});if(i%2)jib(275,d+20,20,{col:(i+2)%4})}}
+   // an den Pisten: Kicker und Rails in Pistenrichtung, abwechselnd links und rechts
+   let n=0;for(const [w,L] of PIS){if(w>30)continue;for(let k=0;k<L.length-1;k++){const a=L[k],b=L[k+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]),ro=Math.atan2(b[0]-a[0],b[1]-a[1]),qx=Math.cos(ro),qd=-Math.sin(ro);
+     for(let u=70;u<len-60;u+=150,n++){const sd=n%2?1:-1,px=a[0]+(b[0]-a[0])*u/len,pd=a[1]+(b[1]-a[1])*u/len,off=sd*(w*.45);
+      if(pd>3440||Math.hypot(px-420,pd-2280)<190&&px>230)continue;
+      if(n%3===2){const o=rail(px+qx*off,pd+qd*off,16+4*(n%3),{box:n%2,rh:.6+.2*(n%2),col:n%4});o.ro=ro}
+      else{const o=kick(['s','m','pop','m','l'][n%5],px+qx*off,pd+qd*off,5.5,0,-1);o.ro=ro}}}}
+   // Hütten: Bergstationen und Talstationen
+   for(const p of [[-385,20],[-250,1118],[142,1742],[594,1318],[0,3545],[-600,3545],[600,3545],[172,2548],[-502,2478]])O({t:'huette',x:p[0],d:p[1],s:1});
+   // Felsen im Steilen über der Waldgrenze, abseits der Pisten
+   for(let i=0;i<520;i++){const x=(r()*2-1)*820,d=820+r()*1500;if(sl(d)<.25||praepL(x,d)>.02||vnoise(x/70+2,d/90)<.52)continue;O({t:'fels',x:x,d:d,s:.8+r()*1.6})}
+   // Wald
+   for(let d=1990;d<3570;d+=12.5)for(let x=-860;x<=860;x+=12.5){const X=x+(r()-.5)*11,D=d+(r()-.5)*11;if(r()<waldD(X,D)*.8)O({t:'baum',x:X,d:D,s:.8+r()*.9,k:Math.floor(r()*3)})}}};}
