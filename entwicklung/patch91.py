@@ -720,7 +720,7 @@ N('index.html',[("yaw+=dA;sinnOri","if(!CFG.hand)yaw+=dA;sinnOri"),("26.12. 02:4
 # In der Hand zählt die Neigung des Handys nicht als Druck auf Nose oder Tail (Meldung Nero 26.12.: die Figur buttert dauernd; er will aber buttern können). Es zählt die Neigung ab der Haltung beim Start (HAND.pr) und der Stick: nach vorn Nose, nach hinten Tail. Der Whip-Ollie kommt in der Hand nur vom Stick, sonst springt er bei jedem Wackeln
 N('index.html',[("function pressDeg(){\n","function pressDeg(){\n if(CFG.hand)return -HAND.jy*14+(CFG.hand===1?HAND.pr||0:0);\n")])
 # Kompass: «alles» zeigt aufs nächste Ding (Wunsch Nero 26.12.)
-N('index.html',[("ziel:{l:'Kompass',v:[['Halfpipe','pipe'],","ziel:{l:'Kompass',v:[['alles: das nächste Ding','alle'],['Halfpipe','pipe'],"),("26.12. 02:45 Hand","26.12. 03:56 Winde")])
+N('index.html',[("ziel:{l:'Kompass',v:[['Halfpipe','pipe'],","ziel:{l:'Kompass',v:[['alles: das nächste Ding','alle'],['Halfpipe','pipe'],"),("26.12. 02:45 Hand","26.12. 04:07 Brett")])
 # Farben der neuen Kickerformen
 N('r3.js',[("mega:'#e0247a'},kM={}","mega:'#e0247a',pop:'#ff6a2a',weit:'#18b6c8',seite:'#8ac926'},kM={}")])
 # In der Hand: schnell nach hinten kippen (oder Stick schnell nach hinten) = Ollie, schnell nach vorn = Nollie, in allen Sportarten (Wunsch Nero 26.12., 03:22)
@@ -736,8 +736,11 @@ N('stadt.js',[("function bodenAn(x,d){if(WA())return wakeBoden(x,d);","function 
 N('berg.js',[("else if(SK){stadtBau(HB);tunnelBau(HB)}","else if(SK&&typeof PARKS!=='undefined'&&PARKS[WE])parkBau(HB);else if(SK){stadtBau(HB);tunnelBau(HB)}")])
 N('spiel.js',[("hover:WA()||E.hover||SK&&a>=2880?1:0","hover:WA()||E.hover||WE==='stadt'&&a>=2880?1:0")])
 N('r3.js',[("P.mensch.wake.visible=mm&&WE==='wake'","P.mensch.wake.visible=mm&&wk&&WE!=='aare'")])
+# Nur beim Spielen in der Hand (Nero 04:02: auf dem Brett war die Steuerung vorher besser; nach vorn lehnen geht auf dem Vew-Do nur kurz). Auf dem Balanceboard bleibt das Tempo wie früher.
 # Tempo (Wunsch Nero 26.12., 03:33): wer geradeaus fährt, wird nach und nach schneller und muss bremsen; leicht nach vorn lehnen (noch vor dem Butter) gibt etwas Schub
-N('spiel.js',[("s.v2=s.v*s.brk*s.spd*(1+.28*s.mos+.35*s.tb+.12*s.flow)*(1-.2*s.bog)}","{const gr=!s.air&&!s.grind&&kb<.12&&Math.abs(offDeg())<20;s.ger=klem((s.ger||0)+dt*(gr?.28:s.air||s.grind?0:-1.2),0,1);const tf=!s.air&&!s.grind&&s.pf>2.5&&s.pf<9.5;s.tk=(s.tk||0)+((tf?1:0)-(s.tk||0))*Math.min(1,dt*3)}s.v2=s.v*s.brk*s.spd*(1+.28*s.mos+.35*s.tb+.12*s.flow)*(1-.2*s.bog)*(1+.14*s.ger+.07*s.tk)}")])
+N('spiel.js',[("s.v2=s.v*s.brk*s.spd*(1+.28*s.mos+.35*s.tb+.12*s.flow)*(1-.2*s.bog)}","{const gr=!s.air&&!s.grind&&kb<.12&&Math.abs(offDeg())<20;s.ger=klem((s.ger||0)+dt*(gr?.28:s.air||s.grind?0:-1.2),0,1);const tf=!s.air&&!s.grind&&s.pf>2.5&&s.pf<9.5;s.tk=(s.tk||0)+((tf?1:0)-(s.tk||0))*Math.min(1,dt*3)}s.v2=s.v*s.brk*s.spd*(1+.28*s.mos+.35*s.tb+.12*s.flow)*(1-(.2+(CFG.hand||typeof PARKS!=='undefined'&&PARKS[WE]?.25:0)*klem((s.v/vT-1.08)/.4,0,1))*s.bog)*(1+(CFG.hand?.1*s.ger+.05*s.tk:0))}"),
+ # Carven bei hohem Tempo (Meldung Nero 26.12., 04:01: auf dem steilen Hang «funktioniert das Carven nicht mehr»): wer schneller ist als das gewohnte Höchsttempo, lenkt entsprechend stärker ein und bremst im Bogen mehr. Bis zum gewohnten Tempo bleibt alles wie bisher
+ ("const lat=FR().lat*Math.min(LAT*(1.2-.2*Math.max(pr,parkMix(s.d))),(s.v2||0)*1.15+2.5)","const lat=FR().lat*Math.min(LAT*(CFG.hand||typeof PARKS!=='undefined'&&PARKS[WE]?Math.max(1,(s.v2||0)/(V0*(CFG.diff||1)*1.12)):1)*(1.2-.2*Math.max(pr,parkMix(s.d))),(s.v2||0)*1.15+2.5)")])
 # Winchsurfen: an der Winde lässt er das Seil los und fährt aus, bis zu 100 m, jeder Meter gibt Bonus (Wunsch Nero 26.12., 03:55)
 N('spiel.js',[("if(s.d>=s.ende&&!s.air&&!s.grind)return fertig();","if(s.d>=s.ende&&WE==='aare'&&!s.E.session&&!s.aus){s.aus={d0:s.d};toast('Seil los: ausfahren!');sfx('boost')}if(s.aus){const m=s.d-s.aus.d0;if(!s.air&&!s.grind&&(m>=100||s.v2<8.2||s.d>BERG.len-8)){const b=Math.round(Math.min(100,m));punkte(b*4,'Ausfahren '+b+' m');return fertig()}}else if(s.d>=s.ende&&!s.air&&!s.grind)return fertig();"),
  ("(WA()?(WE==='aare'&&!windeBei(s.d)?.06:.185):0)","(WA()?(s.aus?0:WE==='aare'&&!windeBei(s.d)?.06:.185):0)")])

@@ -69,3 +69,11 @@ Alles in `kantenfuchs91/parks.js` (von Hand, wird nach `spiel.js` geladen): vier
 - Skate: `kai` (Hafenkai), `gasse` (Steile Gasse), `rampen` (Rampenwerk). Wasser: `strom` (Wildwasser, Felsen im Wasser sind Hindernisse), `bojen` (Regattasee, Slalom auf Zeit über `PARKTORE.bojen`), `becken` (Hafenbecken, Nachtlicht von `mond`).
 - Medaillenzeiten im Bojenslalom (128, 116, 108 s) sind vom Testfahrer abgeleitet (107 s ohne Fehler), nicht von Nero gefahren.
 - **Ausfahren (26.12. 03:56):** Auf der Aare lässt er an der Winde das Seil los (`s.aus`) und fährt bis zu 100 m aus, 4 Punkte je Meter. Am Homespot sind es nur rund 50 m bis zum Ende der Strecke.
+
+## Stand 26.12. 04:07 «Brett»: Brett wie früher, Sportwahl, Freipark, Pushen, Rail
+- **Brett wie früher (Meldung Nero 04:01 bis 04:05):** Tempo-Schub (`s.ger`, `s.tk`) gilt nur noch in der Hand. Der Testlauf «Die lange Line links» braucht wieder 398 s wie vor dem Umbau. Die Hilfe fürs Carven bei hohem Tempo gilt in der Hand und in den neuen Welten (`PARKS[WE]`), nicht in den alten.
+- **Sportwahl:** Knopf `sportb` (in `parks.js` eingefügt), `SPORTW` und `SPORTVON`; «Welt» blättert nur in der Sportart.
+- **Freipark** (`frei`): `WELTEN.frei.runde` und `E.runde` lassen die Fahrt im Kreis laufen (`parkTick`), `E.jam` beendet nach Sekunden. Keine echte offene Welt: es geht weiter nur in eine Richtung.
+- **Pushen:** `handPush` (Knopf «Push», nur Skate) und Tic-Tac (schnell links-rechts) in `parkTick`.
+- **Rail:** in der Hand rutscht ab, wer Nose oder Tail zu fest drückt (`g.ab`); in allen Spielweisen lehnt die Figur mit und verschiebt sich leicht.
+- Regattasee: Reifen an jeder Boje als sichtbares Tor.

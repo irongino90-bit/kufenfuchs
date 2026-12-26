@@ -174,12 +174,23 @@ WELTEN.bojen={len:2400,rand:33,ufer:36,oben:430,zonen:[{id:'startb',name:'Startg
 WELTEN.becken={len:2700,rand:29,ufer:32,oben:420,zonen:[{id:'einf',name:'Einfahrt',a:0,b:600,sub:'Erste Rampen unter den Kränen'},{id:'pont',name:'Pontons',a:600,b:1600,sub:'Schwimmende Container und lange Slider'},{id:'air2',name:'Flutlicht',a:1600,b:2700,sub:'Megarampen im Scheinwerferlicht'}],
  gef:[[-80,.012],[0,.015],[2660,.015],[2760,.01],[9300,.005]],pipes:[{x:0,a:-900,b:-880,R:1,flach:.5,tief:1}]};
 for(const w of ['kai','gasse','rampen','strom','bojen','becken'])TUNNEL[w]=[];
+// ---- Freipark (Nero 26.12., 03:56: «Open Map beim Skate»). Erster Schritt, noch keine echte offene Welt: ein breiter, fast flacher Park mit fünf Bahnen, in dem man selber Tempo machen muss (Pushen, Tic-Tac) und der im Kreis läuft: unten angekommen geht es oben weiter. ----
+PARKS.frei={name:'Freipark',sport:'Skateboard',unter:'Freipark. Breit, fast flach und ohne Ende: fünf Bahnen voller Ledges, niedriger Rails, Pads, Bowls und kleiner Rampen. Tempo machst du selber: Push-Knopf oder schnell links-rechts lenken. Unten angekommen geht es oben weiter.',licht:SOMMER};
+SKW.frei=(x,d)=>{const ax=Math.abs(x),be=1-glatt((ax-92)/3),pf=be*(.5+.5*Math.sin(d/55))*(1-glatt((ax-40)/6));return[1-be,0,Math.max(0,pf)*.6,be*(1-Math.max(0,pf)*.6)]};
+WELTEN.frei={len:1500,rand:96,oben:410,runde:1,zonen:[{id:'p1',name:'Ledge-Platz',a:0,b:340,sub:'Ledges, Pads und niedrige Rails'},{id:'p2',name:'Bowl-Platz',a:340,b:740,sub:'Schüsseln, Buckel und Hüften'},{id:'p3',name:'Pump-Platz',a:740,b:1140,sub:'Wellen, Banks und kleine Rampen'},{id:'p4',name:'Treppenplatz',a:1140,b:1500,sub:'Kleine Treppen, Handläufe und Gaps'}],
+ gef:[[-80,.03],[0,.045],[318,.045],[326,.2],[346,.2],[356,.045],[718,.045],[726,.2],[746,.2],[756,.045],[1118,.045],[1126,.2],[1146,.2],[1156,.045],[1420,.045],[1500,.04],[9300,.03]],pipes:[{x:0,a:-900,b:-880,R:1,flach:.5,tief:1}]};
+TUNNEL.frei=[];
 for(const w of ['kar','arena','welle'])TUNNEL[w]=[];
 for(const w in PARKS)TUNNEL[w]=[];
 {const W=weltWahl;weltWahl=w=>{W(w);if(WAW[w]||SKW[w])SK=true;GRAV=6.6*(WELTEN[w]&&WELTEN[w].grav||1)}}
 const PARKTORE={};
 // Reihenfolge der Welten beim Knopf «Welt»
-const WELTNACH={};{const F=['schnee','spitz','horn','linie','kar','form','arena','mond','welle','kurve','zwerg','wild','stadt','plaza','beton','kai','gasse','rampen','wake','kabel','fjord','strom','bojen','becken','aare'];F.forEach((w,i)=>WELTNACH[w]=F[(i+1)%F.length])}
+const WELTNACH={},SPORTW={Snowboard:['schnee','spitz','horn','linie','kar','form','arena','mond','welle','kurve','zwerg','wild'],Skateboard:['stadt','frei','plaza','beton','kai','gasse','rampen'],Wakeboard:['wake','kabel','fjord','strom','bojen','becken'],Winchsurfen:['aare']},SPORTVON={};
+for(const k in SPORTW)SPORTW[k].forEach((w,i,F)=>{WELTNACH[w]=F[(i+1)%F.length];SPORTVON[w]=k});
+// Im Menü: Knopf «Sport» wechselt die Sportart, Knopf «Welt» blättert nur noch durch die Welten dieser Sportart (25 Welten an einem Knopf waren zu viele)
+if(typeof document!=='undefined'&&document.getElementById&&document.getElementById('weltb')&&document.getElementById('weltb').parentNode){const W=document.getElementById('weltb'),B=document.createElement('button');B.className='sec';B.id='sportb';W.parentNode.insertBefore(B,W);const N=Object.keys(SPORTW),LETZT={};
+ B.onclick=()=>{const k=SPORTVON[WELT]||'Snowboard';LETZT[k]=WELT;const n=N[(N.indexOf(k)+1)%N.length];S=null;weltStart(LETZT[n]||SPORTW[n][0])};
+ setInterval(()=>{const k=SPORTVON[typeof WELT!=='undefined'?WELT:'schnee']||'Snowboard',t='Sport: '+k+' ('+(SPORTW[k].indexOf(WELT)+1)+'/'+SPORTW[k].length+')';if(B.textContent!==t)B.textContent=t},300)}
 function parkBau(H){const {kick,rail,welle,tisch,platt,jib,O,F,frei,r,wechte,klippe,band,grat,kissen}=H,V=VNOM,R=BERG.rand;
  const flug=k=>V*flugT(k,0)*.82;
  const hip=(kind,x,d,hw,q)=>{const K=KICK[kind],k=flug(kind),o=kick(kind,x,d,hw,0,-1);o.q=q;o.sk=Math.sign(q)*hw*.55;const X=x+o.sk+q*flugT(kind,0)*.62;F({t:'tisch',x:X,a:d+K.dep+2,b:d+K.dep+k*1.9,k:k,h:K.top*.72,hw:hw+3.5,rd:8});frei.push([X,d-10,d+K.dep+k*2+30,hw+8]);return o};
@@ -446,7 +457,7 @@ function parkBau(H){const {kick,rail,welle,tisch,platt,jib,O,F,frei,r,wechte,kli
    for(let i=0;i<46;i++){const d=720+i*40,x=(i*37%23)-11;let ok=true;for(const f of frei)if(d>f[1]-8&&d<f[2]+8&&Math.abs(x-f[0])<f[3]+3)ok=false;if(ok)O({t:'fels',x:x,d:d+r()*10,s:1+r()*1.2})}
    rail(8,260,30,{holz:1,rh:.7,col:0});rail(-8,560,34,{holz:1,rh:.8,col:0});rail(0,1700,36,{holz:1,rh:.8,col:0});rail(-7,2300,36,{holz:1,rh:.8,col:0})}
   else if(WE==='bojen'){const T=[];let d=320,i=0;
-   while(d<1880){const sg=i%2?1:-1,eng=d>900&&d<1500,x=sg*(eng?13:18);T.push({x:x,d:d,hw:5.5,i:i});O({t:'fahne',x:sg*(eng?20:26),d:d,w:sg,k:i});d+=eng?44:56;i++}
+   while(d<1880){const sg=i%2?1:-1,eng=d>900&&d<1500,x=sg*(eng?13:18);T.push({x:x,d:d,hw:5.5,i:i});O({t:'fahne',x:sg*(eng?20:26),d:d,w:sg,k:i});O({t:'reifen',x:x,d:d,h:2.2,r0:3,r:0});d+=eng?44:56;i++}
    PARKTORE.bojen=T;wk('s',0,150,5);wk('m',0,1960,6.5);wk('xl',0,2110,7.5);wk('m',0,2260,6.5);rail(-18,1950,40,{box:1,rh:.7,col:1});rail(18,2100,40,{col:3,rb:1.5,rh:.7})}
   else{
    wk('m',0,140,6.5);wk('pop',-16,230,5.5);rail(16,240,40,{box:1,rh:.7,col:1});wk('xl',0,340,7.5);rail(-16,360,50,{col:3,rh:.8,pf:PF.dach});wk('m',14,480,6);
@@ -457,6 +468,24 @@ function parkBau(H){const {kick,rail,welle,tisch,platt,jib,O,F,frei,r,wechte,kli
   if(K2){for(let d=20;d<2700;d+=34)for(const sd of [-1,1])O({t:'lampe',x:sd*(uferX(d)+3),d:d});for(let i=0;i<90;i++){const sd=i%2?1:-1;O({t:'cont',x:sd*(uferX(i*30)+9+r()*5),d:20+i*30,k:i,n:1+Math.floor(r()*3)})}for(const q of [300,900,1500,2100])O({t:'kran',x:(q/300%2?1:-1)*(uferX(q)+16),d:q,w:q/300%2?1:-1})}
   if(WE==='bojen')for(let i=0;i<10;i++)O({t:'stand',x:(i%2?1:-1)*(uferX(40+i*62)+5.5),d:40+i*62,k:i,w:i%2?1:-1});
   for(let i=0;i<8;i++){const d=180+i*300;O({t:'plakat',x:(i%2?-1:1)*(uferX(d)+5),d:d,w:i%2?-1:1,k:i})}}
+ // ===== Skate: Freipark =====
+ else if(WE==='frei'){
+  const treppe=(x,c,h,l,hw,ge)=>{F({t:'treppe',x:x,c:c,h:h,l:l,a:c-40,b:c+l+1,hw:hw+2,rd:5});O({t:'treppe',x:x,d:c,len:l,h:h,hw:hw,r:0});for(const q of ge)rail(x+q[0],c-7,l+14,{rh:q[1]||.8,col:q[2]||0,dorf:1})};
+  const bank=(x,d,len,hw,h)=>platt('mauer',x,d,len,hw||1.1,h||.6,(h||.6)-.05,{rampe:1}),X=[-64,-32,0,32,64];
+  frei.push([0,-60,115,100]);
+  // Ledge-Platz
+  for(let i=0;i<7;i++){const d=120+i*27;X.forEach((x,j)=>{const a=(i*2+j*3)%6;if(a===0)bank(x,d,18,1.1,.5);else if(a===1)rail(x,d,16,{rh:.4,col:(i+j)%4});else if(a===2)bank(x,d,14,2,.35);else if(a===3)rail(x,d,18,{box:1,rh:.45,col:(i+j)%4});else if(a===4&&i%2)tisch('seite',x,d,4)})}
+  // Bowl-Platz
+  for(const q of [[-56,420,2.6,17,10],[0,450,3,19,11],[56,480,2.6,17,10],[-28,560,2.6,17,10],[28,600,2.6,17,10],[-60,660,2.4,16,9],[60,680,2.4,16,9]])F({t:'vulkan',x:q[0],c:q[1],h:q[2],R:q[3],kr:q[4],a:q[1]-q[3],b:q[1]+q[3],hw:q[3],rd:1});
+  for(let i=0;i<6;i++){rail((i%2?1:-1)*86,390+i*56,22,{rh:.5,col:i%4});bank((i%2?-1:1)*84,400+i*56,20,1.1,.6)}tisch('s',0,540,5.5);tisch('seite',-30,640,4.5);tisch('seite',30,700,4.5);
+  // Pump-Platz
+  for(let i=0;i<11;i++){const d=790+i*30;welle(-48,d,1,5,10);welle(48,d+15,1,5,10);if(i%2)welle(0,d+7,1.4,6,9)}
+  for(let i=0;i<4;i++){const sg=i%2?1:-1,c=820+i*80;F({t:'vulkan',x:sg*82,c:c,h:3.4,R:18,kr:1,a:c-18,b:c+18,hw:18,rd:1})}tisch('s',-20,900,5.5);tisch('s',20,1000,5.5);rail(0,860,20,{rh:.45,col:1});rail(0,1060,22,{box:1,rh:.5,col:3});
+  // Treppenplatz
+  for(let i=0;i<5;i++){const d=1180+i*46;treppe(X[(i*2)%5],d,1.4,5,5,[[-3.2,.8,2],[3.2,.8,2]]);bank(X[(i*2+2)%5],d-4,18,1.1,.55);rail(X[(i*2+4)%5],d+6,18,{rh:.45,col:i%4});if(i%2)tisch('seite',X[(i*2+1)%5],d+10,4.5)}
+  // Rampen zwischen den Plätzen: breite Treppen mit Handläufen, links und rechts Bänke
+  for(const c of [322,722,1122]){for(const x of [-52,0,52])treppe(x,c,2.4,14,9,[[-6,.85,2],[0,.9,1],[6,.85,2]]);bank(-84,c-10,34,1.2,.7);bank(84,c-10,34,1.2,.7)}
+  for(const sd of [-1,1]){let d=-40;while(d<1560){const w=11+r()*7;O({t:'haus',x:sd*(106+w*.1),d:d+w/2,b:w,h:9+r()*12,k:Math.floor(r()*1e4),w:sd,z:2});d+=w+2+r()*6}for(let d2=20;d2<1500;d2+=30){O({t:'lampe',x:sd*94,d:d2+(sd>0?15:0)});O({t:'baum',x:sd*(98+r()*3),d:d2+8,s:.7+r()*.3,k:Math.floor(r()*3)})}}}
  // ===== Arena: Slopestyle-Kurs =====
  else if(WE==='arena'){
   const knuckle=(x,d,hw,h)=>{F({t:'treppe',x:x,c:d,h:h,l:11,a:d-60,b:d+11,hw:hw,rd:7});frei.push([x,d-60,d+80,hw+6])};
@@ -749,6 +778,16 @@ PARKS.becken.sp=[
  {id:'be4',name:'Pontonlinie',t:'Drei Slider hintereinander',a:600,b:960,x:-14,ok:s=>s.log.filter(l=>l.from==='grind').length>=3},
  {id:'be5',name:'Megarampe',t:'Ein Flip über die Megarampe',a:1740,b:1960,x:0,ok:hat(l=>l.fl>0)},
  {id:'be6',name:'Big Air',t:'Drei Tricks in einem Sprung',a:1890,b:2120,x:0,ok:hat(l=>(l.fl?1:0)+(l.gr?1:0)+(l.deg>=180?1:0)>=3)}];
+PARKS.frei.ev=[SESS('fsess5'),{id:'frei',name:'Freeride',sub:'Ohne Ende im Kreis. Aufhören über die Pause.',a:12,x:0,runde:1},
+ {id:'fjam',name:'Zwei-Minuten-Jam',sub:'Zwei Minuten, so viele Punkte wie möglich. Der Park läuft im Kreis.',a:12,x:0,runde:1,jam:120,med:[400,1000,2000]},
+ {id:'fline',name:'Eine Runde',sub:'Einmal durch alle vier Plätze. Jeder Trick zählt.',a:12,x:0,med:[250,600,1200]}];
+PARKS.frei.sp=[
+ {id:'fr1',name:'Ledge',t:'Acht Meter auf der Kante',a:90,b:240,x:-64,ok:hat(l=>l.m>=8)},
+ {id:'fr2',name:'Drei am Stück',t:'Drei Grinds hintereinander',a:90,b:330,x:0,ok:s=>s.log.filter(l=>l.from==='grind').length>=3},
+ {id:'fr3',name:'Erste Treppe',t:'Ein Kickflip die Treppe hinunter',a:290,b:400,x:0,ok:hat(l=>l.bf)},
+ {id:'fr4',name:'Schüssel',t:'Aus der Schüssel springen, mit Trick',a:400,b:560,x:0,ok:hat(l=>l.gr||l.bf||l.deg>=180)},
+ {id:'fr5',name:'Pumpen',t:'Dreimal von den Wellen abheben',a:760,b:1000,x:-48,ok:s=>luft(s,3)},
+ {id:'fr6',name:'Handlauf',t:'Zwei kleine Treppen mit Handlauf',a:1150,b:1330,x:-64,ok:s=>s.log.filter(l=>l.from==='grind').length>=2}];
 // ---- Fun-Levels und mehr Spots in den bestehenden Welten ----
 EV_SCHNEE.push({id:'smond',name:'Mondsprung',sub:'Fun-Level: halbe Schwerkraft am ganzen Berg.',a:12,x:0,grav:.5,med:[1000,2400,4500]},{id:'sgas',name:'Vollgas',sub:'Fun-Level: Dauer-Turbo von der Bergstation bis ins Dorf.',a:12,x:0,turbo:1,med:[700,1600,3000]});
 EV_FORM.push({id:'fmond',name:'Mondsprung',sub:'Fun-Level: halbe Schwerkraft über Hüften und Vulkane.',a:12,x:0,grav:.5,med:[1200,3000,6000]},{id:'fgas',name:'Vollgas',sub:'Fun-Level: Dauer-Turbo durch den ganzen Park.',a:12,x:0,turbo:1,med:[900,2200,4500]});
@@ -785,7 +824,22 @@ SP_AARE.push(
 // ---- Tore, Uhr und Geist ----
 function funStart(s){s.gi=0;s.miss=0;s.rt=0;s.rec=[];if(typeof CFG!=='undefined'){if(CFG.hand>0){if(CFG.spinB===undefined){CFG.spinB=CFG.spin;CFG.pressB=CFG.press;CFG.whipB=CFG.whip}CFG.spin=1;CFG.press=0;CFG.whip=1;HAND.nul=8;HAND.z=HAND.zt=HAND.zr=0;yaw=yawZero;haveYaw=true}else if(CFG.spinB!==undefined){CFG.spin=CFG.spinB;if(CFG.pressB!==undefined)CFG.press=CFG.pressB;if(CFG.whipB!==undefined)CFG.whip=CFG.whipB;delete CFG.spinB;delete CFG.pressB;delete CFG.whipB}}const T=PARKTORE[WE];if(T)s.gates=T.filter(q=>q.d>s.d+20&&q.d<s.ende).map(q=>Object.assign({},q));
  if(s.E.zeit&&!s.E.session){let g=null;try{g=JSON.parse(localStorage.getItem('kf91_geist_'+s.E.id))}catch(e){}if(g&&g.p&&g.p.length>4)s.opp=[{k:'hase',geist:g.p,x:g.p[0][1],d:g.p[0][0],v:0,vx:0,f:1,ph:0}]}}
-function funTick(s,dt){if(s.count>0||mode!=='play')return;handTick(s,dt);s.rt+=dt;if(s.E.zeit&&s.rt>=s.rec.length*.2)s.rec.push([Math.round(s.d*10)/10,Math.round(s.x*10)/10])}
+// Rail-Balance, Pushen, Runde und Jam (Wünsche Nero 26.12., 03:56 und 03:57)
+function handPush(){const s=S;if(mode!=='play'||!s||s.count>0||!SB()||s.air||s.grind||(s.puCd||0)>0)return;s.v=Math.min(s.v+2.4,V0*(CFG.diff||1)*.95);s.puCd=.45;sfx('boost')}
+function parkTick(s,dt){
+ // Auf dem Rail ausbalancieren, nur in der Hand (Nero: auf dem Vew-Do bleibt man eingerastet): wer Nose oder Tail zu fest drückt, rutscht seitwärts ab
+ if(s.grind&&CFG.hand){const g=s.grind,o=Math.abs(pressDeg())>19||Math.abs(HAND.jy)>.95;g.ab=Math.max(0,(g.ab||0)+(o?dt:-dt*2));
+  if(g.ab>.3&&!g.wn){g.wn=1;toast('Balance!')}if(g.ab<.05)g.wn=0;
+  if(g.ab>.85){const sg=Math.sign(keyTilt||tiltSm||(s.x>g.o.x?1:-1))||1;endGrind();s.vx=sg*5;s.x+=sg*.9;toast('Abgerutscht')}}
+ // Auf dem Rail lebendiger (Nero 04:04): die Figur lehnt sich mit der Bewegung und verschiebt sich leicht auf dem Rail, auch auf dem Balanceboard
+ if(s.grind){const t=klem(tiltSm*(CFG.hand?1:CFG.inv)+keyTilt,-1,1);s.lean+=(t*.85-s.lean)*Math.min(1,dt*7);s.x+=t*.05}
+ // Skateboard: schnell links-rechts lenken (Tic-Tac) gibt Tempo, auch auf dem Balanceboard
+ if(s.puCd>0)s.puCd-=dt;
+ if(SB()&&!s.air&&!s.grind){const t=klem(tiltSm*(CFG.hand?1:CFG.inv)+keyTilt,-1,1),q=s.tt||(s.tt={s:0,t:0});q.t+=dt;if(Math.abs(t)>.5&&Math.sign(t)!==q.s){if(q.s&&q.t<.75&&s.v<V0*(CFG.diff||1)*.8){s.v+=1.2;sfx('kick')}q.s=Math.sign(t);q.t=0}}
+ // Runde: unten angekommen geht es oben weiter
+ if(s.E.runde&&WELTEN[WE].runde&&s.d>BERG.len-70&&!s.air&&!s.grind){s.d-=BERG.len-170;s.y=surf(s.x,s.d);s.abD=s.d;if(typeof FILMRING!=='undefined')FILMRING.length=0}
+ if(s.E.jam){const r0=s.E.jam-s.rt;if(r0<=0){toast('Zeit um');fertig();return}if(r0<30&&!s.j30){s.j30=1;toast('Noch 30 Sekunden')}if(r0<10&&!s.j10){s.j10=1;toast('Noch 10 Sekunden')}}}
+function funTick(s,dt){if(s.count>0||mode!=='play')return;handTick(s,dt);parkTick(s,dt);s.rt+=dt;if(s.E.zeit&&s.rt>=s.rec.length*.2)s.rec.push([Math.round(s.d*10)/10,Math.round(s.x*10)/10])}
 function geistTick(o,s){const G=o.geist,q=s.rt/.2,i=Math.min(G.length-2,Math.floor(q)),f=Math.min(1,q-i),A=G[i],B=G[i+1];o.d=A[0]+(B[0]-A[0])*f;o.x=A[1]+(B[1]-A[1])*f;o.v=(B[0]-A[0])/.2;o.vx=(B[1]-A[1])/.2}
 function funEnde(s,m,txt,titel){const E=s.E;if(!E.zeit||E.session)return[m,txt,titel];const z=Math.round((s.rt+2*s.miss)*10)/10,k=E.id+'_t',alt=SAVE.best[k]||0;
  m=E.zeit.filter(q=>z<=q).length;titel=m?['','Bronze','Silber','Gold'][m]:'Im Ziel';
@@ -843,8 +897,8 @@ function handTick(s,dt){const H=HAND;if(!CFG.hand)return;haveYaw=true;const R=43
  if(s.air&&s.airT>.1&&!H.zr&&Math.abs(Math.round(H.zt/90))%2===1)H.zt+=(H.zl||1)*90;
  const d=klem(H.zt+(H.sh||0)-H.z,-R,R);H.z+=d;yaw-=d*CFG.dir}
 if(typeof document!=='undefined'&&document.body){
- const st=document.createElement('style');st.textContent='#handui{position:fixed;left:0;right:0;bottom:0;height:0;z-index:5;display:none;touch-action:none;user-select:none;-webkit-user-select:none}#handui button{position:absolute;bottom:18px;width:88px;height:88px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(10,20,36,.42);color:#fff;font:700 15px system-ui,sans-serif;padding:0;touch-action:none}#handui button:active{background:rgba(255,210,74,.55)}#handui .hz{position:fixed;left:0;top:76px;bottom:0;width:46%;touch-action:none;display:none}#handui .hj{position:fixed;left:calc(20px + env(safe-area-inset-left));bottom:18px;width:128px;height:128px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(10,20,36,.34);touch-action:none}#handui .hj i{position:absolute;left:35px;top:35px;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.82);pointer-events:none}#handui button{width:74px;height:74px}#handui .h1{right:calc(72px + env(safe-area-inset-right));bottom:16px}#handui .h2{right:calc(16px + env(safe-area-inset-right));bottom:72px}#handui .h3{right:calc(128px + env(safe-area-inset-right));bottom:72px}#handui .h4{right:calc(72px + env(safe-area-inset-right));bottom:128px}#handui .hw{position:fixed;right:0;top:76px;bottom:0;width:52%;touch-action:none;display:none}#handui .hm{left:auto;right:calc(18px + env(safe-area-inset-right));bottom:214px;width:58px;height:30px;border-radius:15px;font-size:12px;opacity:.7}';document.head.appendChild(st);
- const U=document.createElement('div');U.id='handui';U.innerHTML='<div class="hz"></div><div class="hj" aria-label="Stick"><i></i></div><button class="hm">Mitte</button><button class="h1">Sprung</button><button class="h2">Grab</button><button class="h3">Flip</button><button class="h4">Dreh</button><div class="hw"></div>';document.body.appendChild(U);
+ const st=document.createElement('style');st.textContent='#handui{position:fixed;left:0;right:0;bottom:0;height:0;z-index:5;display:none;touch-action:none;user-select:none;-webkit-user-select:none}#handui button{position:absolute;bottom:18px;width:88px;height:88px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(10,20,36,.42);color:#fff;font:700 15px system-ui,sans-serif;padding:0;touch-action:none}#handui button:active{background:rgba(255,210,74,.55)}#handui .hz{position:fixed;left:0;top:76px;bottom:0;width:46%;touch-action:none;display:none}#handui .hj{position:fixed;left:calc(20px + env(safe-area-inset-left));bottom:18px;width:128px;height:128px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(10,20,36,.34);touch-action:none}#handui .hj i{position:absolute;left:35px;top:35px;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.82);pointer-events:none}#handui button{width:74px;height:74px}#handui .h1{right:calc(72px + env(safe-area-inset-right));bottom:16px}#handui .h2{right:calc(16px + env(safe-area-inset-right));bottom:72px}#handui .h3{right:calc(128px + env(safe-area-inset-right));bottom:72px}#handui .h4{right:calc(72px + env(safe-area-inset-right));bottom:128px}#handui .h5{right:calc(214px + env(safe-area-inset-right));bottom:16px;width:66px;height:66px}#handui .hw{position:fixed;right:0;top:76px;bottom:0;width:52%;touch-action:none;display:none}#handui .hm{left:auto;right:calc(18px + env(safe-area-inset-right));bottom:214px;width:58px;height:30px;border-radius:15px;font-size:12px;opacity:.7}';document.head.appendChild(st);
+ const U=document.createElement('div');U.id='handui';U.innerHTML='<div class="hz"></div><div class="hj" aria-label="Stick"><i></i></div><button class="hm">Mitte</button><button class="h1">Sprung</button><button class="h2">Grab</button><button class="h3">Flip</button><button class="h4">Dreh</button><button class="h5">Push</button><div class="hw"></div>';document.body.appendChild(U);
  const B=c=>U.querySelector('.'+c),ab=(el,f)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();f()});el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation()},{passive:false})};
  {const J=B('hj'),K=J.firstChild,Z=B('hz');let id=null,cx=0,cy=0;
   const setz=e=>{let x=(e.clientX-cx)/46,y=(e.clientY-cy)/46;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}HAND.jx=x;HAND.jy=y;keyTilt=HAND.dh?0:x;K.style.transform='translate('+x*46+'px,'+y*46+'px)'},
@@ -853,14 +907,14 @@ if(typeof document!=='undefined'&&document.body){
      if(frei){cx=e.clientX;cy=e.clientY;J.style.left=cx-64+'px';J.style.top=cy-64+'px';J.style.bottom='auto'}else{const r=J.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2}setz(e)});
     el.addEventListener('pointermove',e=>{if(e.pointerId===id)setz(e)});el.addEventListener('pointerup',los);el.addEventListener('pointercancel',los);el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation()},{passive:false})};
   an(J,0);an(Z,1)}
- ab(B('hm'),()=>{HAND.nul=8});ab(B('h1'),()=>{if(typeof clap==='function')clap()});ab(B('h2'),handGrab);ab(B('h3'),()=>handFlip());{const D=B('h4');D.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();HAND.dh=1;if(Math.abs(HAND.jx)<=.6)handSpin(HAND.jx<-.3?-1:HAND.jx>.3?1:(HAND.zl||1))});for(const k of ['pointerup','pointercancel','pointerleave'])D.addEventListener(k,()=>{HAND.dh=0});D.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation()},{passive:false})}
+ ab(B('hm'),()=>{HAND.nul=8});ab(B('h1'),()=>{if(typeof clap==='function')clap()});ab(B('h2'),handGrab);ab(B('h5'),handPush);ab(B('h3'),()=>handFlip());{const D=B('h4');D.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();HAND.dh=1;if(Math.abs(HAND.jx)<=.6)handSpin(HAND.jx<-.3?-1:HAND.jx>.3?1:(HAND.zl||1))});for(const k of ['pointerup','pointercancel','pointerleave'])D.addEventListener(k,()=>{HAND.dh=0});D.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation()},{passive:false})}
  // Wischen statt Knöpfe: tippen = Sprung, halten = Grab, links oder rechts wischen = ganze Drehung, hoch = Frontflip, runter = Backflip. Skateboard: wischen dreht das Brett (hoch Kickflip, runter Hardflip, links Heelflip, rechts Varial Flip)
  {const Z=B('hw');let id=null,x0=0,y0=0,tm=0,halt=0;const los=e=>{if(e.pointerId!==id)return;id=null;clearTimeout(tm);const dx=e.clientX-x0,dy=e.clientY-y0,m=Math.hypot(dx,dy);if(halt)return;
    if(S&&!S.air&&m>=22){if(CFG.wisch===2&&dy<-20&&!S.grind){if(typeof clap==='function')clap();if(Math.abs(dx)>16)HAND.q={r:dx>0?1:-1,t:S.t};return}if(Math.abs(dx)>Math.abs(dy)){handSpin(dx>0?1:-1);return}}if(m<22||!S||!S.air){if(typeof clap==='function')clap();return}const q=Math.abs(dx)>Math.abs(dy);
    if(SB())handFlip(0,q?(dx>0?'Varial Flip':'Heelflip'):(dy<0?'Kickflip':'Hardflip'));else if(q)handSpin(dx>0?1:-1);else handFlip(dy<0?1:-1)};
   Z.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(id!==null)return;id=e.pointerId;x0=e.clientX;y0=e.clientY;halt=0;try{Z.setPointerCapture(id)}catch(x){}tm=setTimeout(()=>{if(S&&S.air){halt=1;handGrab()}},260)});
   Z.addEventListener('pointermove',e=>{if(e.pointerId===id&&Math.hypot(e.clientX-x0,e.clientY-y0)>22)clearTimeout(tm)});Z.addEventListener('pointerup',los);Z.addEventListener('pointercancel',e=>{if(e.pointerId===id){id=null;clearTimeout(tm)}});Z.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation()},{passive:false})}
- setInterval(()=>{const an=typeof CFG!=='undefined'&&CFG.hand>0&&typeof mode!=='undefined'&&mode==='play';U.style.display=an?'block':'none';if(an){B('hm').style.display=CFG.hand===1?'block':'none';B('hz').style.display=CFG.stick?'block':'none';B('hw').style.display=CFG.wisch?'block':'none';for(const c of ['h1','h2','h3','h4'])B(c).style.display=CFG.wisch?'none':'block'}},250)}
+ setInterval(()=>{const an=typeof CFG!=='undefined'&&CFG.hand>0&&typeof mode!=='undefined'&&mode==='play';U.style.display=an?'block':'none';if(an){B('hm').style.display=CFG.hand===1?'block':'none';B('hz').style.display=CFG.stick?'block':'none';B('hw').style.display=CFG.wisch?'block':'none';for(const c of ['h1','h2','h3','h4'])B(c).style.display=CFG.wisch?'none':'block';B('h5').style.display=typeof SB==='function'&&SB()?'block':'none'}},250)}
 // Tageszeit wählbar (Wunsch Nero 26.12.2026): Einstellung «Tageszeit» gilt für alle Welten. 1 = Tag, 2 = Abend, 3 = Nacht mit Vollmond voraus über der Strecke
 const ZL=q=>[Object.assign({d:0},q),Object.assign({d:9500},q)];
 const ZEITLICHT={1:ZL({o:'#1450a6',m:'#68a4e6',h:'#e8f1f8',f:'#d6e4f0',hs:'#a4c6f4',hg:'#ecf0f6',hi:.95,s:'#fff2de',si:4.8,p:[.5,.6,-.62],n:0}),

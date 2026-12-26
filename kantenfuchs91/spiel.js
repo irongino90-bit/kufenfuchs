@@ -169,7 +169,7 @@ function upd(dt){const s=S;PIPE=pipeBei(s.d);if(s.flash>0){s.flash-=dt;dt*=.74}
  const tilt=klem(tiltSm*(CFG.hand?1:CFG.inv)+keyTilt,-1,1),edge=Math.sign(tilt)*Math.pow(Math.abs(tilt),1.3),pr=praep(s.x,s.d),imPipe=Math.abs(s.x-PIPE.x)<PIPE.R&&s.d>PIPE.a&&s.d<PIPE.b;
  s.lean+=(tilt-s.lean)*Math.min(1,dt*8);
  // Bogen: Kippen zieht weiterhin direkt zur Seite. Neu: seitwärts nie viel schneller als das eigene Tempo (runde Bögen statt Rutschen), beim Aufkanten baut sich der Druck kurz auf, beim Loslassen kommt er sofort zurück
- const lat=FR().lat*Math.min(LAT*(1.2-.2*Math.max(pr,parkMix(s.d))),(s.v2||0)*1.15+2.5),auf=edge*s.vx>=0&&Math.abs(edge)*lat>Math.abs(s.vx),qg=(s.air||imPipe)?0:(bergY(s.x+1.5,s.d,1)-bergY(s.x-1.5,s.d,1))/3;
+ const lat=FR().lat*Math.min(LAT*(CFG.hand||typeof PARKS!=='undefined'&&PARKS[WE]?Math.max(1,(s.v2||0)/(V0*(CFG.diff||1)*1.12)):1)*(1.2-.2*Math.max(pr,parkMix(s.d))),(s.v2||0)*1.15+2.5),auf=edge*s.vx>=0&&Math.abs(edge)*lat>Math.abs(s.vx),qg=(s.air||imPipe)?0:(bergY(s.x+1.5,s.d,1)-bergY(s.x-1.5,s.d,1))/3;
  if(!s.pipe)s.vx+=(edge*lat*(s.air?.4:1)-klem(qg,-.8,.8)*3.2-s.vx)*Math.min(1,dt*(s.air?1.8:(auf?FR().auf:FR().ab)*(s.quer||1)));
  s.edge+=(((s.air||s.grind)?0:tilt)-s.edge)*Math.min(1,dt*8);
  const kk=s.air?null:kickAn(s.x,s.d);s.ramp=kk?kk.o:null;
@@ -225,7 +225,7 @@ function upd(dt){const s=S;PIPE=pipeBei(s.d);if(s.flash>0){s.flash-=dt;dt*=.74}
   // Quer zum Hang geht weniger Tempo talwärts; der Druck im Bogen wird gespeichert und kommt beim Kantenwechsel als Schub zurück
   const kb=s.air||s.grind?0:Math.min(1,Math.abs(s.vx)/LAT);s.bog=(s.bog||0)+(kb*kb-(s.bog||0))*Math.min(1,dt*5);
   if(!s.air&&!s.grind&&kb>.45)s.druck=Math.min(1,(s.druck||0)+dt*1.1*kb);else if(s.druck>0){if(kb<.3&&s.druck>.35){s.mo=Math.min(1,s.mo+s.druck*.3);s.sq=Math.max(s.sq,.18);s.druck=0}else s.druck=Math.max(0,s.druck-dt*1.5)}
-  {const gr=!s.air&&!s.grind&&kb<.12&&Math.abs(offDeg())<20;s.ger=klem((s.ger||0)+dt*(gr?.28:s.air||s.grind?0:-1.2),0,1);const tf=!s.air&&!s.grind&&s.pf>2.5&&s.pf<9.5;s.tk=(s.tk||0)+((tf?1:0)-(s.tk||0))*Math.min(1,dt*3)}s.v2=s.v*s.brk*s.spd*(1+.28*s.mos+.35*s.tb+.12*s.flow)*(1-.2*s.bog)*(1+.14*s.ger+.07*s.tk)}
+  {const gr=!s.air&&!s.grind&&kb<.12&&Math.abs(offDeg())<20;s.ger=klem((s.ger||0)+dt*(gr?.28:s.air||s.grind?0:-1.2),0,1);const tf=!s.air&&!s.grind&&s.pf>2.5&&s.pf<9.5;s.tk=(s.tk||0)+((tf?1:0)-(s.tk||0))*Math.min(1,dt*3)}s.v2=s.v*s.brk*s.spd*(1+.28*s.mos+.35*s.tb+.12*s.flow)*(1-(.2+(CFG.hand||typeof PARKS!=='undefined'&&PARKS[WE]?.25:0)*klem((s.v/vT-1.08)/.4,0,1))*s.bog)*(1+(CFG.hand?.1*s.ger+.05*s.tk:0))}
  const dz=s.v2*dt,x0=s.x,y0=s.y,dv=s.d;s.x+=s.vx*dt;s.d+=dz;
  {const R=randAn(s.d,s.x);if(Math.abs(s.x)>R){s.x=Math.sign(s.x)*R;if(s.vx*s.x>0)s.vx=0}}
  // Schienen
