@@ -37,3 +37,9 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 - `oinsel` Inselsee (Winchsurfen): See rund um eine Insel, Kicker und Slider rundherum. `grund:()=>0` in der Welt, weil die Insel sonst die Wasserfläche anhebt.
 - `omx` Kiesgrube (Motocross, neue Sportart): `mx:1` in der Welt. Die Maschine zieht von selbst (`schub` 19 m/s, `schubA`), nach vorn lehnen bremst, Sprünge sind Gelände (Tables, Wellen), dazu Rampen. `SB()` ist dort aus (Tricks wie Snowboard). Maschine und Blick nach vorn: `motoBau`, `motoBild` in r3zusatz.js.
 - Offen beim Motocross: kein Motorton, keine Wahl Elektro oder Benzin, die Piste hat die Farbe von Beton, Tricknamen sind die vom Snowboard, nur eine Welt.
+
+## Nachtrag 09:53: drei weitere offene Welten
+- `ohalle` Halle 9 (Skate): enge Anlage mit Funbox, hohen Wänden an den Enden, Kanal, Podest, Rails kreuz und quer. Fahrt «Punktejagd: 2 Minuten».
+- `okar` Hinterkar (Snowboard): freies Gelände ohne Pisten: Felsstufen, Kissen, zwei Rinnen, Windlippen, lichter Wald. Drei Einstiege und eine Punktejagd.
+- `omx2` Waldrunde (Motocross): `mxWelt(id, Grenzen, Punkte, {h, ab, v, wald})` baut eine Motocross-Welt aus einem Linienzug; so entsteht jede weitere Piste mit einer Zeile.
+- Vorbilder nur aus dem Gedächtnis (Hallen-Level der alten Skate-Spiele, Backcountry in Snowboard-Spielen), keine Recherche im Netz, eigene Namen und Anlagen.

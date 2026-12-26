@@ -156,7 +156,7 @@ function offenRadar(k){const s=S,O=OFFEN,W=O.W,w=150*k,h=150*k,x0=Math.max(18*k,
   for(const k of RINNE){if(d<k[1]-150||d>k[2]+150)continue;const f=glatt((d-k[1]+150)/150)*(1-glatt((d-k[2])/150)),u=(x-k[0]-30*Math.sin(d/260+k[0]))/k[3];y-=k[4]*f*Math.exp(-u*u)}
   y+=(vnoise(x/420+3,d/520+1)-.5)*34*s*s+(vnoise(x/140+7,d/170)-.5)*13*s*s*(1-.7*g);
   const r=1-g;if(r>.01)y+=r*((vnoise(x/34+7,d/52)-.5)*6*s+(vnoise(x/11+3,d/17+9)-.5)*.85+(vnoise(x/4.3,d/5.1)-.5)*.16);
-  if(ax>790){const e=ax-790;y+=e*e*.0045*(.6+.8*vnoise(x/60,d/150+5))+Math.min(e,60)*.25*(vnoise(x/23+1,d/31)-.3)}if(d<12)y+=(12-d)*1.4;
+  if(ax>790){const e=Math.min(ax-790,150);y+=e*e*.0045*(.6+.8*vnoise(x/60,d/150+5))+Math.min(e,60)*.25*(vnoise(x/23+1,d/31)-.3)}if(d<12)y+=(12-d)*1.4;
   y+=formY(x,d);if(!ohne){const sv=PIPES;if(OFFEN.PIR)PIPES=OFFEN.PIR;y+=pipeY(x,d);PIPES=sv}return y};
  const ZN=()=>WELTEN.laax.zonen;
  OW.laax={Y:Y,praep:praepL,grenze:[-LX,LX,0,LEN],saum:10,kacheln:3,vmin:1.5,dreh:1.25,radar:230,sicht:330,mitte:[0,1800],mix:0,
@@ -203,24 +203,67 @@ function offenRadar(k){const s=S,O=OFFEN,W=O.W,w=150*k,h=150*k,x0=Math.max(18*k,
 
 // ================= Kiesgrube (Motocross, Idee Nero 26.12.2026, 08:51) =================
 // Erste Fassung: die Maschine zieht von selbst (W.schub), lenken wie sonst, nach vorn lehnen bremst. Sprünge sind Gelände: Tables und Wellen auf der Piste
-{const X0=-150,X1=150,D0=0,D1=400,PT=[[-100,60],[90,60],[118,150],[45,200],[112,270],[80,350],[-90,350],[-122,250],[-50,200],[-122,140]],N=PT.length,SEG=[];let LG=0;
+const mxWelt=(id,X0,X1,D0,D1,PT,o)=>{o=o||{};const N=PT.length,SEG=[],MD=(D0+D1)/2,HD=(D1-D0)/2,HX=(X1-X0)/2;let LG=0;
  for(let i=0;i<N;i++){const a=PT[i],b=PT[(i+1)%N],l=Math.hypot(b[0]-a[0],b[1]-a[1]);SEG.push({a:a,b:b,l:l,u0:LG,ex:(b[0]-a[0])/l,ed:(b[1]-a[1])/l});LG+=l}
  const an=(x,d)=>{let m=1e9,u=0;for(const s of SEG){const t=klem(((x-s.a[0])*s.ex+(d-s.a[1])*s.ed),0,s.l),q=Math.hypot(x-s.a[0]-t*s.ex,d-s.a[1]-t*s.ed);if(q<m){m=q;u=s.u0+t}}return[m,u]};
  // Sprünge entlang der Piste: [Ort, Höhe, halbe Länge]; dazwischen ein Wellenfeld
- const SP=[];for(let u=55;u<LG-30;u+=62)SP.push([u,1.5+((u*7)%10)/9,7+((u*3)%4)]);
+ const SP=[];for(let u=55;u<LG-30;u+=(o.ab||62))SP.push([u,(1.5+((u*7)%10)/9)*(o.h||1),7+((u*3)%4)]);
  const Y=(x,d)=>{const e=Math.min(x-X0,X1-x,d-D0,D1-d),[q,u]=an(x,d),t=1-glatt((q-7)/5);let y=(vnoise(x/60+2,d/70)-.5)*7*(1-t)+(vnoise(x/17,d/21+3)-.5)*1.1*(1-t);
   if(e<10)y+=4.5*Math.pow(1-Math.max(e,-4)/10,2);
   if(t>.01){for(const s of SP){const w=(u-s[0])/s[2];if(Math.abs(w)<1.6)y+=t*s[1]*Math.exp(-w*w*2.2)*(Math.abs(w)<.45?1:1)}
    if(u>LG*.47&&u<LG*.47+60)y+=t*.7*(.5-.5*Math.cos((u-LG*.47)/7.5*6.2832))}
   return y+formY(x,d)};
- OW.omx={mx:1,Y:Y,grenze:[X0,X1,D0,D1],saum:80,kacheln:2,vmin:3,schub:19,schubA:7,dreh:1.35,radar:110,sicht:320,mitte:[0,200],
+ OW[id]={mx:1,Y:Y,grenze:[X0,X1,D0,D1],saum:80,kacheln:2,vmin:3,schub:o.v||19,schubA:7,dreh:1.35,radar:110,sicht:320,mitte:[0,MD],
   boden:(x,d)=>{const t=1-glatt((an(x,d)[0]-7)/3);return[1-t,0,0,t]},
   innen:(x,d)=>x>X0+2&&x<X1-2&&d>D0+2&&d<D1-2,
-  flug:t=>[80*Math.sin(t*.13),200+130*Math.sin(t*.09)],
+  flug:t=>[HX*.5*Math.sin(t*.13),MD+HD*.6*Math.sin(t*.09)],
   radarZ(G,f,k){G.strokeStyle='rgba(120,90,50,.7)';G.lineWidth=6*k;G.lineJoin='round';G.beginPath();PT.forEach((p,i)=>{const q=f(p[0],p[1]);if(i)G.lineTo(q[0],q[1]);else G.moveTo(q[0],q[1])});G.closePath();G.stroke()},
   bau(H){const {kick,O,r}=H;
    // Rampen auf den langen Geraden, in Pistenrichtung
    for(const s of SEG){if(s.l<110)continue;const ro=Math.atan2(s.ex,s.ed);for(const f of [.33,.72]){const o=kick(f<.5?'m':'l',s.a[0]+s.ex*s.l*f+Math.cos(ro)*4.5,s.a[1]+s.ed*s.l*f-Math.sin(ro)*4.5,3.4,0,-1);o.ro=ro}}
-   for(let i=0;i<260;i++){const x=X0+r()*300,d=D0+r()*400,q=an(x,d)[0];if(q<22)continue;if(r()<.2)O({t:'fels',x:x,d:d,s:.5+r()*1.1});else O({t:'baum',x:x,d:d,s:.7+r()*.8,k:Math.floor(r()*3)})}
-   for(let a=0;a<360;a+=3){const w=a*Math.PI/180;O({t:'baum',x:Math.sin(w)*(170+r()*40),d:200+Math.cos(w)*(225+r()*40),s:1+r(),k:Math.floor(r()*3)})}}};}
+   for(let i=0;i<(o.wald||260);i++){const x=X0+r()*(X1-X0),d=D0+r()*(D1-D0),q=an(x,d)[0];if(q<22)continue;if(r()<(o.wald?.06:.2))O({t:'fels',x:x,d:d,s:.5+r()*1.1});else O({t:'baum',x:x,d:d,s:.7+r()*.8,k:Math.floor(r()*3)})}
+   for(let a=0;a<360;a+=3){const w=a*Math.PI/180;O({t:'baum',x:Math.sin(w)*(HX+20+r()*40),d:MD+Math.cos(w)*(HD+25+r()*40),s:1+r(),k:Math.floor(r()*3)})}}}};
+mxWelt('omx',-150,150,0,400,[[-100,60],[90,60],[118,150],[45,200],[112,270],[80,350],[-90,350],[-122,250],[-50,200],[-122,140]]);
+// Waldrunde: längere Piste im Wald, höhere Sprünge, schneller
+mxWelt('omx2',-190,190,0,560,[[-140,60],[120,55],[160,150],[60,210],[150,300],[155,440],[60,510],[-60,470],[-150,510],[-165,380],[-70,330],[-160,250],[-90,170],[-165,130]],{h:1.45,ab:54,v:22,wald:900});
 const MX=()=>OFFEN.an&&!!OFFEN.W.mx;
+
+// ================= Halle 9 (Skate, zweite offene Welt) =================
+// Kompakt wie die Hallen-Level der alten Skate-Spiele, aber eigene Anlage: in der Mitte eine lange Funbox, an den Stirnseiten hohe Wände zum Hin und Her, ein Kanal, Treppe mit Podest
+{const X0=-48,X1=48,D0=0,D1=150;
+ const Y=(x,d)=>{const ex=Math.min(x-X0,X1-x),ed=Math.min(d-D0,D1-d);let y=0;
+  if(ed<11)y+=5.2*Math.pow(1-Math.max(ed,-3)/11,2.2);if(ex<5)y+=2.6*Math.pow(1-Math.max(ex,-3)/5,2);
+  {const a=Math.abs(x),b=Math.abs(d-75);if(a<5&&b<19)y+=1.3*klem((19-b)/6,0,1)*klem((5-a)/1.2,0,1)}        // Funbox längs
+  {const a=Math.abs(x+30),b=Math.abs(d-48);if(b<16)y-=1.7*glatt((7-a)/4)*glatt((16-b)/5)}                  // Kanal
+  {const a=Math.abs(x-30);if(a<13&&d>96&&d<126)y+=1.5*klem((d-96)/.9,0,1)*(1-klem((d-118)/7,0,1))*klem((13-a)/1,0,1)} // Podest: vorn Kante, hinten Rampe
+  {const a=Math.abs(x-27),b=Math.abs(d-40);if(a<7&&b<7)y+=1.1*klem((7-Math.max(a,b))/4,0,1)}               // kleine Pyramide
+  return y+formY(x,d)};
+ OW.ohalle={Y:Y,grenze:[X0,X1,D0,D1],saum:60,kacheln:2,vmin:1.6,schub:8.6,dreh:1.8,radar:50,sicht:220,mitte:[0,75],
+  innen:(x,d)=>x>X0+1&&x<X1-1&&d>D0+1&&d<D1-1,flug:t=>[20*Math.sin(t*.2),75+45*Math.sin(t*.13)],
+  bau(H){const {kick,rail,O,r}=H,G=Math.PI/180,K=(k,x,d,ro,hw)=>{const o=kick(k,x,d,hw||3,0,-1);o.ro=ro*G},Rl=(x,d,l,ro,o)=>{const q=rail(x,d,l,Object.assign({rh:.55,dorf:1},o||{}));q.ro=ro*G};
+   Rl(-6.5,60,30,0,{box:1,rh:.5,col:0});Rl(6.5,62,26,0,{rh:.7,col:1});Rl(30,86,12,0,{rh:.9,col:2});Rl(24,88,10,0,{rh:.9,col:2});
+   Rl(-40,90,24,0,{box:1,rh:.45,col:3});Rl(-22,104,18,90,{rh:.55,col:1});Rl(-12,124,16,45,{rh:.5,col:0});Rl(12,24,16,-45,{box:1,rh:.45,col:2});Rl(-20,22,14,90,{rh:.6,col:3});
+   K('m',0,36,0,3.2);K('m',0,114,180,3.2);K('s',-18,70,90);K('s',18,80,-90);K('pop',-36,128,0);K('pop',38,22,180);K('s',14,134,-90);
+   for(const sd of [-1,1]){let d=-25;while(d<175){const w=16+r()*8;O({t:'haus',x:sd*(60+w*.3),d:d+w/2,b:w,h:12+r()*6,k:Math.floor(r()*1e4),w:sd,z:2});d+=w+1+r()*3}for(let d2=10;d2<150;d2+=28)O({t:'lampe',x:sd*50,d:d2})}}};}
+
+// ================= Hinterkar (Snowboard, zweite offene Welt) =================
+// Freies Gelände ohne Pisten, nach Art der Backcountry-Zonen in Snowboard-Spielen: Felsstufen zum Droppen, Kissen, Rinnen, Windlippen, unten lichter Wald. Vier Einstiege oben am Grat
+{const LX=520,LEN=2400,H0=d=>-d*.27-18*Math.sin(d/260)-(d>2150?-(d-2150)*.2:0);
+ const STUFE=[[420,5],[700,7],[980,4],[1240,8],[1500,5],[1760,6]];
+ const Y=(x,d,ohne)=>{const ax=Math.abs(x);let y=H0(d)+(vnoise(x/260+5,d/300)-.5)*46+(vnoise(x/90+1,d/110+7)-.5)*14+(vnoise(x/30,d/36)-.5)*3+(vnoise(x/9,d/11)-.5)*.5;
+  for(const s of STUFE){const c=s[0]+60*Math.sin(x/170+s[0]),m=glatt((vnoise(x/120+s[0],3)-.35)*5);y-=s[1]*m*glatt((d-c)/2.2)}        // Felsstufen: nur stellenweise, dazwischen Durchgänge
+  {const u=(x-150*Math.sin(d/420))/55;y-=16*Math.exp(-u*u)*glatt((d-300)/200)}{const u=(x+300-90*Math.sin(d/350+2))/45;y-=12*Math.exp(-u*u)*glatt((d-500)/200)} // Rinnen
+  y+=1.6*Math.max(0,Math.sin(d/23+x/60))*glatt((vnoise(x/70+9,d/90)-.55)*6);                                                         // Kissenfelder
+  if(ax>470){const e=Math.min(ax-470,110);y+=e*e*.006*(.6+.8*vnoise(x/50,d/140+2))}if(d<10)y+=Math.min(10-d,40)*1.4;return y+formY(x,d)};
+ const wald=(x,d)=>glatt((d-1300)/400)*(.2+.8*glatt((vnoise(x/80+3,d/100)-.42)*4))*(1-glatt((d-2330)/40));
+ WELTEN.okar.zonen.forEach((z,i)=>{z.p=[[0,200],[0,900],[0,1500],[0,2100]][i]});
+ OW.okar={Y:Y,praep:()=>0,grenze:[-LX,LX,0,LEN],saum:10,kacheln:3,vmin:1.5,dreh:1.25,radar:200,sicht:330,mitte:[0,1200],mix:0,
+  innen:(x,d)=>Math.abs(x)<LX-8&&d>6&&d<LEN-10,ziel:(x,d)=>d>2290,
+  zone:(x,d)=>{let b=null,m=1e9;for(const z of WELTEN.okar.zonen){const q=Math.abs(d-z.p[1]);if(q<m){m=q;b=z}}return b},muem:a=>a>900?a:Math.round(1900+(Y(OFFEN.px,OFFEN.pd,1)+640)*1.5),
+  fernWald:(x,d)=>.85*wald(x,d),flug:t=>[200*Math.sin(t*.06),200+(t*20)%1900],
+  bau(H){const {kick,rail,O,r}=H;
+   for(let i=0;i<70;i++){const x=(r()*2-1)*440,d=200+r()*1900,o=kick(['s','m','m','l','pop'][i%5],x,d,5.5,1,-1);o.ro=(r()-.5)*.5}   // Windlippen in Falllinie, leicht verdreht
+   for(let i=0;i<14;i++){const o=rail((r()*2-1)*380,1350+r()*850,14+r()*8,{holz:1,rh:.6,col:0});o.ro=(r()-.5)*.6}                    // Baumstämme zum Sliden im Wald
+   for(let i=0;i<700;i++){const x=(r()*2-1)*480,d=250+r()*1700;if(vnoise(x/120+d,3)<.55)continue;O({t:'fels',x:x,d:d,s:.8+r()*1.8})}
+   for(let d=1250;d<2370;d+=13)for(let x=-500;x<=500;x+=13){const X=x+(r()-.5)*11,D=d+(r()-.5)*11;if(r()<wald(X,D)*.55)O({t:'baum',x:X,d:D,s:.8+r()*.9,k:Math.floor(r()*3)})}
+   O({t:'huette',x:60,d:2350,s:1})}};}
