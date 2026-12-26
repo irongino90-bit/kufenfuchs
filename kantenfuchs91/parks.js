@@ -378,13 +378,16 @@ function funEnde(s,m,txt,titel){const E=s.E;if(!E.zeit||E.session)return[m,txt,t
 const HAND={deg:0,nul:8,p0:null,t0:0,k:0};
 // Kippen in der Hand. Aufrecht gehalten oder auf der Seite liegend zählt die Drehung wie am Lenkrad, flach über dem Gesicht (auf dem Rücken liegend) das Kippen wie bei einem Tablett: rechte Seite tiefer = nach rechts.
 // Die Haltung beim Start ist «geradeaus» (HAND.nul). Das Vorzeichen ist auf iPhone und Android dasselbe, weil beide Achsen zusammen kehren.
-function handMot(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;const m=Math.hypot(a.x,a.y),g=Math.hypot(m,a.z||0);if(g<3)return;
+function handMot(e){const A=e.accelerationIncludingGravity;if(!A||A.x==null)return;
+ // Schwerkraft zuerst glätten: die Hand zittert, und jede kleine Beschleunigung würde sonst mitlenken
+ const a=HAND.g||(HAND.g={x:A.x,y:A.y,z:A.z||0}),f=HAND.nul>0?.6:.22;a.x+=(A.x-a.x)*f;a.y+=(A.y-a.y)*f;a.z+=((A.z||0)-a.z)*f;const m=Math.hypot(a.x,a.y),g=Math.hypot(m,a.z);if(g<3)return;
  const ow=typeof window.orientation==='number'?window.orientation:90;if(Math.abs(a.x)>3.5&&Math.abs(a.x)>Math.abs(a.y)){const q=Math.sign(a.x);if(q!==HAND.k||ow!==HAND.ow){HAND.k=q;HAND.ow=ow;try{localStorage.setItem('kf91_handk'+ow,q)}catch(x){}}}if(ow!==HAND.ow){HAND.ow=ow;let q=0;try{q=+localStorage.getItem('kf91_handk'+ow)||0}catch(x){}HAND.k=q}let k=HAND.k;
- if(!k){const o=typeof window.orientation==='number'?window.orientation:90,ios=/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent);k=(o===-90?1:-1)*(ios?1:-1)}
- const phi=Math.atan2(a.y,a.x)*57.3;let tr=Math.asin(klem(k*a.y/g,-1,1))*57.3;
- if(HAND.nul>0){HAND.nul--;HAND.p0=m>4.5?phi:null;HAND.t0=Math.abs(tr)>50?0:tr;HAND.deg=0;return}
- if(HAND.p0===null&&m>5.5)HAND.p0=Math.abs(a.x)>Math.abs(a.y)?(a.x>0?0:180):(a.y>0?90:-90);
- let dp=HAND.p0===null?0:phi-HAND.p0;dp-=360*Math.round(dp/360);const wu=HAND.p0===null?0:klem((m-3)/3,0,1),w=klem(wu*dp+(1-wu)*(tr-HAND.t0),-80,80);HAND.deg+=(w-HAND.deg)*.35}
+ if(!k){const ios=/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent);k=(ow===-90?1:-1)*(ios?1:-1)}
+ // Ein Mass für alle Haltungen von aufrecht über schräg bis flach: wie weit die rechte Seite des Bildschirms tiefer liegt als die linke. Nur in Seitenlage (Schwerkraft quer zum Bild) zählt stattdessen die Drehung wie am Lenkrad.
+ const tr=Math.asin(klem(k*a.y/g,-1,1))*57.3,phi=Math.atan2(a.y,a.x)*57.3;
+ if(HAND.nul>0){HAND.nul--;HAND.seite=Math.abs(tr)>50;HAND.p0=phi;HAND.t0=tr;HAND.deg=0;return}
+ let w;if(HAND.seite){w=phi-HAND.p0;w-=360*Math.round(w/360)}else w=tr-HAND.t0;
+ HAND.deg+=(klem(w,-80,80)-HAND.deg)*.5}
 // Tricks in der Hand, nach dem Muster der Snowboard- und Skate-Spiele fürs Handy (Wunsch Nero 26.12.2026): links ein Stick, rechts Knöpfe. Kippen bleibt zum Lenken.
 // Stick am Boden: lenken. Stick in der Luft: links oder rechts halten = drehen, beim Loslassen dreht er auf die nächste halbe Drehung fertig.
 // Knopf «Grab» greift bis zur Landung, die Stickrichtung wählt den Griff. Knopf «Flip»: Stick nach vorn = Frontflip, sonst Backflip; auf dem Skateboard dreht das Brett, die Stickrichtung wählt den Flip.

@@ -693,7 +693,7 @@ N('index.html',[("'Welt: '+PARKS[WELT].name+', Snowboard'","'Welt: '+PARKS[WELT]
  ("26.12. 02:30","26.12. 03:30")])
 
 # ---- Spielen in der Hand (26.12.2026) ----
-N('spiel.js',[("let raw=klem(steerDeg()/CFG.fine,-1,1);","let raw=CFG.hand===1?klem(HAND.deg/26,-1,1):CFG.hand===2?0:klem(steerDeg()/CFG.fine,-1,1);")])
+N('spiel.js',[("let raw=klem(steerDeg()/CFG.fine,-1,1);","let raw=CFG.hand===1?(q=>Math.sign(q)*Math.pow(Math.abs(q),1.25))(klem(HAND.deg/24,-1,1)):CFG.hand===2?0:klem(steerDeg()/CFG.fine,-1,1);")])
 N('index.html',[("function onMot(e){\n sinnMot(e,performance.now());","function onMot(e){\n sinnMot(e,performance.now());if(typeof handMot==='function')handMot(e);"),
  ("const OPT={\n","const OPT={\n // Spielweise: auf dem Balanceboard oder mit dem Handy in der Hand\n hand:{l:'Spielweise',v:[['auf dem Brett',0],['in der Hand: kippen und Daumen',1],['in der Hand: nur Daumen',2]]},\n stick:{l:'Stick in der Hand',v:[['fester Platz',0],['wo der Daumen landet',1]]},\n wisch:{l:'Tricks in der Hand',v:[['Knöpfe',0],['Wischen',1]]},\n"),
  ("['Steuerung',['fang',","['Steuerung',['hand','stick','wisch','fang',"),
@@ -720,6 +720,6 @@ N('index.html',[("yaw+=dA;sinnOri","if(!CFG.hand)yaw+=dA;sinnOri"),("26.12. 02:4
 # In der Hand zählt die Neigung des Handys nicht als Druck auf Nose oder Tail (Meldung Nero 26.12.: die Figur buttert dauernd). Dafür drückt der Stick: nach vorn Nose, nach hinten Tail
 N('index.html',[("function pressDeg(){\n","function pressDeg(){\n if(CFG.hand)return -HAND.jy*14;\n")])
 # Kompass: «alles» zeigt aufs nächste Ding (Wunsch Nero 26.12.)
-N('index.html',[("ziel:{l:'Kompass',v:[['Halfpipe','pipe'],","ziel:{l:'Kompass',v:[['alles: das nächste Ding','alle'],['Halfpipe','pipe'],"),("26.12. 02:45 Hand","26.12. 03:00")])
+N('index.html',[("ziel:{l:'Kompass',v:[['Halfpipe','pipe'],","ziel:{l:'Kompass',v:[['alles: das nächste Ding','alle'],['Halfpipe','pipe'],"),("26.12. 02:45 Hand","26.12. 03:10")])
 # Farben der neuen Kickerformen
 N('r3.js',[("mega:'#e0247a'},kM={}","mega:'#e0247a',pop:'#ff6a2a',weit:'#18b6c8',seite:'#8ac926'},kM={}")])
