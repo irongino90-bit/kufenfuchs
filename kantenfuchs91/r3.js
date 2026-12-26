@@ -232,7 +232,7 @@ function pipeBau(PIPE){const us=[-14,-10.9,-10,-9.6,-9,-8.2,-7.2,-6,-5,-4,-2,0,2
  for(const s of [-1,1]){const q=[],ix=[];let n=0;for(let d=PIPE.a+12;d<=PIPE.b-12;d+=3,n++){for(const u of [9.75*sc,10.25*sc])q.push(PIPE.x+s*u,bergY(PIPE.x+s*u,d)+.11,-d);if(n)ix.push(n*2-2,n*2-1,n*2,n*2-1,n*2+1,n*2)}const e=new T.BufferGeometry();e.setAttribute('position',new T.Float32BufferAttribute(q,3));e.setIndex(ix);e.computeVertexNormals();const l=new T.Mesh(e,SK?new T.MeshStandardMaterial({color:'#aeb8c4',metalness:.85,roughness:.25,side:T.DoubleSide}):new T.MeshStandardMaterial({color:'#2f7fc4',side:T.DoubleSide,roughness:.8}));G.add(l)}
  return G}
 // ---- Einzelteile ----
-const FK={s:'#2f9e58',m:'#2f7fc4',xl:'#d1343f',steil:'#f08a24',lang:'#7a3fd0',mega:'#e0247a'},kM={};
+const FK={s:'#2f9e58',m:'#2f7fc4',xl:'#d1343f',steil:'#f08a24',lang:'#7a3fd0',mega:'#e0247a',pop:'#ff6a2a',weit:'#18b6c8',seite:'#8ac926'},kM={};
 function kickBau(o){const K=KICK[o.kind],g=new T.Group(),n=14,w=o.hw,fl=o.nat?3:1.6,L=K.dep,v=[],y0=bergY(o.x,o.d);
  const pt=(t,u,out)=>{const x=kickX(o,t)+u*(w+(out?fl*(.2+t):0)),d=o.d+L*t;return[x-o.x,(out?bergY(x,d)-.4:bergY(x,d)+K.top*KV(t)*(o.q?1-.16*Math.sign(o.q)*u*t:1))-y0,-(d-o.d)]},q=(a,b,c,d)=>v.push(...a,...b,...c,...a,...c,...d);
  for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n;for(let j=0;j<4;j++){const u=-1+j/2,u2=u+.5;q(pt(a,u),pt(a,u2),pt(b,u2),pt(b,u))}q(pt(a,1),pt(a,1,1),pt(b,1,1),pt(b,1));q(pt(a,-1,1),pt(a,-1),pt(b,-1),pt(b,-1,1))}

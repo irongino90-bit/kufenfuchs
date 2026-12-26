@@ -1,6 +1,8 @@
 // Kantenfuchs 9.1: vier neue Schneewelten, Fun-Levels und mehr Spots (Wunsch Nero 26.12.2026: das Spiel gross machen, moderne Parks, anspruchsvolles Gelände, verschiedene Stimmungen und Schwierigkeiten, Banked Slalom mit Geist).
 // Eigener Aufbau, eigene Namen. Geladen nach spiel.js.
 // Neue Kickerformen: l = zwischen mittel und gross, pro = langer Profi-Tisch, xxl = Big Air
+// pop = kurzer, steiler Booter (hoch statt weit), weit = langer, flacher Absprung für Gaps und Step-downs, seite = kleiner Sidehit am Pistenrand
+Object.assign(KICK,{pop:{dep:10,top:3.6,vh:[5.8,8.4]},weit:{dep:21,top:4.2,vh:[3.6,6.2]},seite:{dep:7,top:1.9,vh:[3.2,4.6]}});
 Object.assign(KICK,{l:{dep:15,top:5,vh:[5,8.4]},pro:{dep:22,top:7.4,vh:[6.8,10.6]},xxl:{dep:30,top:11,vh:[8.6,12.6]}});
 const PARKS={
  linie:{name:'Kammlinie',unter:'Kammlinie. Oben steiles, offenes Gelände mit Wechten und einer Rinne, dann ein moderner Park mit drei Linien: blau links, rot in der Mitte, schwarz rechts.',licht:[
@@ -44,11 +46,47 @@ WELTEN.kurve={len:2000,rand:72,oben:2210,park:()=>1,pisteW:()=>62,praep:d=>.9*gl
   {id:'mitte',name:'Schlangengrube',a:700,b:1400,sub:'Enger und schneller'},
   {id:'ziel',name:'Zielhang',a:1400,b:2000,sub:'Die letzten Tore, dann der Zielsprung'}],
  gef:[[-80,.05],[0,.1],[40,.225],[1880,.225],[1960,.1],[2200,.04],[9300,.03]],pipes:[{x:0,a:-900,b:-880,R:1,flach:.5,tief:1}]};
+// ---- Drei weitere Schneewelten (Wunsch Nero 26.12.2026: Gelände, das selber spielt, Kicker in vielen Formen; Vorbild sind die offenen Berge und Parks der grossen Snowboard-Spiele). Eigener Aufbau, eigene Namen. ----
+PARKS.kar={name:'Eiskar',unter:'Eiskar. Ein ganzer Berg ohne Piste: Wechten und Step-downs am Gipfel, drei Rinnen, Sprünge über Gletscherspalten, Kissenfelder, Lärchenwald und unten zwei grosse Tische.',licht:[
+ {d:0,o:'#0b3a94',m:'#4f92e4',h:'#d6e8fa',f:'#cfe0f4',hs:'#9cc4fa',hg:'#e8f0fa',hi:.95,s:'#fff6e6',si:5,p:[.42,.66,-.62],n:0},
+ {d:1600,o:'#0e44a0',m:'#5c9ce8',h:'#deecfa',f:'#d2e2f4',hs:'#a0c6f8',hg:'#eaf1f9',hi:.95,s:'#fff4e0',si:4.9,p:[.5,.58,-.64],n:0},
+ {d:3500,o:'#1c52a6',m:'#74a8e2',h:'#f0ecdc',f:'#dae4ea',hs:'#a6c4ee',hg:'#eeeeea',hi:.95,s:'#ffeccc',si:4.8,p:[.58,.44,-.68],n:0},
+ {d:5200,o:'#2a5ca6',m:'#8ab0dc',h:'#f8e2c4',f:'#e0dcd8',hs:'#aac2e8',hg:'#eee6e0',hi:.96,s:'#ffdeae',si:4.8,p:[.64,.32,-.7],n:0}]};
+PARKS.arena={name:'Arena',unter:'Arena. Ein Slopestyle-Kurs wie am Wettkampf: drei Rail-Decks, dann drei Sprung-Decks, auf jedem Deck drei verschiedene Wege. Hüften, Step-up, Booter, Knuckle, Big Air.',licht:[
+ {d:0,o:'#2f5ea2',m:'#86aeda',h:'#f6e4c8',f:'#e0dcd6',hs:'#aac0e4',hg:'#eee6e0',hi:.96,s:'#ffdcaa',si:4.8,p:[.66,.34,-.66],n:0},
+ {d:900,o:'#36509a',m:'#9690c4',h:'#ffc090',f:'#dec0b2',hs:'#a4a0e0',hg:'#d0b8c8',hi:1.02,s:'#ffb672',si:4.8,p:[.7,.24,-.67],n:.04},
+ {d:1750,o:'#333c86',m:'#8a6eb0',h:'#ffa070',f:'#c8a0a4',hs:'#9c96de',hg:'#baa4c4',hi:1.08,s:'#ffa060',si:4.2,p:[.73,.16,-.66],n:.16}]};
+PARKS.welle={name:'Wellental',unter:'Wellental. Alles fliesst: Pumpwellen, eine Rinne mit Steilwänden, drei Halfpipes hintereinander, Vulkane und ein Grat mit Hüften nach beiden Seiten.',licht:[
+ {d:0,o:'#1a56aa',m:'#72aae6',h:'#eaf2f8',f:'#d8e6f0',hs:'#a6c8f4',hg:'#eef0f4',hi:.95,s:'#fff0d8',si:4.7,p:[-.5,.52,-.7],n:0},
+ {d:1400,o:'#2c5aa6',m:'#8ab0e0',h:'#fbe4d0',f:'#e4dcdc',hs:'#b0c2e8',hg:'#f0e6e4',hi:.97,s:'#ffdcb6',si:4.6,p:[-.58,.36,-.72],n:0},
+ {d:3000,o:'#3a4a92',m:'#a688bc',h:'#ffb690',f:'#e0bcb6',hs:'#a89ce0',hg:'#d0b4c8',hi:1.04,s:'#ffae74',si:4.5,p:[-.66,.2,-.72],n:.06}]};
+WELTEN.kar={len:5200,rand:185,oben:3180,park:d=>glatt((d-4520)/60),pisteW:()=>150,praep:d=>.9*glatt((d-4520)/60),
+ zonen:[{id:'gipfel2',name:'Gipfelflanke',a:0,b:700,sub:'Wechten, Klippen und Step-downs: abspringen und tief landen'},
+  {id:'rinnen',name:'Drei Rinnen',a:700,b:1600,sub:'Links, Mitte oder rechts: jede Rinne hat ihre eigenen Kicker'},
+  {id:'bruch',name:'Eisbruch',a:1600,b:2500,sub:'Gletscherspalten, davor ein Absprung. Wer bremst, verliert'},
+  {id:'kissen',name:'Kissenfelder',a:2500,b:3500,sub:'Verschneite Blöcke, Felsbänder, Stämme zum Rutschen'},
+  {id:'laerchen',name:'Lärchenwald',a:3500,b:4500,sub:'Drei Schneisen: Naturpipe, Schlangenrinne, Waldkicker'},
+  {id:'tal',name:'Talboden',a:4500,b:5200,sub:'Profi-Tisch, Big Air, Hüfte und Step-up'}],
+ gef:[[-80,.05],[0,.12],[40,.33],[700,.35],[1600,.32],[2500,.3],[3500,.27],[4500,.25],[5060,.25],[5150,.1],[5400,.04],[9300,.03]],
+ pipes:[{x:-82,a:3620,b:4010,R:11,flach:4,tief:6}]};
+WELTEN.arena={len:1750,rand:102,oben:2420,park:()=>1,pisteW:()=>90,praep:d=>.94*glatt((d-20)/40),
+ zonen:[{id:'rails',name:'Rail-Decks',a:0,b:690,sub:'Drei Decks, fünf Wege: Knick, Regenbogen, Container, Röhre'},
+  {id:'jumps',name:'Sprung-Decks',a:690,b:1300,sub:'Hüften, Step-up, Profi-Tisch, Booter, Knuckle und Big Air'},
+  {id:'ziel2',name:'Zielraum',a:1300,b:1750,sub:'Steilwände links und rechts, dann der Zielsprung'}],
+ gef:[[-80,.05],[0,.1],[40,.245],[1620,.245],[1700,.1],[1950,.04],[9300,.03]],pipes:[{x:0,a:-900,b:-880,R:1,flach:.5,tief:1}]};
+WELTEN.welle={len:3000,rand:116,oben:2540,park:()=>1,pisteW:()=>100,praep:d=>.92*glatt((d-20)/40),
+ zonen:[{id:'pump',name:'Pumpwellen',a:0,b:600,sub:'Welle um Welle, links doppelt, rechts dreifach, am Rand Sidehits'},
+  {id:'schlange',name:'Schlangenrinne',a:600,b:1400,sub:'Unten in der Rinne von Steilwand zu Steilwand, oben auf den Schultern Kicker'},
+  {id:'pipes3',name:'Dreifachpipe',a:1400,b:2300,sub:'Drei Halfpipes hintereinander: links, rechts, dann die grosse in der Mitte'},
+  {id:'vulkan2',name:'Vulkanfeld',a:2300,b:3000,sub:'Krater, ein Grat mit Hüften nach beiden Seiten und der Megakicker'}],
+ gef:[[-80,.05],[0,.1],[40,.22],[2880,.22],[2960,.1],[3200,.04],[9300,.03]],
+ pipes:[{x:-52,a:1440,b:1680,R:11,flach:4,tief:6},{x:52,a:1740,b:1980,R:11,flach:4,tief:6},{x:0,a:2040,b:2290,R:13,flach:5,tief:7.5}]};
+for(const w of ['kar','arena','welle'])TUNNEL[w]=[];
 for(const w in PARKS)TUNNEL[w]=[];
 {const W=weltWahl;weltWahl=w=>{W(w);GRAV=6.6*(WELTEN[w]&&WELTEN[w].grav||1)}}
 const PARKTORE={};
 // Reihenfolge der Welten beim Knopf «Welt»
-const WELTNACH={};{const F=['schnee','linie','form','mond','kurve','zwerg','wild','stadt','wake','aare'];F.forEach((w,i)=>WELTNACH[w]=F[(i+1)%F.length])}
+const WELTNACH={};{const F=['schnee','linie','kar','form','arena','mond','welle','kurve','zwerg','wild','stadt','wake','aare'];F.forEach((w,i)=>WELTNACH[w]=F[(i+1)%F.length])}
 function parkBau(H){const {kick,rail,welle,tisch,platt,jib,O,F,frei,r,wechte,klippe,band,grat,kissen}=H,V=VNOM,R=BERG.rand;
  const flug=k=>V*flugT(k,0)*.82;
  const hip=(kind,x,d,hw,q)=>{const K=KICK[kind],k=flug(kind),o=kick(kind,x,d,hw,0,-1);o.q=q;o.sk=Math.sign(q)*hw*.55;const X=x+o.sk+q*flugT(kind,0)*.62;F({t:'tisch',x:X,a:d+K.dep+2,b:d+K.dep+k*1.9,k:k,h:K.top*.72,hw:hw+3.5,rd:8});frei.push([X,d-10,d+K.dep+k*2+30,hw+8]);return o};
@@ -118,7 +156,83 @@ function parkBau(H){const {kick,rail,welle,tisch,platt,jib,O,F,frei,r,wechte,kli
   while(d<1840){const eng=d>700&&d<1400,s=i%2?1:-1,x=s*(eng?12:15),st=eng?46:d<700?60:54;T.push({x:x,d:d,hw:5,i:i});
    F({t:'vulkan',x:s*(eng?33:38),c:d+2,h:eng?6.5:5.5,R:eng?22:25,kr:1,a:d-24,b:d+28,hw:25,rd:1});O({t:'fahne',x:s*(eng?27:31),d:d,w:s,k:i});d+=st;i++}
   PARKTORE.kurve=T;tisch('m',0,1900,8);for(let k=0;k<3;k++)welle(0,60+k*26,1.4,8,14);
-  wald(-50,2380,66,0)}}
+  wald(-50,2380,66,0)}
+ // ===== Eiskar: ein Berg ohne Piste =====
+ else if(WE==='kar'){const {feld,spalte}=H;
+  const sd=(kind,x,d,hw,h)=>{const K=KICK[kind];wechte(x,d+K.dep+3,h,hw+10);return kick(kind,x,d,hw,1,-1)}; // Step-down: Absprung auf der Kante, Landung ein Stockwerk tiefer
+  const gap=(kind,x,d,hw)=>{const K=KICK[kind];kick(kind,x,d,hw,1);spalte(x,d+K.dep+flug(kind)*.55,hw+16,4)};  // Sprung über eine Spalte
+  frei.push([0,-60,2510,R+40],[0,4510,5400,152]);O({t:'huette',x:-36,d:20,s:1.15,w:-1,k:3,r:8});
+  // ---- Gipfelflanke ----
+  wechte(-78,140,5,30);sd('m',0,205,8,5);wechte(84,290,6.5,34);klippe(-116,350,7,26);sd('weit',-34,420,8,6.5);gap('weit',62,455,8);band(124,560,6,40);sd('xl',0,590,9,7);
+  for(let i=0;i<4;i++)welle(-110,470+i*40,2.8,9,22);for(const [x,d] of [[-60,95],[70,170],[-150,260],[150,400],[-20,330],[104,640],[-140,610]])O({t:'fels',x:x,d:d,s:1.3+r()});
+  // ---- Drei Rinnen, dazwischen Felsrippen ----
+  for(const x of [-95,0,95])F({t:'rinne',x:x,a:715,b:1600,h:7,hw:9,rd:22});grat(-47,740,1570,5,.8,13);grat(47,740,1570,5,.8,13);grat(-146,740,1570,6,1,16);grat(146,740,1570,6,1,16);
+  kick('m',-95,800,6.5,1);kick('pop',-95,1040,6.5,1);kick('weit',-95,1290,7,1);
+  kick('pop',0,860,6.5,1);kick('xl',0,1100,8,1);kick('m',0,1390,6.5,1);
+  kick('weit',95,910,7,1);kick('m',95,1160,6.5,1);kick('xl',95,1400,8,1);
+  for(let i=0;i<4;i++){welle(0,960+i*30,2,8,8);welle(-95,1150+i*30,2,8,8);welle(95,1010+i*30,2,8,8)}
+  for(let d=760;d<1560;d+=44)for(const x of [-47,47,-146,146])if(r()<.75)O({t:'fels',x:x+r()*5-2.5,d:d+r()*20,s:1.1+r()*1.2});
+  // ---- Eisbruch: Spalten quer zum Hang, davor immer ein Absprung ----
+  gap('m',-60,1660,8);gap('weit',42,1740,8);gap('xl',-18,1890,9);gap('pop',92,1975,7.5);gap('weit',-104,2070,8);gap('xl',34,2190,9);gap('m',-56,2330,8);gap('pop',112,2300,7.5);
+  wechte(-136,1850,6,30);klippe(136,2110,7,24);spalte(-150,1720,26,4);spalte(150,1900,26,4);spalte(-10,2440,40,3.5);kick('weit',-10,2400,9,1);
+  for(let i=0;i<5;i++){welle(-120,2180+i*34,2.4,9,20);welle(120,1640+i*34,2.4,9,20)}
+  for(let i=0;i<26;i++)O({t:'fels',eis:1,x:-160+r()*320,d:1620+r()*860,s:1+r()*1.6});
+  // ---- Kissenfelder ----
+  frei.push([0,2500,3500,11],[-90,2500,3500,10],[98,2500,3500,10],[150,2860,2980,8],[-150,3260,3380,8]);
+  feld(-92,2560,5,6,2.4);feld(58,2630,6,7,2.6);feld(-30,2890,5,6,2.4);feld(100,3040,5,6,2.5);feld(-100,3190,5,6,2.4);
+  band(0,2800,6,50);band(-64,3110,7,44);band(84,3350,6,44);kick('pop',0,2700,7,1);kick('m',-92,2760,6.5,1);kick('weit',98,2820,7,1);kick('xl',20,3250,8,1);kick('m',-30,3400,6.5,1);
+  kissen(0,3060,5,2.3);kissen(98,3200,4,2.2);rail(150,2890,46,{holz:1,rh:.8,col:0});rail(-150,3290,46,{holz:1,rh:.9,col:0});rail(58,2940,40,{holz:1,rh:.8,col:0});
+  wald(2500,3500,150,.07);
+  // ---- Lärchenwald: drei Schneisen ----
+  frei.push([0,3500,4520,24],[-82,3560,4060,22],[-82,4060,4520,10],[76,3500,4520,11]);
+  F({t:'rinne',x:0,a:3560,b:4380,h:5,hw:6,rd:17});for(let i=0;i<9;i++){const sg=i%2?1:-1,c=3640+i*84;F({t:'vulkan',x:sg*23,c:c,h:5.5,R:20,kr:1,a:c-20,b:c+20,hw:20,rd:1})}
+  kick('xl',0,4405,8.5,1);kick('m',76,3600,6.5,1);kick('pop',76,3790,6.5,1);kissen(76,3900,5,2.3);rail(76,4090,44,{holz:1,rh:.9,col:0});sd('weit',76,4220,7.5,5);kick('m',76,4400,6.5,1);
+  kick('m',-82,4110,6.5,1);rail(-82,4230,44,{holz:1,rh:.8,col:0});kick('pop',-82,4370,6.5,1);
+  wald(3500,4515,150,.34);
+  // ---- Talboden ----
+  tisch('pro',0,4590,9.5);tisch('xxl',0,4790,11);hip('xl',-72,4600,8.5,6);stepup('xl',72,4600,8);tisch('l',-72,4850,8);tisch('pop',72,4830,7.5);tisch('pop',72,4925,7.5);
+  for(let i=0;i<4;i++)welle(0,5010+i*24,2,8,16);O({t:'huette',x:44,d:5130,s:1.2,w:1,k:2,r:8});fahnen(8,4560,150,153);wald(4515,5600,154,0)}
+ // ===== Arena: Slopestyle-Kurs =====
+ else if(WE==='arena'){
+  const knuckle=(x,d,hw,h)=>{F({t:'treppe',x:x,c:d,h:h,l:11,a:d-60,b:d+11,hw:hw,rd:7});frei.push([x,d-60,d+80,hw+6])};
+  frei.push([0,-60,1950,94]);O({t:'huette',x:-34,d:16,s:1.1,w:-1,k:5,r:8});
+  // Deck 1
+  rail(-58,112,46,{col:0,rh:1.2,pf:PF.dfd});rail(-29,118,40,{box:1,col:1,rh:.6});platt('container',0,118,24,1.6,1.3,1.3,{rampe:1});rail(29,116,44,{col:2,rh:.7,rb:2.4});rail(58,112,48,{col:3,rh:1,pf:PF.knick});
+  // Deck 2
+  jib(-58,286,40,{col:1});rail(-29,310,50,{col:2,rh:.9,pf:PF.hoch});platt('container',0,304,34,1.7,2.7,2.7,{n:2,rampe:1});rail(29,310,48,{col:3,rh:.8,pf:PF.dach});jib(58,286,40,{col:0});
+  // Deck 3
+  rail(-58,500,60,{box:1,col:2,rh:.6,rb:.5});rail(-29,506,56,{col:3,rh:1,pf:PF.hoch});rail(0,500,70,{col:0,rh:1.25,pf:PF.dfd});rail(29,506,56,{box:1,col:1,rh:.9});rail(58,500,62,{col:2,rh:.7,rb:2.8});
+  for(const d of [205,400,598])for(const sg of [-1,1])tisch('seite',sg*84,d,5);
+  // Sprung-Deck 1: Hüfte links, gerader Tisch, Hüfte rechts
+  hip('m',-54,722,7.5,-5);tisch('l',0,720,8.5);hip('m',54,722,7.5,5);
+  // Sprung-Deck 2: Step-up, Profi-Tisch, zwei Booter
+  stepup('xl',-54,900,8);tisch('pro',0,888,9.5);tisch('pop',54,896,7.5);tisch('pop',54,972,7.5);
+  // Sprung-Deck 3: lange Rampe, Big Air, Knuckle mit grossem Kicker dahinter
+  tisch('lang',-54,1096,9);tisch('xxl',0,1106,11);knuckle(54,1100,9,5.6);tisch('xl',54,1190,8.5);
+  // Zielraum
+  for(const sg of [-1,1]){F({t:'vulkan',x:sg*66,c:1380,h:6.5,R:27,kr:1,a:1353,b:1407,hw:27,rd:1});F({t:'vulkan',x:sg*66,c:1560,h:5.5,R:24,kr:1,a:1536,b:1584,hw:24,rd:1})}
+  for(let i=0;i<3;i++)welle(0,1340+i*28,2,8,18);tisch('m',0,1450,8);tisch('s',-30,1580,6.5);tisch('s',30,1580,6.5);
+  fahnen(24,60,70,96);for(let i=0;i<22;i++)O({t:'mast',x:(i%2?1:-1)*99,d:60+i*78,w:i%2?1:-1,r:0});for(let i=0;i<4;i++)O({t:'katze',x:(i%2?1:-1)*104,d:660+i*210,r:4});O({t:'station',x:60,d:1690,w:-1,k:1,r:13});
+  wald(-50,1950,98,0)}
+ // ===== Wellental: Fluss von oben bis unten =====
+ else if(WE==='welle'){
+  frei.push([0,-60,3200,108]);O({t:'huette',x:-34,d:16,s:1.1,w:-1,k:0,r:8});
+  // ---- Pumpwellen: links Doppel, Mitte gross und weit, rechts Dreier ----
+  for(let i=0;i<8;i++){const d=90+i*62;welle(-52,d,1.9,6.5,13);welle(-52,d+19,1.9,6.5,13);welle(52,d-4,1.5,5.5,13);welle(52,d+12,1.7,5.5,13);welle(52,d+28,1.5,5.5,13)}
+  for(let i=0;i<5;i++)welle(0,110+i*98,3.1,11,15);for(const d of [150,340,520])for(const sg of [-1,1])tisch('seite',sg*92,d,5);tisch('s',0,160,6.5);tisch('s',0,356,6.5);
+  // ---- Schlangenrinne ----
+  F({t:'rinne',x:0,a:615,b:1385,h:6,hw:7,rd:20});for(let i=0;i<10;i++){const sg=i%2?1:-1,c=690+i*68;F({t:'vulkan',x:sg*25,c:c,h:6.5,R:22,kr:1,a:c-22,b:c+22,hw:22,rd:1})}
+  kick('m',0,812,6.5);kick('pop',0,1016,6.5);kick('xl',0,1330,8);
+  grat(-72,640,1360,3.5,6,16);grat(72,640,1360,3.5,6,16);
+  for(const d of [680,840,1000])tisch('m',-74,d,7);tisch('l',-74,1180,8);tisch('pop',74,690,7);rail(74,790,44,{col:1,rh:.9,pf:PF.knick});tisch('pop',74,880,7);rail(74,980,50,{col:3,rh:.7,rb:2.2});tisch('weit',74,1080,7.5);tisch('m',74,1230,7);
+  // ---- Dreifachpipe ----
+  tisch('m',52,1450,7.5);tisch('l',52,1540,8);rail(8,1470,46,{col:0,rh:.9});rail(8,1570,46,{box:1,col:2,rh:.8});
+  tisch('m',-52,1750,7.5);tisch('pop',-52,1840,7.5);rail(-8,1770,46,{col:1,rh:1,pf:PF.dach});rail(-8,1870,46,{col:3,rh:.7,rb:2});
+  for(const sg of [-1,1]){rail(sg*62,2060,56,{col:sg>0?0:2,rh:1,pf:sg>0?PF.dfd:PF.knick});tisch('m',sg*64,2160,7)}
+  // ---- Vulkanfeld und Grat ----
+  for(const q of [[-56,2370,4.6,24,8],[56,2400,4.6,24,8],[0,2470,5.4,28,9],[-66,2560,4.2,22,7],[66,2580,4.2,22,7]]){F({t:'vulkan',x:q[0],c:q[1],h:q[2],R:q[3],kr:q[4],a:q[1]-q[3],b:q[1]+q[3],hw:q[3],rd:1})}
+  grat(0,2610,2790,5,1.2,11);hip('xl',-34,2650,8,7);hip('xl',34,2650,8,-7);tisch('mega',0,2815,11);tisch('m',-64,2830,7);tisch('m',64,2830,7);
+  fahnen(18,80,170,110);for(let i=0;i<10;i++)O({t:'mast',x:(i%2?1:-1)*112,d:1420+i*90,w:i%2?1:-1,r:0});wald(-50,3200,112,0)}}
 // ---- Events und Spots der neuen Welten ----
 const SESS=(id)=>({id:id,name:'Session',sub:'Ein Spot, eine Aufgabe. Danach geht es von selbst weiter.',session:true});
 const luft=(s,n)=>s.log.filter(l=>l.from==='roll'||l.from==='jump').length>=n;
@@ -167,6 +281,56 @@ PARKS.kurve.sp=[
  {id:'bs1',name:'Sechs Tore',t:'Sechs Tore ohne Fehler',a:90,b:520,x:0,ok:s=>s.gi>=6&&!s.miss},
  {id:'bs2',name:'Schlangengrube',t:'Zehn enge Tore ohne Fehler',a:690,b:1200,x:0,ok:s=>s.gi>=10&&!s.miss},
  {id:'bs3',name:'Zielhang',t:'Alle Tore bis ins Ziel, dann der Zielsprung mit Trick',a:1380,b:1975,x:0,ok:s=>!s.miss&&s.log.some(l=>l.gr||l.fl||l.deg>=180)}];
+PARKS.kar.ev=[SESS('ksession'),{id:'frei',name:'Freeride',sub:'Der ganze Berg gehört dir. Start wählen.',a:12,x:0},
+ {id:'kline',name:'Vom Gipfel ins Tal',sub:'5 Kilometer ohne Piste. Jeder Trick zählt.',a:12,x:0,med:[1000,2600,5200]},
+ {id:'krinne',name:'Rinnen und Spalten',sub:'Durch die mittlere Rinne und über den Eisbruch.',a:705,b:2500,x:0,med:[500,1200,2500]},
+ {id:'kwald',name:'Kissen und Wald',sub:'Kissenfelder, Schlangenrinne und die Tische im Tal.',a:2505,x:0,med:[600,1500,3000]},
+ {id:'kgas',name:'Vollgas',sub:'Fun-Level: Dauer-Turbo vom Gipfel bis ins Tal.',a:12,x:0,turbo:1,med:[1000,2600,5200]},
+ {id:'kmond',name:'Mondsprung',sub:'Fun-Level: halbe Schwerkraft über Spalten und Klippen.',a:12,x:0,grav:.5,med:[1200,3000,6000]}];
+PARKS.kar.sp=[
+ {id:'e1',name:'Erster Step-down',t:'Von der Kante springen und unten stehen',a:120,b:330,x:0,ok:hat(l=>l.T>.8)},
+ {id:'e2',name:'Gipfel-XL',t:'Grab über den grossen Step-down',a:500,b:720,x:0,ok:hat(l=>l.gr&&l.T>1)},
+ {id:'e3',name:'Mittlere Rinne',t:'Ein 360 in der Rinne',a:1010,b:1240,x:0,ok:hat(l=>l.deg>=360)},
+ {id:'e4',name:'Linke Rinne',t:'Zwei Kicker stehen, ohne Sturz',a:730,b:1140,x:-95,ok:s=>s.log.filter(l=>l.T>.6).length>=2&&!s.falls},
+ {id:'e5',name:'Erste Spalte',t:'Über die Spalte springen und stehen',a:1600,b:1780,x:-60,ok:hat(l=>l.T>.6)},
+ {id:'e6',name:'Grosse Spalte',t:'Ein Flip über die Spalte',a:1810,b:2040,x:-18,ok:hat(l=>l.fl>0)},
+ {id:'e7',name:'Kissenfeld',t:'Viermal von den Kissen abheben',a:2520,b:2800,x:58,ok:s=>luft(s,4)},
+ {id:'e8',name:'Stamm',t:'Zwölf Meter über den Stamm rutschen',a:2810,b:3000,x:150,ok:hat(l=>l.m>=12)},
+ {id:'e9',name:'Naturpipe',t:'Zwei Sprünge über die Kante',a:3604,b:4008,x:-82,ok:s=>s.log.filter(l=>l.from==='pipe').length>=2},
+ {id:'e10',name:'Schlangenrinne',t:'Bis zum Kicker am Ende, dann ein Trick',a:3540,b:4520,x:0,ok:hat(l=>l.from==='xl'&&(l.gr||l.fl||l.deg>=180))},
+ {id:'e11',name:'Waldweg',t:'Step-down über den Weg, mit Grab',a:4130,b:4330,x:76,ok:hat(l=>l.gr)},
+ {id:'e12',name:'Big Air im Tal',t:'Zwei Tricks in einem Sprung',a:4730,b:5100,x:0,ok:hat(l=>l.from==='xxl'&&(l.fl?1:0)+(l.gr?1:0)+(l.deg>=180?1:0)>=2)}];
+PARKS.arena.ev=[SESS('asession'),{id:'frei',name:'Freeride',sub:'Kurs besichtigen. Start wählen.',a:12,x:0},
+ {id:'alauf',name:'Contest-Lauf',sub:'Ein Lauf, von oben bis unten. Drei Rails, drei Sprünge. Jeder Trick zählt.',a:12,x:0,med:[900,2200,4400]},
+ {id:'arail',name:'Rail-Jam',sub:'Nur die drei Rail-Decks. Lange rutschen, mit Trick auf das Rail.',a:12,b:690,x:0,med:[300,700,1400]},
+ {id:'aair',name:'Big-Air-Final',sub:'Nur die drei Sprung-Decks.',a:695,b:1320,x:0,med:[500,1300,2600]},
+ {id:'amond',name:'Mondsprung',sub:'Fun-Level: der Kurs bei halber Schwerkraft.',a:12,x:0,grav:.5,med:[1200,3000,6000]}];
+PARKS.arena.sp=[
+ {id:'r1',name:'Deck eins',t:'Zwölf Meter über das Down-Flat-Down',a:50,b:200,x:-58,ok:hat(l=>l.m>=12)},
+ {id:'r2',name:'Container',t:'Über den Container fahren und abspringen',a:50,b:230,x:0,ok:s=>s.log.length>=1&&!s.falls},
+ {id:'r3',name:'Drei Decks',t:'Auf jedem Deck ein Rail',a:50,b:640,x:29,ok:s=>s.log.filter(l=>l.from==='grind').length>=3},
+ {id:'r4',name:'Sidehit',t:'Vom Sidehit am Rand, mit Grab',a:140,b:290,x:84,ok:hat(l=>l.gr)},
+ {id:'r5',name:'Hüfte',t:'Über die Hüfte nach links und stehen',a:650,b:860,x:-54,ok:hat(l=>l.T>.6)},
+ {id:'r6',name:'Step-up',t:'Hinauf aufs Plateau, mit Grab',a:830,b:1060,x:-54,ok:hat(l=>l.gr)},
+ {id:'r7',name:'Doppel-Booter',t:'Beide Booter stehen, einer mit Flip',a:830,b:1090,x:54,ok:s=>s.log.filter(l=>l.from==='pop').length>=2&&s.log.some(l=>l.fl>0)&&!s.falls},
+ {id:'r8',name:'Knuckle',t:'Über die Kante rollen und drehen',a:1030,b:1180,x:54,ok:hat(l=>l.deg>=180)},
+ {id:'r9',name:'Big Air',t:'Ein 720 oder zwei Flips',a:1040,b:1320,x:0,ok:hat(l=>l.from==='xxl'&&(l.deg>=720||l.fl>=2))},
+ {id:'r10',name:'Zielsprung',t:'Mit Trick ins Ziel',a:1380,b:1560,x:0,ok:hat(l=>l.gr||l.fl||l.deg>=180)}];
+PARKS.welle.ev=[SESS('vsession'),{id:'frei',name:'Freeride',sub:'Im Fluss bleiben. Start wählen.',a:12,x:0},
+ {id:'vline',name:'Die Flusslinie',sub:'Wellen, Rinne, drei Pipes, Vulkane. Jeder Trick zählt.',a:12,x:0,med:[900,2200,4500]},
+ {id:'vpipe',name:'Pipe-Dreier',sub:'Alle drei Halfpipes hintereinander.',a:1405,b:2300,x:-52,med:[400,1000,2000]},
+ {id:'vgas',name:'Vollgas',sub:'Fun-Level: Dauer-Turbo durchs ganze Tal.',a:12,x:0,turbo:1,med:[900,2200,4500]}];
+PARKS.welle.sp=[
+ {id:'v1',name:'Doppelwellen',t:'Dreimal von den Wellen abheben',a:50,b:420,x:-52,ok:s=>luft(s,3)},
+ {id:'v2',name:'Grosse Welle',t:'Von der grossen Welle springen, mit Grab',a:60,b:330,x:0,ok:hat(l=>l.gr)},
+ {id:'v3',name:'Steilwände',t:'Durch die Rinne bis zum ersten Kicker, dann ein Trick',a:610,b:960,x:0,ok:hat(l=>l.gr||l.fl||l.deg>=180)},
+ {id:'v4',name:'Rinnen-Booter',t:'Ein Flip aus der Rinne',a:900,b:1150,x:0,ok:hat(l=>l.fl>0)},
+ {id:'v5',name:'Schulterlinie',t:'Drei Kicker stehen, ohne Sturz',a:640,b:1160,x:-74,ok:s=>s.log.filter(l=>l.from==='m'&&l.T>.6).length>=3&&!s.falls},
+ {id:'v6',name:'Erste Pipe',t:'Zwei Sprünge über die Kante',a:1424,b:1678,x:-52,ok:s=>s.log.filter(l=>l.from==='pipe').length>=2},
+ {id:'v7',name:'Grosse Pipe',t:'Drei Sprünge, einer mit Grab',a:2024,b:2288,x:0,ok:s=>s.log.filter(l=>l.from==='pipe').length>=3&&s.log.some(l=>l.gr)},
+ {id:'v8',name:'Krater',t:'Vom Krater abheben, mit Trick',a:2390,b:2620,x:0,ok:s=>luft(s,1)&&s.log.some(l=>l.gr||l.fl||l.deg)},
+ {id:'v9',name:'Grat',t:'Über die Hüfte auf die andere Seite',a:2570,b:2800,x:-34,ok:hat(l=>l.T>.8)},
+ {id:'v10',name:'Megakicker',t:'Drei Tricks in einem Sprung',a:2740,b:2975,x:0,ok:hat(l=>l.from==='mega'&&(l.fl?1:0)+(l.gr?1:0)+(l.deg>=180?1:0)>=3)}];
 // ---- Fun-Levels und mehr Spots in den bestehenden Welten ----
 EV_SCHNEE.push({id:'smond',name:'Mondsprung',sub:'Fun-Level: halbe Schwerkraft am ganzen Berg.',a:12,x:0,grav:.5,med:[1000,2400,4500]},{id:'sgas',name:'Vollgas',sub:'Fun-Level: Dauer-Turbo von der Bergstation bis ins Dorf.',a:12,x:0,turbo:1,med:[700,1600,3000]});
 EV_FORM.push({id:'fmond',name:'Mondsprung',sub:'Fun-Level: halbe Schwerkraft über Hüften und Vulkane.',a:12,x:0,grav:.5,med:[1200,3000,6000]},{id:'fgas',name:'Vollgas',sub:'Fun-Level: Dauer-Turbo durch den ganzen Park.',a:12,x:0,turbo:1,med:[900,2200,4500]});
@@ -227,18 +391,22 @@ function handMot(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)retu
 Object.assign(HAND,{jx:0,jy:0,z:0,zt:0,zr:0,alt:0});
 function handGrab(){const s=S;if(mode!=='play'||!s||s.count>0||!s.air||s.trickGrab)return;const x=HAND.jx,y=HAND.jy,w=.5;
  s.trickGrab=y<-w&&x<-w?'Method':y>w&&x>w?'Stalefish':y<-w?'Nosegrab':y>w?'Tailgrab':x<-w?'Melon':x>w?'Mute':'Indy';s.grabT=0;sfx('kick')}
-function handFlip(){const s=S;if(mode!=='play'||!s||s.count>0||!s.air)return;const x=HAND.jx,y=HAND.jy,w=.5;
- if(SB()){const rz=restZeit();if(!s.bf){if(rz>.55)brettFlip(y<-w?'360 Flip':y>w?'Hardflip':x<-w?'Heelflip':x>w?'Varial Flip':'Kickflip')}else if(s.bf.t<s.bf.D&&s.bf.m<3&&rz>s.bf.D-s.bf.t+.5){s.bf.m++;s.bf.D+=.42;sfx('kick')}return}
+function handFlip(fd,bn){const s=S;if(mode!=='play'||!s||s.count>0||!s.air)return;const x=HAND.jx,y=HAND.jy,w=.5;
+ if(SB()){const rz=restZeit();if(!s.bf){if(rz>.55)brettFlip(bn?bn:y<-w?'360 Flip':y>w?'Hardflip':x<-w?'Heelflip':x>w?'Varial Flip':'Kickflip')}else if(s.bf.t<s.bf.D&&s.bf.m<3&&rz>s.bf.D-s.bf.t+.5){s.bf.m++;s.bf.D+=.42;sfx('kick')}return}
  if(s.flips>=maxFlips()){toast(maxFlips()>3?'Mehr geht nicht':'Mehr Flips mit dem nächsten Stern');return}
  if(restZeit()<(s.flips-(s.flipP||0)+1)*flipDauer()*.94){toast('Zu wenig Höhe für den Flip');return}
- if(!s.flips)s.flipDir=y<-w?1:-1;s.flips++;sfx('kick')}
+ if(!s.flips)s.flipDir=fd?fd:y<-w?1:-1;s.flips++;sfx('kick')}
+// eine ganze Drehung auf einmal, für den Knopf «Dreh» und fürs Wischen
+function handSpin(r){const s=S,H=HAND;if(mode!=='play'||!s||s.count>0||!s.air&&!s.grind)return;H.zr=0;H.zl=r;H.zt=s.grind?Math.round(H.zt/90)*90+r*90:Math.round(H.zt/180)*180+r*360;sfx('kick')}
 function handTick(s,dt){const H=HAND;if(!CFG.hand)return;haveYaw=true;const R=430*dt;
- if(s.air&&s.airT>.06&&Math.abs(H.jx)>.6&&Math.abs(H.jy)<.75){H.zr=Math.sign(H.jx);H.zt=H.z+H.zr*90}
- else if(H.zr){const q=H.z/180;H.zt=(H.zr>0?Math.ceil(q-.14):Math.floor(q+.14))*180;H.zr=0}
+ // Stick halten dreht: in der Luft auf halbe Drehungen, auf dem Rail auf Vierteldrehungen (quer = Boardslide). Wer quer vom Rail kommt, dreht von selbst fertig
+ if((s.air&&s.airT>.06||s.grind)&&Math.abs(H.jx)>.6&&Math.abs(H.jy)<.75){H.zr=H.zl=Math.sign(H.jx);H.zt=H.z+H.zr*90}
+ else if(H.zr){const n=s.grind?90:180,q=H.z/n;H.zt=(H.zr>0?Math.ceil(q-.14):Math.floor(q+.14))*n;H.zr=0}
+ if(!s.grind&&!H.zr&&Math.abs(Math.round(H.zt/90))%2===1)H.zt+=(H.zl||1)*90;
  const d=klem(H.zt-H.z,-R,R);H.z+=d;yaw-=d*CFG.dir}
 if(typeof document!=='undefined'&&document.body){
- const st=document.createElement('style');st.textContent='#handui{position:fixed;left:0;right:0;bottom:0;height:0;z-index:5;display:none;touch-action:none;user-select:none;-webkit-user-select:none}#handui button{position:absolute;bottom:18px;width:88px;height:88px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(10,20,36,.42);color:#fff;font:700 15px system-ui,sans-serif;padding:0;touch-action:none}#handui button:active{background:rgba(255,210,74,.55)}#handui .hz{position:fixed;left:0;top:76px;bottom:0;width:46%;touch-action:none;display:none}#handui .hj{position:fixed;left:calc(20px + env(safe-area-inset-left));bottom:18px;width:128px;height:128px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(10,20,36,.34);touch-action:none}#handui .hj i{position:absolute;left:35px;top:35px;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.82);pointer-events:none}#handui .h1{right:calc(18px + env(safe-area-inset-right))}#handui .h2{right:calc(116px + env(safe-area-inset-right));bottom:58px;width:76px;height:76px}#handui .h3{right:calc(58px + env(safe-area-inset-right));bottom:116px;width:76px;height:76px}#handui .hm{left:auto;right:calc(18px + env(safe-area-inset-right));bottom:206px;width:64px;height:38px;border-radius:19px;font-size:13px}';document.head.appendChild(st);
- const U=document.createElement('div');U.id='handui';U.innerHTML='<div class="hz"></div><div class="hj" aria-label="Stick"><i></i></div><button class="hm">Mitte</button><button class="h1">Sprung</button><button class="h2">Grab</button><button class="h3">Flip</button>';document.body.appendChild(U);
+ const st=document.createElement('style');st.textContent='#handui{position:fixed;left:0;right:0;bottom:0;height:0;z-index:5;display:none;touch-action:none;user-select:none;-webkit-user-select:none}#handui button{position:absolute;bottom:18px;width:88px;height:88px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(10,20,36,.42);color:#fff;font:700 15px system-ui,sans-serif;padding:0;touch-action:none}#handui button:active{background:rgba(255,210,74,.55)}#handui .hz{position:fixed;left:0;top:76px;bottom:0;width:46%;touch-action:none;display:none}#handui .hj{position:fixed;left:calc(20px + env(safe-area-inset-left));bottom:18px;width:128px;height:128px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(10,20,36,.34);touch-action:none}#handui .hj i{position:absolute;left:35px;top:35px;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.82);pointer-events:none}#handui .h1{right:calc(18px + env(safe-area-inset-right))}#handui .h2{right:calc(116px + env(safe-area-inset-right));bottom:58px;width:76px;height:76px}#handui .h3{right:calc(58px + env(safe-area-inset-right));bottom:116px;width:76px;height:76px}#handui .h4{right:calc(150px + env(safe-area-inset-right));bottom:140px;width:68px;height:68px}#handui .hw{position:fixed;right:0;top:76px;bottom:0;width:52%;touch-action:none;display:none}#handui .hm{left:auto;right:calc(18px + env(safe-area-inset-right));bottom:206px;width:64px;height:38px;border-radius:19px;font-size:13px}';document.head.appendChild(st);
+ const U=document.createElement('div');U.id='handui';U.innerHTML='<div class="hz"></div><div class="hj" aria-label="Stick"><i></i></div><button class="hm">Mitte</button><button class="h1">Sprung</button><button class="h2">Grab</button><button class="h3">Flip</button><button class="h4">Dreh</button><div class="hw"></div>';document.body.appendChild(U);
  const B=c=>U.querySelector('.'+c),ab=(el,f)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();f()});el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation()},{passive:false})};
  {const J=B('hj'),K=J.firstChild,Z=B('hz');let id=null,cx=0,cy=0;
   const setz=e=>{let x=(e.clientX-cx)/46,y=(e.clientY-cy)/46;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}HAND.jx=x;HAND.jy=y;keyTilt=x;K.style.transform='translate('+x*46+'px,'+y*46+'px)'},
@@ -247,8 +415,14 @@ if(typeof document!=='undefined'&&document.body){
      if(frei){cx=e.clientX;cy=e.clientY;J.style.left=cx-64+'px';J.style.top=cy-64+'px';J.style.bottom='auto'}else{const r=J.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2}setz(e)});
     el.addEventListener('pointermove',e=>{if(e.pointerId===id)setz(e)});el.addEventListener('pointerup',los);el.addEventListener('pointercancel',los);el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation()},{passive:false})};
   an(J,0);an(Z,1)}
- ab(B('hm'),()=>{HAND.nul=8});ab(B('h1'),()=>{if(typeof clap==='function')clap()});ab(B('h2'),handGrab);ab(B('h3'),handFlip);
- setInterval(()=>{const an=typeof CFG!=='undefined'&&CFG.hand>0&&typeof mode!=='undefined'&&mode==='play';U.style.display=an?'block':'none';if(an){B('hm').style.display=CFG.hand===1?'block':'none';B('hz').style.display=CFG.stick?'block':'none'}},250)}
+ ab(B('hm'),()=>{HAND.nul=8});ab(B('h1'),()=>{if(typeof clap==='function')clap()});ab(B('h2'),handGrab);ab(B('h3'),()=>handFlip());ab(B('h4'),()=>handSpin(HAND.jx<-.3?-1:1));
+ // Wischen statt Knöpfe: tippen = Sprung, halten = Grab, links oder rechts wischen = ganze Drehung, hoch = Frontflip, runter = Backflip. Skateboard: wischen dreht das Brett (hoch Kickflip, runter Hardflip, links Heelflip, rechts Varial Flip)
+ {const Z=B('hw');let id=null,x0=0,y0=0,tm=0,halt=0;const los=e=>{if(e.pointerId!==id)return;id=null;clearTimeout(tm);const dx=e.clientX-x0,dy=e.clientY-y0,m=Math.hypot(dx,dy);if(halt)return;
+   if(S&&S.grind&&m>=22&&Math.abs(dx)>Math.abs(dy)){handSpin(dx>0?1:-1);return}if(m<22||!S||!S.air){if(typeof clap==='function')clap();return}const q=Math.abs(dx)>Math.abs(dy);
+   if(SB())handFlip(0,q?(dx>0?'Varial Flip':'Heelflip'):(dy<0?'Kickflip':'Hardflip'));else if(q)handSpin(dx>0?1:-1);else handFlip(dy<0?1:-1)};
+  Z.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(id!==null)return;id=e.pointerId;x0=e.clientX;y0=e.clientY;halt=0;try{Z.setPointerCapture(id)}catch(x){}tm=setTimeout(()=>{if(S&&S.air){halt=1;handGrab()}},260)});
+  Z.addEventListener('pointermove',e=>{if(e.pointerId===id&&Math.hypot(e.clientX-x0,e.clientY-y0)>22)clearTimeout(tm)});Z.addEventListener('pointerup',los);Z.addEventListener('pointercancel',e=>{if(e.pointerId===id){id=null;clearTimeout(tm)}});Z.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation()},{passive:false})}
+ setInterval(()=>{const an=typeof CFG!=='undefined'&&CFG.hand>0&&typeof mode!=='undefined'&&mode==='play';U.style.display=an?'block':'none';if(an){B('hm').style.display=CFG.hand===1?'block':'none';B('hz').style.display=CFG.stick?'block':'none';B('hw').style.display=CFG.wisch?'block':'none';for(const c of ['h1','h2','h3','h4'])B(c).style.display=CFG.wisch?'none':'block'}},250)}
 // Tageszeit wählbar (Wunsch Nero 26.12.2026): Einstellung «Tageszeit» gilt für alle Welten. 1 = Tag, 2 = Abend, 3 = Nacht mit Vollmond voraus über der Strecke
 const ZL=q=>[Object.assign({d:0},q),Object.assign({d:9500},q)];
 const ZEITLICHT={1:ZL({o:'#1450a6',m:'#68a4e6',h:'#e8f1f8',f:'#d6e4f0',hs:'#a4c6f4',hg:'#ecf0f6',hi:.95,s:'#fff2de',si:4.8,p:[.5,.6,-.62],n:0}),

@@ -695,9 +695,9 @@ N('index.html',[("'Welt: '+PARKS[WELT].name+', Snowboard'","'Welt: '+PARKS[WELT]
 # ---- Spielen in der Hand (26.12.2026) ----
 N('spiel.js',[("let raw=klem(steerDeg()/CFG.fine,-1,1);","let raw=CFG.hand===1?klem(HAND.deg/26,-1,1):CFG.hand===2?0:klem(steerDeg()/CFG.fine,-1,1);")])
 N('index.html',[("function onMot(e){\n sinnMot(e,performance.now());","function onMot(e){\n sinnMot(e,performance.now());if(typeof handMot==='function')handMot(e);"),
- ("const OPT={\n","const OPT={\n // Spielweise: auf dem Balanceboard oder mit dem Handy in der Hand\n hand:{l:'Spielweise',v:[['auf dem Brett',0],['in der Hand: kippen',1],['in der Hand: Daumen',2]]},\n stick:{l:'Stick in der Hand',v:[['fester Platz',0],['wo der Daumen landet',1]]},\n"),
- ("['Steuerung',['fang',","['Steuerung',['hand','stick','fang',"),
- ("DESC={stern:","DESC={stick:'Nur beim Spielen in der Hand. Fester Platz: unten links. Wo der Daumen landet: Der Stick erscheint dort, wo du links den Bildschirm berührst.',hand:'Auf dem Brett wie bisher. In der Hand: Handy quer vor dir halten, auch im Liegen, und wie ein Lenkrad kippen oder mit den Daumen lenken. So wie du es beim Start hältst, ist geradeaus; der Knopf «Mitte» stellt es neu ein. Links der Stick: am Boden lenken, in der Luft links oder rechts halten zum Drehen. Rechts die Knöpfe Sprung, Grab und Flip; die Richtung am Stick wählt den Griff oder den Flip.',stern:")])
+ ("const OPT={\n","const OPT={\n // Spielweise: auf dem Balanceboard oder mit dem Handy in der Hand\n hand:{l:'Spielweise',v:[['auf dem Brett',0],['in der Hand: kippen und Daumen',1],['in der Hand: nur Daumen',2]]},\n stick:{l:'Stick in der Hand',v:[['fester Platz',0],['wo der Daumen landet',1]]},\n wisch:{l:'Tricks in der Hand',v:[['Knöpfe',0],['Wischen',1]]},\n"),
+ ("['Steuerung',['fang',","['Steuerung',['hand','stick','wisch','fang',"),
+ ("DESC={stern:","DESC={wisch:'Nur beim Spielen in der Hand. Knöpfe: Sprung, Grab, Flip, Dreh. Wischen auf der rechten Hälfte: tippen = Sprung, halten = Grab, links oder rechts wischen = ganze Drehung, hoch = Frontflip, runter = Backflip.',stick:'Nur beim Spielen in der Hand. Fester Platz: unten links. Wo der Daumen landet: Der Stick erscheint dort, wo du links den Bildschirm berührst.',hand:'Auf dem Brett wie bisher. In der Hand: Handy quer vor dir halten, auch im Liegen, und wie ein Lenkrad kippen oder mit den Daumen lenken. So wie du es beim Start hältst, ist geradeaus; der Knopf «Mitte» stellt es neu ein. Links der Stick: am Boden lenken, in der Luft links oder rechts halten zum Drehen, auf dem Rail quer stellen für den Boardslide. Kippen und Daumen: Kippen lenkt, der Stick lenkt mit. Rechts die Knöpfe Sprung, Grab, Flip und Dreh; die Richtung am Stick wählt den Griff oder den Flip.',stern:")])
 
 # ---- Echte Häuser von Aarau (26.12.2026): aarekarte.js, erzeugt von karte_aarau.py ----
 N('index.html',[("'aare.js','wake.js',","'aare.js','aarekarte.js','wake.js',"),("26.12. 03:30","26.12. 02:25 Häuser")])
@@ -705,7 +705,7 @@ N('index.html',[("'aare.js','wake.js',","'aare.js','aarekarte.js','wake.js',"),(
 # ---- Nacht mit Vollmond für einzelne Levels (26.12.2026) ----
 N('r3.js',[("const LICHT=PARKS[WE]?(PARKS[WE].L||","const LICHT=CFG.zeit&&WE!=='grotte'?(ZEITL[CFG.zeit]||(ZEITL[CFG.zeit]=lichtListe(ZEITLICHT[CFG.zeit]))):PARKS[WE]?(PARKS[WE].L||")])
 N('index.html',[("const OPT={\n","const OPT={\n // Tageszeit: wie die Welt sie vorgibt, oder fest Tag, Abend, Nacht\n zeit:{l:'Tageszeit',v:[['wie die Welt',0],['Tag',1],['Abend',2],['Nacht mit Vollmond',3]]},\n"),
- ("'graf','kart',","'graf','zeit','kart',"),("DESC={stick:","DESC={zeit:'Gilt für alle Welten und Levels. «Wie die Welt» lässt jede Welt ihre eigene Stimmung.',stick:")])
+ ("'graf','kart',","'graf','zeit','kart',"),("DESC={wisch:","DESC={zeit:'Gilt für alle Welten und Levels. «Wie die Welt» lässt jede Welt ihre eigene Stimmung.',wisch:")])
 N('index.html',[("26.12. 02:25 Häuser","26.12. 02:40")])
 
 # ---- Der Fuchs hält am Seil einen Griff mit beiden Pfoten (26.12.2026, Meldung Nero: beim Fuchs fehlte der Griff) ----
@@ -717,3 +717,9 @@ N('r3.js',[(" if(fl){tF.set(.4*Math.sin(u*17),1.35+.3*Math.sin(u*13),-.6);tB.set
 N('spiel.js',[("const tilt=klem(tiltSm*CFG.inv+keyTilt,-1,1)","const tilt=klem(tiltSm*(CFG.hand?1:CFG.inv)+keyTilt,-1,1)")])
 # In der Hand dreht der Stick die Figur, nicht der Kompass des Handys
 N('index.html',[("yaw+=dA;sinnOri","if(!CFG.hand)yaw+=dA;sinnOri"),("26.12. 02:40","26.12. 02:45 Hand")])
+# In der Hand zählt die Neigung des Handys nicht als Druck auf Nose oder Tail (Meldung Nero 26.12.: die Figur buttert dauernd). Dafür drückt der Stick: nach vorn Nose, nach hinten Tail
+N('index.html',[("function pressDeg(){\n","function pressDeg(){\n if(CFG.hand)return -HAND.jy*14;\n")])
+# Kompass: «alles» zeigt aufs nächste Ding (Wunsch Nero 26.12.)
+N('index.html',[("ziel:{l:'Kompass',v:[['Halfpipe','pipe'],","ziel:{l:'Kompass',v:[['alles: das nächste Ding','alle'],['Halfpipe','pipe'],"),("26.12. 02:45 Hand","26.12. 03:00")])
+# Farben der neuen Kickerformen
+N('r3.js',[("mega:'#e0247a'},kM={}","mega:'#e0247a',pop:'#ff6a2a',weit:'#18b6c8',seite:'#8ac926'},kM={}")])

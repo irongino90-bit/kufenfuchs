@@ -4,10 +4,12 @@ const pipeName=p=>{if(SK)return 'Betonpipe';if(WE==='wild')return 'Nachtpipe';if
 // Kompass (Wunsch Nero): Ziel wählen, der Pfeil zeigt den Weg zum nächsten, das noch erreichbar ist
 function pipeZiel(d){return PIPES.filter(p=>p.b>d+40).sort((a,b)=>a.a-b.a)[0]||null}
 let kompZ=null,kompT=-9,kompS=null,kompArt=null;
-function kompassZiel(s){const w=CFG.ziel==='pipe'&&WA()?'kick':CFG.ziel;if(!w)return null;if(w==='pipe'){const p=pipeZiel(s.d);return p&&{n:pipeName(p),x:p.x,a:p.a,b:p.b,R:p.R}}
+// Kompass «alles» (Wunsch Nero 26.12.2026): zeigt immer aufs nächste Ding, egal ob Kicker, Rail oder Halfpipe
+function kompassZiel(s){const w=CFG.ziel==='pipe'&&WA()?'kick':CFG.ziel;if(!w)return null;const alle=w==='alle',W2=alle?['kick','rail']:[w];if(w==='pipe'){const p=pipeZiel(s.d);return p&&{n:pipeName(p),x:p.x,a:p.a,b:p.b,R:p.R}}
  // Ziel festhalten, bis es vorbei oder nicht mehr zu erreichen ist, sonst springt der Pfeil hin und her
- const geht=z=>z.a>s.d+3&&Math.abs(z.x-s.x)<(z.a-s.d)*.6+z.R;if(kompZ&&kompS===s.gen&&kompArt===w+SK&&geht(kompZ))return kompZ;if(kompS===s.gen&&kompArt===w+SK&&Math.abs(s.t-kompT)<.4)return null;kompS=s.gen;kompArt=w+SK;kompT=s.t;
- let b=null;for(const o of w==='kick'?KICKS:OBJ){if(w==='rail'&&o.t!=='rail'||o.nat||o.d<s.d+35)continue;const z={n:w==='kick'?(o.q?(o.q>0?'Hüfte rechts':'Hüfte links'):o.kind==='mega'?'Megakicker':o.kind==='xxl'?'Big Air':o.kind==='pro'?'Profi-Tisch':o.kind==='xl'?'Grosser Kicker':'Kicker'):'Rail',x:o.x,a:o.d,b:o.d+8,R:w==='kick'?o.hw*.7:1.2};if(geht(z)&&(!b||z.a+Math.abs(z.x-s.x)<b.a+Math.abs(b.x-s.x)))b=z}
+ const geht=z=>z.a>s.d+3&&Math.abs(z.x-s.x)<(z.a-s.d)*.6+z.R;if(kompZ&&kompS===s.gen&&kompArt===w+SK&&(geht(kompZ)||alle&&kompZ.b-kompZ.a>60&&s.d<kompZ.b-20&&s.d>kompZ.a-4&&Math.abs(kompZ.x-s.x)<kompZ.R+6))return kompZ;if(kompS===s.gen&&kompArt===w+SK&&Math.abs(s.t-kompT)<.4)return null;kompS=s.gen;kompArt=w+SK;kompT=s.t;
+ let b=null;for(const w of W2)for(const o of w==='kick'?KICKS:OBJ){if(w==='rail'&&o.t!=='rail'||o.nat||o.d<s.d+35)continue;const z={n:w==='kick'?(o.q?(o.q>0?'Hüfte rechts':'Hüfte links'):o.kind==='mega'?'Megakicker':o.kind==='xxl'?'Big Air':o.kind==='pro'?'Profi-Tisch':o.kind==='xl'?'Grosser Kicker':'Kicker'):'Rail',x:o.x,a:o.d,b:o.d+8,R:w==='kick'?o.hw*.7:1.2};if(geht(z)&&(!b||z.a+Math.abs(z.x-s.x)<b.a+Math.abs(b.x-s.x)))b=z}
+ if(alle){const p=pipeZiel(s.d);if(p&&p.a>0&&(p.a<=s.d+3?Math.abs(p.x-s.x)<p.R+6:Math.abs(p.x-s.x)<(p.a-s.d)*.6+p.R)&&(!b||p.a+Math.abs(p.x-s.x)<b.a+Math.abs(b.x-s.x)))return kompZ={n:pipeName(p),x:p.x,a:p.a,b:p.b,R:p.R}}
  return kompZ=b}
 function kompass(k){const s=S,w=CFG.ziel==='pipe'&&(WA()||WELTEN[WE].pipes.every(p=>p.a<0))?'kick':CFG.ziel;if(!w)return;const z=kompassZiel(s);if(!z){if(w==='pipe')schrift('Halfpipe liegt hinter dir',W/2,(CFG.kart?58:24)*k,15*k,'#cfe2f2','center',700);return}
  const q=z.x-s.x,n=z.a-s.d,da=Math.abs(q)<z.R,drin=da&&n<=0,m=Math.round(Math.abs(q)/5)*5,t=z.n+': '+(drin?'du bist drin':(da?'geradeaus':Math.max(5,m)+' m '+(q>0?'rechts':'links'))+(n>0?', noch '+Math.max(10,Math.round(n/10)*10)+' m':'')),c=da?'#8ff0b0':'#ffd24a';
