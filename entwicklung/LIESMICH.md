@@ -42,3 +42,10 @@ Alles in `kantenfuchs91/parks.js` (von Hand, wird nach `spiel.js` geladen): vier
 ## Tageszeit wählbar, Griff beim Fuchs (26.12.2026, 02:40)
 - Einstellung «Tageszeit» (`CFG.zeit`): 0 = wie die Welt, 1 = Tag, 2 = Abend, 3 = Nacht mit Vollmond. Listen `ZEITLICHT` in `parks.js`, gilt für alle Welten ausser der Grotte.
 - Der Fuchs hält am Seil einen Griff mit beiden Pfoten (`P.foxGriff`), das Seil setzt dort an. Bei Mika war der Griff schon da.
+
+## Stand 26.12. 03:00: Hand-Steuerung zweite Fassung, drei Schneewelten, Kompass «alles»
+- **In der Hand** (`kantenfuchs91/parks.js`, Abschnitt HAND): `handMot` misst das Kippen als Drehung der Schwerkraft um die Bildschirmachse (aufrecht und in Seitenlage) oder als Tablett-Kippen (flach, auf dem Rücken). Die Haltung beim Start ist die Mitte (`HAND.nul`), Knopf «Mitte» stellt neu ein. «Lenkrichtung» (`CFG.inv`) gilt nur noch fürs Brett.
+- Stick links (`HAND.jx`, `HAND.jy`, lenkt über `keyTilt`), fest oder dort, wo der Daumen landet (`CFG.stick`). Rechts Knöpfe Sprung, Grab, Flip, Dreh oder Wischen (`CFG.wisch`). `handTick` dreht die Figur über `yaw` (in der Hand ist `CFG.spin` 1, der alte Wert liegt in `CFG.spinB`; der Kompass des Handys zählt dann nicht). Auf dem Rail dreht der Stick auf Vierteldrehungen (Boardslide). `pressDeg` kommt in der Hand vom Stick (vor = Nose).
+- Prüfen: `/tmp/handtest.js` rechnet alle Haltungen nach (nicht im Repository), `hand.py` und `hand3.py` drücken Stick und Knöpfe auf der Seite. Auf keinem echten Handy geprüft.
+- **Welten** `kar` (Eiskar), `arena` (Arena), `welle` (Wellental) in `parks.js`. Neue Kicker `pop`, `weit`, `seite`; Helfer `sd` (Step-down), `gap` (Sprung über Spalte), `knuckle`. Test: `node /tmp/parks.js 1.2 kar,arena,welle`.
+- **Kompass** `CFG.ziel==='alle'` in `karte.js`: nächstes Ding, egal ob Kicker, Rail oder Pipe.
