@@ -720,7 +720,7 @@ N('index.html',[("yaw+=dA;sinnOri","if(!CFG.hand)yaw+=dA;sinnOri"),("26.12. 02:4
 # In der Hand zählt die Neigung des Handys nicht als Druck auf Nose oder Tail (Meldung Nero 26.12.: die Figur buttert dauernd; er will aber buttern können). Es zählt die Neigung ab der Haltung beim Start (HAND.pr) und der Stick: nach vorn Nose, nach hinten Tail. Der Whip-Ollie kommt in der Hand nur vom Stick, sonst springt er bei jedem Wackeln
 N('index.html',[("function pressDeg(){\n","function pressDeg(){\n if(CFG.hand)return -HAND.jy*14+(CFG.hand===1?HAND.pr||0:0);\n")])
 # Kompass: «alles» zeigt aufs nächste Ding (Wunsch Nero 26.12.)
-N('index.html',[("ziel:{l:'Kompass',v:[['Halfpipe','pipe'],","ziel:{l:'Kompass',v:[['alles: das nächste Ding','alle'],['Halfpipe','pipe'],"),("26.12. 02:45 Hand","26.12. 03:44 Shifty")])
+N('index.html',[("ziel:{l:'Kompass',v:[['Halfpipe','pipe'],","ziel:{l:'Kompass',v:[['alles: das nächste Ding','alle'],['Halfpipe','pipe'],"),("26.12. 02:45 Hand","26.12. 03:51 Steil")])
 # Farben der neuen Kickerformen
 N('r3.js',[("mega:'#e0247a'},kM={}","mega:'#e0247a',pop:'#ff6a2a',weit:'#18b6c8',seite:'#8ac926'},kM={}")])
 # In der Hand: schnell nach hinten kippen (oder Stick schnell nach hinten) = Ollie, schnell nach vorn = Nollie, in allen Sportarten (Wunsch Nero 26.12., 03:22)

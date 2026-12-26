@@ -63,3 +63,8 @@ Alles in `kantenfuchs91/parks.js` (von Hand, wird nach `spiel.js` geladen): vier
 - **Tempo** (Block am Ende von `patch91.py`): `s.ger` wächst beim Geradeausfahren (bis 14 Prozent schneller), fällt beim Carven; `s.tk` gibt 7 Prozent, wenn leicht nach vorn gelehnt wird (`s.pf` zwischen 2.5 und 9.5). Gilt für alle Spielweisen.
 - **Hand:** Knöpfe als Raute; `CFG.wisch` 0 Knöpfe, 1 Richtung, 2 Schnippen (`HAND.q`); schneller Ruck nach hinten oder vorn = Ollie oder Nollie (`whipDeg` nimmt in der Hand `HAND.bw` und den Stick; `CFG.press` und `CFG.whip` werden in der Hand umgestellt und danach zurückgesetzt, wie `CFG.spin`); Steuerrad dreht in der Luft (Shifty, bei längerem Einlenken weiter) und auf dem Rail (leicht = quer, fest = weiterdrehen); Skate fakie bleibt, Powerslide (ganz stark einlenken, 0,28 s) dreht um; Press auf dem Rail wechselbar.
 - Prüfen: `/tmp/hand4.py` (Fakie, Powerslide, Ruck), nicht im Repository.
+
+## Stand 26.12. 03:51: steilere Hänge, je drei weitere Skate- und Wasserwelten
+- Steiler: `horn` bis 0.56, `spitz` bis 0.46, `kar` bis 0.46 (Zahlen in `gef`). Nero 03:49: «steilere Hänge».
+- Skate: `kai` (Hafenkai), `gasse` (Steile Gasse), `rampen` (Rampenwerk). Wasser: `strom` (Wildwasser, Felsen im Wasser sind Hindernisse), `bojen` (Regattasee, Slalom auf Zeit über `PARKTORE.bojen`), `becken` (Hafenbecken, Nachtlicht von `mond`).
+- Medaillenzeiten im Bojenslalom (128, 116, 108 s) sind vom Testfahrer abgeleitet (107 s ohne Fehler), nicht von Nero gefahren.
