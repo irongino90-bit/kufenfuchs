@@ -43,3 +43,9 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 - `okar` Hinterkar (Snowboard): freies Gelände ohne Pisten: Felsstufen, Kissen, zwei Rinnen, Windlippen, lichter Wald. Drei Einstiege und eine Punktejagd.
 - `omx2` Waldrunde (Motocross): `mxWelt(id, Grenzen, Punkte, {h, ab, v, wald})` baut eine Motocross-Welt aus einem Linienzug; so entsteht jede weitere Piste mit einer Zeile.
 - Vorbilder nur aus dem Gedächtnis (Hallen-Level der alten Skate-Spiele, Backcountry in Snowboard-Spielen), keine Recherche im Netz, eigene Namen und Anlagen.
+
+## Nachtrag 27.12., 14:55: Gleitschirm, Flusssurfen, Foil
+- **Gleitschirm** (`oflug` Talwind): eigene Flugrechnung `fliegUpd` statt des Fahr-Motors (`W.flieg`). Fahrt, Sinken, Kurven, Thermik (`TH`), Hangaufwind (Wind in +x), Ringe je Level (`RINGE`, gesetzt in `W.start`), Landung auf dem Landeplatz `LP`. Schirm und Flugkamera: `schirmBau`, `motoBild` in r3zusatz.js. Test: `node entwicklung/v10/flug10.js`.
+- **Flusssurfen** (`osurf1` Bremgarten, `osurf2` Eisbach, `osurf3` Stadtwelle Zürich, `osurf4` Wellenhalle): `surfWelt(id,{B,H,L,mauer,deko})`, Rechnung `welleUpd` (`W.surf`): quer fahren, auf der Flanke vor und zurück, Wenden an den Rändern, Sprung, 360, Abgänge. Die Wasserfläche folgt der Welle über `W.wasserM` und `W.wstep`. Test: `node entwicklung/v10/surf10.js`.
+- **Foilsurfen** (`ofoil` Foilbucht): Wasserwelt ohne Seil (`ohneSeil`), Dünung als Wasserform, Brett auf Mast und Flügel (`W.foil`).
+- Die Surf-Orte sind frei gebaut, keine Nachbauten nach Karte oder Foto.

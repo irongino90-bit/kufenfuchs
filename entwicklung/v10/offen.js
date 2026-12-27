@@ -310,5 +310,47 @@ const MX=()=>OFFEN.an&&!!OFFEN.W.mx;
    if(baum){toast('Im Baum gelandet')}else if(q<26&&F.vy>-3.2){const pk=Math.round(q<9?1000:1000-(q-9)*45);s.score+=pk;toast(q<9?'Punktlandung! +1000':'Gelandet, '+Math.round(q)+' m neben der Mitte +'+pk)}else if(F.vy>-3.2){s.score+=100;toast('Aussenlandung +100')}else toast('Hart aufgesetzt');
    return fertig()}
   if(s.E.zeitO&&s.t>=s.E.zeitO){toast('Zeit um');return fertig()}};
- {const u0=upd;upd=function(dt){if(OFFEN.an&&S&&S.offen&&OFFEN.W.flieg)return fliegUpd(S,dt);return u0(dt)}}
+ {const u0=upd;upd=function(dt){if(OFFEN.an&&S&&S.offen){if(OFFEN.W.flieg)return fliegUpd(S,dt);if(OFFEN.W.surf)return welleUpd(S,dt)}return u0(dt)}}
  {const r0=offenRadar;offenRadar=function(k){r0(k);const s=S;if(OFFEN.W.flieg&&s&&s.fl){const x0=Math.max(18*k,window.RANDL||0),y0=(s.E.med?78:46)*k+150*k+16*k;g.font='700 '+13*k+'px system-ui,sans-serif';g.textAlign='left';g.fillStyle='#fff';g.strokeStyle='rgba(10,20,40,.7)';g.lineWidth=3*k;const tx=Math.round(s.fl.hg||0)+' m über Grund · '+((s.fl.auf||0)>=0?'+':'')+(s.fl.auf||0).toFixed(1)+' m/s';g.strokeText(tx,x0,y0);g.fillText(tx,x0,y0)}}}}
+
+// ================= Flusssurfen: stehende Welle =================
+// Der Fahrer bleibt am Ort, das Wasser kommt ihm entgegen (d zeigt flussaufwärts). Eigene kleine Rechnung: quer fahren, auf der Wellenflanke vor und zurück, Wenden an den Rändern
+const surfWelt=(id,o)=>{const DC=38,L=o.L,H=o.H,B=o.B/2; // Kamm, Länge der Flanke, Höhe, halbe Breite
+ const wl=d=>d<DC-3?-.25:d<DC?-.25+(H+.25)*glatt((d-DC+3)/3):d<DC+L?H*(.5+.5*Math.cos(Math.PI*(d-DC)/L)):Math.min(.5,(d-DC-L)*.02);
+ OW[id]={surf:{DC:DC,L:L,H:H,B:B},ohneSeil:1,grund:wl,grenze:[-40,40,0,90],saum:70,kacheln:2,radar:30,sicht:200,mitte:[0,45],
+  wstep:.5,wasserM:(x,d)=>wl(d)+.05,Y:(x,d)=>{const ax=Math.abs(x);return ax<B-.4?wl(d)-.6:(wl(d)-.6)*(1-glatt((ax-B+.4)/.5))+(o.mauer||1.4)*glatt((ax-B+.4)/.8)+Math.max(0,ax-B-3)*.04},
+  boden:(x,d)=>{const g=glatt((Math.abs(x)-B+.3)/.6);return[g,0,0,1-g]},wasser:(x,d)=>Math.abs(x)<B?wl(d)+.05:-1e9,ufer:d=>B,
+  flug:t=>[4*Math.sin(t*.3),30+8*Math.sin(t*.2)],bau(H2){o.deko(H2,B,DC)}}};
+window.welleUpd=function(s,dt){const W=OFFEN.W,Q=W.surf,mid=Q.DC+Q.L*.45;
+ if(s.count>0){const a=Math.ceil(s.count);s.count-=dt;if(Math.ceil(s.count)!==a)sfx(s.count>0?'star':'boost');s.v2=0;if(!s.sf)s.sf={vx:0,ri:0,ko:0,rot:0,ps:psi(),st:0};s.x+=(0-s.x)*Math.min(1,dt*4);s.d+=(mid-s.d)*Math.min(1,dt*4);s.y=W.wasser(s.x,s.d);s.air=false;return}
+ const F=s.sf||(s.sf={vx:0,ri:0,ko:0,rot:0,ps:psi(),st:0});s.t+=dt;OFFEN.px=s.x;OFFEN.pd=s.d;
+ const t=klem(tiltSm*(CFG.hand?1:CFG.inv)+keyTilt,-1,1),p=klem(pressDeg()/12,-1,1);
+ // quer: Bögen bauen Tempo auf, in der Mitte der Flanke ist man am schnellsten
+ const vm=5.6+1.2*Math.min(F.ko,4)/4;F.vx+=(t*vm-F.vx)*Math.min(1,dt*2.6);const x0=s.x;s.x+=F.vx*dt;
+ // längs: vorn ins Tal, hinten zur Lippe; ohne Druck pendelt er sich in der Flanke ein
+ s.d+=(p*2.6+(mid-s.d)*1.1)*dt;
+ // Wende: Richtungswechsel nahe am Rand mit Tempo
+ const rv=Math.sign(F.vx);if(rv&&F.lr&&rv!==F.lr){if(Math.abs(s.x)>Q.B*.5&&F.vmax>3.2){const oben=s.d<Q.DC+Q.L*.3,pk=(oben?160:70)+20*Math.min(F.ko,5);F.ko++;F.ri++;s.score+=pk;toast((oben?'Snap an der Lippe':'Bottom Turn')+(F.ko>1?' ×'+F.ko:'')+' +'+pk);sfx('star')}else F.ko=0;F.vmax=0}if(rv)F.lr=rv;F.vmax=Math.max(F.vmax||0,Math.abs(F.vx));
+ // Sprung an der Lippe (Klatschen oder Ruck) und Drehungen des Bretts
+ if(s.pop&&!F.luft){F.luft=.75;s.pop=0;F.vy=3.4}
+ if(F.luft){F.luft-=dt;F.h=(F.h||0)+F.vy*dt;F.vy-=9.5*dt;if(F.luft<=0||F.h<=0){F.luft=0;F.h=0;const oben=s.d<Q.DC+Q.L*.45;s.score+=oben?220:90;toast((oben?'Air an der Lippe':'Hüpfer')+' +'+(oben?220:90))}}
+ {const q=psi();let dq=q-F.ps;dq-=Math.round(dq/360)*360;F.ps=q;F.rot+=dq;if(Math.abs(F.rot)>=340){F.rot=0;s.score+=300;toast('360 +300');sfx('star')}if(Math.abs(dq)<.05)F.rot*=.995}
+ s.y=W.wasser(s.x,s.d)+(F.h||0);s.air=F.luft>0;s.airT=s.air?.3:0;s.v=s.v2=5.2;s.vx=F.vx;s.lean+=(t*.9-s.lean)*Math.min(1,dt*6);
+ // Abgang: Mauer, hinten über den Kamm, vorn ins flache Wasser
+ let ab=null;if(Math.abs(s.x)>Q.B-.45){s.x=Math.sign(s.x)*(Q.B-.45);if(Math.abs(F.vx)>2.4)ab='An die Mauer';F.vx=0}if(s.d<Q.DC-.2)ab='Hinten rausgespült';if(s.d>Q.DC+Q.L+1.6)ab='Vorn abgetaucht';
+ if(ab){toast(ab);sfx('boost');F.st++;F.ko=0;F.vx=0;F.luft=0;F.h=0;s.falls=(s.falls||0)+1;s.count=1.4}
+ if(s.E.zeitO&&s.t>=s.E.zeitO){toast('Zeit um');return fertig()}};
+{const baeume=(H,B,n,x0)=>{const {O,r}=H;for(let i=0;i<n;i++){const sd=i%2?1:-1;O({t:'baum',x:sd*(B+x0+r()*14),d:5+r()*80,s:.9+r()*.8,k:Math.floor(r()*3)})}},haeuser=(H,B,sd,x0,h)=>{const {O,r}=H;let d=-10;while(d<100){const w=9+r()*7;O({t:'haus',x:sd*(B+x0+w*.4),d:d+w/2,b:w,h:h+r()*5,k:Math.floor(r()*1e4),w:sd,z:2});d+=w+.5+r()*2}};
+ surfWelt('osurf1',{B:15,H:1.0,L:5,mauer:1.0,deko(H,B){haeuser(H,B,1,7,10);baeume(H,B,26,5);for(let i=0;i<4;i++)H.O({t:'stand',x:-(B+4),d:30+i*5,k:i,w:-1})}});
+ surfWelt('osurf2',{B:11,H:1.25,L:4.4,mauer:1.9,deko(H,B){baeume(H,B,60,4);for(let x=-14;x<=14;x+=7)H.O({t:'haus',x:x,d:62,b:7,h:4.2,k:x+40,w:1,z:1});for(let i=0;i<6;i++)H.O({t:'stand',x:(i%2?1:-1)*(B+3.5),d:34+i*2.5,k:i,w:i%2?1:-1})}});
+ surfWelt('osurf3',{B:9.5,H:1.1,L:4.6,mauer:1.5,deko(H,B){haeuser(H,B,1,9,16);haeuser(H,B,-1,9,14);for(const sd of [-1,1])for(let d=10;d<80;d+=14)H.O({t:'lampe',x:sd*(B+3),d:d})}});
+ surfWelt('osurf4',{B:8,H:1.35,L:3.6,mauer:2.2,deko(H,B){haeuser(H,B,1,4,9);haeuser(H,B,-1,4,9);for(let x=-16;x<=16;x+=8){H.O({t:'haus',x:x,d:70,b:8,h:9,k:x+60,w:1,z:1});H.O({t:'haus',x:x,d:8,b:8,h:9,k:x+90,w:1,z:1})}for(const sd of [-1,1])for(let d=20;d<60;d+=10)H.O({t:'lampe',x:sd*(B+2),d:d})}});}
+
+// ================= Foilbucht (Foilsurfen) =================
+{const CX=0,CD=260,RX=180,RD=250,rho=(x,d)=>Math.hypot((x-CX)/RX,(d-CD)/RD),due=(x,d)=>.42*Math.sin(d/8.5+x/55)+.22*Math.sin(d/5.1-x/23+2);
+ OW.ofoil={foil:1,ohneSeil:1,grund:()=>0,grenze:[-180,180,10,510],saum:100,kacheln:2,vmin:7,dreh:1.4,radar:120,sicht:340,mitte:[CX,CD],
+  Y:(x,d)=>{const o=(rho(x,d)-1)*180;return o>0?Math.min(o,6)*.16+Math.max(0,o-6)*.05:-1.2*glatt(-o/6)+formY(x,d)},wstep:1.3,wasserM:(x,d)=>due(x,d)*glatt(-(rho(x,d)-1)*180/25)+.05,
+  boden:(x,d)=>{const g=glatt(((rho(x,d)-1)*180-4.5)/2.5);return[g,0,0,1-g]},wasser:(x,d)=>rho(x,d)<1?due(x,d)*glatt(-(rho(x,d)-1)*180/25)+.05:-1e9,
+  ufer:d=>Math.max(.6,RX*Math.sqrt(Math.max(0,1-((d-CD)/RD)**2))),innen:(x,d)=>rho(x,d)<.95,flug:t=>[100*Math.sin(t*.12),260+170*Math.sin(t*.08)],
+  bau(H){const {kick,O,r}=H;for(let i=0;i<8;i++){const w=i/8*6.2832,o=kick(i%2?'m':'pop',CX+95*Math.sin(w),CD+140*Math.cos(w),5.5,0,-1);o.ro=w+Math.PI/2}
+   for(let a=0;a<360;a+=3){const w=a*Math.PI/180,q=1.06+r()*.3;O({t:'baum',x:CX+RX*q*Math.sin(w)+r()*4,d:CD+RD*q*Math.cos(w)+r()*4,s:.9+r()*.9,k:Math.floor(r()*3)})}}};}

@@ -1,0 +1,2 @@
+const G=require('/home/claude/kufenfuchs/entwicklung/v10/sim10.js');G.yaw(0);
+for(const w of ['osurf1','osurf2','osurf3','osurf4'])for(const [name,f] of [['Bögen',(s,t,B)=>Math.sin(t*2*Math.PI/(B*.62))>0?1:-1],['nichts tun',()=>0],['nur rechts',()=>1]]){G.weltSetzen(w);G.start(0);let n=0;while(G.mode==='play'&&n++<60*80){G.tick();const s=G.S;G.tilt(f(s,n/60,G.OW[w].surf.B));G.upd(1/60);G.hud();if(!Number.isFinite(s.x+s.d+s.y))throw new Error('NaN')}const s=G.S;console.log(w,name.padEnd(11),G.mode,'t'+s.t.toFixed(0),'Wenden',s.sf.ri,'Abgänge',s.sf.st,'Punkte',s.score)}
