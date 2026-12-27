@@ -35,7 +35,7 @@ N('stadt.js',[
  ("const wasserY=(x,d)=>WA()?","const wasserY=(x,d)=>{if(OFFEN.an){"+T+"return OFFEN.W.wasser?OFFEN.W.wasser(x,d):-1e9}return wasserY0(x,d)};const wasserY0=(x,d)=>WA()?"),
 ])
 N('aare.js',[("const randAn=(d,x)=>WE==='aare'?","const randAn=(d,x)=>OFFEN.an?1e9:WE==='aare'?")])
-N('wake.js',[("const SB=()=>SK&&!WA();","const SB=()=>SK&&!WA()&&!(OFFEN.an&&OFFEN.W.mx);"),("const uferX=(d,x)=>WE==='aare'?","const uferX=(d,x)=>OFFEN.an&&OFFEN.W.ufer?OFFEN.W.ufer(d):WE==='aare'?")])
+N('wake.js',[("const SB=()=>SK&&!WA();","const SB=()=>SK&&!WA()&&!(OFFEN.an&&(OFFEN.W.mx||OFFEN.W.flieg));"),("const uferX=(d,x)=>WE==='aare'?","const uferX=(d,x)=>OFFEN.an&&OFFEN.W.ufer?OFFEN.W.ufer(d):WE==='aare'?")])
 N('spiel.js',[
  ("// Kantenfuchs 9.1:","// Kantenfuchs 10 (offene Welten):"),
  ("const zoneAn=d=>BERG.zonen.find(z=>d<z.b)","const zoneAn=d=>OFFEN.an?(OFFEN.W.zone?OFFEN.W.zone(OFFEN.px,OFFEN.pd):BERG.zonen.find(z=>OFFEN.pd<z.b)||BERG.zonen[BERG.zonen.length-1]):BERG.zonen.find(z=>d<z.b)"),
@@ -55,7 +55,7 @@ N('r3.js',[
  (" for(let k=Math.max(0,Math.floor((d-60)/FZ)+2);k<=Math.floor((d+330)/FZ)+2;k++)if(OB[k])OB[k].forEach(f);"," if(OFFEN.an)OFFEN.sichtBau(x0d===undefined?0:x0d,d).forEach(f);else for(let k=Math.max(0,Math.floor((d-60)/FZ)+2);k<=Math.floor((d+330)/FZ)+2;k++)if(OB[k])OB[k].forEach(f);"),
  ("q.copy(w).lerp(gr,SK?glatt(","q.copy(w).lerp(gr,OFFEN.an&&OFFEN.W.fernWald?OFFEN.W.fernWald(x,d):SK?glatt("),
  ("function dinge(d,weg,t){","function dinge(d,weg,t,x0d){"),
- ("function dingBau(o){","function dingBau(o){if(o.t==='kabel'){const g=new T.Group(),m=new T.Mesh(new T.BoxGeometry(.07,.07,o.len),MM.stahl);m.position.set(0,o.h,-o.len/2);g.add(m);return g}"),
+ ("function dingBau(o){","function dingBau(o){if(o.t==='ring'){const g=new T.Group(),m=new T.Mesh(new T.TorusGeometry(10.5,.45,8,32),M('#ffb020',{emissive:'#a85a00',roughness:.5}));m.position.y=o.hy-bergY(o.x,o.d);g.add(m);return g}if(o.t==='thermik'){const g=new T.Group(),w=M('#ffffff',{transparent:true,opacity:.8,roughness:1}),h=520;for(let i=0;i<7;i++){const q=new T.Mesh(new T.SphereGeometry(16+((i*37)%14),8,6),w);q.position.set(((i*53)%60)-30,h+((i*17)%14),((i*29)%50)-25);q.scale.y=.45;g.add(q)}for(let i=0;i<10;i++){const q=new T.Mesh(new T.SphereGeometry(1.1,6,5),w),a=i*1.3;q.position.set(Math.cos(a)*o.R*.35,40+i*45,Math.sin(a)*o.R*.35);g.add(q)}return g}if(o.t==='kabel'){const g=new T.Group(),m=new T.Mesh(new T.BoxGeometry(.07,.07,o.len),MM.stahl);m.position.set(0,o.h,-o.len/2);g.add(m);return g}"),
  (" welt(R.d,R.x,uhr);dinge(R.d,R.weg,uhr);sonne(R.x,g,R.d);"," if(OFFEN.an){OFFEN.real(()=>{welt(OFFEN.pd,OFFEN.px,uhr);dinge(OFFEN.pd,R.weg,uhr,OFFEN.px)});P.himmel.position.set(R.x,cam.position.y,-R.d);P.rg.position.set(R.x,cam.position.y-150,-R.d);P.rgS.position.set(R.x,cam.position.y-60,-R.d);P.himmel.rotation.y=P.rg.rotation.y=P.rgS.rotation.y=OFFEN.th}else{welt(R.d,R.x,uhr);dinge(R.d,R.weg,uhr)}weltLage();motoBild();sonne(R.x,g,R.d);"),
  ("function sonne(x,y,d){const p=P.sp;","function sonne(x,y,d){const p=OFFEN.an&&OFFEN.th?{x:P.sp.x*OFFEN.c+P.sp.z*OFFEN.s,y:P.sp.y,z:-P.sp.x*OFFEN.s+P.sp.z*OFFEN.c}:P.sp;"),
  ("surf(klem(cx,-BERG.rand,BERG.rand),cd)","surf(OFFEN.an?cx:klem(cx,-BERG.rand,BERG.rand),cd)"),
@@ -70,7 +70,7 @@ W=open(E+'welten10.js').read()
 N('parks.js',[
  ("for(const w of ['kar','arena','welle'])TUNNEL[w]=[];",W+"\nfor(const w of ['kar','arena','welle'])TUNNEL[w]=[];"),
  ("\n // ===== Arena: Slopestyle-Kurs =====","\n else if(typeof OW!=='undefined'&&OW[WE]){OW[WE].bau(H)}\n // ===== Arena: Slopestyle-Kurs ====="),
- ("Skateboard:['stadt',","Skateboard:['ostadt','ohalle','stadt',"),("Winchsurfen:['aare'","Winchsurfen:['oinsel','aare'"),("Winchsurfen:['oinsel','aare']","Winchsurfen:['oinsel','aare'],Motocross:['omx','omx2']"),("Wakeboard:['wake',","Wakeboard:['osee','wake',"),("Snowboard:['schnee',","Snowboard:['laax','okar','schnee',"),
+ ("Skateboard:['stadt',","Skateboard:['ostadt','ohalle','stadt',"),("Winchsurfen:['aare'","Winchsurfen:['oinsel','aare'"),("Winchsurfen:['oinsel','aare']","Winchsurfen:['oinsel','aare'],Motocross:['omx','omx2'],Gleitschirm:['oflug']"),("Wakeboard:['wake',","Wakeboard:['osee','wake',"),("Snowboard:['schnee',","Snowboard:['laax','okar','schnee',"),
 ])
 N('karte.js',[("function miniKarte(k){","function miniKarte(k){if(OFFEN.an)return offenRadar(k);"),("function bergBand(k){","function bergBand(k){if(OFFEN.an)return;"),("function kompassZiel(s){","function kompassZiel(s){if(OFFEN.an)return null;"),("function kompass(k){","function kompass(k){if(OFFEN.an)return;"),
  ("function karteZeichnen(){","function karteZeichnen(){if(!OFFEN.an||OFFEN.re)return karteZeichnen0();const s=typeof S!=='undefined'&&S&&S.offen?S:null,x=s&&s.x,d=s&&s.d;if(s){s.x=OFFEN.px;s.d=OFFEN.pd}try{return OFFEN.real(karteZeichnen0)}finally{if(s){s.x=x;s.d=d}}}\nfunction karteZeichnen0(){")])

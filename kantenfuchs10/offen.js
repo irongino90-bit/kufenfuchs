@@ -3,14 +3,14 @@
 // Kicker, Rails und Flächen der Welt bekommen pro Bild Stellvertreter im Rahmen des Motors, sobald sie ungefähr in Fahrtrichtung liegen; kurz davor richtet sich die Fahrt genau auf sie aus.
 const OW={};
 const OTOL=.52; // bis rund 30 Grad schräg nimmt er ein Hindernis an
-{const s0=start;start=function(ev,at){OFFEN.ident();return s0(ev,at)}}
+{const s0=start;start=function(ev,at){OFFEN.ident();OFFEN.ev=ev;return s0(ev,at)}}
 {const f0=funStart;funStart=function(s){f0(s);if(OFFEN.an)offenStart(s)}}
 OFFEN.rot=function(dth,s){const P=this.v2r(s.x,s.d),th=this.th+dth,c=Math.cos(th),sn=Math.sin(th);this.setz(th,P[0]-(s.x*c+s.d*sn),P[1]-(-s.x*sn+s.d*c));
  // Spur im Schnee und auf dem Wasser mitdrehen, damit sie in der Welt liegen bleibt
  if(typeof R3!=='undefined'&&R3.spur){const T=R3.spur(),cc=Math.cos(dth),ss=Math.sin(dth);if(T)for(const q of T){const a=q.x-s.x,b=q.d-s.d;q.x=s.x+a*cc-b*ss;q.d=s.d+a*ss+b*cc;const c0=q.cs===undefined?1:q.cs,s0=q.sn||0;q.cs=c0*cc+s0*ss;q.sn=s0*cc-c0*ss}}};
 OFFEN.sichtBau=function(x,d){const t=typeof performance!=='undefined'?performance.now():0;if(this.sicht.length&&this.sT!==undefined&&t-this.sT<400&&Math.hypot(x-this.sX,d-this.sD)<25)return this.sicht;this.sT=t;this.sX=x;this.sD=d;const R=this.W.sicht||330,L=[];for(const o of OBJ)if(o.t!=='baum'&&Math.abs(o.x-x)<R+(o.len||0)&&Math.abs(o.d-d)<R+(o.len||0))L.push(o);return this.sicht=L};
 function offenStart(s){const O=OFFEN,W=O.W;O.KR=KICKS;O.PR=PLATT;O.PIR=PIPES;O.FERN={x:0,a:-9e5,b:-9e5+1,R:1,flach:.5,tief:1};O.um=null;O.prox=new Map();O.sT=undefined;s.offen=1;s.ende=1e12;O.px=s.x;O.pd=s.d;O.lp=[s.x,s.d];O.wend=0;
- const th=(s.E.th||0)*Math.PI/180;if(th)O.rot(th,s);s.y=surf(s.x,s.d);offenVor(s,0)}
+ if(W.start)W.start(s);const th=(s.E.th||0)*Math.PI/180;if(th)O.rot(th,s);s.y=surf(s.x,s.d);offenVor(s,0)}
 // vor jedem Rechenschritt: Stellvertreter für alles in der Nähe
 function offenVor(s,dt){const O=OFFEN,P=O.v2r(s.x,s.d);O.px=P[0];O.pd=P[1];
  if(!O.um||Math.abs(s.t-O.umT)>.4||Math.hypot(P[0]-O.umX,P[1]-O.umD)>12){O.umT=s.t;O.umX=P[0];O.umD=P[1];O.um=[];for(const o of OBJ){const R=75+(o.len||0);if(Math.abs(o.x-P[0])<R&&Math.abs(o.d-P[1])<R)O.um.push(o)}}
@@ -267,3 +267,48 @@ const MX=()=>OFFEN.an&&!!OFFEN.W.mx;
    for(let i=0;i<700;i++){const x=(r()*2-1)*480,d=250+r()*1700;if(vnoise(x/120+d,3)<.55)continue;O({t:'fels',x:x,d:d,s:.8+r()*1.8})}
    for(let d=1250;d<2370;d+=13)for(let x=-500;x<=500;x+=13){const X=x+(r()-.5)*11,D=d+(r()-.5)*11;if(r()<wald(X,D)*.55)O({t:'baum',x:X,d:D,s:.8+r()*.9,k:Math.floor(r()*3)})}
    O({t:'huette',x:60,d:2350,s:1})}};}
+
+// ================= Gleitschirm (neue Sportart, Wunsch Nero 27.12.2026) =================
+// Eigene, einfache Flugrechnung statt des Fahr-Motors: Vorwärtsfahrt, Sinken, Kurven über die Schräglage, Thermik und Hangaufwind. Die Welt und der mitdrehende Rahmen sind dieselben wie bei den anderen offenen Welten
+{const LX=700,LEN=2600,LP=[80,2250]; // Landeplatz
+ const Y=(x,d)=>{const ax=Math.abs(x),tal=1-Math.exp(-Math.pow((x-60*Math.sin(d/500))/330,2));let y=620*Math.exp(-Math.pow(d/1500,2))*(.45+.55*tal)+210*tal*(1-glatt((d-2300)/500))-d*.02;
+  y+=(vnoise(x/300+2,d/340)-.5)*90*tal+(vnoise(x/90+5,d/110)-.5)*22*(.3+.7*tal)+(vnoise(x/28,d/33)-.5)*4*tal;
+  y+=120*Math.exp(-(x*x+d*d)/(260*260));                                             // Startgipfel
+  const q=Math.hypot(x-LP[0],d-LP[1]);y*=1-.92*Math.exp(-q*q/(240*240));if(d<8)y+=(8-d)*1.2;return y};
+ const wald=(x,d)=>{const h=Y(x,d);return glatt((330-h)/90)*(.3+.7*glatt((vnoise(x/85+3,d/95)-.4)*4))*glatt((Math.hypot(x-LP[0],d-LP[1])-70)/40)};
+ const TH=[[-120,520,115,4.2],[170,900,125,4.4],[-60,1300,120,4.0],[260,1650,130,4.2],[-230,1900,115,3.8],[420,420,110,4.0]];  // Thermik: Ort, Radius, Steigen in m/s
+ const RINGE={1:[[20,230,-18],[-70,480,-40],[-120,700,-20],[10,930,-55],[170,1080,-30],[110,1330,-60],[-50,1500,-45],[40,1740,-70],[160,1940,-60],[110,2110,-45]],2:[[150,260,-12],[300,470,-25],[410,700,-30],[440,960,-40],[400,1240,-50],[330,1500,-60]]};
+ OW.oflug={flieg:1,Y:Y,grenze:[-LX,LX,0,LEN],saum:10,kacheln:3,radar:260,sicht:520,mitte:[0,1300],TH:TH,LP:LP,
+  boden:(x,d)=>{const q=Math.hypot(x-LP[0],d-LP[1]),f=q<9?1:q<26&&q>22?1:0;return[1-f,0,0,f]},
+  fernWald:(x,d)=>.8*wald(x,d),flug:t=>[150*Math.sin(t*.07),300+(t*25)%1900],
+  radarZ(G,f,k){for(const t of TH){const q=f(t[0],t[1]);G.fillStyle='rgba(255,255,255,.55)';G.beginPath();G.arc(q[0],q[1],5*k,0,6.3);G.fill()}const q=f(LP[0],LP[1]);G.strokeStyle='#d6336c';G.lineWidth=2*k;G.beginPath();G.arc(q[0],q[1],6*k,0,6.3);G.stroke()},
+  // Ringe des gewählten Levels, beim Start gesetzt: Höhe = Gleitpfad von Ring zu Ring mit etwas Reserve für die Kurven
+  start(s){for(let i=OBJ.length-1;i>=0;i--)if(OBJ[i].t==='ring')OBJ.splice(i,1);const R=OW.oflug.R=[],L=RINGE[s.E.ringe]||[];let px=s.x,pd=s.d,h=Y(s.x,s.d)+26;
+   L.forEach((p,i)=>{h-=Math.hypot(p[0]-px,p[1]-pd)*(s.E.ringe===2?.03:.088)+(s.E.ringe===2?.3:1);px=p[0];pd=p[1];const n=L[i+1]||LP,o={t:'ring',x:p[0],d:p[1],hy:Math.max(h,Y(p[0],p[1])+(s.E.ringe===2?32:16)),ro:Math.atan2(n[0]-p[0],n[1]-p[1]),i:900000+i};R.push(o);OBJ.push(o)})},
+  bau(H){const {O,r}=H;
+   for(const t of TH)O({t:'thermik',x:t[0],d:t[1],R:t[2]});O({t:'huette',x:LP[0]+60,d:LP[1]+30,s:1});O({t:'huette',x:-30,d:20,s:.8});
+   for(let d=20;d<2580;d+=15)for(let x=-680;x<=680;x+=15){const X=x+(r()-.5)*13,D=d+(r()-.5)*13;if(r()<wald(X,D)*.5)O({t:'baum',x:X,d:D,s:.9+r()*.9,k:Math.floor(r()*3)})}}};
+ // Flugrechnung
+ window.fliegUpd=function(s,dt){const O=OFFEN,W=O.W;if(s.count>0){const a=Math.ceil(s.count);s.count-=dt;if(Math.ceil(s.count)!==a)sfx(s.count>0?'star':'boost');s.v2=0;if(!s.fl){s.fl={v:10.5,vy:0,h0:s.y,max:0,ri:0};s.y=surf(s.x,s.d)+26;s.air=true;s.airT=.3;s.from='flug'}return}
+  if(!s.fl){s.fl={v:10.5,vy:0,h0:s.y,max:0,ri:0};s.y=surf(s.x,s.d)+26}const F=s.fl;s.t+=dt;
+  const t=klem(tiltSm*(CFG.hand?1:CFG.inv)+keyTilt,-1,1),p=klem(pressDeg()/13,-1,1),P=O.v2r(s.x,s.d);O.px=P[0];O.pd=P[1];
+  // Fahrt und Sinken: vorn schnell und mehr Sinken, hinten langsam; Kurven kosten Höhe
+  F.v+=((10.5+4.5*Math.max(p,0)-3.5*Math.max(-p,0))-F.v)*Math.min(1,dt*1.2);let sink=1.1+.8*t*t+1.7*Math.max(p,0)**2+.5*Math.max(-p-.6,0);
+  // Thermik und Hangaufwind (Wind aus Westen, also in +x)
+  let auf=0;for(const q of W.TH){const r2=((P[0]-q[0])**2+(P[1]-q[1])**2)/(q[2]*q[2]);if(r2<4)auf+=(s.E.ringe===1?.35:1)*q[3]*Math.exp(-r2*1.6)*klem((W.Y(q[0],q[1])+520-s.y)/120,0,1)}
+  const g=W.Y(P[0],P[1]),hg=s.y-g,gx=(W.Y(P[0]+12,P[1])-W.Y(P[0]-12,P[1]))/24;auf+=klem(gx*5.5,0,3.2)*klem(1-hg/110,0,1);
+  F.vy+=((auf-sink)-F.vy)*Math.min(1,dt*1.6);s.y+=F.vy*dt;s.d+=F.v*dt;s.v=s.v2=F.v;s.vx=0;s.vy=F.vy;s.air=true;s.airT=.3;s.lean+=(t*.9-s.lean)*Math.min(1,dt*5);
+  O.rot(t*.78*dt,s);F.hg=hg;F.auf=F.vy;
+  if(F.vy>0){F.st=(F.st||0)+F.vy*dt;if(s.E.steig&&F.st>=1){const n=Math.floor(F.st);F.st-=n;s.score+=n}}
+  // Ringe
+  if(W.R)for(const o of W.R){if(o.ok)continue;if(Math.hypot(P[0]-o.x,P[1]-o.d)<11&&Math.abs(s.y-o.hy)<12){o.ok=1;s.weg.add(o.i);F.ri++;s.score+=250;toast('Ring '+F.ri+' von '+W.R.length);sfx('star')}}
+  // Weltrand: sanft zurückdrehen
+  if(Math.abs(P[0])>LX-30||P[1]<15||P[1]>LEN-30){const w=Math.atan2(W.mitte[0]-P[0],W.mitte[1]-P[1]);let e=w-O.th;e-=Math.round(e/6.2832)*6.2832;O.rot(klem(e,-1.5*dt,1.5*dt),s)}
+  // Boden: jede Berührung beendet den Flug
+  const g2=bergY(s.x,s.d);let baum=false;if(hg<14)inDerNaehe(s.d,o=>{if(o.t==='baum'&&Math.hypot(o.x-s.x,o.d-s.d)<1.6*(o.s||1)&&s.y<g2+7*(o.s||1))baum=true});
+  if(s.y<=g2+.5||baum){s.y=Math.max(s.y,g2);s.air=false;const q=Math.hypot(P[0]-W.LP[0],P[1]-W.LP[1]);
+   if(baum){toast('Im Baum gelandet')}else if(q<26&&F.vy>-3.2){const pk=Math.round(q<9?1000:1000-(q-9)*45);s.score+=pk;toast(q<9?'Punktlandung! +1000':'Gelandet, '+Math.round(q)+' m neben der Mitte +'+pk)}else if(F.vy>-3.2){s.score+=100;toast('Aussenlandung +100')}else toast('Hart aufgesetzt');
+   return fertig()}
+  if(s.E.zeitO&&s.t>=s.E.zeitO){toast('Zeit um');return fertig()}};
+ {const u0=upd;upd=function(dt){if(OFFEN.an&&S&&S.offen&&OFFEN.W.flieg)return fliegUpd(S,dt);return u0(dt)}}
+ {const r0=offenRadar;offenRadar=function(k){r0(k);const s=S;if(OFFEN.W.flieg&&s&&s.fl){const x0=Math.max(18*k,window.RANDL||0),y0=(s.E.med?78:46)*k+150*k+16*k;g.font='700 '+13*k+'px system-ui,sans-serif';g.textAlign='left';g.fillStyle='#fff';g.strokeStyle='rgba(10,20,40,.7)';g.lineWidth=3*k;const tx=Math.round(s.fl.hg||0)+' m über Grund · '+((s.fl.auf||0)>=0?'+':'')+(s.fl.auf||0).toFixed(1)+' m/s';g.strokeText(tx,x0,y0);g.fillText(tx,x0,y0)}}}}
