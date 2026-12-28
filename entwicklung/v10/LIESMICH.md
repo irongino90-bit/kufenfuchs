@@ -86,3 +86,7 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 - Quellen, am 28.12.2026 über Neros Chrome angesehen: Fotos auf terrain-sud.ch/projekte/betonoase, Video «DIY Skatepark Betonoase, Torfeld Aarau» (YouTube, MBommeli), Luftbild in Google Maps (Betonoase Skatepark, Torfeldstrasse 17, 47.39248 N / 8.06214 E). Keine Bilder gespeichert, nur angesehen.
 - Gebaut: die betonierte Kurve mit Coping (Radius 6 m, 1,25 m hoch), Bank mit rundem Abschluss im Norden, Wallride am gelben Baucontainer (1,8 m), zwei kleine Rampen vor der Sprayerwand, drei Slappy Curbs, Fichte, Sprayerwände, Bürohaus, Holzbau, blauer Container.
 - Genauigkeit: Lage aus dem Luftbild auf etwa 2 m, Höhen und Radien aus Fotos geschätzt. Miniramp und Spineramp des Terrain Sud fehlen. Am Container dreht der Fahrer um, statt zu stürzen (`wallride`).
+
+## Runde 18 (28.12.2026, 11:40): Park-Setups in Laax
+- Parks (Curnius, Ils Plauns) neu als Linien in Falllinie mit 15 m Abstand: Jib-Linie (gerades Rail, Kink, Box, Cannon Rail, Down-Flat-Down, Rainbow), Kicker-Linien (s bis xl), aussen Sidehits (0,55 rad nach aussen gestellt). Nach jedem Teil Platz für Flug, Landung, Anlauf (`LANG`). Liste `belegt` verhindert, dass Teile ineinander stehen; auch die Teile an den Pisten prüfen dagegen. Kleinster Abstand zweier Teile am ganzen Berg: 17,5 m.
+- Noch nicht: gebaute Landungen (Tische) in den offenen Welten, weil die Geländeformen des Motors nur längs d liegen.

@@ -160,16 +160,27 @@ function offenRadar(k){const s=S,O=OFFEN,W=O.W,w=150*k,h=150*k,x0=Math.max(18*k,
   fernWald:(x,d)=>.85*waldD(x,d),flug:t=>{const a=P('vorab'),b=P('laax'),q=(t*.012)%1;return[a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q]},
   radarZ(G,f,k){G.lineJoin='round';for(const [w,L,st] of PIS){G.strokeStyle=['rgba(40,110,220,.8)','rgba(220,50,50,.8)','rgba(20,20,20,.8)'][st];G.lineWidth=4*k;G.beginPath();L.forEach((p,i)=>{const q=f(p[0],p[1]);if(i)G.lineTo(q[0],q[1]);else G.moveTo(q[0],q[1])});G.stroke()}G.strokeStyle='rgba(60,60,60,.6)';G.lineWidth=1.2*k;for(const l of OS.lifte){const a=f(l[1][0][0],l[1][0][1]),b=f(l[1][1][0],l[1][1][1]);G.beginPath();G.moveTo(a[0],a[1]);G.lineTo(b[0],b[1]);G.stroke()}},
   // Start (Nero 28.12.): direkt vor der Bergstation, auf der Talseite vor der Terrasse
-  orte:Object.keys(ST).map(k=>[ST[k][2]].concat(P(k))),startOrt(e){const q=P(e.ab),fr=fallL(q[0],q[1]);return[q[0]+Math.sin(fr)*27,q[1]+Math.cos(fr)*27]},
+  orte:Object.keys(ST).map(k=>[ST[k][2]].concat(P(k))),startOrt(e){const q=P(e.ab),fr=fallL(q[0],q[1]);return[q[0]+Math.sin(fr)*32,q[1]+Math.cos(fr)*32]},
   start(s){const o=this.startOrt(s.E),q=P(s.E.ab);s.x=o[0];s.d=o[1];s.y=surf(s.x,s.d);s.E.th=fallL(q[0],q[1])*180/Math.PI},
   bau(H){const {kick,rail,O,r}=H,fall=(x,d)=>Math.atan2(-(Y(x+6,d,1)-Y(x-6,d,1)),-(Y(x,d+6,1)-Y(x,d-6,1)));
    // Parks an ihren echten Orten (Snowpark Curnius, Ils Plauns; Superpipe und MiniPipe stehen als echte Halfpipes in welten10.js): Kicker und Rails in Falllinie
-   for(const [nm,pipe,L] of OS.parks){if(pipe)continue;let lg=0;for(let k=0;k<L.length-1;k++)lg+=Math.hypot(L[k+1][0]-L[k][0],L[k+1][1]-L[k][1]);const n=Math.max(3,Math.min(14,Math.round(lg/45)));let i=0;
-    for(let q=0;q<n;q++){const u=(q+.5)/n*lg;let acc=0,x=L[0][0],d=L[0][1];for(let k=0;k<L.length-1;k++){const sl=Math.hypot(L[k+1][0]-L[k][0],L[k+1][1]-L[k][1]);if(acc+sl>=u){const t=(u-acc)/sl;x=L[k][0]+(L[k+1][0]-L[k][0])*t;d=L[k][1]+(L[k+1][1]-L[k][1])*t;break}acc+=sl}
-     const ro=fall(x,d),qx=Math.cos(ro),qd=-Math.sin(ro);for(const li of [-1,0,1]){const X=x+qx*li*13,Dd=d+qd*li*13;if(Y(X,Dd,1)<Y(X+Math.sin(ro)*10,Dd+Math.cos(ro)*10,1)+.8)continue;if((q+li+9)%3===2){const o=rail(X,Dd,18,{col:(q+li+4)%4,rh:.85,box:li?0:1});o.ro=ro}else{const o=kick(pipe?['l','xl'][q%2]:['m','l','xl','m','pop','l'][(q*2+li+6)%6],X,Dd,6,0,-1);o.ro=ro}i++}}}
+   // Park-Setup (Nero 28.12.): Linien in Falllinie nebeneinander, 15 m Abstand. Jede Linie hat ihren eigenen Takt: nach jedem Kicker kommt Platz für Flug, Landung und Anlauf, nach jedem Rail ein Auslauf. Nichts steht im Flug oder in der Landung eines anderen Teils.
+   // Linien: Jibs (gerades Rail, Kink, Box, Cannon Rail, Down-Flat-Down, Rainbow), Kicker (s bis xl, steigend), aussen Sidehits (schräg nach aussen gestellt)
+   const PFK={knick:[[0,1.15],[.42,1.15],[.58,.55],[1,.55]],dfd:[[0,1.35],[.3,.95],[.7,.95],[1,.45]],kanone:[[0,.3],[1,1.75]]},LANG={s:42,m:58,l:68,xl:86,pop:38},belegt=[],frei2=(x,d,r)=>belegt.every(q=>Math.hypot(q[0]-x,q[1]-d)>r+q[2]);
+   for(const [nm,pipe,L] of OS.parks){if(pipe)continue;let cx=0,cd=0;for(const p of L){cx+=p[0];cd+=p[1]}cx/=L.length;cd/=L.length;const fr=fallL(cx,cd),fx=Math.sin(fr),fd=Math.cos(fr),nx=Math.cos(fr),nd=-Math.sin(fr);
+    let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(const p of L){const u=(p[0]-cx)*fx+(p[1]-cd)*fd,v=(p[0]-cx)*nx+(p[1]-cd)*nd;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}
+    const nl=Math.max(2,Math.min(4,Math.round(Math.max(v1-v0,30)/16))),vm=(v0+v1)/2;
+    for(let li=0;li<nl;li++){const v=vm+(li-(nl-1)/2)*15,art=li===0?1:(nl>=3&&li===nl-1)?2:0,aus=Math.sign(li-(nl-1)/2)||1;let u=u0+12+li*9,i=li;
+     while(u<u1-22){const x=cx+fx*u+nx*v,d=cd+fd*u+nd*v,ro=fallL(x,d);let lang=30;
+      if(Math.abs(x)<LX-30&&d>20&&d<LEN-40&&Y(x,d,1)-Y(x+Math.sin(ro)*12,d+Math.cos(ro)*12,1)>.7&&frei2(x,d,8)){
+       if(art===0){const k=['s','m','l','m','xl','l'][i%6],o=kick(k,x,d,k==='xl'?7.5:6,0,-1);o.ro=ro;lang=LANG[k]}
+       else if(art===1){const t=i%6,len=[20,24,22,18,26,20][t],o=rail(x,d,len,t===0?{col:0,rh:.8}:t===1?{col:1,pf:PFK.knick}:t===2?{box:1,rh:.6,col:2}:t===3?{col:3,pf:PFK.kanone}:t===4?{col:0,pf:PFK.dfd}:{col:1,rb:1.8,rh:.7});o.ro=ro;lang=len+26}
+       else{const o=kick(i%2?'pop':'s',x,d,5,0,-1);o.ro=ro+aus*.55;lang=44}
+       belegt.push([x+Math.sin(ro)*lang*.4,d+Math.cos(ro)*lang*.4,lang*.5]);i++}
+      u+=lang}}}
    // an den Pisten: alle rund 260 m ein Kicker oder ein Rail am Rand, in Pistenrichtung
    let n=0,rest=0;for(const [w,L] of PIS)for(let k=0;k<L.length-1;k++){const a=L[k],b=L[k+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]),ro=Math.atan2(b[0]-a[0],b[1]-a[1]),qx=Math.cos(ro),qd=-Math.sin(ro);rest+=len;if(rest<260||len<16)continue;rest=0;n++;
-    const sd=n%2?1:-1,px=(a[0]+b[0])/2+qx*sd*w*.5,pd=(a[1]+b[1])/2+qd*sd*w*.5;if(Y(px,pd,1)<Y(px+Math.sin(ro)*12,pd+Math.cos(ro)*12,1)+.7)continue;
+    const sd=n%2?1:-1,px=(a[0]+b[0])/2+qx*sd*w*.5,pd=(a[1]+b[1])/2+qd*sd*w*.5;if(Y(px,pd,1)<Y(px+Math.sin(ro)*12,pd+Math.cos(ro)*12,1)+.7||!frei2(px,pd,34))continue;belegt.push([px+Math.sin(ro)*20,pd+Math.cos(ro)*20,26]);
     if(n%3===2){const o=rail(px,pd,16+4*(n%3),{box:n%2,rh:.6+.2*(n%2),col:n%4});o.ro=ro}else{const o=kick(['s','m','pop','m','l'][n%5],px,pd,5.5,0,-1);o.ro=ro}}
    // Lifte: Masten entlang der echten Linien
    for(const l of OS.lifte){const a=l[1][0],b=l[1][1],len=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let u=20;u<len;u+=70){const x=a[0]+(b[0]-a[0])*u/len,d=a[1]+(b[1]-a[1])*u/len;if(praepL(x,d)<.2)O({t:'mast',x:x,d:d,w:1})}}
