@@ -94,3 +94,8 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 ## Runde 19 (28.12.2026, 11:44): Terrain Sud ganz, Miniramp, Spineramp
 - `obeton` umfasst jetzt das ganze Terrain Sud (90 × 112 m aus dem Luftbild): Park im Südwesten (um V = 48 m nach Süden geschoben), Miniramp vorn bei den Gleisen, Spineramp beim Park vor dem Container (Lage nach Neros Angaben, genaue Stelle und Masse geschätzt), Container und Buden auf dem Platz frei gesetzt.
 - Angesehen: Luftbild des ganzen Areals und die Übersicht des Instagram-Profils diy_betonoase (die ersten rund zwölf Beiträge), nicht alle 51 Beiträge, Street View noch nicht.
+
+## Runde 20 (28.12.2026, 11:48): Terrain Sud belebt, Winch-Tempo, Figur in der Grotte
+- Terrain Sud: weisses Zelt im Zirkus-Stil (`zelt`), Holzbühne wie ein Tipi (`tipi`), Partyzelt, zwei Sandkästen (`sandk`), Buden. Nach Neros Beschreibung, Lage frei gesetzt. Zelt, Bühne und Sandkasten sind fest.
+- Einstellung «Tempo der Winde» (Steuerung): normal, gemütlich 0,88, schnell 1,1, sehr schnell 1,2; wirkt auf Zug und Zieltempo in `aare` und `oinsel`, auch nach Umstellen in der Pause.
+- Kristallgrotte: Figur, Brett und Kleidung bleiben die der Sportart, aus der man kommt (`RUECK.sk/wa/sb`), vorher immer Snowboarder.

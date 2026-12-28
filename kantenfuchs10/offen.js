@@ -27,7 +27,7 @@ function offenVor(s,dt){const O=OFFEN,P=O.v2r(s.x,s.d);O.px=P[0];O.pd=P[1];
 // nach jedem Rechenschritt: die Fahrtrichtung folgt dem Bogen, Hindernisse ziehen gerade, Rand und Wände drehen ihn um
 function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v2r(s.x,s.d);O.px=P[0];O.pd=P[1];if(s.count>0)return;
  // Gebäude sind fest (Nero 28.12.): Häuser nach Grundriss und Stationen. Wer hineinfährt, stürzt; darüber springen geht, wenn man hoch genug ist
- if(O.um&&!(s.safe>0)&&!W.surf)for(const o of O.um){if(o.t!=='bau'&&o.t!=='bergst'||o.hohl)continue;const dx=P[0]-o.x,dd=P[1]-o.d;if(Math.abs(dx)>70||Math.abs(dd)>70)continue;const ro=o.ro||0,c=Math.cos(ro),sn=Math.sin(ro),lx=dx*c-dd*sn,ld=dx*sn+dd*c;
+ if(O.um&&!(s.safe>0)&&!W.surf)for(const o of O.um){if(o.t==='zelt'||o.t==='tipi'||o.t==='sandk'){if(Math.hypot(P[0]-o.x,P[1]-o.d)<(o.t==='sandk'?(o.b||3)*.55:(o.r||4)*.9)&&s.y<O.real(()=>bergY(o.x,o.d))+(o.t==='sandk'?.3:2.5)){crash(o.t==='sandk'?'Im Sandkasten hängen geblieben':o.t==='zelt'?'Ins Zelt gefahren':'In die Bühne gefahren');return}continue}if(o.t!=='bau'&&o.t!=='bergst'||o.hohl)continue;const dx=P[0]-o.x,dd=P[1]-o.d;if(Math.abs(dx)>70||Math.abs(dd)>70)continue;const ro=o.ro||0,c=Math.cos(ro),sn=Math.sin(ro),lx=dx*c-dd*sn,ld=dx*sn+dd*c;
   let in_,h;if(o.t==='bau'){in_=Math.abs(lx)<o.tf/2+.3&&Math.abs(ld)<o.b/2+.3;h=o.h}else if(o.g>=2){in_=Math.abs(lx)<13.8&&ld>-17.5&&ld<21.5;h=10}else{in_=lx>-5.3&&lx<8.3&&Math.abs(ld)<6.8;h=4.4}
   if(in_&&o.wallride){if(!(O.wrT>s.t)){O.wrT=s.t+.7;O.rot(Math.PI,s)}continue}
   if(in_&&s.y<O.real(()=>bergY(o.x,o.d))+h){crash(o.t==='bau'?'In die Hauswand':'In die Station gefahren');return}}
@@ -433,6 +433,8 @@ function offenKarteZu(){const W=OFFEN.W,c=$('kc'),G=c.getContext('2d'),br=KARTEN
    O({t:'bau',x:46,d:70,b:96,tf:34,h:20,k:4,f:'#b9b08f',dach:'#6f6a5a'});O({t:'bau',x:-20,d:132,b:26,tf:60,h:14,k:5,f:'#c9b8a0',dach:'#5b5148'});O({t:'bau',x:-84,d:60,b:70,tf:22,h:12,k:0,f:'#d8d2c4',dach:'#5b5148'});
    O({t:'bau',x:-19,d:3,b:.3,tf:88,h:1.8,k:1,f:'#7c8288',dach:'#3c3f44',blind:1});
    O({t:'bau',x:-36,d:44,b:6,tf:2.5,h:2.6,k:1,ro:20*G,f:'#2c63b8',dach:'#234f93',blind:1});O({t:'bau',x:-44,d:30,b:6,tf:2.5,h:2.6,k:1,ro:70*G,f:'#c8452c',dach:'#9a3320',blind:1});O({t:'bau',x:-50,d:64,b:9,tf:5,h:3.2,k:2,ro:10*G,f:'#e6c86a',dach:'#6b4a32'});O({t:'bau',x:-30,d:74,b:5,tf:4,h:2.8,k:3,f:'#7fb08a',dach:'#3f352c',blind:1});
+   // Bühne aus Holz wie ein Tipi, vorn offen, davor das weisse Zelt; Partyzelt, Sandkästen, Buden (Beschreibung Nero; Lage frei gesetzt, noch nicht nach Luftbild)
+   O({t:'tipi',x:-46,d:92,r:3.4,ro:200*G});O({t:'zelt',x:-40,d:84,r:5.5});O({t:'zelt',x:-22,d:50,r:4.2});O({t:'sandk',x:-12,d:68,b:3.2});O({t:'sandk',x:-16,d:72,b:2.6});O({t:'bau',x:-54,d:44,b:4,tf:2.6,h:2.5,k:2,ro:15*G,f:'#d9703a',dach:'#6b4a32',blind:1});O({t:'bau',x:-30,d:96,b:4,tf:2.6,h:2.5,k:4,ro:-10*G,f:'#4a8f8a',dach:'#3f352c',blind:1});
    for(let i=0;i<46;i++){const x=-60+r()*80,d=8+r()*104;if(Math.abs(x)<18&&d>60&&d<104||Math.abs(x+20)<9&&Math.abs(d-20)<6)continue;if(r()<.5)O({t:'baum',x:x<-20?-61-r()*2:x,d:x<-20?d:(d<60?d:112+r()*2),s:.45+r()*.5,k:1+Math.floor(r()*2)})}}};}
 // Flips durch Lehnen (Nero 28.12.): in der Luft lang nach hinten oder vorn lehnen gibt Back- oder Frontflip, dazu seitlich gekippt gibt den Cork (halbe Drehung dazu). Gilt in allen Welten der Variante 10
 {const u0=upd;upd=function(dt){u0(dt);const s=S;if(!s||mode!=='play')return;
