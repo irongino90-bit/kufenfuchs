@@ -129,14 +129,14 @@ function offenRadar(k){const s=S,O=OFFEN,W=O.W,w=150*k,h=150*k,x0=Math.max(18*k,
 
 // ================= Laax: der ganze Berg (Snowboard) =================
 // Seit 28.12.2026 nach echten Höhen: Höhenmodell von swisstopo (laaxdem.js, Raster 50 m, über Neros Chrome geladen), Massstab 1:2 in Länge und Höhe, die Gefälle sind also echt.
-// x zeigt nach Westen, d nach Süden (so bleibt die Karte seitenrichtig). Stationen an ihren echten Orten. Die Pisten sind noch von Hand zwischen die Stationen gelegt, nicht aus Kartendaten.
+// x zeigt nach Westen, d nach Süden (so bleibt die Karte seitenrichtig). Stationen an ihren echten Orten. Pisten, Lifte und Parks aus OpenStreetMap (laaxosm.js).
 {const D=LAAXDEM,MS=2,EM=2736000,NT=1195000,HB=995,LX=2750,LEN=4250;
  const g=(E,N)=>[(EM-E)/MS,(NT-N)/MS];
  const roh=(x,d)=>{const u=klem((EM-x*MS-D.e0)/D.de,0,D.nx-1.001),v=klem((NT-d*MS-D.n0)/D.dn,0,D.ny-1.001),i=Math.floor(u),j=Math.floor(v),fu=u-i,fv=v-j,o=j*D.nx+i,H=D.h;return((H[o]*(1-fu)+H[o+1]*fu)*(1-fv)+(H[o+D.nx]*(1-fu)+H[o+D.nx+1]*fu)*fv)/10};
  const ST={vorab:[2732857,1192817,'Vorab Gletscher',2570],masegn:[2732126,1190259,'Crap Masegn',2477],csg:[2735618,1188630,'Crap Sogn Gion',2228],nagens:[2736998,1191659,'Nagens',2127],grauberg:[2736938,1192629,'Grauberg',2228],startgels:[2738212,1191159,'Startgels',1590],foppa:[2739566,1190060,'Foppa',1420],curnius:[2736920,1187033,'Curnius',1644],laax:[2738093,1187210,'Laax Murschetg',1100],falera:[2734901,1188335,'Falera',1220],flims:[2740949,1188955,'Flims',1100],siala:[2735900,1192900,'La Siala',2810]};
  const P=k=>g(ST[k][0],ST[k][1]),zw=(a,b,t,q)=>{const A=P(a),B=P(b);return[A[0]+(B[0]-A[0])*t+(q||0),A[1]+(B[1]-A[1])*t]};
- const PIS=[[20,[P('vorab'),zw('vorab','masegn',.5,-40),P('masegn')]],[20,[P('masegn'),zw('masegn','csg',.5,30),P('csg')]],[22,[P('csg'),zw('csg','curnius',.5,25),P('curnius'),P('laax')]],[20,[P('csg'),zw('csg','falera',.5,-20),P('falera')]],
-  [20,[P('vorab'),zw('vorab','nagens',.5,30),P('nagens')]],[20,[P('grauberg'),P('nagens'),P('startgels'),P('foppa'),P('flims')]],[18,[P('nagens'),zw('nagens','csg',.5,-30),P('csg')]],[18,[P('curnius'),zw('curnius','falera',.5,20),P('falera')]],[18,[P('startgels'),zw('startgels','laax',.5,-30),P('laax')]]];
+ // Pisten aus OpenStreetMap (laaxosm.js): blau, rot, schwarz sind präpariert, Freeride-Routen nicht
+ const OS=LAAXOSM,PIS=OS.pisten.filter(q=>q[0]<3).map(q=>[[20,18,15][q[0]],q[1],q[0]]);
  const GR=12,NX=Math.ceil(2*LX/GR)+1,ND=Math.ceil(LEN/GR)+1;let PG=null;
  const pgBau=()=>{PG=new Float32Array(NX*ND);for(const [w,L] of PIS)for(let k=0;k<L.length-1;k++){const a=L[k],b=L[k+1],x0=Math.min(a[0],b[0])-w-10,x1=Math.max(a[0],b[0])+w+10,d0=Math.min(a[1],b[1])-w-10,d1=Math.max(a[1],b[1])+w+10,ex=b[0]-a[0],ed=b[1]-a[1],ll=ex*ex+ed*ed;
    for(let j=Math.max(0,Math.floor(d0/GR));j<=Math.min(ND-1,Math.ceil(d1/GR));j++)for(let i=Math.max(0,Math.floor((x0+LX)/GR));i<=Math.min(NX-1,Math.ceil((x1+LX)/GR));i++){const x=i*GR-LX,d=j*GR,t=klem(((x-a[0])*ex+(d-a[1])*ed)/ll,0,1),q=Math.hypot(x-a[0]-t*ex,d-a[1]-t*ed),v=1-glatt((q-w)/9);if(v>PG[j*NX+i])PG[j*NX+i]=v}}};
@@ -150,17 +150,23 @@ function offenRadar(k){const s=S,O=OFFEN,W=O.W,w=150*k,h=150*k,x0=Math.max(18*k,
   innen:(x,d)=>Math.abs(x)<LX-10&&d>10&&d<LEN-10,ziel:(x,d)=>TAL.some(q=>Math.hypot(x-q[0],d-q[1])<70),
   zone:(x,d)=>{let b=null,m=1e9;for(const z of WELTEN.laax.zonen){const q=Math.hypot(x-z.p[0],d-z.p[1]);if(q<m){m=q;b=z}}return b},muem:a=>a>900?a:Math.round(mue(OFFEN.px,OFFEN.pd)),
   fernWald:(x,d)=>.85*waldD(x,d),flug:t=>{const a=P('vorab'),b=P('laax'),q=(t*.012)%1;return[a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q]},
-  radarZ(G,f,k){G.strokeStyle='rgba(255,255,255,.75)';G.lineWidth=5*k;G.lineJoin='round';for(const [w,L] of PIS){G.beginPath();L.forEach((p,i)=>{const q=f(p[0],p[1]);if(i)G.lineTo(q[0],q[1]);else G.moveTo(q[0],q[1])});G.stroke()}},
+  radarZ(G,f,k){G.lineJoin='round';for(const [w,L,st] of PIS){G.strokeStyle=['rgba(40,110,220,.8)','rgba(220,50,50,.8)','rgba(20,20,20,.8)'][st];G.lineWidth=4*k;G.beginPath();L.forEach((p,i)=>{const q=f(p[0],p[1]);if(i)G.lineTo(q[0],q[1]);else G.moveTo(q[0],q[1])});G.stroke()}G.strokeStyle='rgba(60,60,60,.6)';G.lineWidth=1.2*k;for(const l of OS.lifte){const a=f(l[1][0][0],l[1][0][1]),b=f(l[1][1][0],l[1][1][1]);G.beginPath();G.moveTo(a[0],a[1]);G.lineTo(b[0],b[1]);G.stroke()}},
   start(s){const k=s.E.ab,q=P(k),z=P(s.E.nach||'csg');s.x=q[0]+(z[0]-q[0])*.03;s.d=q[1]+(z[1]-q[1])*.03;s.y=surf(s.x,s.d);s.E.th=Math.atan2(z[0]-q[0],z[1]-q[1])*180/Math.PI},
   bau(H){const {kick,rail,O,r}=H,fall=(x,d)=>Math.atan2(-(Y(x+6,d,1)-Y(x-6,d,1)),-(Y(x,d+6,1)-Y(x,d-6,1)));
-   // Snowpark unter Crap Sogn Gion (dort liegt er auch in echt): drei Linien in Falllinie
-   {const c=P('csg'),z=P('curnius'),ux=(z[0]-c[0]),ud=(z[1]-c[1]),l=Math.hypot(ux,ud),ex=ux/l,ed=ud/l,qx=ed,qd=-ex;for(let li=-1;li<=1;li++)for(let i=0;i<7;i++){const u=70+i*48,x=c[0]+ex*u+qx*(li*26+60),d=c[1]+ed*u+qd*(li*26+60),ro=fall(x,d);
-     if(i%3===2){const o=rail(x,d,18,{col:(i+li+4)%4,rh:.85,box:li?0:1});o.ro=ro}else{const o=kick(['m','l','xl','m','l','xl','m'][(i+li+7)%7],x,d,6,0,-1);o.ro=ro}}}
-   // an den Pisten: Kicker und Rails in Pistenrichtung
-   let n=0;for(const [w,L] of PIS)for(let k=0;k<L.length-1;k++){const a=L[k],b=L[k+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]),ro=Math.atan2(b[0]-a[0],b[1]-a[1]),qx=Math.cos(ro),qd=-Math.sin(ro);
-    for(let u=90;u<len-70;u+=140,n++){const sd=n%2?1:-1,px=a[0]+(b[0]-a[0])*u/len+qx*sd*w*.45,pd=a[1]+(b[1]-a[1])*u/len+qd*sd*w*.45;if(Y(px,pd,1)<Y(px+Math.sin(ro)*12,pd+Math.cos(ro)*12,1)+.6)continue; // nur wo es in Pistenrichtung wirklich abwärts geht
-     if(n%3===2){const o=rail(px,pd,16+4*(n%3),{box:n%2,rh:.6+.2*(n%2),col:n%4});o.ro=ro}else{const o=kick(['s','m','pop','m','l'][n%5],px,pd,5.5,0,-1);o.ro=ro}}}
-   for(const k of Object.keys(ST)){const q=P(k);O({t:'huette',x:q[0]+26,d:q[1]-8,s:1})}
+   // Parks an ihren echten Orten (Snowpark Curnius, Ils Plauns; Superpipe und MiniPipe als Kickerreihe, die Pipe selbst fehlt noch): Kicker und Rails in Falllinie
+   for(const [nm,pipe,L] of OS.parks){let lg=0;for(let k=0;k<L.length-1;k++)lg+=Math.hypot(L[k+1][0]-L[k][0],L[k+1][1]-L[k][1]);const n=Math.max(3,Math.min(14,Math.round(lg/45)));let i=0;
+    for(let q=0;q<n;q++){const u=(q+.5)/n*lg;let acc=0,x=L[0][0],d=L[0][1];for(let k=0;k<L.length-1;k++){const sl=Math.hypot(L[k+1][0]-L[k][0],L[k+1][1]-L[k][1]);if(acc+sl>=u){const t=(u-acc)/sl;x=L[k][0]+(L[k+1][0]-L[k][0])*t;d=L[k][1]+(L[k+1][1]-L[k][1])*t;break}acc+=sl}
+     const ro=fall(x,d),qx=Math.cos(ro),qd=-Math.sin(ro);for(const li of [-1,0,1]){const X=x+qx*li*13,Dd=d+qd*li*13;if(Y(X,Dd,1)<Y(X+Math.sin(ro)*10,Dd+Math.cos(ro)*10,1)+.8)continue;if((q+li+9)%3===2){const o=rail(X,Dd,18,{col:(q+li+4)%4,rh:.85,box:li?0:1});o.ro=ro}else{const o=kick(pipe?['l','xl'][q%2]:['m','l','xl','m','pop','l'][(q*2+li+6)%6],X,Dd,6,0,-1);o.ro=ro}i++}}}
+   // an den Pisten: alle rund 260 m ein Kicker oder ein Rail am Rand, in Pistenrichtung
+   let n=0,rest=0;for(const [w,L] of PIS)for(let k=0;k<L.length-1;k++){const a=L[k],b=L[k+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]),ro=Math.atan2(b[0]-a[0],b[1]-a[1]),qx=Math.cos(ro),qd=-Math.sin(ro);rest+=len;if(rest<260||len<16)continue;rest=0;n++;
+    const sd=n%2?1:-1,px=(a[0]+b[0])/2+qx*sd*w*.5,pd=(a[1]+b[1])/2+qd*sd*w*.5;if(Y(px,pd,1)<Y(px+Math.sin(ro)*12,pd+Math.cos(ro)*12,1)+.7)continue;
+    if(n%3===2){const o=rail(px,pd,16+4*(n%3),{box:n%2,rh:.6+.2*(n%2),col:n%4});o.ro=ro}else{const o=kick(['s','m','pop','m','l'][n%5],px,pd,5.5,0,-1);o.ro=ro}}
+   // Lifte: Masten entlang der echten Linien
+   for(const l of OS.lifte){const a=l[1][0],b=l[1][1],len=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let u=20;u<len;u+=70){const x=a[0]+(b[0]-a[0])*u/len,d=a[1]+(b[1]-a[1])*u/len;if(praepL(x,d)<.2)O({t:'mast',x:x,d:d,w:1})}}
+   // Stationen an beiden Enden jedes Lifts (Lage und Richtung aus der Karte); Gondeln und Seilbahnen bekommen oben die grosse Bergstation
+   {const da=[],frei=(x,d,r)=>da.every(q=>Math.hypot(q[0]-x,q[1]-d)>r);for(const k of Object.keys(ST)){const q=P(k);if(Math.abs(q[0])<LX-40&&q[1]>30&&q[1]<LEN-30){da.push(q);O({t:'bergst',x:q[0]+14,d:q[1]-10,g:2,ro:fall(q[0],q[1]),w:1})}}
+    for(const l of OS.lifte){const a=l[1][0],b=l[1][1],oben=Y(a[0],a[1],1)>Y(b[0],b[1],1)?a:b,unten=oben===a?b:a,ro=Math.atan2(unten[0]-oben[0],unten[1]-oben[1]),len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+     for(const [q,g] of [[oben,len>700?2:1],[unten,1]]){if(Math.abs(q[0])>LX-40||q[1]<30||q[1]>LEN-30||!frei(q[0],q[1],g>1?90:45))continue;da.push(q);O({t:'bergst',x:q[0],d:q[1],g:g,ro:q===oben?ro:ro+Math.PI,f:['#d8321e','#1d6fd6','#f2c230','#2f8f5b'][da.length%4],w:1})}}}
    for(let i=0;i<2600;i++){const x=(r()*2-1)*(LX-30),d=20+r()*(LEN-40),h=roh(x,d);if(h<2050||praepL(x,d)>.02||vnoise(x/70+2,d/90)<.56)continue;O({t:'fels',x:x,d:d,s:.8+r()*1.6})}
    for(let d=20;d<LEN-10;d+=17)for(let x=-LX+20;x<=LX-20;x+=17){const X=x+(r()-.5)*15,Dd=d+(r()-.5)*15;if(r()<waldD(X,Dd)*.5)O({t:'baum',x:X,d:Dd,s:.8+r()*.9,k:Math.floor(r()*3)})}}};}
 
@@ -295,12 +301,13 @@ const MX=()=>OFFEN.an&&!!OFFEN.W.mx;
 
 // ================= Flusssurfen: stehende Welle =================
 // Der Fahrer bleibt am Ort, das Wasser kommt ihm entgegen (d zeigt flussaufwärts). Eigene kleine Rechnung: quer fahren, auf der Wellenflanke vor und zurück, Wenden an den Rändern
-const surfWelt=(id,o)=>{const DC=38,L=o.L,H=o.H,B=o.B/2; // Kamm, Länge der Flanke, Höhe, halbe Breite
- const wl=d=>d<DC-3?-.25:d<DC?-.25+(H+.25)*glatt((d-DC+3)/3):d<DC+L?H*(.5+.5*Math.cos(Math.PI*(d-DC)/L)):Math.min(.5,(d-DC-L)*.02);
- OW[id]={surf:{DC:DC,L:L,H:H,B:B},ohneSeil:1,grund:wl,grenze:[-40,40,0,90],saum:70,kacheln:2,radar:30,sicht:200,mitte:[0,45],
-  wstep:.5,wasserM:(x,d)=>wl(d)+.05,Y:(x,d)=>{const ax=Math.abs(x);return ax<B-.4?wl(d)-.6:(wl(d)-.6)*(1-glatt((ax-B+.4)/.5))+(o.mauer||1.4)*glatt((ax-B+.4)/.8)+Math.max(0,ax-B-3)*.04},
-  boden:(x,d)=>{const g=glatt((Math.abs(x)-B+.3)/.6);return[g,0,0,1-g]},wasser:(x,d)=>Math.abs(x)<B?wl(d)+.05:-1e9,ufer:d=>B,
-  flug:t=>[4*Math.sin(t*.3),30+8*Math.sin(t*.2)],bau(H2){o.deko(H2,B,DC)}}};
+const surfWelt=(id,o)=>{const DC=38,L=o.L,H=o.H,B=o.B/2,FB=o.frei?o.frei/2:B; // Kamm, Länge der Flanke, Höhe, halbe Breite der Welle; frei = Breite des Flusses, wenn die Welle mitten im offenen Fluss steht
+ const wl=d=>d<DC-3?-.25:d<DC?-.25+(H+.25)*glatt((d-DC+3)/3):d<DC+L?H*(.5+.5*Math.cos(Math.PI*(d-DC)/L)):Math.min(.5,(d-DC-L)*.02),fl=d=>d<DC?-.25:Math.min(.1,-.25+(d-DC)*.04);
+ const wx=(x,d)=>{if(!o.frei)return wl(d);const g=glatt((Math.abs(x)-B)/3.5);return wl(d)*(1-g)+fl(d)*g};
+ OW[id]={surf:{DC:DC,L:L,H:H,B:B,frei:o.frei?1:0},ohneSeil:1,grund:wl,grenze:[-(FB+34),FB+34,0,90],saum:o.saum||70,kacheln:2,radar:30,sicht:o.sicht||200,mitte:[0,45],
+  wstep:.5,wasserM:(x,d)=>wx(x,d)+.05,Y:(x,d)=>{const ax=Math.abs(x);return ax<FB-.4?wx(x,d)-.6:(wx(x,d)-.6)*(1-glatt((ax-FB+.4)/.5))+(o.mauer||1.4)*glatt((ax-FB+.4)/.8)+Math.max(0,ax-FB-3)*(o.hang||.04)},
+  boden:(x,d)=>{const g=glatt((Math.abs(x)-FB+.3)/.6);return o.boden?o.boden(x,d,g):[g,0,0,1-g]},wasser:(x,d)=>Math.abs(x)<FB?wx(x,d)+.05:-1e9,ufer:d=>FB,
+  flug:t=>[4*Math.sin(t*.3),30+8*Math.sin(t*.2)],bau(H2){o.deko(H2,B,DC,FB)}}};
 window.welleUpd=function(s,dt){const W=OFFEN.W,Q=W.surf,mid=Q.DC+Q.L*.45,neuF=()=>({vx:0,ri:0,ko:0,ps:psi(),y0:psi(),rt:0,sv:0,svT:0,st:0,E:.8,tr:0});
  if(s.count>0){const a=Math.ceil(s.count);s.count-=dt;if(Math.ceil(s.count)!==a)sfx(s.count>0?'star':'boost');s.v2=0;if(!s.sf)s.sf=neuF();s.sf.ps=s.sf.y0=psi();s.x+=(0-s.x)*Math.min(1,dt*4);s.d+=(mid-s.d)*Math.min(1,dt*4);s.y=W.wasser(s.x,s.d);s.air=false;return}
  const F=s.sf||(s.sf=neuF());s.t+=dt;OFFEN.px=s.x;OFFEN.pd=s.d;
@@ -320,14 +327,28 @@ window.welleUpd=function(s,dt){const W=OFFEN.W,Q=W.surf,mid=Q.DC+Q.L*.45,neuF=()
  if(F.luft){F.luft-=dt;F.h=(F.h||0)+F.vy*dt;F.vy-=9.5*dt;if(F.luft<=0||F.h<=0){F.luft=0;F.h=0;F.lz=.25;const oben=s.d<Q.DC+Q.L*.45;s.score+=oben?220:90;toast((oben?'Air an der Lippe':'Hüpfer')+' +'+(oben?220:90))}}
  s.y=W.wasser(s.x,s.d)+(F.h||0);s.air=F.luft>0;s.airT=s.air?.3:0;s.v=s.v2=4.2+2*F.E;s.vx=F.vx;s.lean+=(klem(F.vx/5,-1,1)*.95-s.lean)*Math.min(1,dt*6);
  // Abgang: Mauer, hinten über den Kamm, vorn ins flache Wasser
- let ab=null;if(Math.abs(s.x)>Q.B-.45){s.x=Math.sign(s.x)*(Q.B-.45);if(Math.abs(F.vx)>2.4)ab='An die Mauer';F.vx=0}if(s.d<Q.DC-.2)ab='Hinten rausgespült';if(s.d>Q.DC+Q.L+1.6)ab='Vorn abgetaucht';
+ let ab=null;if(Q.frei){if(Math.abs(s.x)>Q.B+.8)ab='Aus der Welle gefahren'}else if(Math.abs(s.x)>Q.B-.45){s.x=Math.sign(s.x)*(Q.B-.45);if(Math.abs(F.vx)>2.4)ab='An die Mauer';F.vx=0}if(s.d<Q.DC-.2)ab='Hinten rausgespült';if(s.d>Q.DC+Q.L+1.6)ab='Vorn abgetaucht';
  if(ab){toast(ab);sfx('boost');F.st++;F.ko=0;F.vx=0;F.luft=0;F.h=0;F.E=.8;s.falls=(s.falls||0)+1;s.count=1.4}
  if(s.E.zeitO&&s.t>=s.E.zeitO){toast('Zeit um');return fertig()}};
 {const baeume=(H,B,n,x0)=>{const {O,r}=H;for(let i=0;i<n;i++){const sd=i%2?1:-1;O({t:'baum',x:sd*(B+x0+r()*14),d:5+r()*80,s:.9+r()*.8,k:Math.floor(r()*3)})}},haeuser=(H,B,sd,x0,h)=>{const {O,r}=H;let d=-10;while(d<100){const w=9+r()*7;O({t:'haus',x:sd*(B+x0+w*.4),d:d+w/2,b:w,h:h+r()*5,k:Math.floor(r()*1e4),w:sd,z:2});d+=w+.5+r()*2}};
- surfWelt('osurf1',{B:15,H:1.0,L:5,mauer:1.0,deko(H,B){haeuser(H,B,1,7,10);baeume(H,B,26,5);for(let i=0;i<4;i++)H.O({t:'stand',x:-(B+4),d:30+i*5,k:i,w:-1})}});
- surfWelt('osurf2',{B:11,H:1.25,L:4.4,mauer:1.9,deko(H,B){baeume(H,B,60,4);for(let x=-14;x<=14;x+=7)H.O({t:'haus',x:x,d:62,b:7,h:4.2,k:x+40,w:1,z:1});for(let i=0;i<6;i++)H.O({t:'stand',x:(i%2?1:-1)*(B+3.5),d:34+i*2.5,k:i,w:i%2?1:-1})}});
+ // Umgebung nach Karte: Häuser nach echtem Grundriss, Lage und Drehung (laaxosm.js, © OpenStreetMap-Mitwirkende). dOff legt den Kartenpunkt der Welle auf die Mitte der Flanke. Im Spiel fliesst das Wasser gegen d (der Surfer schaut flussaufwärts in Richtung +d), die Karte ist darum um 180 Grad gedreht eingesetzt
+ const osm=(H,id,dOff,R,ohne)=>{const S=SURFOSM[id];let n=0;for(const h of S.h){const [x,d,b,tf,hh,ro,nm]=h,cx=x+Math.cos(ro)*tf/2,cd=d-Math.sin(ro)*tf/2;if(Math.hypot(cx,cd)>R||(ohne&&ohne(cx,cd,h)))continue;n++;H.O({t:'bau',x:-cx,d:dOff-cd,b:b,tf:tf,h:hh||(6.5+(n*37)%5),k:n*3+1,ro:ro,giebel:!hh&&b<22?1:0})}};
+ // Bremgarten: die «Bremgartner Welle» steht mitten in der Reuss unterhalb der Altstadt. Fluss rund 64 m breit (angenommen), links das Bootshaus des Kanu-Verbands, Ufer mit Wald
+ surfWelt('osurf1',{B:15,H:1.0,L:5,frei:64,mauer:1.6,hang:.09,sicht:320,saum:150,deko(H,B,DC,FB){const {O,r}=H,dO=DC+2.5;osm(H,'osurf1',dO,250,(x,d)=>Math.abs(x)<FB+12);
+   O({t:'bau',x:FB+4.5,d:dO-42.5,b:7.3,tf:6.9,h:4,k:2,ro:-1.739,f:'#8a6a4a',dach:'#3f352c',blind:1});
+   for(let i=0;i<150;i++){const sd=i%2?1:-1,d=-5+r()*100;O({t:'baum',x:sd*(FB+3+r()*r()*45),d:d,s:1+r()*1,k:Math.floor(r()*3)})}
+   O({t:'leute',x:FB+1.5,d:DC+3,n:7,k:3,ab:.9,hy:1.2});O({t:'leute',x:FB+2.5,d:DC+14,n:4,k:11,ab:1.1,hy:1.2})}});
+ // Eisbach: Der Bach kommt unter der Prinzregentenstrasse hervor, die Welle steht direkt dahinter. Kanal 12 m, Steinmauern, Zuschauer auf beiden Seiten und auf der Brücke; links das Haus der Kunst, sonst Bäume des Englischen Gartens
+ surfWelt('osurf2',{B:12,H:1.1,L:4.4,mauer:1.9,sicht:300,saum:150,deko(H,B,DC){const {O,r}=H,dO=DC+2.2;osm(H,'osurf2',dO,200,(x,d)=>Math.abs(x)<B+3);
+   O({t:'bogen',x:0,d:dO+28,b:B,tf:30,hy:2.5});O({t:'leute',x:0,d:dO+13.6,n:13,k:5,ab:.8,hy:3.2,ro:Math.PI/2});
+   for(const sd of [-1,1]){O({t:'leute',x:sd*(B/2+2.2),d:DC+4,n:8,k:sd+8,ab:.85,hy:.5});O({t:'leute',x:sd*(B/2+3.2),d:DC-6,n:5,k:sd+20,ab:1,hy:.5})}
+   for(let i=0;i<120;i++){const sd=i%2?1:-1,d=DC-2+r()*70;O({t:'baum',x:sd*(B/2+5+r()*38),d:d,s:1.1+r()*1.1,k:Math.floor(r()*3)})}}});
  surfWelt('osurf3',{B:9.5,H:1.1,L:4.6,mauer:1.5,deko(H,B){haeuser(H,B,1,9,16);haeuser(H,B,-1,9,14);for(const sd of [-1,1])for(let d=10;d<80;d+=14)H.O({t:'lampe',x:sd*(B+3),d:d})}});
- surfWelt('osurf4',{B:8,H:1.35,L:3.6,mauer:2.2,deko(H,B){haeuser(H,B,1,4,9);haeuser(H,B,-1,4,9);for(let x=-16;x<=16;x+=8){H.O({t:'haus',x:x,d:70,b:8,h:9,k:x+60,w:1,z:1});H.O({t:'haus',x:x,d:8,b:8,h:9,k:x+90,w:1,z:1})}for(const sd of [-1,1])for(let d=20;d<60;d+=10)H.O({t:'lampe',x:sd*(B+2),d:d})}});}
+ // Wellenhalle Ebikon: Indoor-Welle im Freizeitgebäude der Mall of Switzerland. Grundriss des Gebäudes 97 × 67 m aus der Karte, 15 m hoch; das Becken ist in die Mitte gelegt (seine Lage im Gebäude steht nicht in der Karte), Breite geschätzt
+ surfWelt('osurf4',{B:8,H:1.35,L:3.6,mauer:1.2,hang:.0001,boden:(x,d,g)=>[0,g,0,1-g],deko(H,B,DC){const {O}=H,hl=SURFOSM.osurf4.halle,m=DC+2;
+   O({t:'bau',x:0,d:m,b:hl[0],tf:hl[1],h:15,k:6,hohl:1,f:'#e9e4da'});
+   for(const sd of [-1,1]){O({t:'bau',x:sd*(B+9),d:DC+2,b:22,tf:5,h:.9,k:1,f:'#c9a36a',dach:'#b88d55',blind:1});O({t:'leute',x:sd*(B+2),d:DC+3,n:8,k:sd+4,ab:.9,hy:0});O({t:'leute',x:sd*(B+9),d:DC+2,n:10,k:sd+14,ab:1.6,hy:1.3});for(let d=10;d<75;d+=13)O({t:'lampe',x:sd*(B+16),d:d})}
+   O({t:'bau',x:0,d:DC-9,b:B*2+8,tf:10,h:2.2,k:3,ro:Math.PI/2,f:'#3a4a58',dach:'#27323c',blind:1});O({t:'bau',x:0,d:DC+26,b:24,tf:8,h:3.2,k:2,ro:Math.PI/2,f:'#e6d9bf'})}});}
 
 // ================= Foilbucht (Foilsurfen) =================
 {const CX=0,CD=260,RX=180,RD=250,rho=(x,d)=>Math.hypot((x-CX)/RX,(d-CD)/RD),due=(x,d)=>.42*Math.sin(d/8.5+x/55)+.22*Math.sin(d/5.1-x/23+2);

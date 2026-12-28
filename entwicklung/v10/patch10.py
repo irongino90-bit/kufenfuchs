@@ -62,7 +62,7 @@ N('r3.js',[
  (" for(let k=Math.max(0,Math.floor((d-60)/FZ)+2);k<=Math.floor((d+330)/FZ)+2;k++)if(OB[k])OB[k].forEach(f);"," if(OFFEN.an)OFFEN.sichtBau(x0d===undefined?0:x0d,d).forEach(f);else for(let k=Math.max(0,Math.floor((d-60)/FZ)+2);k<=Math.floor((d+330)/FZ)+2;k++)if(OB[k])OB[k].forEach(f);"),
  ("q.copy(w).lerp(gr,SK?glatt(","q.copy(w).lerp(gr,OFFEN.an&&OFFEN.W.fernWald?OFFEN.W.fernWald(x,d):SK?glatt("),
  ("function dinge(d,weg,t){","function dinge(d,weg,t,x0d){"),
- ("function dingBau(o){","function dingBau(o){if(o.t==='ring'){const g=new T.Group(),m=new T.Mesh(new T.TorusGeometry(10.5,.45,8,32),M('#ffb020',{emissive:'#a85a00',roughness:.5}));m.position.y=o.hy-bergY(o.x,o.d);g.add(m);return g}if(o.t==='thermik'){const g=new T.Group(),w=M('#ffffff',{transparent:true,opacity:.8,roughness:1}),h=520;for(let i=0;i<7;i++){const q=new T.Mesh(new T.SphereGeometry(16+((i*37)%14),8,6),w);q.position.set(((i*53)%60)-30,h+((i*17)%14),((i*29)%50)-25);q.scale.y=.45;g.add(q)}for(let i=0;i<10;i++){const q=new T.Mesh(new T.SphereGeometry(1.1,6,5),w),a=i*1.3;q.position.set(Math.cos(a)*o.R*.35,40+i*45,Math.sin(a)*o.R*.35);g.add(q)}return g}if(o.t==='kabel'){const g=new T.Group(),m=new T.Mesh(new T.BoxGeometry(.07,.07,o.len),MM.stahl);m.position.set(0,o.h,-o.len/2);g.add(m);return g}"),
+ ("function dingBau(o){","function dingBau(o){{const z=zusatzBau(o);if(z)return z}if(o.t==='ring'){const g=new T.Group(),m=new T.Mesh(new T.TorusGeometry(10.5,.45,8,32),M('#ffb020',{emissive:'#a85a00',roughness:.5}));m.position.y=o.hy-bergY(o.x,o.d);g.add(m);return g}if(o.t==='thermik'){const g=new T.Group(),w=M('#ffffff',{transparent:true,opacity:.8,roughness:1}),h=520;for(let i=0;i<7;i++){const q=new T.Mesh(new T.SphereGeometry(16+((i*37)%14),8,6),w);q.position.set(((i*53)%60)-30,h+((i*17)%14),((i*29)%50)-25);q.scale.y=.45;g.add(q)}for(let i=0;i<10;i++){const q=new T.Mesh(new T.SphereGeometry(1.1,6,5),w),a=i*1.3;q.position.set(Math.cos(a)*o.R*.35,40+i*45,Math.sin(a)*o.R*.35);g.add(q)}return g}if(o.t==='kabel'){const g=new T.Group(),m=new T.Mesh(new T.BoxGeometry(.07,.07,o.len),MM.stahl);m.position.set(0,o.h,-o.len/2);g.add(m);return g}"),
  (" welt(R.d,R.x,uhr);dinge(R.d,R.weg,uhr);sonne(R.x,g,R.d);"," if(OFFEN.an){OFFEN.real(()=>{welt(OFFEN.pd,OFFEN.px,uhr);dinge(OFFEN.pd,R.weg,uhr,OFFEN.px)});P.himmel.position.set(R.x,cam.position.y,-R.d);P.rg.position.set(R.x,cam.position.y-150,-R.d);P.rgS.position.set(R.x,cam.position.y-60,-R.d);P.himmel.rotation.y=P.rg.rotation.y=P.rgS.rotation.y=OFFEN.th}else{welt(R.d,R.x,uhr);dinge(R.d,R.weg,uhr)}weltLage();motoBild();sonne(R.x,g,R.d);"),
  ("seilM.visible=an;","seilM.visible=an&&!(OFFEN.an&&OFFEN.W.ohneSeil);if(!seilM.visible)return;"),("P.mensch.wake.visible=mm&&wk&&WE!=='aare';P.mensch.surf.visible=mm&&WE==='aare';","P.mensch.wake.visible=mm&&wk&&WE!=='aare'&&!(OFFEN.an&&OFFEN.W.surf);P.mensch.surf.visible=mm&&(WE==='aare'||OFFEN.an&&!!OFFEN.W.surf);"),
  ("d<=BERG.len+(WE==='aare'?330:60);d+=2.6,r++)","d<=BERG.len+(WE==='aare'?330:60);d+=(OFFEN.an&&OFFEN.W.wstep||2.6),r++)"),("p.push(X,wakeY(Math.sign(x)*Math.min(u,Math.abs(X)),d)+.05,-d);","p.push(X,OFFEN.an&&OFFEN.W.wasserM?OFFEN.W.wasserM(X,d):wakeY(Math.sign(x)*Math.min(u,Math.abs(X)),d)+.05,-d);"),
@@ -83,11 +83,11 @@ N('parks.js',[
 ])
 N('karte.js',[("function miniKarte(k){","function miniKarte(k){if(OFFEN.an)return offenRadar(k);"),("function bergBand(k){","function bergBand(k){if(OFFEN.an)return;"),("function kompassZiel(s){","function kompassZiel(s){if(OFFEN.an)return null;"),("function kompass(k){","function kompass(k){if(OFFEN.an)return;"),
  ("function karteZeichnen(){","function karteZeichnen(){if(!OFFEN.an||OFFEN.re)return karteZeichnen0();const s=typeof S!=='undefined'&&S&&S.offen?S:null,x=s&&s.x,d=s&&s.d;if(s){s.x=OFFEN.px;s.d=OFFEN.pd}try{return OFFEN.real(karteZeichnen0)}finally{if(s){s.x=x;s.d=d}}}\nfunction karteZeichnen0(){")])
-shutil.copy(E+'offen.js',P+'offen.js');shutil.copy(E+'laaxdem.js',P+'laaxdem.js')
+shutil.copy(E+'offen.js',P+'offen.js');shutil.copy(E+'laaxdem.js',P+'laaxdem.js');shutil.copy(E+'laaxosm.js',P+'laaxosm.js')
 s=open(P+'index.html').read()
 import re
 m=re.search(r'window\.STAND="[^"]*"',s);s=s.replace(m.group(0),'window.STAND="V10 · '+STAND+'"')
-assert s.count("'parks.js',")==1;s=s.replace("'parks.js',","'parks.js','laaxdem.js','offen.js',")
+assert s.count("'parks.js',")==1;s=s.replace("'parks.js',","'parks.js','laaxdem.js','laaxosm.js','offen.js',")
 s=s.replace('Kantenfuchs 9.1','Kantenfuchs 10')
 open(P+'index.html','w').write(s)
 print('V10 gebaut:',STAND)
