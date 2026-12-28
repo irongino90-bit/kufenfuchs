@@ -46,8 +46,8 @@ const KARTEN={baeume:[],dinge:[],spur:[],gen:0,bau:null,von:'menu',w:0,h:0,tex:n
 function karteDaten(){const k=WE+OBJ.length+'/'+BERG.len;if(KARTEN.bau!==k){KARTEN.bau=k;KARTEN.tex=null;KARTEN.baeume=OBJ.filter(o=>o.t==='baum'&&o.x>-BERG.rand&&o.x<BERG.rand);
   const N={station:o=>['Bergstation','Mittelstation','Talstation'][o.k]||'Station',scheune:()=>'Scheune'};KARTEN.dinge=OBJ.filter(o=>o.t==='rail'||o.t==='kick'&&!o.nat||N[o.t]).map(o=>Object.assign({},o,{n:N[o.t]&&N[o.t](o)}))}
  if(S&&mode==='play'){if(KARTEN.gen!==S.gen){KARTEN.gen=S.gen;KARTEN.spur=[]}const l=KARTEN.spur[KARTEN.spur.length-1];if(!l||S.d-l[1]>6)KARTEN.spur.push([S.x,S.d])}}
-function karteZeichnen(){if(!OFFEN.an||OFFEN.re)return karteZeichnen0();const s=typeof S!=='undefined'&&S&&S.offen?S:null,x=s&&s.x,d=s&&s.d;if(s){s.x=OFFEN.px;s.d=OFFEN.pd}try{return OFFEN.real(karteZeichnen0)}finally{if(s){s.x=x;s.d=d}}}
-function karteZeichnen0(){karteDaten();const c=$('kc'),br=Math.min(1100,W-40),ho=Math.max(130,Math.min(260,H-190)),q=Math.min(2,window.devicePixelRatio||1);KARTEN.w=br;KARTEN.h=ho;c.width=br*q;c.height=ho*q;c.style.width=br+'px';c.style.height=ho+'px';
+function karteZeichnen(){if(!OFFEN.an||OFFEN.re)return karteZeichnen0();const s=typeof S!=='undefined'&&S&&S.offen?S:null,x=s&&s.x,d=s&&s.d;if(s){s.x=OFFEN.px;s.d=OFFEN.pd}try{OFFEN.real(karteZeichnen0);offenKarteZu()}finally{if(s){s.x=x;s.d=d}}}
+function karteZeichnen0(){karteDaten();const c=$('kc');let br=Math.min(1100,W-40),ho=Math.max(130,Math.min(260,H-190));if(OFFEN.an){const v=2*BERG.rand/BERG.len;ho=Math.min(H-150,br*v);br=ho/v}const q=Math.min(2,window.devicePixelRatio||1);KARTEN.w=br;KARTEN.h=ho;c.width=br*q;c.height=ho*q;c.style.width=br+'px';c.style.height=ho+'px';
  const G=c.getContext('2d'),B=BERG.rand,L=BERG.len,X=d=>d/L*br,Y=x=>(x+B)/(2*B)*ho;
  // Gelände mit Schatten
  const nx=Math.round(br/2),ny=Math.round(ho/2),t=document.createElement('canvas');t.width=nx;t.height=ny;const T=t.getContext('2d'),I=T.createImageData(nx,ny),dd=L/nx,dx=2*B/ny;

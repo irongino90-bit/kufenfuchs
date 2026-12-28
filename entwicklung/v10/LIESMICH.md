@@ -63,3 +63,10 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 - Bergstationen (`bergst` in r3zusatz.js): grosse Station mit Bahnhalle, Restaurant, Terrasse an den Hauptstationen und oben an langen Bahnen, kleine Station an den übrigen Liftenden. Eigene Form.
 - Flusswellen: Im Spiel fliesst das Wasser gegen d, die Karte ist darum um 180 Grad gedreht eingesetzt. Eisbach: Brücke der Prinzregentenstrasse direkt vor der Welle, Kanal 12 m, Häuser nach Grundriss (Haus der Kunst). Bremgarten: Welle mitten in der Reuss (`frei`), seitlich fährt man aus der Welle; Flussbreite 64 m ist angenommen. Ebikon: Halle mit dem Grundriss des Freizeitgebäudes (97 × 67 m, 15 m hoch), Becken in der Mitte angenommen.
 - Nicht nach Fotos gebaut: Formen von Brücke, Häusern und Halle sind einfach gehalten. Neue Bausteine: `bau` (gedrehtes Haus nach Grundriss, `hohl` = Halle von innen), `bogen`, `leute`.
+
+## Runde 14 (28.12.2026, 11:20): Halfpipes, Schwerkraft, Punkteliste, Karte und Grundrisse
+- Laax: Superpipe (x 152, d 3224–3294, 6,2 m tief) und MiniPipe (x 192, d 3236–3290) unter Crap Sogn Gion, Lage aus OpenStreetMap. Der Motor kennt Pipes nur längs d: gerade gestellt (echt rund 22 und 45 Grad schräg). Rund um jede Pipe gilt die Höhe der Mittellinie (kein Quergefälle). Nicht mit dem Testfahrer gefahren.
+- Einstellung «Schwerkraft» (Springen): Standard 1,18 (kürzere Flüge), «wie bisher» 1, dazu 1,4 / 1,65 / 0,85. Welten mit eigener leichter Schwerkraft (Mond) bleiben. Nur Variante 10.
+- Punkteliste: `punkte()` schreibt in `S.pl`; am rechten Rand stehen die letzten vier Tricks mit Punkten, im Endbild die Tricks nach Punkten und das Total.
+- Karte im Pausenmenü: in offenen Welten im richtigen Seitenverhältnis, dazu Grenze der Welt, Pisten, Orte, Starts aller Aufgaben, Massstab (`offenKarteZu`).
+- `plan10.py <Ordner> [Welten]`: speichert die Karte jeder Welt als Bild (Grundrisse).

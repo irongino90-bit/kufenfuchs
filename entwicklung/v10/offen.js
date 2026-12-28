@@ -142,6 +142,8 @@ function offenRadar(k){const s=S,O=OFFEN,W=O.W,w=150*k,h=150*k,x0=Math.max(18*k,
    for(let j=Math.max(0,Math.floor(d0/GR));j<=Math.min(ND-1,Math.ceil(d1/GR));j++)for(let i=Math.max(0,Math.floor((x0+LX)/GR));i<=Math.min(NX-1,Math.ceil((x1+LX)/GR));i++){const x=i*GR-LX,d=j*GR,t=klem(((x-a[0])*ex+(d-a[1])*ed)/ll,0,1),q=Math.hypot(x-a[0]-t*ex,d-a[1]-t*ed),v=1-glatt((q-w)/9);if(v>PG[j*NX+i])PG[j*NX+i]=v}}};
  const praepL=(x,d)=>{if(!PG)pgBau();const u=(x+LX)/GR,v=d/GR;if(u<0||v<0||u>=NX-1||v>=ND-1)return 0;const i=Math.floor(u),j=Math.floor(v),fu=u-i,fv=v-j,o=j*NX+i;return (PG[o]*(1-fu)+PG[o+1]*fu)*(1-fv)+(PG[o+NX]*(1-fu)+PG[o+NX+1]*fu)*fv};
  const mue=(x,d)=>roh(x,d),Y=(x,d,ohne)=>{const pr=praepL(x,d),r=1-pr;let y=(roh(x,d)-HB)/MS;if(r>.01)y+=r*((vnoise(x/34+7,d/52)-.5)*3+(vnoise(x/11+3,d/17+9)-.5)*.8+(vnoise(x/4.3,d/5.1)-.5)*.16);
+  // Halfpipes brauchen ein Bett ohne Quergefälle: rund um jede Pipe gilt die Höhe ihrer Mittellinie
+  for(const p of WELTEN.laax.pipes)if(d>p.a-30&&d<p.b+30){const ax=Math.abs(x-p.x);if(ax<p.R+24){const g=(1-glatt((ax-p.R-9)/15))*glatt((d-p.a+30)/30)*(1-glatt((d-p.b)/30));y+=((roh(p.x,d)-HB)/MS-y)*g}}
   y+=formY(x,d);if(!ohne){const sv=PIPES;if(OFFEN.PIR)PIPES=OFFEN.PIR;y+=pipeY(x,d);PIPES=sv}return y};
  const waldD=(x,d)=>{const h=roh(x,d);if(h>2020||praepL(x,d)>.03)return 0;const sx=(roh(x+8,d)-roh(x-8,d))/16/MS,sd=(roh(x,d+8)-roh(x,d-8))/16/MS;return glatt((2020-h)/160)*(.3+.7*glatt((vnoise(x/95+11,d/120+4)-.4)*4))*(1-glatt((Math.hypot(sx,sd)-.75)*4))};
  WELTEN.laax.zonen=Object.keys(ST).map(k=>({id:'l'+k,name:ST[k][2],a:ST[k][3],sub:{vorab:'Ganz oben am Gletscher',masegn:'Der Kopf über dem Tal',csg:'Mitten im Berg',nagens:'Die Seite gegen Flims',laax:'Talstation',falera:'Talstation',flims:'Talstation'}[k]||'',p:P(k)}));
@@ -151,10 +153,11 @@ function offenRadar(k){const s=S,O=OFFEN,W=O.W,w=150*k,h=150*k,x0=Math.max(18*k,
   zone:(x,d)=>{let b=null,m=1e9;for(const z of WELTEN.laax.zonen){const q=Math.hypot(x-z.p[0],d-z.p[1]);if(q<m){m=q;b=z}}return b},muem:a=>a>900?a:Math.round(mue(OFFEN.px,OFFEN.pd)),
   fernWald:(x,d)=>.85*waldD(x,d),flug:t=>{const a=P('vorab'),b=P('laax'),q=(t*.012)%1;return[a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q]},
   radarZ(G,f,k){G.lineJoin='round';for(const [w,L,st] of PIS){G.strokeStyle=['rgba(40,110,220,.8)','rgba(220,50,50,.8)','rgba(20,20,20,.8)'][st];G.lineWidth=4*k;G.beginPath();L.forEach((p,i)=>{const q=f(p[0],p[1]);if(i)G.lineTo(q[0],q[1]);else G.moveTo(q[0],q[1])});G.stroke()}G.strokeStyle='rgba(60,60,60,.6)';G.lineWidth=1.2*k;for(const l of OS.lifte){const a=f(l[1][0][0],l[1][0][1]),b=f(l[1][1][0],l[1][1][1]);G.beginPath();G.moveTo(a[0],a[1]);G.lineTo(b[0],b[1]);G.stroke()}},
+  orte:Object.keys(ST).map(k=>[ST[k][2]].concat(P(k))),startOrt(e){const q=P(e.ab),z=P(e.nach||'csg');return[q[0]+(z[0]-q[0])*.03,q[1]+(z[1]-q[1])*.03]},
   start(s){const k=s.E.ab,q=P(k),z=P(s.E.nach||'csg');s.x=q[0]+(z[0]-q[0])*.03;s.d=q[1]+(z[1]-q[1])*.03;s.y=surf(s.x,s.d);s.E.th=Math.atan2(z[0]-q[0],z[1]-q[1])*180/Math.PI},
   bau(H){const {kick,rail,O,r}=H,fall=(x,d)=>Math.atan2(-(Y(x+6,d,1)-Y(x-6,d,1)),-(Y(x,d+6,1)-Y(x,d-6,1)));
-   // Parks an ihren echten Orten (Snowpark Curnius, Ils Plauns; Superpipe und MiniPipe als Kickerreihe, die Pipe selbst fehlt noch): Kicker und Rails in Falllinie
-   for(const [nm,pipe,L] of OS.parks){let lg=0;for(let k=0;k<L.length-1;k++)lg+=Math.hypot(L[k+1][0]-L[k][0],L[k+1][1]-L[k][1]);const n=Math.max(3,Math.min(14,Math.round(lg/45)));let i=0;
+   // Parks an ihren echten Orten (Snowpark Curnius, Ils Plauns; Superpipe und MiniPipe stehen als echte Halfpipes in welten10.js): Kicker und Rails in Falllinie
+   for(const [nm,pipe,L] of OS.parks){if(pipe)continue;let lg=0;for(let k=0;k<L.length-1;k++)lg+=Math.hypot(L[k+1][0]-L[k][0],L[k+1][1]-L[k][1]);const n=Math.max(3,Math.min(14,Math.round(lg/45)));let i=0;
     for(let q=0;q<n;q++){const u=(q+.5)/n*lg;let acc=0,x=L[0][0],d=L[0][1];for(let k=0;k<L.length-1;k++){const sl=Math.hypot(L[k+1][0]-L[k][0],L[k+1][1]-L[k][1]);if(acc+sl>=u){const t=(u-acc)/sl;x=L[k][0]+(L[k+1][0]-L[k][0])*t;d=L[k][1]+(L[k+1][1]-L[k][1])*t;break}acc+=sl}
      const ro=fall(x,d),qx=Math.cos(ro),qd=-Math.sin(ro);for(const li of [-1,0,1]){const X=x+qx*li*13,Dd=d+qd*li*13;if(Y(X,Dd,1)<Y(X+Math.sin(ro)*10,Dd+Math.cos(ro)*10,1)+.8)continue;if((q+li+9)%3===2){const o=rail(X,Dd,18,{col:(q+li+4)%4,rh:.85,box:li?0:1});o.ro=ro}else{const o=kick(pipe?['l','xl'][q%2]:['m','l','xl','m','pop','l'][(q*2+li+6)%6],X,Dd,6,0,-1);o.ro=ro}i++}}}
    // an den Pisten: alle rund 260 m ein Kicker oder ein Rail am Rand, in Pistenrichtung
@@ -358,3 +361,19 @@ window.welleUpd=function(s,dt){const W=OFFEN.W,Q=W.surf,mid=Q.DC+Q.L*.45,neuF=()
   ufer:d=>Math.max(.6,RX*Math.sqrt(Math.max(0,1-((d-CD)/RD)**2))),innen:(x,d)=>rho(x,d)<.95,flug:t=>[100*Math.sin(t*.12),260+170*Math.sin(t*.08)],
   bau(H){const {kick,O,r}=H;for(let i=0;i<8;i++){const w=i/8*6.2832,o=kick(i%2?'m':'pop',CX+95*Math.sin(w),CD+140*Math.cos(w),5.5,0,-1);o.ro=w+Math.PI/2}
    for(let a=0;a<360;a+=3){const w=a*Math.PI/180,q=1.06+r()*.3;O({t:'baum',x:CX+RX*q*Math.sin(w)+r()*4,d:CD+RD*q*Math.cos(w)+r()*4,s:.9+r()*.9,k:Math.floor(r()*3)})}}};}
+
+// Punkteliste (Nero 28.12.): Meldungen der Flusswelle mit «+Punkte» kommen in die gleiche Liste wie die Tricks
+{const t0=toast;toast=function(tx,gr){t0(tx,gr);if(OFFEN.an&&OFFEN.W.surf&&S){const m=/^(.*?)(?: ×\d+)? \+(\d+)$/.exec(tx);if(m)(S.pl=S.pl||[]).push([m[1],+m[2],S.t])}}}
+
+// Karte im Pausenmenü für offene Welten (Nero 28.12.): über das Gelände kommen die Grenze der Welt, Pisten oder Wege, Orte, alle Starts und ein Massstab
+function offenKarteZu(){const W=OFFEN.W,c=$('kc'),G=c.getContext('2d'),br=KARTEN.w,ho=KARTEN.h,q=c.width/br,B=BERG.rand,L=BERG.len,f=(x,d)=>[d/L*br,(x+B)/(2*B)*ho],gr=W.grenze;
+ const tx=(t,x,y,sz,col,al)=>{G.font='700 '+sz+'px system-ui,sans-serif';G.textAlign=al||'center';G.lineWidth=3;G.lineJoin='round';G.strokeStyle='rgba(10,20,40,.85)';G.strokeText(t,x,y);G.fillStyle=col;G.fillText(t,x,y)};
+ G.save();G.setTransform(q,0,0,q,0,0);
+ if(W.radarZ){G.save();G.globalAlpha=.9;W.radarZ(G,f,Math.min(1.2,br/L*7));G.restore()}
+ if(gr){const a=f(gr[0],gr[2]),b=f(gr[1],gr[3]);G.setLineDash([9,6]);G.strokeStyle='#ff5a3c';G.lineWidth=2.5;G.strokeRect(Math.max(2,a[0]),Math.max(2,a[1]),Math.min(br-4,b[0]-a[0]),Math.min(ho-4,b[1]-a[1]));G.setLineDash([]);tx('Grenze der Welt',Math.max(2,a[0])+8,Math.max(2,a[1])+16,11,'#ff8a70','left')}
+ if(W.orte)for(const o of W.orte){const p=f(o[1],o[2]);if(p[0]<0||p[0]>br||p[1]<0||p[1]>ho)continue;G.fillStyle='#fff';G.strokeStyle='#14202e';G.lineWidth=1.5;G.fillRect(p[0]-3.5,p[1]-3.5,7,7);G.strokeRect(p[0]-3.5,p[1]-3.5,7,7);tx(o[0],klem(p[0],50,br-50),p[1]-8,10.5,'#fff')}
+ const E=(PARKS[WE]&&PARKS[WE].ev)||[];E.forEach((e,i)=>{const o=W.startOrt?W.startOrt(e):[e.x||0,e.a||0],p=f(o[0],o[1]);G.beginPath();G.arc(p[0],p[1],8,0,6.3);G.fillStyle='#2fbf6b';G.fill();G.strokeStyle='#0d2a18';G.lineWidth=2;G.stroke();tx(String(i+1),p[0],p[1]+4,11,'#fff')});
+ if(E.length)tx('grün = Start der Aufgaben 1 bis '+E.length,10,ho-12,11,'#bff0cf','left');
+ // Massstab
+ {const m=[10,20,50,100,200,500,1000].find(v=>v/L*br>60)||1000,w=m/L*br,x0=br-w-14,y0=ho-26;G.strokeStyle='#fff';G.lineWidth=3;G.beginPath();G.moveTo(x0,y0);G.lineTo(x0+w,y0);G.moveTo(x0,y0-5);G.lineTo(x0,y0+5);G.moveTo(x0+w,y0-5);G.lineTo(x0+w,y0+5);G.stroke();tx(m>=1000?'1 km':m+' m',x0+w/2,y0-7,11,'#fff')}
+ G.restore()}

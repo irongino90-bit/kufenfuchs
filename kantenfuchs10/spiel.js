@@ -66,7 +66,7 @@ const zoneAn=d=>OFFEN.an?(OFFEN.W.zone?OFFEN.W.zone(OFFEN.px,OFFEN.pd):BERG.zone
 // y = eigene Höhe: ein Container oder Dach trägt nur, wer von oben kommt; darunter gilt der Schnee
 const surf=(x,d,y)=>{const k=kickAn(x,d),g=bergY(x,d)+(k?k.h:0),p=plattAn(x,d,y),w=S&&S.hover?wasserY(x,d):-1e9,b=w>g?w:g;return p&&p.y>b?p.y:b};
 function start(ev,at){
- const E0=EVENTS[ev];GRAV=6.6*(E0.grav||WELTEN[WE].grav||1);bergBauen(V0*(CFG.diff||1));if(E0.session&&at===undefined)at=0;
+ const E0=EVENTS[ev];GRAV=6.6*(E0.grav||WELTEN[WE].grav||1)*((E0.grav||WELTEN[WE].grav||1)<1?1:(CFG.grav||1));bergBauen(V0*(CFG.diff||1));if(E0.session&&at===undefined)at=0;
  const P=E0.session?SPOTS[at]:null,E=P?Object.assign({},E0,P,{id:'session',spot:P.id}):E0;let x=P?P.x:E.x;if(typeof x==='string'){const o=OBJ.find(o=>o.t==='rail'&&o.d===+x.slice(4));x=o.x}
  const a=(typeof aareStart==='function'?aareStart:q=>q)(P?P.a:at===undefined?E.a:at),vs=V0*(CFG.diff||1);
  S=null;S={ev:ev,E:E,at:at,hover:WA()||E.hover||WE==='stadt'&&a>=2880?1:0,bf:null,d0:a,ende:E.b||(WE==='aare'?aareEnde(a):WE==='stadt'&&!E.hover&&a<2880?2925:BERG.len-25),d:a,x:x,y:surf(x,a),vy:0,vx:0,v:P?vs*.72:4,spd:1,edge:0,lean:0,brk:1,air:false,airT:0,pk:0,claps:0,from:'',trick:null,
@@ -76,7 +76,7 @@ function start(ev,at){
 }
 function toast(s,gross){S.toast=s;S.toastT=gross?2.2:1.5;S.toastG=!!gross}
 // Punkte gehen direkt auf die Line. Derselbe Trick nochmals zählt nur noch die Hälfte, ab dem dritten Mal ein Viertel
-function punkte(p,n){const s=S,k=s.namen[n]=(s.namen[n]||0)+1;p=Math.round(p*(k===1?1:k===2?.5:.25)/5)*5;s.score+=p;xpPlus(p)}
+function punkte(p,n){const s=S,k=s.namen[n]=(s.namen[n]||0)+1;p=Math.round(p*(k===1?1:k===2?.5:.25)/5)*5;s.score+=p;xpPlus(p);if(p>0)(s.pl=s.pl||[]).push([n,p,s.t])}
 function crash(msg){const s=S;if(s.safe>0)return;toast(msg);s.combo=null;s.flow*=.4;s.falls++;s.fz=s.fz||{};s.fz[zoneAn(s.d).id]=1;mode='fall';s.fall={t:0,msg:msg,kind:/Tanne|Hütte|Haus|Auto|Felsen|Scheune|Container/.test(msg)?'splat':'tumble',dir:s.lean<0?-1:1};s.trick=null;s.grind=null;s.auto=null;
  }
 function crashEnd(){const s=S;s.fall=null;s.air=false;s.vy=0;s.gv=-6;s.vx=0;s.edge=0;s.brk=1;s.spin0=yaw;s.spinA=0;s.spd=.4;s.safe=2.2;s.sq=.8;s.mo=0;s.auto=null;s.y=surf(s.x,s.d);
@@ -297,4 +297,4 @@ function fertig(){const s=S,E=s.E;if(s.filmT>0||!s.film&&s.best)s.film=FILMRING.
  const min=Math.floor(s.t/60)+':'+('0'+Math.floor(s.t%60)).slice(-2);let titel='',txt='',m=0;s.bestN=skn(s.bestN);
  if(E.session){const g=E.ok(s),st=s.stilB;m=g?(st>=88?3:st>=72?2:1):0;titel=g?['','Geschafft','Stark','Perfekt'][m]:'Noch nicht';txt=E.name+(s.bestN?' · '+s.bestN+', Stil '+st:'')+(g?'':' · '+E.t);if(m>(SAVE.spot[E.spot]||0))SAVE.spot[E.spot]=m}
  else{m=E.med?E.med.filter(q=>s.score>=q).length:0;titel=E.med?(m?['','Bronze','Silber','Gold'][m]:'Unten'):'Unten angekommen';txt=s.score+' Punkte in '+min+(s.bestN?' · bester Trick: '+s.bestN:'')+(E.med&&m<3?' · '+['Bronze','Silber','Gold'][m]+' ab '+E.med[m]:'');if(E.med&&m>(SAVE.med[E.id]||0))SAVE.med[E.id]=m;if(s.score>(SAVE.best[E.id]||0))SAVE.best[E.id]=s.score}
- if(typeof funEnde==='function'){const q=funEnde(s,m,txt,titel);m=q[0];txt=q[1];titel=q[2]}sichern();s.med=m;if(!alleFrei())txt+=' · '+sternText();mode='end';endT=performance.now();$('et').textContent=titel;$('em').textContent=txt;show('end');if(m||!E.session)sfx('win')}
+ if(typeof funEnde==='function'){const q=funEnde(s,m,txt,titel);m=q[0];txt=q[1];titel=q[2]}sichern();s.med=m;if(!alleFrei())txt+=' · '+sternText();mode='end';endT=performance.now();$('et').textContent=titel;$('em').textContent=txt;{const e=$('epl'),L=s.pl||[],M=new Map();for(const q of L){const a=M.get(q[0])||[0,0];a[0]++;a[1]+=q[1];M.set(q[0],a)}const Z=[...M].sort((a,b)=>b[1][1]-a[1][1]),sum=L.reduce((a,q)=>a+q[1],0);e.textContent='';if(Z.length){for(const [nm,a] of Z.slice(0,7)){const z=document.createElement('div');z.textContent=(a[0]>1?a[0]+'× ':'')+skn(nm)+'  +'+a[1];e.appendChild(z)}const z=document.createElement('div');z.style.fontWeight='700';z.style.marginTop='4px';z.textContent=(Z.length>7?'und '+(Z.length-7)+' weitere · ':'')+'Tricks zusammen '+sum+' · Total '+s.score;e.appendChild(z)}}show('end');if(m||!E.session)sfx('win')}

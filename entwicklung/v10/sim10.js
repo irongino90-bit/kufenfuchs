@@ -9,3 +9,4 @@ global.window=global;Object.assign(global,{innerWidth:844,innerHeight:390,device
 let now=0;Object.defineProperty(global,'performance',{value:{now:()=>now}});global.requestAnimationFrame=noop;
 module.exports=new Function(js+`;return{OFFEN,OW,fertig,weltSetzen,coulW:typeof coulW==='function'?coulW:null,now:()=>performance.now(),steer:()=>steerDeg(),TUNNEL,get WE(){return WE},onMot,SI,RUF,rufHoer,rufMuster,rufAbstand,whipDeg,pipes:()=>PIPES,clr:()=>{lastClap=-1e9},wasserY,grundY,start,clap,upd,get SPOTS(){return SPOTS},grundY,fallUpd,get EVENTS(){return EVENTS},SAVE,CFG,hud,fox3,pf:pisteX,near:inDerNaehe,surf,bergY,KICK,rebuild:bergBauen,get OBJ(){return OBJ},get KICKS(){return KICKS},get S(){return S},get mode(){return mode},ori:(b,g)=>{bet=b;gam=g},tilt:v=>{keyTilt=v},yaw:v=>{haveYaw=true;yaw=v},get yawv(){return yaw}}`)();
 module.exports.tick=()=>{now+=1000/60;};module.exports.els=els;
+if(process.env.GRAV)module.exports.CFG.grav=+process.env.GRAV;
