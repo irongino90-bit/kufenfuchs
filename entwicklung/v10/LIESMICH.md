@@ -109,3 +109,7 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 - Eisbach: Steinbrücke mit drei flachen Bögen, Pfeilern und Brüstung, Holzstege an beiden Seiten, Häuser hinter der Brücke.
 - Bremgarten: Welle 26 m breit quer im Fluss, Kiesinsel mit Büschen und wartenden Surfern (`insel` in surfWelt), flussaufwärts Turm und Giebelhäuser. Unsicher: Bremgarten hat zwei Wellen; der Kartenpunkt «Bremgartner Welle» und die Fotos mit Altstadt passen nicht sicher zusammen.
 - Ebikon: dunkle Decke, Holzwände, Glasbrüstung ums Becken, Pflanzen. Beckenboden nicht blau.
+
+## Runde 23 (28.12.2026, 12:00): Betonoase nach Instagram, Bremgarten geklärt
+- Instagram-Profil diy_betonoase durchgesehen (rund 40 Beiträge als Vorschaubilder, über Neros Chrome). Ergänzt: lange Betonkante mit Stahlkante, zweite kurze Kante, blaue Stahlrampe, bunt besprayter Schuppen. Lage frei gesetzt. Street View noch nicht angesehen.
+- Bremgarten: Nero meint die Welle beim Inseli. Das passt zur gebauten Welle mit Kiesinsel.

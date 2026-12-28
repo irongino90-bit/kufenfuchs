@@ -402,7 +402,7 @@ function offenKarteZu(){const W=OFFEN.W,c=$('kc'),G=c.getContext('2d'),br=KARTEN
 
 // ================= Betonoase Aarau (Skateboard), nach Fotos und Luftbild =================
 // DIY-Park des Teams DIY Betonoase und des Skateboard Vereins Aarau auf dem Terrain Sud, Torfeldstrasse 17 (47.39248 N, 8.06214 E). Massstab 1:1, x nach Westen, d nach Süden, Parkmitte bei (0, 34).
-// Quellen (28.12.2026 angesehen): Fotos auf terrain-sud.ch/projekte/betonoase, Video «DIY Skatepark Betonoase, Torfeld Aarau», Luftbild. Lage der Teile aus dem Luftbild auf etwa 2 m genau, Höhen aus den Fotos geschätzt.
+// Quellen (28.12.2026 angesehen): Fotos auf terrain-sud.ch/projekte/betonoase, Video «DIY Skatepark Betonoase, Torfeld Aarau», Luftbild. Dazu die Übersicht des Instagram-Profils diy_betonoase (rund 40 Beiträge als Vorschaubilder). Lage der Teile aus dem Luftbild auf etwa 2 m genau, Höhen aus den Fotos geschätzt.
 // Runde 19: das ganze Terrain Sud als Karte (brache Parzellen zwischen Gleisen im Norden, Industriestrasse im Osten und Süden, Gewerbebau im Westen), rund 90 × 112 m aus dem Luftbild. Der Park liegt im Südwesten, die Miniramp vorn bei den Gleisen, die Spineramp beim Park vor dem Container (Angaben Nero).
 {const V=48,X0=-64,X1=26,D0=4,D1=116,platte=(x,d)=>Math.min(x+62,24-x,d-6,114-d);
  const Y=(x,d0)=>{const d=d0-V;let y=0;const e=platte(x,d0);if(e<0)y+=.12*glatt(-e/3)+(vnoise(x/3,d/3)-.5)*.12*glatt(-e/2); // neben der Platte: Kies und Unkraut, leicht höher
@@ -424,6 +424,8 @@ function offenKarteZu(){const W=OFFEN.W,c=$('kc'),G=c.getContext('2d'),br=KARTEN
    K('s',10.4,46.5,0,1.3);K('s',13.4,46.5,0,1.3);
    // Slappy Curbs: tiefe Betonkanten auf dem Platz
    Rl(-.4,29.6,2.6,70,{box:1,rh:.16,col:0});Rl(3,43,2.6,20,{box:1,rh:.16,col:0});
+   // nach den Instagram-Bildern der DIY Betonoase (28.12.): lange Betonkante mit Stahlkante zum Grinden, blaue Stahlrampe, bunt besprayter Schuppen
+   Rl(4,45.5,7.5,80,{box:1,rh:.5,col:0});Rl(12,24,5,10,{box:1,rh:.4,col:0});K('m',-13,25,200,1.3);O({t:'bau',x:-21,d:20,b:6,tf:4,h:2.8,k:3,ro:15*G,f:'#c05a9a',dach:'#3f352c',blind:1});
    // Coping der Kurve: drei gerade Stücke entlang des Bogens
    for(const a of [22,45,68]){const w=a*G;const q=rail(8+6.05*Math.sin(w),34.4-6.05*Math.cos(w),3.2,{rh:1.3,col:1,dorf:1});q.ro=(a+90)*G}
    // gelber Baucontainer (Wallride), blauer Container, Sprayerwand im Westen und Süden, Bürohaus, Holzbau
