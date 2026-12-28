@@ -184,7 +184,7 @@ function upd0(dt){const s=S;PIPE=pipeBei(s.d);if(s.flash>0){s.flash-=dt;dt*=.74}
   else{const er=offDeg(),ae=Math.abs(er);s.quer=1-.6*glatt((ae-35)/35); // quer gestellt greift die Kante nicht: er rutscht und driftet
    s.spin0=yaw;s.spinA=0;s.spinMax=0;
    if(ae<60||!s.side)s.side=Math.sign(er)||1;if(ae>8)s.x-=s.side*Math.sin((ae-8)*.019)*CFG.dir*5.1*dt;
-   const tg=1-.68*klem((ae-20)/70,0,1);s.brk+=(tg-s.brk)*Math.min(1,dt*3);
+   const tg=WA()?1-.9*klem((ae-15)/55,0,1):1-.68*klem((ae-20)/70,0,1);s.brk+=(tg-s.brk)*Math.min(1,dt*3);
    // Slash: im Tempo quer stellen wirft eine Schneewand auf und gibt Punkte
    if(ae>48&&s.v2>10&&!(s.slT>0)){s.slT=3;s.slash=.7;punkte(20,'Slash');s.trickN='Slash';s.trickS=0;s.trickT=1.4}
    if(compOk()){let e=(yaw-yawZero)+(head-headZero);e-=Math.round(e/360)*360;yawZero+=klem(e,-40,40)*Math.min(1,dt*.7)}

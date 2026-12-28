@@ -122,3 +122,10 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 
 ## Runde 25 (28.12.2026, 12:09): Kristallgrotte mit mehr Inhalt
 - Acht Sidehits an den Wänden (werfen zur Mitte), sieben Buckel hoch an der Wand zum Wallride, zwei Rails an der Wand (1,5 m hoch), eine Box am Schluss. Drei Linien im Testlauf ohne Sturz.
+
+## Runde 26 (28.12.2026, 12:13): Steuerung in der Hand
+- Dreh-Knopf am Boden: steht das Brett nicht gerade, dreht er in Vierteldrehungen auf dem kürzesten Weg zurück zur Fahrtrichtung (Tal, Zugrichtung oder Fahrtrichtung in offenen Welten); steht es gerade, stellt er quer. Mit Stickrichtung gilt weiter die gewählte Seite.
+- Daumen am Anschlag: Stick eine halbe Sekunde ganz zur Seite halten dreht das Brett mit 150 Grad pro Sekunde bis zum Anschlag (`CFG.anschl`: 90, 45, 180, 360, aus). Loslassen stellt zurück (bis 90 Grad) oder auf die nächste Vierteldrehung.
+- Auf dem Wasser bremst Querstellen bis auf rund einen Zehntel des Tempos (vorher ein Drittel).
+- Geprüft im Spiel mit fester Spielzeit: Schnee 18,4 → 5,5 m/s bei 90 Grad, Inselsee 19,1 → 2,1 m/s, nach dem Loslassen wieder gerade. Auf der Aare dreht der Stick in der Luft über den Wellen weiter (bestehende Regel für Drehungen in der Luft), dort nicht sauber geprüft.
+- Noch nicht: Handy spiegelt die Brettlage beim Kippen im Querformat, Buttern auf dem Wasser eigens geprüft.
