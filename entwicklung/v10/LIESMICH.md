@@ -191,3 +191,7 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 - `modell(name, alt)` in r3zusatz.js lädt ein Modell einmal und klont es; bis es da ist, steht die alte Form. `sesselBau`, `gondelBau` und die Station `art:'csg'` nutzen es.
 - Im Spielbild geprüft: Gondel (Firnkessel), Sessel am Seil (klein, Laax). Die Station im Spiel nur am Bildrand gesehen (Terrassenpfosten), nicht als Ganzes.
 - Offen im Detail-Durchgang: übrige Stationen, Masten, Häuser, Bäume, Texturen, Licht, Grafik-Stufe; Bremgarten und die anderen Spots nach Fotos.
+
+## Runde 37 (28.12.2026, 13:26): Butter in Kipprichtung
+- Bild der Figur: steht das Brett verkehrt herum (Fakie, `cos(psi) < 0`), wird die Press-Seite gespiegelt. So drückt sie immer dorthin, wohin gekippt wird. Nur das Bild, Punkte und Namen unverändert. Nicht am Gerät geprüft.
+- Die Grundeinstellung «Stand» ist bereits «längs zum Fernseher» (erster Wert). Ein Gerät mit gespeicherter anderer Wahl behält diese.

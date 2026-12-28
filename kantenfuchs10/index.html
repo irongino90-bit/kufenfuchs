@@ -111,7 +111,7 @@ button.wahl{outline:4px solid #ffd24a;outline-offset:3px}
 <div class="row"><button id="next2">Weiter</button><button class="sec" id="again2">Nochmal</button><button class="sec" id="tomenu2">Menü</button></div></div>
 <div id="kl">Klatschen: 1× nächster, 2× wählen, 3× zurück</div>
 </div>
-<script>window.STAND="V10 · 28.12. 13:16 Modelle";document.write(['berg.js','stadt.js','wild.js','form.js','aare.js','aarekarte.js','wake.js','fortschritt.js','spiel.js','parks.js','laaxdem.js','laaxosm.js','offen.js','ruf.js','sinn.js','karte.js','kommentar.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
+<script>window.STAND="V10 · 28.12. 13:20 Butter";document.write(['berg.js','stadt.js','wild.js','form.js','aare.js','aarekarte.js','wake.js','fortschritt.js','spiel.js','parks.js','laaxdem.js','laaxosm.js','offen.js','ruf.js','sinn.js','karte.js','kommentar.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
 <script>
 // ---- Stellschrauben ----
 const CLAP_MIN=0.07; // Grundschwelle fürs Klatschen im hohen Tonbereich (höher = unempfindlicher)
@@ -287,7 +287,7 @@ const FARBE={hase:'#f4f7ff',dachs:'#8a93a8',baer:'#8b5a34'};
 // Zustand des Fuchses für das 3D-Bild, in den Einheiten des bisherigen Fuchs-Modells (quer 6 m, hoch 2.7 m, längs 1.5 m)
 function fox3(){const s=S,th=CFG.spin&&haveYaw?-(yaw-yawZero)*CFG.dir*.017453:0,fl=s.air&&s.flips?s.flipP-Math.floor(Math.min(s.flipP,s.flips-.0001)):null;
  const e=fl===null?null:(fl<.5?2*fl*fl:1-2*(1-fl)*(1-fl))*-(s.flipDir||-1);
- return {th:th,oll:s.air&&s.from==='jump'?s.airT:-1,vor:s.sprung==='Nollie',bf:s.air&&s.bf&&s.bf.t<s.bf.D?{p:s.bf.t/s.bf.D,r:BFLIP[s.bf.n].r*s.bf.m,s:BFLIP[s.bf.n].s*(s.bf.m>1?2:1)}:null,flip:e,grab:s.air?(s.trickGrab||(s.flips?null:s.auto)):null,sq:s.sq,edge:s.edge,press:s.pr,foot:CFG.foot,spd:s.spd*s.brk*(1+.35*s.tb+.28*s.mos),flash:false,fig:CFG.fig}}
+ return {th:th,oll:s.air&&s.from==='jump'?s.airT:-1,vor:s.sprung==='Nollie',bf:s.air&&s.bf&&s.bf.t<s.bf.D?{p:s.bf.t/s.bf.D,r:BFLIP[s.bf.n].r*s.bf.m,s:BFLIP[s.bf.n].s*(s.bf.m>1?2:1)}:null,flip:e,grab:s.air?(s.trickGrab||(s.flips?null:s.auto)):null,sq:s.sq,edge:s.edge,press:s.pr*(Math.cos(psi()*Math.PI/180)<0?-1:1),foot:CFG.foot,spd:s.spd*s.brk*(1+.35*s.tb+.28*s.mos),flash:false,fig:CFG.fig}}
 let r3err=0,filmI=0,filmTick=0;
 function filmen(){if(!S||(filmTick^=1)||S.count>0||mode==='fall')return;const c=Object.assign({},S);c.film=null;c.log=null;FILMRING.push({s:c,f:fox3()});if(FILMRING.length>165)FILMRING.shift()}
 // Wiederholung des besten Tricks: feste Kamera am Hang, halbes Tempo, zwischen den Aufnahmen wird überblendet
