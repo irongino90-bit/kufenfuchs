@@ -266,3 +266,10 @@ Auftrag Nero (19:24, 19:50): über die ganze Brettphysik gehen, Recherche selber
 - **Geklärt:** Der späte Bogen in Laax aus Runde 44 war kein Fehler: der Testfahrer war in den ersten 0,8 s in der Luft.
 - Zwölf Welten 0 Fehler, Motocross unverändert, Anhalten wie in Runde 45.
 - **Noch nicht gemacht von der Brettphysik:** Landungen (Aufprall je nach Neigung), Pumpen in Mulden über die Körperbewegung, Kantenwechsel-Zeit, unterschiedliche Bretter.
+
+## Runde 47 (28.12.2026, 20:35): Geister-Duell
+- `GEIST` in `offen.js`: zeichnet in offenen Welten jede Fahrt auf (Ort alle 0,4 s, höchstens 1500 Orte = 10 Minuten). Die Fahrt mit den meisten Punkten je Welt und Level bleibt gespeichert (`kf10_geist_<welt>_<level>`), geprüft alle 5 s.
+- Beim Start fährt der Geist mit (der geladene eines Kollegen hat Vorrang vor dem eigenen). Meldung «Duell gegen …: … Punkte», bei mehr Punkten «Geist geschlagen».
+- Teilen: Knopf «Geist teilen» in der Pause macht einen Text `KF1.<welt>.<level>.<punkte>.<name>.<orte>` (Unterschiede in Basis 36; 30 Orte = 84 Zeichen) und teilt oder kopiert ihn. Knopf «Geist laden» im Hauptmenü nimmt den Text und wechselt in die Welt.
+- Der Geist nutzt die bestehende Gegner-Zeichnung (`s.opp`, durchscheinend); `geistTick` rechnet für offene Welten den echten Ort in die Fahrersicht um.
+- Geprüft im Browser (`geist10.py`): aufzeichnen, Text, laden, Gegner entsteht, Abstand zum Fahrer stimmt in beiden Koordinaten überein, Sieg wird gemeldet. Den Geist selbst habe ich im Bild nicht gesehen (er war hinter dem Fahrer). Die alten Geister in Steilkurven und Regattasee bleiben unverändert.

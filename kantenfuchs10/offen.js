@@ -787,3 +787,30 @@ if(typeof document!=='undefined'&&document.getElementById){try{const r=document.
  const ae=Math.abs(offDeg()),f=klem((ae-50)/30,0,1);if(f<=0){s.halt=0;return}
  const g0=-(bergY(s.x,s.d+2.5,1)-bergY(s.x,s.d-2.5,1))/5,pr=klem(praep(s.x,s.d),0,1),reib=SK?5.9:3.4+1.6*(1-pr); // m/s²: Rollen quer auf Asphalt bzw. Kante im Schnee, im Tiefschnee mehr
  s.halt=f>.5?1:0;s.v=Math.max(0,s.v-f*(reib+Math.max(0,11*klem(g0,-.25,.75)))*dt);if(s.v<.25&&s.halt){s.v=0;s.vx=0;if(!s.haltT){s.haltT=1;toast('Steht')}}else s.haltT=0}}
+
+// ===== Runde 47 (Nero 28.12., 20:23 «Weiter»): Geister-Duell in den offenen Welten =====
+// Jede Fahrt wird aufgezeichnet (Ort alle 0,4 s). Die Fahrt mit den meisten Punkten je Welt und Level bleibt als Geist. Der Geist lässt sich als Text teilen; ein geladener Geist eines Kollegen fährt beim nächsten Start in derselben Welt mit, und wer mehr Punkte holt, gewinnt
+const GEIST={dt:.4,
+ key(){return'kf10_geist_'+WE+'_'+(S&&S.E&&S.E.id||0)},
+ lies(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},
+ name(){let n='';try{n=localStorage.getItem('kf10_name')||''}catch(e){}return n},
+ start(){const s=S;if(!s||!OFFEN.an)return;s.grec=[];s.gT=0;s.gSp=0;s.gWin=0;const k=this.key(),fr=this.lies(k+'_f'),g=fr||this.lies(k);s.gZiel=g&&g.p&&g.p.length>6?g:null;s.gName=fr?(fr.n||'Kollege'):'deine beste Fahrt';
+  if(s.gZiel){s.opp=s.opp||[];s.opp.push({k:'hase',geist:g.p,real:1,x:g.p[0][0],d:g.p[0][1],v:0,vx:0,f:1,ph:0});s.gSag=1}},
+ tick(dt){const s=S;if(!s||mode!=='play'||!OFFEN.an||!s.grec||s.count>0)return;s.gT+=dt;if(s.gSag&&s.gT>1){s.gSag=0;toast('Duell gegen '+s.gName+': '+s.gZiel.s+' Punkte')}
+  while(s.grec.length<1500&&s.grec.length*this.dt<=s.gT)s.grec.push([Math.round(OFFEN.px*10)/10,Math.round(OFFEN.pd*10)/10]);
+  if(s.gZiel&&!s.gWin&&s.score>s.gZiel.s){s.gWin=1;toast('Geist geschlagen: '+s.gName);sfx('boost')}
+  if(s.gT-s.gSp>5){s.gSp=s.gT;const k=this.key(),alt=this.lies(k);if(s.score>0&&(!alt||s.score>alt.s)){try{localStorage.setItem(k,JSON.stringify({s:s.score,n:this.name(),p:s.grec}))}catch(e){}}}},
+ // Text zum Teilen: KF1.<welt>.<level>.<punkte>.<name>.<orte als Unterschiede, Basis 36>
+ code(){const g=this.lies(this.key());if(!g||!g.p||g.p.length<7)return'';let a=0,b=0;const z=[];for(const q of g.p){const x=Math.round(q[0]*10),d=Math.round(q[1]*10);z.push((x-a).toString(36),(d-b).toString(36));a=x;b=d}return['KF1',WE,S&&S.E&&S.E.id||0,g.s,encodeURIComponent(g.n||''),z.join(',')].join('.')},
+ lade(c){const t=String(c||'').trim().split('.');if(t[0]!=='KF1'||t.length<6||!OW[t[1]])return null;const z=t.slice(5).join('.').split(','),p=[];let a=0,b=0;for(let i=0;i+1<z.length;i+=2){a+=parseInt(z[i],36);b+=parseInt(z[i+1],36);if(!isFinite(a)||!isFinite(b))return null;p.push([a/10,b/10])}if(p.length<7||p.length>1500)return null;
+  const g={s:+t[3]||0,n:decodeURIComponent(t[4]||'').slice(0,24),p};try{localStorage.setItem('kf10_geist_'+t[1]+'_'+t[2]+'_f',JSON.stringify(g))}catch(e){}return{welt:t[1],name:g.n||'Kollege',s:g.s}},
+ teilen(){const s=S;if(!s)return;if(!this.name()){const n=prompt('Dein Name für den Geist:','');if(n)try{localStorage.setItem('kf10_name',n.slice(0,24))}catch(e){}}const k=this.key(),alt=this.lies(k);if(s.grec&&s.score>0&&(!alt||s.score>alt.s))try{localStorage.setItem(k,JSON.stringify({s:s.score,n:this.name(),p:s.grec}))}catch(e){}
+  const g=this.lies(k);if(g&&!g.n&&this.name()){g.n=this.name();try{localStorage.setItem(k,JSON.stringify(g))}catch(e){}}const c=this.code();if(!c){toast('Noch kein Geist: erst eine Fahrt mit Punkten machen');return}
+  const txt='Kufenfuchs-Geist ('+(OW[WE].name||WE)+', '+this.lies(k).s+' Punkte). Im Spiel unter «Geist laden» einfügen:\n'+c;if(navigator.share)navigator.share({text:txt}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('Geist kopiert: jetzt einfügen und schicken'),()=>{});},
+ holen(){const c=prompt('Geist eines Kollegen einfügen (Text beginnt mit KF1.):','');if(!c)return;const i=c.indexOf('KF1.'),r=i>=0?this.lade(c.slice(i).split(/\s/)[0]):null;if(!r){toast('Das ist kein gültiger Geist');return}toast('Geist von '+r.name+' geladen ('+r.s+' Punkte)');weltStart(r.welt)},
+ knoepfe(){if(typeof document==='undefined'||!document.getElementById)return;const r=document.getElementById('recal'),m=document.getElementById('tokarte');if(r&&r.parentNode&&!document.getElementById('geistt')){const b=document.createElement('button');b.className='sec';b.id='geistt';b.textContent='Geist teilen';b.onclick=()=>GEIST.teilen();r.parentNode.insertBefore(b,r)}
+  if(m&&m.parentNode&&!document.getElementById('geistl')){const b=document.createElement('button');b.className='sec';b.id='geistl';b.textContent='Geist laden';b.onclick=()=>GEIST.holen();m.parentNode.insertBefore(b,m)}}};
+try{GEIST.knoepfe()}catch(e){}
+{const st0=start;start=function(){const r=st0.apply(this,arguments);try{GEIST.start()}catch(e){}return r}}
+{const u0=upd;upd=function(dt){u0(dt);GEIST.tick(dt)}}
+{const g0=geistTick;geistTick=function(o,s){if(!o.real)return g0(o,s);const G=o.geist,q=(s.gT||0)/GEIST.dt,i=Math.min(G.length-2,Math.floor(q)),f=Math.min(1,q-i),A=G[i],B=G[i+1],X=A[0]+(B[0]-A[0])*f,D=A[1]+(B[1]-A[1])*f,L=OFFEN.re?[X,D]:OFFEN.r2v(X,D);o.x=L[0];o.d=L[1];o.v=Math.hypot(B[0]-A[0],B[1]-A[1])/GEIST.dt;o.vx=0;o.rx=X;o.rd=D}}
