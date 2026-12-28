@@ -152,3 +152,11 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 - Boden: brauner Erdboden (`erde:1`, Uniform `uE` im Stadtboden-Shader in `optik.js`). Zuschauer an den grossen Sprüngen.
 - Test `mxbahn10.js`: Testfahrer folgt der Mittellinie. Kiesgrube 13 Sprünge, 90 s ohne Sturz. Waldrunde 14 Sprünge, 110 s, ein Sturz (Baum, nach Abkommen von der Piste).
 - Nicht geprüft: Anlieger und Freestyle-Ecke im Bild, Fahrgefühl der Sprünge von Hand.
+
+## Runde 31 (28.12.2026, 12:50): Gleitschirm mit richtiger Thermik
+- Thermik in `fliegUpd` neu: Kern lehnt sich mit der Höhe in den Wind (`LEE`), pulsiert langsam (`thSt`), unten schmal und oben breit, am Rand leichtes Sinken und sanftes Schütteln, dreht leicht, läuft unter der Wolkenbasis (`BASIS` 540 m über dem Fuss) aus. In den Ring-Levels (Talflug, Hangflug) bleibt sie ruhig wie bisher.
+- Bild: die Kugelsäule ist weg. Quellwolke über jeder Thermik (wächst mit der Stärke), Wolkenschatten am Boden, wenige blasse Flocken im Schlauch, zwei kreisende Vögel (`zusatzBau`, Typ `thermik`).
+- Flug: Schräglage baut sich träge auf, leicht gebremst sinkt er am wenigsten, zu lange voll gebremst gibt Strömungsabriss, Abfangen vor dem Aufsetzen, Wind 1.6 m/s nach Osten (ausser in den Ring-Levels). Vario-Ton beim Steigen, Einstellung `vario`.
+- Neues Level «Streckenflug» (`fl5`, `ringe:3`): drei Wendepunkte (Typ `wende`), dann landen. «Wolkenbasis erreicht» gibt 150 Punkte.
+- Test `flug10.js`: Talflug 10 von 10 Ringen, Thermik kreisen 227 Punkte in 180 s (vorher 220), Streckenflug alle drei Wendepunkte. Hangflug-Testflieger schafft wie vorher nur einen Ring.
+- Nicht geprüft: Wolkenschatten, Flocken und Vögel im Bild; Vario-Ton nicht gehört.
