@@ -216,7 +216,8 @@ function upd0(dt){const s=S;PIPE=pipeBei(s.d);if(s.flash>0){s.flash-=dt;dt*=.74}
  // Tempo: Gefälle, Schnee, Carven, Pumpen, Flow
  // Schwung: das Gefälle unter dem Brett beschleunigt, der Schnee bremst mit dem Quadrat des Tempos. Nichts wird direkt gesetzt: Wellen, Landehänge und Absätze geben von selbst Tempo, flache Stellen und Gegenhänge nehmen es
  {const WF=WE==='aare'||WE==='oinsel'?(CFG.winch||1)*.9:1,vT=V0*(CFG.diff||1)*(1.09+.05*pr)*FR().ende*WF,A=11*FR().zug,ae=Math.abs(s.edge),g0=(WA()?(s.aus?0:WE==='aare'&&!windeBei(s.d)?.06:.185*WF*WF):0)-(bergY(s.x,s.d+2.5,1)-bergY(s.x,s.d-2.5,1))/5;
-  if(!s.air&&!s.grind)s.v=klem(s.v+(A*klem(g0,-.25,.75)-A*(SK?s.hover?.17:.19:.28)*(s.v*s.v)/(vT*vT)*(1+.1*ae*(1-pr)))*dt,OFFEN.an?OFFEN.vmin():5.5,vT*1.5);
+  if(!s.air&&!s.grind){if(OFFEN.an&&!WA()&&!OFFEN.W.mx&&CFG.phys!==0){const gg=klem(g0,-1.5,1.5),cs=1/Math.sqrt(1+gg*gg),m0=SK?.03:.05,mu=(m0+(SK?.05:.07)*(1-pr))*(1+1.5*ae),r0=SK?.19:.28,cd=9.81*(r0-m0)/Math.sqrt(1+r0*r0)/(vT*vT);s.v=klem(s.v+(9.81*gg*cs*FR().zug-mu*9.81*cs-cd*s.v*s.v)*dt,OFFEN.vmin(),vT*1.9)}
+  else s.v=klem(s.v+(A*klem(g0,-.25,.75)-A*(SK?s.hover?.17:.19:.28)*(s.v*s.v)/(vT*vT)*(1+.1*ae*(1-pr)))*dt,OFFEN.an?OFFEN.vmin():5.5,vT*1.5)}
   s.spd+=((1+.06*pr*ae)-s.spd)*Math.min(1,dt*1.2);
   const w=-(bergY(s.x,s.d+1.5,1)-bergY(s.x,s.d-1.5,1))/3+(grundY(s.d+1.5)-grundY(s.d-1.5))/3; // >0: steiler als der Berg = Rückseite einer Welle
   s.pf=((!s.air||s.from==='roll')&&!kk&&!s.grind&&Math.abs(offDeg())<40)?pressDeg()*(Math.cos(psi()*Math.PI/180)<0?-1:1):0;

@@ -256,3 +256,13 @@ Rückmeldung Nero (19:22 bis 19:24): Kamera erkennt ihn, aber es passiert nichts
 - **Anhalten:** Brett über 50 Grad quer bremst (Skate 5,9 m/s², Schnee 3,4 bis 5 m/s² plus Ausgleich der Hangkraft) bis zum Stillstand; `s.halt`, `OFFEN.vmin()` gibt dann 0. Probe `halt10.js`: Freistadt aus 8,4 m/s steht nach 1,2 s; Laax am Hang aus 15 m/s nach rund 2 s und 13,5 m (vor dem Abschwächen der Schnee-Reibung gemessen).
 - **Ollie:** Grundwert der Empfindlichkeit von 1,5 auf 1,25.
 - `kam10.js`: elf gestellte Fälle wie erwartet. Zwölf Welten 0 Fehler. Echte Kamera weiterhin ungeprüft.
+
+## Runde 46 (28.12.2026, 20:00): Brettphysik in den offenen Welten
+Auftrag Nero (19:24, 19:50): über die ganze Brettphysik gehen, Recherche selber machen.
+- **Neu (Einstellung `phys`, Grundwert «echt», gilt für Snowboard und Skateboard in offenen Welten, nicht Wasser und Motocross):** Beschleunigung = g·sin(Hang)·Zug − mu·g·cos(Hang) − cd·v². Vorher: 11·Gefälle, bergauf bei 0,25 gekappt (er verlor bergauf zu wenig Tempo) und ohne Reibung.
+  - mu Schnee 0,05 präpariert bis 0,12 Tiefschnee; Skate 0,03 Asphalt bis 0,08 Pflaster; auf der Kante bis 2,5-mal mehr. Gemessene Werte fürs Snowboard liegen laut Wolfsperger u. a. (Frontiers in Mechanical Engineering 2021) zwischen 0,026 und 0,143 je nach Schnee.
+  - cd so gewählt, dass die Endgeschwindigkeit auf dem Bezugsgefälle (Schnee 0,28, Skate 0,19) gleich bleibt wie bisher. Steiler wird er schneller (Deckel 1,9-mal vT).
+- **Messung:** Firnkessel Slopestyle-Linie Absprung 17 statt 18 m/s, Flüge 31/38/44 m statt 36/42/48 m, alle weiterhin in der Landung (Tisch 12 bis 16 m, Landung bis 46 bis 62 m). Kickerlinie 22/30/31/39 m. Laax: in 30 s 13 Prozent weniger weit. Rampe Freistadt: verliert bergauf Tempo, holt es bergab wieder.
+- **Geklärt:** Der späte Bogen in Laax aus Runde 44 war kein Fehler: der Testfahrer war in den ersten 0,8 s in der Luft.
+- Zwölf Welten 0 Fehler, Motocross unverändert, Anhalten wie in Runde 45.
+- **Noch nicht gemacht von der Brettphysik:** Landungen (Aufprall je nach Neigung), Pumpen in Mulden über die Körperbewegung, Kantenwechsel-Zeit, unterschiedliche Bretter.
