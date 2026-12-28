@@ -90,3 +90,7 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 ## Runde 18 (28.12.2026, 11:40): Park-Setups in Laax
 - Parks (Curnius, Ils Plauns) neu als Linien in Falllinie mit 15 m Abstand: Jib-Linie (gerades Rail, Kink, Box, Cannon Rail, Down-Flat-Down, Rainbow), Kicker-Linien (s bis xl), aussen Sidehits (0,55 rad nach aussen gestellt). Nach jedem Teil Platz für Flug, Landung, Anlauf (`LANG`). Liste `belegt` verhindert, dass Teile ineinander stehen; auch die Teile an den Pisten prüfen dagegen. Kleinster Abstand zweier Teile am ganzen Berg: 17,5 m.
 - Noch nicht: gebaute Landungen (Tische) in den offenen Welten, weil die Geländeformen des Motors nur längs d liegen.
+
+## Runde 19 (28.12.2026, 11:44): Terrain Sud ganz, Miniramp, Spineramp
+- `obeton` umfasst jetzt das ganze Terrain Sud (90 × 112 m aus dem Luftbild): Park im Südwesten (um V = 48 m nach Süden geschoben), Miniramp vorn bei den Gleisen, Spineramp beim Park vor dem Container (Lage nach Neros Angaben, genaue Stelle und Masse geschätzt), Container und Buden auf dem Platz frei gesetzt.
+- Angesehen: Luftbild des ganzen Areals und die Übersicht des Instagram-Profils diy_betonoase (die ersten rund zwölf Beiträge), nicht alle 51 Beiträge, Street View noch nicht.
