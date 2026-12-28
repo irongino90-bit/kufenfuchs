@@ -119,3 +119,6 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 - Seil (`seil`) alle 35 m, jeder dritte Abschnitt mit Sessel, Masten alle 70 m. Der eigene Sessel hängt am Fahrer (`sesselBau`).
 - Kein automatisches Ende mehr im Tal: Punkte und Medaille werden beim Erreichen des Tals gutgeschrieben (`W.tal`), die Fahrt geht weiter.
 - Test: alle 28 Lifte im Rechner eingestiegen, oben angekommen, 4 s danach ohne Sturz. Die Sessel am Seil stehen still; Gondeln sehen gleich aus wie Sessel.
+
+## Runde 25 (28.12.2026, 12:09): Kristallgrotte mit mehr Inhalt
+- Acht Sidehits an den Wänden (werfen zur Mitte), sieben Buckel hoch an der Wand zum Wallride, zwei Rails an der Wand (1,5 m hoch), eine Box am Schluss. Drei Linien im Testlauf ohne Sturz.

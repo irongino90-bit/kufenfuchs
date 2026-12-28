@@ -23,7 +23,7 @@ const TUNNEL={schnee:[{x:-178,d:890,rx:-60,rd:1530},{x:176,d:2015,rx:30,rd:2905}
 function tunnelBau(H){(TUNNEL[WE]||[]).forEach((t,i)=>{H.O({t:'tunnel',x:t.x,d:t.d,i0:i,rx:t.rx,rd:t.rd,r:0});H.frei.push([t.x,t.d-75,t.d+14,4.5]);
  // drei Kristalle führen hin, wer genau schaut, sieht sie
  for(let k=0;k<3;k++)H.O({t:'taler',kr:1,x:t.x+(SK?0:Math.sin(k*1.4)*1.2),d:t.d-46+k*13,h:.7})})}
-function grotteBau(H){const {kick,rail,welle,O}=H;
+function grotteBau(H){const {kick,rail,welle,O}=H;for(const [x,d,k] of [[7,170,'s'],[-7,215,'s'],[7.5,330,'s'],[-7.5,430,'m'],[7,520,'s'],[-7,610,'s'],[7.5,720,'m'],[-7,835,'s']]){const o=kick(k,x,d,2.4,0,-1);o.q=-Math.sign(x)*4.2;o.sk=-Math.sign(x)*1.3}for(const [x,d] of [[11,150],[-11,290],[11,410],[-11,500],[11,590],[-11,700],[11,800]])welle(x,d,2.2,6,3.2);rail(9.2,250,26,{rh:1.5,col:1});rail(-9.2,655,28,{rh:1.5,col:2});rail(4,820,22,{box:1,rh:.6,col:0});
  kick('s',0,120,3.6,0,-1);for(let i=0;i<5;i++)welle(0,235+i*24,1.5,7,12);kick('m',0,385,3.8,0,-1);rail(0,470,30,{box:1,rh:.7,col:3});kick('s',-3,560,3,0,-1);for(let i=0;i<4;i++)welle(0,640+i*26,1.7,7.5,12);kick('m',0,775,4,0,-1);
  let n=0;const T=(x,d,h)=>{O({t:'taler',kr:1,x:x,d:d,h:h||.6});n++};
  for(let i=0;i<8;i++)T(7*Math.sin(i*.8),40+i*9);for(let i=0;i<3;i++)T(0,140+i*7,3+1.2*Math.sin((i+1)*.8));for(let i=0;i<6;i++)T(i%2?6:-6,240+i*20);for(let i=0;i<4;i++)T(0,405+i*7,4.2);for(let i=0;i<4;i++)T(0,474+i*7,1);for(let i=0;i<10;i++)T(8.5*Math.sin(i*.6),540+i*13);for(let i=0;i<4;i++)T(0,795+i*7,4);for(let i=0;i<3;i++)T((i-1)*4,860+i*3);
