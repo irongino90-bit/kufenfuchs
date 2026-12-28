@@ -195,3 +195,8 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 ## Runde 37 (28.12.2026, 13:26): Butter in Kipprichtung
 - Bild der Figur: steht das Brett verkehrt herum (Fakie, `cos(psi) < 0`), wird die Press-Seite gespiegelt. So drückt sie immer dorthin, wohin gekippt wird. Nur das Bild, Punkte und Namen unverändert. Nicht am Gerät geprüft.
 - Die Grundeinstellung «Stand» ist bereits «längs zum Fernseher» (erster Wert). Ein Gerät mit gespeicherter anderer Wahl behält diese.
+
+## Runde 38 (28.12.2026, 13:30): Ollie ruhiger, Anzeige neu geordnet
+- Ollie aus dem Nichts: echte Ollies brauchen 1,5-mal länger freien Fall (Regler `oemp` «Echte Ollies: Empfindlichkeit», «fein (wie bisher)» stellt den alten Wert); das Mikrofon hört nicht hin, solange der Kommentator redet (`KO.redet`); Rufen braucht 11 statt 8 Bilder und einen höheren Pegel; «Klatschen» hat eine Stufe «sehr unempfindlich» mehr.
+- Anzeige in offenen Welten: Karte ganz oben links (in der Hand 112 statt 150 Punkte gross), Punkte und Fluginfo darunter; Sternenleiste oben neben der Pause.
+- Im Bild geprüft: Handsteuerung in Laax, Gleitschirm. Ollie-Erkennung nicht am Gerät geprüft; Ursache des Dauerspringens ist eine Vermutung (Kommentator im Mikrofon, feine Freifall-Schwelle).

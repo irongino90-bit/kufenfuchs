@@ -117,6 +117,16 @@ N('parks.js',[("   if(SB())handFlip(0,q?(dx>0?'Varial Flip':'Heelflip'):(dy<0?'K
 N('index.html',[('<div class="row" id="levels"></div>\n<div class="row"><button class="sec" id="weltb"></button><button class="sec" id="figb"></button>','<div class="row"><button class="sec" id="weltb"></button></div>\n<div class="row" id="levels"></div>\n<div class="row"><button class="sec" id="figb"></button>')])
 # Butter immer in Kipprichtung (Nero 28.12., 13:11): steht das Brett verkehrt herum (Fakie), drückte die Figur aufs falsche Ende. Jetzt drückt sie dorthin, wohin gekippt wird
 N('index.html',[("sq:s.sq,edge:s.edge,press:s.pr,","sq:s.sq,edge:s.edge,press:s.pr*(Math.cos(psi()*Math.PI/180)<0?-1:1),")])
+# Ollie zu empfindlich (Nero 28.12., 13:13): echte Ollies brauchen länger freien Fall (Regler «Echte Ollies: Empfindlichkeit»), das Mikrofon hört nicht hin, solange der Kommentator redet, Rufen braucht länger
+N('sinn.js',[("SI.frei>65","SI.frei>65*(CFG.oemp||1.5)",2),("SI.stoss>13)","SI.stoss>13*(CFG.oemp||1.5))")])
+N('index.html',[("t>sfxMute","t>sfxMute&&!(typeof KO!=='undefined'&&KO.redet>0)",2),("vo>voiceFloor*2.2+.1*CFG.sens","vo>voiceFloor*2.5+.12*CFG.sens"),("if(voiceRun===8&&CFG.jump>0)","if(voiceRun===11&&CFG.jump>0)"),
+ ("['sehr empfindlich',.35],['unempfindlich',1.6]]","['sehr empfindlich',.35],['unempfindlich',1.6],['sehr unempfindlich',2.4]]"),
+ (" echt:{l:'Echte Ollies und Flips',"," oemp:{l:'Echte Ollies: Empfindlichkeit',v:[['normal',1.5],['fein (wie bisher)',1],['etwas feiner',1.2],['unempfindlich',2],['sehr unempfindlich',2.7]]},\n echt:{l:'Echte Ollies und Flips',"),
+ ("['Springen',['grav',","['Springen',['grav','oemp',"),
+ ("const DESC={","const DESC={oemp:'Wie deutlich das Brett wirklich abheben muss, damit ein echter Ollie zählt. Springt er von selbst, stell es unempfindlicher. Hört das Spiel beim Klatschen zu viel, hilft «Klatschen: unempfindlich».',")])
+# Anzeige (Nero 28.12., 13:12): in den offenen Welten steht die Karte ganz oben links (in der Hand kleiner), Punkte und Infos darunter; die Sterne stehen oben neben der Pause statt darunter
+N('index.html',[("if(s.E.med)schrift(String(s.score),Math.max(18*k,window.RANDL||0),(CFG.kart?58:26)*k,24*k);","if(s.E.med)schrift(String(s.score),Math.max(18*k,window.RANDL||0),(OFFEN.an&&CFG.kart?8+(CFG.hand?112:150)+18:CFG.kart?58:26)*k,24*k);")])
+N('fortschritt.js',[("const w=104*k,x=W-18*k-w,y=84*k,","const w=104*k,x=W-86*k-w,y=30*k,")])
 # Erdboden für Motocross: der Beton-Anteil des Stadtbodens wird in Welten mit erde:1 braune Erde ohne Fugen
 N('optik.js',[("export const BU={uN:{value:0},uW:{value:0}};","export const BU={uN:{value:0},uW:{value:0},uE:{value:0}};"),("uniform float uN;","uniform float uN;uniform float uE;"),("be*=1.-.22*smoothstep(.6,.75,o_n(vec2(p.x*1.4,p.y*.12)));}","be*=1.-.22*smoothstep(.6,.75,o_n(vec2(p.x*1.4,p.y*.12)));}if(uE>.5){be=vec3(.36,.255,.165)*(.7+.55*o_f(p*.23))*(.9+.2*o_n(p*11.));be*=1.-.28*smoothstep(.5,.7,o_n(vec2(p.x*.8,p.y*2.6)));}")])
 N('r3.js',[("BU.uN.value=","BU.uE.value=OFFEN.an&&OFFEN.W.erde?1:0;BU.uN.value=")])

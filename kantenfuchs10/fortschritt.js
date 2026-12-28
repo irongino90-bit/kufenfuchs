@@ -10,7 +10,7 @@ function xpPlus(p){if(!(p>0))return;const a=STUFEN.filter(q=>xp()>=q).length;SAV
  if(b>a&&!alleFrei()){sichern();toast(STERNTXT[b],true);S.toastT=4;XPV.neu=performance.now();sfx('win');if(typeof sag==='function')sag(['Und das ist Stern Nummer '+b+'! Jetzt wird es wilder.','Er hat Stern '+b+'. Das hat er sich verdient.'],true)}}
 const sternText=()=>{const n=STUFEN.filter(q=>xp()>=q).length;return n>=5?'5 Sterne, alles frei.':n+(n===1?' Stern':' Sterne')+', noch '+(STUFEN[n]-xp())+' Punkte bis Stern '+(n+1)+'.'};
 // Balken rechts unter dem Pausenknopf
-function sternBild(k){if(alleFrei())return;const n=STUFEN.filter(q=>xp()>=q).length,a=STUFEN[n-1],b=STUFEN[n]||a,f=n>=5?1:(xp()-a)/(b-a);XPV.f=XPV.f===undefined||XPV.n!==n?f:XPV.f+(f-XPV.f)*.12;XPV.n=n;const w=104*k,x=W-18*k-w,y=84*k,g0=performance.now()-(XPV.neu||-1e9)<2500;
+function sternBild(k){if(alleFrei())return;const n=STUFEN.filter(q=>xp()>=q).length,a=STUFEN[n-1],b=STUFEN[n]||a,f=n>=5?1:(xp()-a)/(b-a);XPV.f=XPV.f===undefined||XPV.n!==n?f:XPV.f+(f-XPV.f)*.12;XPV.n=n;const w=104*k,x=W-86*k-w,y=30*k,g0=performance.now()-(XPV.neu||-1e9)<2500;
  g.fillStyle='rgba(10,20,36,.55)';g.beginPath();if(g.roundRect)g.roundRect(x-9*k,y-14*k,w+18*k,36*k,10*k);else g.rect(x-9*k,y-14*k,w+18*k,36*k);g.fill();
  for(let i=0;i<5;i++){const cx=x+w*(i+.5)/5,r=(i<n?7.5:6)*k*(g0&&i===n-1?1.5:1);g.beginPath();for(let j=0;j<10;j++){const q=j%2?r*.45:r,t=-1.5708+j*.6283;g[j?'lineTo':'moveTo'](cx+Math.cos(t)*q,y+Math.sin(t)*q)}g.closePath();g.fillStyle=i<n?'#ffd24a':'rgba(255,255,255,.28)';g.fill()}
  g.fillStyle='rgba(255,255,255,.25)';g.fillRect(x,y+12*k,w,4*k);g.fillStyle='#ffd24a';g.fillRect(x,y+12*k,w*XPV.f,4*k)}

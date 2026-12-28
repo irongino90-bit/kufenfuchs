@@ -58,7 +58,7 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
  if(dth){const frei=boden&&!eng&&!(PIPE&&PIPE.rel!==undefined&&s.d>PIPE.a-12&&s.d<PIPE.b&&Math.abs(s.x-PIPE.x)<PIPE.R+3);O.rot(dth,s);if(frei)s.vx-=s.v2*Math.sin(dth)*.85}
  if(boden&&!(O.wend>0)){const Q=O.v2r(s.x,s.d);if(!W.innen||W.innen(Q[0],Q[1])){O.lp=Q;O.ly=s.y}}else if(!boden)O.ly=undefined}
 // Radar statt Streckenkarte: Fahrtrichtung zeigt nach oben
-function offenRadar(k){const s=S,O=OFFEN,W=O.W,w=150*k,h=150*k,x0=Math.max(18*k,window.RANDL||0),y0=(s.E.med?78:46)*k,R=W.radar||70,m=w/2/R,cx=x0+w/2,cy=y0+h*.62,G=g;
+function offenRadar(k){const s=S,O=OFFEN,W=O.W,rz=CFG.hand?112:150,w=rz*k,h=rz*k,x0=Math.max(18*k,window.RANDL||0),y0=8*k,R=W.radar||70,m=w/2/R,cx=x0+w/2,cy=y0+h*.62,G=g;
  G.save();G.beginPath();if(G.roundRect)G.roundRect(x0,y0,w,h,10*k);else G.rect(x0,y0,w,h);G.fillStyle='rgba(200,212,228,.5)';G.fill();G.clip();
  if(W.grenze){const q=W.grenze,E=[[q[0],q[2]],[q[1],q[2]],[q[1],q[3]],[q[0],q[3]]].map(p=>O.r2v(p[0],p[1]));G.strokeStyle='rgba(20,40,60,.55)';G.lineWidth=2*k;G.beginPath();E.forEach((p,i)=>{const X=cx+(p[0]-s.x)*m,Y=cy-(p[1]-s.d)*m;if(i)G.lineTo(X,Y);else G.moveTo(X,Y)});G.closePath();G.stroke()}
  for(const o of O.sicht){const v=O.r2v(o.x,o.d),X=cx+(v[0]-s.x)*m,Y=cy-(v[1]-s.d)*m;if(X<x0-20||X>x0+w+20||Y<y0-20||Y>y0+h+20)continue;const a=(o.ro||0)-O.th;
@@ -450,7 +450,7 @@ function tiltLes(dt){let raw=CFG.hand===1?(q=>Math.sign(q)*Math.pow(Math.abs(q),
    return fertig()}
   if(s.E.zeitO&&s.t>=s.E.zeitO){toast('Zeit um');return fertig()}};
  {const u0=upd;upd=function(dt){if(OFFEN.an&&S&&S.offen){if(OFFEN.W.flieg)return fliegUpd(S,dt);if(OFFEN.W.surf)return welleUpd(S,dt)}return u0(dt)}}
- {const r0=offenRadar;offenRadar=function(k){r0(k);const s=S;if(OFFEN.W.flieg&&s&&s.fl){const x0=Math.max(18*k,window.RANDL||0),y0=(s.E.med?78:46)*k+150*k+16*k;g.font='700 '+13*k+'px system-ui,sans-serif';g.textAlign='left';g.fillStyle='#fff';g.strokeStyle='rgba(10,20,40,.7)';g.lineWidth=3*k;const tx=Math.round(s.fl.hg||0)+' m über Grund · '+((s.fl.auf||0)>=0?'+':'')+(s.fl.auf||0).toFixed(1)+' m/s';g.strokeText(tx,x0,y0);g.fillText(tx,x0,y0)}}}}
+ {const r0=offenRadar;offenRadar=function(k){r0(k);const s=S;if(OFFEN.W.flieg&&s&&s.fl){const x0=Math.max(18*k,window.RANDL||0),y0=(8+(CFG.hand?112:150)+(s.E.med?38:14))*k;g.font='700 '+13*k+'px system-ui,sans-serif';g.textAlign='left';g.fillStyle='#fff';g.strokeStyle='rgba(10,20,40,.7)';g.lineWidth=3*k;const tx=Math.round(s.fl.hg||0)+' m über Grund · '+((s.fl.auf||0)>=0?'+':'')+(s.fl.auf||0).toFixed(1)+' m/s';g.strokeText(tx,x0,y0);g.fillText(tx,x0,y0)}}}}
 
 // ================= Flusssurfen: stehende Welle =================
 // Der Fahrer bleibt am Ort, das Wasser kommt ihm entgegen (d zeigt flussaufwärts). Eigene kleine Rechnung: quer fahren, auf der Wellenflanke vor und zurück, Wenden an den Rändern
