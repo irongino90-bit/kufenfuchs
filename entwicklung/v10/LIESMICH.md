@@ -213,3 +213,8 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 - Winchsurfen (`aare`, `oinsel`): Flip dreht das Brett unter den Füssen wie beim Skaten (`brettFlip`) statt eines Körper-Flips.
 - Grundeinstellung «Schnelles Doppelklatschen» = Backflip (beim Skaten Kickflip); die anderen Plätze bleiben «wie bisher».
 - Test im Rechner (Eisbach): Ollie 90, Ollie mit Indy 240, Pop Shuvit 260 plus Ollie 90. Dreh und Winchsurf-Flip nicht im Rechner geprüft, Bild des Shuvit nicht geprüft.
+
+## Runde 41 (28.12.2026, 13:50): Quer buttern bei Tempo, Winchen langsamer
+- Quer buttern: Brett über 55 Grad quer, Press über 0,35 und schneller als 7 m/s zählt nach 0,25 s als Butter-Slide (`s.qb`). Dann lenkt er nur noch 30 Prozent, bremst höchstens 1,5 m/s² und poppt über Kuppen heraus («Butter-Pop», 40 Punkte). Gilt in allen Welten der V10 ausser Wasser, Motocross, Gleitschirm, Flusswelle. Hangwärts lehnen im Bild fehlt.
+- Winchen: Grundtempo 10 Prozent tiefer, zwei Stufen mehr («sehr gemütlich», «etwas schneller»).
+- Nur auf Fehlerfreiheit geprüft (sechs Welten), das Rutschen selbst nicht im Rechner und nicht am Gerät.

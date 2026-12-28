@@ -111,7 +111,7 @@ button.wahl{outline:4px solid #ffd24a;outline-offset:3px}
 <div class="row"><button id="next2">Weiter</button><button class="sec" id="again2">Nochmal</button><button class="sec" id="tomenu2">Menü</button></div></div>
 <div id="kl">Klatschen: 1× nächster, 2× wählen, 3× zurück</div>
 </div>
-<script>window.STAND="V10 · 28.12. 13:32 Wellentricks";document.write(['berg.js','stadt.js','wild.js','form.js','aare.js','aarekarte.js','wake.js','fortschritt.js','spiel.js','parks.js','laaxdem.js','laaxosm.js','offen.js','ruf.js','sinn.js','karte.js','kommentar.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
+<script>window.STAND="V10 · 28.12. 13:33 Butterslide";document.write(['berg.js','stadt.js','wild.js','form.js','aare.js','aarekarte.js','wake.js','fortschritt.js','spiel.js','parks.js','laaxdem.js','laaxosm.js','offen.js','ruf.js','sinn.js','karte.js','kommentar.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
 <script>
 // ---- Stellschrauben ----
 const CLAP_MIN=0.07; // Grundschwelle fürs Klatschen im hohen Tonbereich (höher = unempfindlicher)
@@ -183,7 +183,7 @@ const OPT={
  ziel:{l:'Kompass',v:[['alles: das nächste Ding','alle'],['Kicker und Rails','kr'],['Kicker und Halfpipe','kp'],['Rails und Halfpipe','rp'],['Halfpipe','pipe'],['Kicker','kick'],['Rails','rail'],['aus, einfach Freeride',0]]},
  // Rail: Faktor auf Reichweite und Zug, mit denen das Rail den Fahrer fängt
  grav:{l:'Schwerkraft',v:[['normal: kürzere Flüge',1.18],['wie bisher: lange Flüge',1],['stark: kurze Flüge',1.4],['sehr stark',1.65],['leicht: sehr lange Flüge',.85]]},
- winch:{l:'Tempo der Winde',v:[['normal',1],['gemütlich',.88],['schnell',1.1],['sehr schnell',1.2]]},
+ winch:{l:'Tempo der Winde',v:[['normal',1],['gemütlich',.88],['schnell',1.1],['sehr schnell',1.2],['sehr gemütlich',.76],['etwas schneller',1.05]]},
  vario:{l:'Gleitschirm: Vario-Ton',v:[['an',1],['aus',0]]},
  k1:{l:'1. Klatschen in der Luft',v:TV},k2:{l:'2. Klatschen in der Luft',v:TV},k3:{l:'3. Klatschen in der Luft',v:TV},kd:{l:'Schnelles Doppelklatschen',v:[TV[8],TV[0]].concat(TV.filter((q,i)=>i!==8&&i!==0))},
  wo:{l:'Wischen hoch',v:TV},wu:{l:'Wischen runter',v:TV},wl:{l:'Wischen links',v:TV},wr:{l:'Wischen rechts',v:TV},woo:{l:'Doppelt hoch',v:TV},wuu:{l:'Doppelt runter',v:TV},wll:{l:'Doppelt links',v:TV},wrr:{l:'Doppelt rechts',v:TV},

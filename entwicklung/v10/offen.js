@@ -55,6 +55,7 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
    if(b)dth+=klem(b.rel,-3.2*dt,3.2*dt)}
   {const gas=!(W.mx&&CFG.mxgas)||pressDeg()<-5;if(W.schub&&s.v<W.schub&&!(O.wend>0)&&gas)s.v+=(W.schubA||2.6)*dt;if(!gas)s.v=Math.max(3,s.v-2.2*dt)} // Motocross mit «Gas durch Lehnen»: ohne Lehnen rollt er aus
   if(W.mx&&pressDeg()>9)s.v=Math.max(3,s.v-11*dt)} // Motocross: nach vorn lehnen bremst
+ if(s.qb>.25)dth*=.3; // quer im Butter bei Tempo: er rutscht, statt zu lenken
  if(dth){const frei=boden&&!eng&&!(PIPE&&PIPE.rel!==undefined&&s.d>PIPE.a-12&&s.d<PIPE.b&&Math.abs(s.x-PIPE.x)<PIPE.R+3);O.rot(dth,s);if(frei)s.vx-=s.v2*Math.sin(dth)*.85}
  if(boden&&!(O.wend>0)){const Q=O.v2r(s.x,s.d);if(!W.innen||W.innen(Q[0],Q[1])){O.lp=Q;O.ly=s.y}}else if(!boden)O.ly=undefined}
 // Radar statt Streckenkarte: Fahrtrichtung zeigt nach oben
@@ -631,6 +632,14 @@ function welleTrick(k,r){const s=S;if(!s||!s.sf||mode!=='play'||s.count>0)return
 // Motorton: Benzin tief und rau, Elektro ein leises Surren. Leise gehalten, damit die Erkennung von Klatschen und Rufen nicht gestört wird
 function mxTon(s){if(typeof AC==='undefined'||!AC||typeof SN==='undefined'||!SN)return;let q=SN.mx;const an=!!s&&CFG.snd&&AC.state==='running';if(!q){if(!an)return;const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();f.type='lowpass';g.gain.value=0;o.connect(f);f.connect(g);g.connect(SN.out);o.start();q=SN.mx={o:o,f:f,g:g}}
  const t=AC.currentTime,e=CFG.mxan?1:0,v=s?s.v2||0:0,gas=s&&!(s.air)?1:.75;q.o.type=e?'triangle':'sawtooth';q.f.frequency.setTargetAtTime(e?2200:420+v*14,t,.1);q.o.frequency.setTargetAtTime(e?150+v*26:48+v*4.6*gas+(s&&s.air?18:0),t,.08);q.g.gain.setTargetAtTime(an?(e?.035:.075):0,t,.12)}
+// Quer buttern bei Tempo (Nero 28.12., 13:13): Brett quer, gedrückt und schnell = er rutscht in Fahrtrichtung weiter, bremst nur sanft und lenkt kaum. Über eine Kuppe oder einen Roller poppt er so heraus
+{const u0=upd;upd=function(dt){u0(dt);const s=S;if(!s||mode!=='play')return;if(s.qCd>0)s.qCd-=dt;
+ if(s.air||s.grind||WA()||(OFFEN.an&&(OFFEN.W.mx||OFFEN.W.flieg||OFFEN.W.surf))){s.qb=0;s.qv=undefined;return}
+ const bu=Math.abs(offDeg())>55&&Math.abs(s.pr||0)>.35&&s.v2>7;s.qb=bu?(s.qb||0)+dt:0;
+ const g=(surf(s.x,s.d+.6)-surf(s.x,s.d-.6))/1.2;s.qg=s.qg===undefined?g:s.qg+(g-s.qg)*Math.min(1,dt*6);
+ if(s.qb>.25){if(s.qv!==undefined&&s.v<s.qv-1.5*dt)s.v=s.qv-1.5*dt;s.qv=s.v;
+  if(s.qg-g>.12&&!(s.qCd>0)){hebAb('jump',3.4*FR().pop);s.sprung='Butter-Pop';punkte(40,'Butter-Pop');toast('Butter-Pop');sfx('pop');s.qCd=.9;s.qb=0}}
+ else s.qv=undefined}}
 // Trick-Plätze (Nero 28.12.2026): auf jedes Klatschen in der Luft (1., 2., 3.) und auf jedes Wischen (hoch, runter, links, rechts, je einfach und doppelt) lässt sich im Menü ein Trick legen.
 // «wie bisher» lässt den Platz, wie er war. Mehrere Platz-Tricks in einem Flug geben bei der Landung einen Kombo-Bonus
 function trickTun(id){const s=S;if(!id||!s||!s.air||mode!=='play'||typeof TV==='undefined'||!TV[id])return false;const n=TV[id][0];
