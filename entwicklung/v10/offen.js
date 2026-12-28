@@ -186,7 +186,7 @@ function offenRadar(k){const s=S,O=OFFEN,W=O.W,rz=CFG.hand?112:150,w=rz*k,h=rz*k
     {const p=an(L*.5,(i%2?-1:1)*8),o=kick(i%2?'m':'pop',p[0],p[1],5,0,-1);o.ro=ro}
     {const p=an(L*.72,0),o=rail(p[0],p[1],22,{rh:.85,col:(i+2)%4});o.ro=ro}});
    // quer über den See
-   {const o=kick('xl',0,128,7,0,-1);o.ro=0}{const o=kick('xl',0,172,7,0,-1);o.ro=Math.PI}{const o=rail(-20,140,30,{box:1,rh:.7,col:1});o.ro=Math.PI/2}
+   {const o=kick('xl',0,110,7,0,-1);o.ro=0}{const o=kick('xl',0,190,7,0,-1);o.ro=Math.PI}{const o=rail(14,150,30,{box:1,rh:.7,col:1});o.ro=Math.PI/2} // Kicker-Paar 80 m auseinander, Box neben der Bahn
    // Ufer: Bäume rundherum, Steg und Stände am Start
    for(let a=0;a<360;a+=4){const w=a*Math.PI/180,q=1.07+r()*.25;O({t:'baum',x:CX+RX*q*Math.sin(w)+r()*4,d:CD+RD*q*Math.cos(w)+r()*4,s:.9+r()*.8,k:Math.floor(r()*3)})}
    for(let a=0;a<360;a+=7){const w=a*Math.PI/180,q=1.4+r()*.5;O({t:'baum',x:CX+RX*q*Math.sin(w),d:CD+RD*q*Math.cos(w),s:1.1+r(),k:Math.floor(r()*3)})}}};}
@@ -663,3 +663,54 @@ function trickWisch(r){const t=performance.now(),H=HAND,dp=H.wl===r&&t-(H.wt||0)
 {const u0=upd;upd=function(dt){const s0=S,war=s0&&s0.air&&mode==='play';u0(dt);const s=S;if(!s)return;if(war&&!s.air){if(mode==='play'&&s.tkN>=2){const p=60*s.tkN*(s.tkN-1);punkte(p,'Kombo ×'+s.tkN);toast('Kombo ×'+s.tkN+' +'+p)}s.tkN=0}}}
 // Karte zoomen: Knöpfe in der Karte der offenen Welten
 {const kz=()=>{if(typeof karteAuf!=='function'||karteAuf.zoom)return;const k0=karteAuf;karteAuf=function(von){const h2=$('kartem').querySelector('h2');if(h2)h2.style.display=OW[WE]?'none':'';if(OW[WE]){const v=2*WELTEN[WE].rand/WELTEN[WE].len,ba=Math.min(W-24,(H-128)/v);KARTEN.z=klem((W-24)/ba,1,4)}else KARTEN.z=1;k0(von);if(!OFFEN.an)return;const R=$('kpipes'),mk=(tx,f)=>{const b=document.createElement('button');b.className='sec';b.textContent=tx;b.onclick=()=>{KARTEN.z=klem(f(KARTEN.z),1,5);karteZeichnen()};R.insertBefore(b,R.firstChild)};mk('Kleiner −',z=>z/1.6);mk('Grösser +',z=>z*1.6);const T=$('kartem').querySelector('p');T.textContent='Mit dem Finger verschieben, mit den Knöpfen zoomen.'};karteAuf.zoom=1;if($('tokarte'))$('tokarte').onclick=()=>karteAuf('menu');if($('tokarte2'))$('tokarte2').onclick=()=>karteAuf('pausem')};if(typeof karteAuf==='function')kz();else if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('load',kz)}
+
+// ===== Runde 43 (Nero 28.12., 17:37: «Bau alles») =====
+// Landebahnen frei: nach dem Bau einer offenen Welt fliegt jedes Rail und jeder später gesetzte Kicker hinaus, der in der Landebahn eines Kickers liegt (bis 14 m dahinter, Kickerbreite plus 0,4 m)
+function landFrei(){if(typeof OBJ==='undefined')return 0;const weg=new Set(),K=OBJ.filter(o=>o.t==='kick');
+ for(const k of K){if(weg.has(k))continue;const ro=k.ro||0,L=KICK[k.kind].dep,hw=(k.hw||1.5)+.4;for(const o of OBJ){if(o===k||weg.has(o)||(o.t!=='rail'&&o.t!=='kick'))continue;const frueher=o.t==='kick'&&OBJ.indexOf(o)<OBJ.indexOf(k);
+   const ol=o.t==='kick'?KICK[o.kind].dep:(o.len||0),r2=o.ro||0;for(let t=0;t<=ol;t+=.5){const a=o.x+t*Math.sin(r2)-k.x,b=o.d+t*Math.cos(r2)-k.d,u=a*Math.sin(ro)+b*Math.cos(ro),q=a*Math.cos(ro)-b*Math.sin(ro);if(u>L+.3&&u<L+14&&Math.abs(q)<hw){weg.add(frueher?k:o);break}}if(weg.has(k))break}}
+ if(!weg.size)return 0;for(let i=OBJ.length-1;i>=0;i--)if(weg.has(OBJ[i]))OBJ.splice(i,1);if(typeof KICKS!=='undefined')for(let i=KICKS.length-1;i>=0;i--)if(weg.has(KICKS[i]))KICKS.splice(i,1);return weg.size}
+
+// Snowboard im Flachen (GTA-Modus, erste Stufe): steht er im Flachen fast still, nimmt er den hinteren Fuss aus der Bindung und pusht. Wird er schnell genug oder geht es bergab, steigt er wieder ein
+{const u0=upd;upd=function(dt){u0(dt);const s=S,O=OFFEN;if(!s||mode!=='play')return;if(s.puT>0)s.puT-=dt;if(typeof kamTick==='function'&&CFG.kam)kamTick();if(!O.an)return;const W=O.W,snow=!SK&&!WA()&&!W.mx&&!W.flieg&&!W.surf;
+ if(!snow||s.air||s.grind||s.lift||s.pipe){s.fuss=0;s.fuT=0;return}
+ const gd=(bergY(s.x,s.d+2,1)-bergY(s.x,s.d-2,1))/4;
+ if(!s.fuss){s.fuT=s.v<4.4&&Math.abs(gd)<.07?(s.fuT||0)+dt:0;if(s.fuT>1.2){s.fuss=1;s.fuP=0;toast('Hinterer Fuss aus der Bindung: pushen');sfx('land')}}
+ else{s.fuP+=dt;if(s.v>5.4||gd<-.1){s.fuss=0;s.fuT=0;toast('Wieder angeschnallt');sfx('land')}else if(!CFG.kam&&s.fuP>.8){s.fuP=0;s.v=Math.min(s.v+1.5,4.8);s.puT=.5;sfx('boost')}}}}
+// Pushen (Knopf, Kamera): gilt auch mit gelöstem Fuss auf dem Snowboard. s.puT lässt die Figur die Push-Bewegung machen
+{const h0=handPush;handPush=function(){const s=S;if(s&&s.fuss&&mode==='play'){if(!(s.puCd>0)){s.v=Math.min(s.v+1.6,4.8);s.puCd=.45;s.puT=.5;sfx('boost')}return}const c=s?s.puCd||0:0;h0();if(s&&(s.puCd||0)>c)s.puT=.5}}
+
+// ===== Kamera-Erkennung (Nero 28.12.): das Handy liegt auf dem Brett, die Frontkamera sieht den Fahrer. Erkannt werden Grabs (Hand am Fuss oder Brett), Pushen (ein Fuss geht weit hinaus), tief gehen (Pumpen) und beim Gleitschirm die Bremsen (Hände nach unten) =====
+// Erkennung der Körperpunkte: MediaPipe Pose Landmarker (Google, Apache 2.0), zur Laufzeit geladen. Die Regeln unten (kamLes) sind eigen
+const KAM={an:0,ok:0,t:0,txt:'',lenk:0,brems:0};
+function kamText(q){KAM.txt=q;if(typeof document==='undefined')return;let e=document.getElementById('kamtxt');if(!e){e=document.createElement('div');e.id='kamtxt';e.style.cssText='position:fixed;left:50%;bottom:6px;transform:translateX(-50%);font:600 12px system-ui;color:#fff;background:rgba(0,0,0,.45);padding:3px 9px;border-radius:9px;z-index:60;pointer-events:none';document.body.appendChild(e)}e.textContent=q;e.style.display=q&&(CFG.kam===2||!KAM.ok)?'block':'none'}
+async function kamStart(){if(KAM.an||typeof navigator==='undefined'||!navigator.mediaDevices)return;KAM.an=1;kamText('Kamera startet …');
+ try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:480},height:{ideal:360}},audio:false});
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.srcObject=st;v.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none';document.body.appendChild(v);await v.play();KAM.v=v;
+  const B='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest',m=await import(B+'/vision_bundle.mjs'),fs=await m.FilesetResolver.forVisionTasks(B+'/wasm');
+  KAM.pl=await m.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task',delegate:'GPU'},runningMode:'VIDEO',numPoses:1});
+  KAM.ok=1;kamText('Kamera bereit')}
+ catch(e){KAM.an=0;KAM.fehler=String(e&&e.message||e);kamText('Kamera geht nicht: '+KAM.fehler)}}
+function kamTick(){if(!KAM.ok||!KAM.v||KAM.v.readyState<2)return;const t=performance.now();if(t-KAM.t<90)return;KAM.t=t;let r;try{r=KAM.pl.detectForVideo(KAM.v,t)}catch(e){return}const L=r&&r.landmarks&&r.landmarks[0];if(!L){KAM.da=0;KAM.lenk=0;KAM.brems=0;if(CFG.kam===2)kamText('Kamera: niemand im Bild');return}KAM.da=1;const q=kamLes(L,t);if(CFG.kam===2)kamText('Kamera: '+(q||'sieht dich'))}
+// Aus den 33 Körperpunkten (x, y von 0 bis 1) die Bewegungen lesen. Alle Masse sind Verhältnisse zur eigenen Beinlänge, damit Abstand und Lage der Kamera keine Rolle spielen. Gibt zurück, was erkannt wurde
+function kamLes(L,t){const K=KAM,D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),sich=i=>(L[i].visibility===undefined?1:L[i].visibility)>.4,aL=L[27],aR=L[28],wL=L[15],wR=L[16],fm={x:(aL.x+aR.x)/2,y:(aL.y+aR.y)/2},sm={x:(L[11].x+L[12].x)/2,y:(L[11].y+L[12].y)/2},hm={x:(L[23].x+L[24].x)/2,y:(L[23].y+L[24].y)/2};
+ if(!sich(27)||!sich(28)||!sich(23)||!sich(24))return'';
+ const bein=(D(L[23],aL)+D(L[24],aR))/2,weit=D(aL,aR),rumpf=Math.max(.02,D(sm,hm));let was='';
+ K.bein=Math.max((K.bein||0)*.9995,bein);K.weit=K.weit?K.weit+(Math.min(weit,K.weit*1.2)-K.weit)*.03:weit;
+ // Grab: eine Hand nahe an einem Fuss oder zwischen den Füssen. Welcher Grab es ist, sagen Hand (vordere oder hintere) und Ort (vorderer Fuss, Mitte, hinterer Fuss)
+ const vl=CFG.foot===1?1:0;let grab=0;for(const [w,li,i] of [[wL,1,15],[wR,0,16]]){if(!sich(i))continue;const dl=D(w,aL),dr=D(w,aR),dm=D(w,fm);if(Math.min(dl,dr,dm)>K.bein*.38)continue;const hv=li===vl,ort=dm<=Math.min(dl,dr)?0:(dl<dr)===!!vl?1:-1;grab=ort===0?(hv?2:1):ort===1?(hv?6:3):(hv?5:7)}
+ if(grab&&!K.grab&&t-(K.gT||0)>500){K.gT=t;was='Grab '+TV[grab][0];kamGrab(grab)}K.grab=grab;
+ // Tief gehen: Hüfte kommt den Füssen deutlich näher = Pumpen
+ const tief=bein<K.bein*.72;if(tief&&!K.tief&&!grab){was=was||'Pumpen';kamPump()}K.tief=tief;
+ // Pushen: ein Fuss geht weit vom anderen weg. Vor oder hinter dem Brett: auf welcher Seite der Körperlinie (Füsse → Schultern) der Fuss liegt, verglichen mit der Nase
+ const raus=weit>K.weit*1.45&&!tief;if(raus&&!K.raus&&t-(K.pT||0)>350){K.pT=t;const f=D(aL,hm)>D(aR,hm)?aL:aR,kx=sm.x-hm.x,ky=sm.y-hm.y,sf=Math.sign(kx*(f.y-hm.y)-ky*(f.x-hm.x)),sn=Math.sign(kx*(L[0].y-hm.y)-ky*(L[0].x-hm.x));K.pSeite=sf===sn?'vor':'hinter';was='Push '+K.pSeite+' dem Brett';kamPush()}K.raus=raus;
+ // Gleitschirm: Hände nach unten ziehen = Bremse. Einseitig lenkt, beidseitig bremst
+ {const bl=sich(15)?klem(1.25-D(wL,L[23])/rumpf,0,1):0,br=sich(16)?klem(1.25-D(wR,L[24])/rumpf,0,1):0;K.lenk=klem(br-bl,-1,1);K.brems=Math.min(bl,br);if(!was&&K.brems>.5&&OFFEN.an&&OFFEN.W.flieg)was='Bremse'}
+ return was}
+function kamGrab(id){const s=S;if(!s||mode!=='play')return;if(OFFEN.an&&(OFFEN.W.surf||OFFEN.W.flieg)){handGrab();return}if(s.air&&!s.trickGrab)trickTun(id)}
+function kamPump(){const s=S;if(!s||mode!=='play'||s.count>0)return;if(s.sf){s.sf.E=Math.min(1.2,s.sf.E+.14);sfx('kick');return}if(s.air||s.grind||!OFFEN.an||s.fl)return;const gd=(bergY(s.x,s.d+2,1)-bergY(s.x,s.d-2,1))/4;if(gd<-.04){s.v+=.7;sfx('kick')}}
+function kamPush(){if(typeof handPush==='function')handPush()}
+// Kamera einschalten, sobald eine Fahrt beginnt (braucht einen Fingertipp, darum hier)
+{const st0=start;start=function(){if(CFG.kam&&!KAM.an)kamStart();return st0.apply(this,arguments)}}
+// Gleitschirm: die Bremsen aus der Kamera lenken mit
+{const t0=tiltLes;tiltLes=function(dt){t0(dt);if(CFG.kam&&KAM.da&&OFFEN.an&&OFFEN.W.flieg)tiltSm=klem(tiltSm+KAM.lenk*.8*Math.min(1,dt*6),-1,1)}}

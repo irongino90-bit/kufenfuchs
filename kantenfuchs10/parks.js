@@ -628,7 +628,7 @@ function parkBau(H){const {kick,rail,welle,tisch,platt,jib,O,F,frei,r,wechte,kli
   if(U)for(const sd of [-1,1]){let d=-40;while(d<2560){const w=8+r()*6;O({t:'haus',x:sd*(uferX(d)+9+w*.1),d:d+w/2,b:w,h:11+r()*9,k:Math.floor(r()*1e4),w:sd,z:1});d+=w+.6+r()}for(let d2=20;d2<2500;d2+=36)O({t:'lampe',x:sd*(uferX(d2)+3),d:d2+(sd>0?18:0)})}
   if(WE==='slider')for(let i=0;i<10;i++)O({t:'stand',x:(i%2?1:-1)*(uferX(40+i*62)+5.5),d:40+i*62,k:i,w:i%2?1:-1});
   for(let i=0;i<8;i++){const d=180+i*300;O({t:'plakat',x:(i%2?-1:1)*(uferX(d)+5),d:d,w:i%2?-1:1,k:i})}}
- else if(typeof OW!=='undefined'&&OW[WE]){OW[WE].bau(H)}
+ else if(typeof OW!=='undefined'&&OW[WE]){OW[WE].bau(H);if(typeof landFrei==='function'&&!OW[WE].mx)landFrei()}
  // ===== Arena: Slopestyle-Kurs =====
  else if(WE==='arena'){
   const knuckle=(x,d,hw,h)=>{F({t:'treppe',x:x,c:d,h:h,l:11,a:d-60,b:d+11,hw:hw,rd:7});frei.push([x,d-60,d+80,hw+6])};

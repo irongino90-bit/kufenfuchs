@@ -78,7 +78,7 @@ N('r3.js',[
 W=open(E+'welten10.js').read()
 N('parks.js',[
  ("for(const w of ['kar','arena','welle'])TUNNEL[w]=[];",W+"\nfor(const w of ['kar','arena','welle'])TUNNEL[w]=[];"),
- ("\n // ===== Arena: Slopestyle-Kurs =====","\n else if(typeof OW!=='undefined'&&OW[WE]){OW[WE].bau(H)}\n // ===== Arena: Slopestyle-Kurs ====="),
+ ("\n // ===== Arena: Slopestyle-Kurs =====","\n else if(typeof OW!=='undefined'&&OW[WE]){OW[WE].bau(H);if(typeof landFrei==='function'&&!OW[WE].mx)landFrei()}\n // ===== Arena: Slopestyle-Kurs ====="),
  ("Skateboard:['stadt',","Skateboard:['ogross','ostadt','obeton','ohalle','stadt',"),("Winchsurfen:['aare'","Winchsurfen:['oinsel','aare'"),("Winchsurfen:['oinsel','aare']","Winchsurfen:['oinsel','aare'],Motocross:['omx','omx2'],Gleitschirm:['oflug'],Flusssurfen:['osurf1','osurf2','osurf3','osurf4'],Foilsurfen:['ofoil']"),("Wakeboard:['wake',","Wakeboard:['osee','wake',"),("Snowboard:['schnee',","Snowboard:['laax','okar','schnee',"),("Snowboard:['laax','okar',","Snowboard:['laax','oshred','okar',"),
 ])
 # Runde 14 (28.12.): Schwerkraft einstellbar (Standard etwas mehr, kürzere Flüge; Mond-Welten bleiben), Punkteliste am Rand und im Endbild
@@ -175,6 +175,10 @@ N('index.html',[
 N('spiel.js',[("tiltSm+=(raw-tiltSm)*Math.min(1,dt*CFG.lag);","tiltSm+=(raw-tiltSm)*Math.min(1,dt*CFG.lag*(CFG.gef||.7));"),
  ("(auf?FR().auf:FR().ab)*(s.quer||1)));","(auf?FR().auf:FR().ab)*(s.quer||1)*(.4+.6*(CFG.gef||.7))));"),
  (" s.lean+=(tilt-s.lean)*Math.min(1,dt*8);"," s.lean+=(tilt-s.lean)*Math.min(1,dt*8*(CFG.gef||.7));")])
+# Runde 43: Kamera-Erkennung als Einstellung
+N('index.html',[(" fang:{l:'Rail fängt',"," kam:{l:'Kamera-Erkennung',v:[['aus',0],['an: Grabs, Pushen, Pumpen',1],['an, mit Anzeige',2]]},\n fang:{l:'Rail fängt',"),
+ ("['Steuerung',['gef',","['Steuerung',['kam','gef',"),
+ ("const DESC={","const DESC={kam:'Versuch: Das Handy liegt auf dem Brett, die Frontkamera schaut dich an. Greifst du ans Brett, macht der Fahrer den Grab. Geht ein Fuss weit hinaus, pusht er. Gehst du tief, pumpt er. Beim Gleitschirm ziehen die Hände die Bremsen. Mit Anzeige steht unten, was die Kamera gerade erkennt. Das Bild bleibt auf dem Handy. Körperpunkte: MediaPipe (Google, Apache 2.0).',")])
 shutil.copy(E+'offen.js',P+'offen.js');shutil.copy(E+'toeff.glb',P+'toeff.glb');shutil.copy(E+'toeff-e.glb',P+'toeff-e.glb');
 for n in ('csg','gondel','sessel'):shutil.copy(E+n+'.glb',P+n+'.glb')
 shutil.copy(E+'laaxdem.js',P+'laaxdem.js');shutil.copy(E+'laaxosm.js',P+'laaxosm.js')
