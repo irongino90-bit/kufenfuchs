@@ -99,3 +99,7 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 - Terrain Sud: weisses Zelt im Zirkus-Stil (`zelt`), Holzbühne wie ein Tipi (`tipi`), Partyzelt, zwei Sandkästen (`sandk`), Buden. Nach Neros Beschreibung, Lage frei gesetzt. Zelt, Bühne und Sandkasten sind fest.
 - Einstellung «Tempo der Winde» (Steuerung): normal, gemütlich 0,88, schnell 1,1, sehr schnell 1,2; wirkt auf Zug und Zieltempo in `aare` und `oinsel`, auch nach Umstellen in der Pause.
 - Kristallgrotte: Figur, Brett und Kleidung bleiben die der Sportart, aus der man kommt (`RUECK.sk/wa/sb`), vorher immer Snowboarder.
+
+## Runde 21 (28.12.2026, 11:52): Bergstation Crap Sogn Gion nach Fotos
+- `bergst` mit `art:'csg'` (r3zusatz.js): weisse runde Trommel (Durchmesser 28 m, vier Geschosse) auf schmalerem Sockel mit dunklen Fensterbändern, langer weisser Trakt mit Bandfenstern, Bahnhalle seitlich, Terrasse, Antennenmast. Nach Fotos aus der Bildersuche (über Neros Chrome angesehen, nichts gespeichert), Masse geschätzt, ohne Schriftzüge. Kollision nach den drei Baukörpern, Start 40 m vor der Station.
+- Im Spiel nur aus der Nähe und angeschnitten gesehen, nicht als Ganzes geprüft. Die übrigen Stationen haben weiter die einfache Form.

@@ -44,6 +44,17 @@ function zusatzBau(o){
   for(let i=0;i<7;i++){const a=Math.PI*.3+i/6*Math.PI*1.4,p=new T.Mesh(new T.CylinderGeometry(.06,.07,H+1.2,5),dk);p.position.set(R*.5*Math.sin(a),H/2+.5,R*.5*Math.cos(a));p.rotation.set(Math.cos(a)*.52,0,-Math.sin(a)*.52);g.add(p)}return g}
  if(o.t==='sandk'){const g=new T.Group(),hz=M('#8a6a4a',{roughness:.9}),sd=M('#e2cf9a',{roughness:1}),b=o.b||3;for(const [x,z,bx,bz] of [[0,b/2,b,.15],[0,-b/2,b,.15],[b/2,0,.15,b],[-b/2,0,.15,b]]){const q=new T.Mesh(new T.BoxGeometry(bx,.35,bz),hz);q.position.set(x,.17,z);g.add(q)}const q=new T.Mesh(new T.BoxGeometry(b-.1,.2,b-.1),sd);q.position.y=.1;g.add(q);return g}
  // Lift-Station (Nero 28.12.): g 2 = grosse Bergstation mit Halle, Restaurant und Terrasse, g 1 = Station eines Sessellifts. Eigene Form, kein Nachbau
+ // Bergstation Crap Sogn Gion nach Fotos (28.12.2026): weisse runde Trommel auf schmalerem Sockel mit dunklen Fensterbändern, daran der lange weisse Trakt mit Bandfenstern, Bahnhalle seitlich, Terrasse, Antennenmast. Ohne Schriftzüge
+ if(o.t==='bergst'&&o.art==='csg'){const g=new T.Group(),ws=M('#f1f1ee',{roughness:.8}),gl=M('#1f2c36',{roughness:.15,metalness:.5}),bt=M('#9a9ea2',{roughness:.9}),dk=M('#2b3036',{roughness:.7}),hz=M('#6b4a32',{roughness:.85}),sn=M('#f6f9fc',{roughness:.95}),ad=(geo,m,x,y,z)=>{const q=new T.Mesh(geo,m);q.position.set(x,y,z);g.add(q);return q},bx=(a,b,c)=>new T.BoxGeometry(a,b,c),zy=(r1,r2,h,n)=>new T.CylinderGeometry(r1,r2,h,n||32);
+  // Trommel talseitig (−z): Sockel, auskragende Trommel mit vier Geschossen, Dach
+  ad(zy(8,8.6,7),bt,0,2.5,-18);ad(zy(14,13.2,12),ws,0,12,-18);for(let i=0;i<4;i++)ad(zy(14.08,14.08,1.25),gl,0,7.6+i*2.9,-18);ad(zy(14.3,14.3,.5),dk,0,18.2,-18);ad(zy(14.5,14.5,.35),sn,0,18.6,-18);ad(zy(4,4,2.2,16),ws,0,19.8,-18);
+  // langer Trakt bergseits, abgestuft, mit Bandfenstern
+  ad(bx(17,13,44),ws,0,5,16);for(let i=0;i<4;i++)for(const sx of [-1,1])ad(bx(.25,1.2,40),gl,sx*8.55,1.6+i*2.9,16);ad(bx(17.6,.5,44.6),sn,0,11.7,16);ad(bx(12,4,20),ws,0,13.6,10);ad(bx(12.5,.4,20.5),sn,0,15.8,10);
+  // Bahnhalle seitlich mit offener Einfahrt talwärts, Terrasse davor
+  ad(bx(14,9,20),bt,15,3,8);ad(bx(14.6,.5,20.6),dk,15,7.7,8);ad(bx(15,.4,21),sn,15,8.1,8);ad(bx(10,5.5,.4),dk,15,2.6,-2.1);
+  ad(bx(22,.5,10),hz,-17,1.2,-6);for(let i=0;i<5;i++)ad(bx(.15,1.1,.15),dk,-27.5,2,-10.5+i*2.2);ad(bx(.12,.12,9.2),dk,-27.5,2.5,-6);
+  // Antennenmast
+  ad(zy(.25,.35,16,8),dk,5,27,-14);for(let i=0;i<3;i++)ad(zy(1.1,1.1,.3,10),ws,5,24+i*3.4,-14);return g}
  if(o.t==='bergst'){const g=new T.Group(),bt=M('#8f9499',{roughness:.9}),hz=M('#6b4a32',{roughness:.85}),gl=M('#27404f',{roughness:.1,metalness:.5}),rt=M(o.f||'#d8321e',{roughness:.5,metalness:.2}),dk=M('#2b3036',{roughness:.7}),sn=M('#f4f7fa',{roughness:.95}),ad=(bx,by,bz,x,y,z,m)=>{const q=new T.Mesh(new T.BoxGeometry(bx,by,bz),m);q.position.set(x,y,z);g.add(q);return q};
   if(o.g>=2){ad(26,7,34,0,1.5,0,bt);ad(26.6,.6,34.6,0,5.3,0,dk);ad(27,.5,35,0,5.8,0,sn);ad(.3,3.2,30,13.1,2.6,0,gl);ad(.3,3.2,30,-13.1,2.6,0,gl);
    // Halle der Bahn: offen zur Seilachse (−z = bergab in Richtung o.ro)

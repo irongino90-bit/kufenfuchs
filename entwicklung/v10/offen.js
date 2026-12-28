@@ -28,7 +28,7 @@ function offenVor(s,dt){const O=OFFEN,P=O.v2r(s.x,s.d);O.px=P[0];O.pd=P[1];
 function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v2r(s.x,s.d);O.px=P[0];O.pd=P[1];if(s.count>0)return;
  // Gebäude sind fest (Nero 28.12.): Häuser nach Grundriss und Stationen. Wer hineinfährt, stürzt; darüber springen geht, wenn man hoch genug ist
  if(O.um&&!(s.safe>0)&&!W.surf)for(const o of O.um){if(o.t==='zelt'||o.t==='tipi'||o.t==='sandk'){if(Math.hypot(P[0]-o.x,P[1]-o.d)<(o.t==='sandk'?(o.b||3)*.55:(o.r||4)*.9)&&s.y<O.real(()=>bergY(o.x,o.d))+(o.t==='sandk'?.3:2.5)){crash(o.t==='sandk'?'Im Sandkasten hängen geblieben':o.t==='zelt'?'Ins Zelt gefahren':'In die Bühne gefahren');return}continue}if(o.t!=='bau'&&o.t!=='bergst'||o.hohl)continue;const dx=P[0]-o.x,dd=P[1]-o.d;if(Math.abs(dx)>70||Math.abs(dd)>70)continue;const ro=o.ro||0,c=Math.cos(ro),sn=Math.sin(ro),lx=dx*c-dd*sn,ld=dx*sn+dd*c;
-  let in_,h;if(o.t==='bau'){in_=Math.abs(lx)<o.tf/2+.3&&Math.abs(ld)<o.b/2+.3;h=o.h}else if(o.g>=2){in_=Math.abs(lx)<13.8&&ld>-17.5&&ld<21.5;h=10}else{in_=lx>-5.3&&lx<8.3&&Math.abs(ld)<6.8;h=4.4}
+  let in_,h;if(o.t==='bau'){in_=Math.abs(lx)<o.tf/2+.3&&Math.abs(ld)<o.b/2+.3;h=o.h}else if(o.art==='csg'){in_=(Math.abs(lx)<9&&ld>-38.5&&ld<5)||Math.hypot(lx,ld-18)<14.6||(lx<-7&&lx>-22.5&&ld>-18.5&&ld<2.5);h=17}else if(o.g>=2){in_=Math.abs(lx)<13.8&&ld>-17.5&&ld<21.5;h=10}else{in_=lx>-5.3&&lx<8.3&&Math.abs(ld)<6.8;h=4.4}
   if(in_&&o.wallride){if(!(O.wrT>s.t)){O.wrT=s.t+.7;O.rot(Math.PI,s)}continue}
   if(in_&&s.y<O.real(()=>bergY(o.x,o.d))+h){crash(o.t==='bau'?'In die Hauswand':'In die Station gefahren');return}}
  if(s.E.zeitO&&s.t>=s.E.zeitO&&!s.air&&!s.grind)return fertig();
@@ -160,7 +160,7 @@ function offenRadar(k){const s=S,O=OFFEN,W=O.W,w=150*k,h=150*k,x0=Math.max(18*k,
   fernWald:(x,d)=>.85*waldD(x,d),flug:t=>{const a=P('vorab'),b=P('laax'),q=(t*.012)%1;return[a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q]},
   radarZ(G,f,k){G.lineJoin='round';for(const [w,L,st] of PIS){G.strokeStyle=['rgba(40,110,220,.8)','rgba(220,50,50,.8)','rgba(20,20,20,.8)'][st];G.lineWidth=4*k;G.beginPath();L.forEach((p,i)=>{const q=f(p[0],p[1]);if(i)G.lineTo(q[0],q[1]);else G.moveTo(q[0],q[1])});G.stroke()}G.strokeStyle='rgba(60,60,60,.6)';G.lineWidth=1.2*k;for(const l of OS.lifte){const a=f(l[1][0][0],l[1][0][1]),b=f(l[1][1][0],l[1][1][1]);G.beginPath();G.moveTo(a[0],a[1]);G.lineTo(b[0],b[1]);G.stroke()}},
   // Start (Nero 28.12.): direkt vor der Bergstation, auf der Talseite vor der Terrasse
-  orte:Object.keys(ST).map(k=>[ST[k][2]].concat(P(k))),startOrt(e){const q=P(e.ab),fr=fallL(q[0],q[1]);return[q[0]+Math.sin(fr)*32,q[1]+Math.cos(fr)*32]},
+  orte:Object.keys(ST).map(k=>[ST[k][2]].concat(P(k))),startOrt(e){const q=P(e.ab),fr=fallL(q[0],q[1]);const ab=e.ab==='csg'?40:32;return[q[0]+Math.sin(fr)*ab,q[1]+Math.cos(fr)*ab]},
   start(s){const o=this.startOrt(s.E),q=P(s.E.ab);s.x=o[0];s.d=o[1];s.y=surf(s.x,s.d);s.E.th=fallL(q[0],q[1])*180/Math.PI},
   bau(H){const {kick,rail,O,r}=H,fall=(x,d)=>Math.atan2(-(Y(x+6,d,1)-Y(x-6,d,1)),-(Y(x,d+6,1)-Y(x,d-6,1)));
    // Parks an ihren echten Orten (Snowpark Curnius, Ils Plauns; Superpipe und MiniPipe stehen als echte Halfpipes in welten10.js): Kicker und Rails in Falllinie
@@ -185,7 +185,7 @@ function offenRadar(k){const s=S,O=OFFEN,W=O.W,w=150*k,h=150*k,x0=Math.max(18*k,
    // Lifte: Masten entlang der echten Linien
    for(const l of OS.lifte){const a=l[1][0],b=l[1][1],len=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let u=20;u<len;u+=70){const x=a[0]+(b[0]-a[0])*u/len,d=a[1]+(b[1]-a[1])*u/len;if(praepL(x,d)<.2)O({t:'mast',x:x,d:d,w:1})}}
    // Stationen an beiden Enden jedes Lifts (Lage und Richtung aus der Karte); Gondeln und Seilbahnen bekommen oben die grosse Bergstation
-   {const da=[],frei=(x,d,r)=>da.every(q=>Math.hypot(q[0]-x,q[1]-d)>r);for(const k of Object.keys(ST)){const q=P(k);if(Math.abs(q[0])<LX-40&&q[1]>30&&q[1]<LEN-30){da.push(q);O({t:'bergst',x:q[0],d:q[1],g:2,ro:fallL(q[0],q[1]),w:1})}}
+   {const da=[],frei=(x,d,r)=>da.every(q=>Math.hypot(q[0]-x,q[1]-d)>r);for(const k of Object.keys(ST)){const q=P(k);if(Math.abs(q[0])<LX-40&&q[1]>30&&q[1]<LEN-30){da.push(q);O({t:'bergst',x:q[0],d:q[1],g:2,art:k==='csg'?'csg':'',ro:fallL(q[0],q[1]),w:1})}}
     for(const l of OS.lifte){const a=l[1][0],b=l[1][1],oben=Y(a[0],a[1],1)>Y(b[0],b[1],1)?a:b,unten=oben===a?b:a,ro=Math.atan2(unten[0]-oben[0],unten[1]-oben[1]),len=Math.hypot(b[0]-a[0],b[1]-a[1]);
      for(const [q,g] of [[oben,len>700?2:1],[unten,1]]){if(Math.abs(q[0])>LX-40||q[1]<30||q[1]>LEN-30||!frei(q[0],q[1],g>1?90:45))continue;da.push(q);O({t:'bergst',x:q[0],d:q[1],g:g,ro:q===oben?ro:ro+Math.PI,f:['#d8321e','#1d6fd6','#f2c230','#2f8f5b'][da.length%4],w:1})}}}
    for(let i=0;i<2600;i++){const x=(r()*2-1)*(LX-30),d=20+r()*(LEN-40),h=roh(x,d);if(h<2050||praepL(x,d)>.02||vnoise(x/70+2,d/90)<.56)continue;O({t:'fels',x:x,d:d,s:.8+r()*1.6})}
