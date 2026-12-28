@@ -195,6 +195,11 @@ N('index.html',[(" fang:{l:'Rail fängt',"," phys:{l:'Brettphysik',v:[['echt: Ha
 N('index.html',[(" fang:{l:'Rail fängt',"," flh:{l:'Gleitschirm: Flughilfe',v:[['an',1],['aus',0]]},klap:{l:'Gleitschirm: Klapper',v:[['selten',1],['oft',3],['aus',0]]},fd:{l:'Gleitschirm: schnell doppelt klatschen',v:['Looping','SAT','Helikopter','Wingover','Misty Flip','Tumbling'].map(q=>[q,q])},ft:{l:'Gleitschirm: schnell dreifach klatschen',v:['Tumbling','Helikopter','SAT','Looping','Misty Flip','Wingover'].map(q=>[q,q])},\n fang:{l:'Rail fängt',"),
  ("['Springen',['grav',","['Gleitschirm',['flh','klap','fd','ft']],['Springen',['grav',"),
  ("const DESC={","const DESC={flh:'Zeigt unter der Karte, auf welcher Seite es besser steigt, wo die nächste Thermik steht und ob die Höhe bis zum Landeplatz reicht.',klap:'Am Rand starker Thermik klappt manchmal eine Seite des Schirms ein. Lehn dich dagegen, dann öffnet er schneller.',")])
+# Runde 52: Tastatur. Die alten Tasten (nur Pfeile, Leertaste, P) übernimmt KB in offen.js
+N('index.html',[("addEventListener('keydown',e=>{if(e.key==='ArrowLeft')keyTilt=-1;else if(e.key==='ArrowRight')keyTilt=1;else if(e.key===' ')clap();else if(e.key==='Escape'||e.key==='p')pause()});",""),
+ ("addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')keyTilt=0});",""),
+ ("$('helpback').onclick=$('statback').onclick=$('spotback').onclick=()=>show('menu');","$('statback').onclick=$('spotback').onclick=()=>show('menu');$('helpback').onclick=()=>show(mode==='pause'?'pausem':'menu');")])
+N('parks.js',[("const an=typeof CFG!=='undefined'&&CFG.hand>0&&typeof mode","const an=typeof CFG!=='undefined'&&CFG.hand>0&&!KB.an&&typeof mode")])
 for _m in ('wohnblock','ladenhaus','altbau','hochhaus','auto','lieferwagen','bank','kuebel','velos','haltestelle','saeule','bergstation','liftstation','rundhaus','holzhaus','liftmast','maiensaess','pistenfahrzeug','schneekanone','skistaender','schirmtisch'):shutil.copy(E+_m+'.glb',P+_m+'.glb')
 # Feineres Pflaster nur in den offenen Welten (uP), die alten Welten bleiben genau gleich
 N('optik.js',[("vec2 c=p/vec2(.42,.26);c.x+=step(1.,mod(c.y,2.))*.5;vec2 cf=","vec2 pz=uP>.5?vec2(.24,.15):vec2(.42,.26);vec2 c=p/pz;c.x+=step(1.,mod(c.y,2.))*.5;vec2 cf="),

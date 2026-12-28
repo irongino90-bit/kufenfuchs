@@ -111,7 +111,7 @@ button.wahl{outline:4px solid #ffd24a;outline-offset:3px}
 <div class="row"><button id="next2">Weiter</button><button class="sec" id="again2">Nochmal</button><button class="sec" id="tomenu2">Menü</button></div></div>
 <div id="kl">Klatschen: 1× nächster, 2× wählen, 3× zurück</div>
 </div>
-<script>window.STAND="V10 · 28.12. 23:06 Licht";document.write(['berg.js','stadt.js','wild.js','form.js','aare.js','aarekarte.js','wake.js','fortschritt.js','spiel.js','parks.js','laaxdem.js','laaxosm.js','offen.js','ruf.js','sinn.js','karte.js','kommentar.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
+<script>window.STAND="V10 · 28.12. 23:20 Tastatur";document.write(['berg.js','stadt.js','wild.js','form.js','aare.js','aarekarte.js','wake.js','fortschritt.js','spiel.js','parks.js','laaxdem.js','laaxosm.js','offen.js','ruf.js','sinn.js','karte.js','kommentar.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
 <script>
 // ---- Stellschrauben ----
 const CLAP_MIN=0.07; // Grundschwelle fürs Klatschen im hohen Tonbereich (höher = unempfindlicher)
@@ -433,11 +433,11 @@ $('pause').onclick=pause;$('resume').onclick=()=>{mode='play';show('');last=perf
 $('again1').onclick=$('again2').onclick=()=>start(S.ev,S.at);$('next2').onclick=()=>weiter();$('tomenu1').onclick=$('tomenu2').onclick=menu;
 $('recal').onclick=()=>{nullen();calibrate();mode='play';show('');last=performance.now()};
 $('toset1').onclick=()=>{setFrom='menu';show('setm')};$('toset2').onclick=()=>{setFrom='pausem';show('setm')};$('setback').onclick=()=>{RUF.lern=null;show(setFrom)};
-$('tokarte').onclick=()=>karteAuf('menu');$('tokarte2').onclick=()=>karteAuf('pausem');$('kc').onclick=e=>startBei(e.offsetX/KARTEN.w*BERG.len,(e.offsetY/KARTEN.h*2-1)*BERG.rand);$('tohelp').onclick=()=>show('help');$('helpback').onclick=$('statback').onclick=$('spotback').onclick=()=>show('menu');
+$('tokarte').onclick=()=>karteAuf('menu');$('tokarte2').onclick=()=>karteAuf('pausem');$('kc').onclick=e=>startBei(e.offsetX/KARTEN.w*BERG.len,(e.offsetY/KARTEN.h*2-1)*BERG.rand);$('tohelp').onclick=()=>show('help');$('statback').onclick=$('spotback').onclick=()=>show('menu');$('helpback').onclick=()=>show(mode==='pause'?'pausem':'menu');
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 cv.addEventListener('touchstart',e=>{e.preventDefault();clap()},{passive:false});cv.addEventListener('mousedown',clap);
-addEventListener('keydown',e=>{if(e.key==='ArrowLeft')keyTilt=-1;else if(e.key==='ArrowRight')keyTilt=1;else if(e.key===' ')clap();else if(e.key==='Escape'||e.key==='p')pause()});
-addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')keyTilt=0});
+
+
 $('stand').textContent='Stand '+STAND+' · © 2026 Nero';weltStart(WELT);requestAnimationFrame(loop);
 function grafik(){if(window.R3&&R3.ok){R3.graf=CFG.graf;R3.schaerfe()}}
 function r3start(){try{R3.graf=CFG.graf;R3.init($('root'));R3.resize(W,H,DPR)}catch(e){console.error('3D nicht verfügbar',e)}}

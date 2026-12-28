@@ -308,3 +308,13 @@ Auftrag Nero (19:24, 19:50): über die ganze Brettphysik gehen, Recherche selber
 - Quer buttern bei Tempo: er lehnt sich zusätzlich hangwärts (`QBL`). Im Bild nur schlecht zu sehen, der Schneestaub verdeckt ihn.
 - Nicht dabei: Crap Sogn Gion, Gondel und Sessel (ältere Modelle, eigener Lader), Lichtkegel der Strassenlampen, neue Schneeoberfläche.
 - Geprüft: Bilder Tag, Abend, Nacht in Laax und Freistadt; sechs Welten 0 Fehler. Nicht auf dem Handy; die Oberflächen kosten dort Rechenzeit je Bildpunkt.
+
+## Runde 52 (28.12.2026, 23:25): Spielen am Computer mit der Tastatur
+- Auftrag Nero (23:08): vernünftige Computersteuerung über Pfeiltasten und andere sinnvolle Tasten. Entscheid Claude: die erste Spieltaste schaltet von selbst um, Berührung oder Bewegung des Handys schaltet zurück. Warum: keine Einstellung nötig, und die gespeicherte Brett- oder Hand-Einstellung bleibt, wie sie ist.
+- Fahren: Pfeile oder WASD (↑ anschieben oder Gas, ↓ bremsen bis zum Stillstand), Umschalt = feiner lenken. Leertaste halten = ausholen, loslassen = Sprung.
+- Tricks: E oder J Grab, Q oder K Flip, R oder L Dreh, ← → in der Luft drehen, C/U Nose, X/I Tail, 1 bis 0 einzelne Tricks. Motocross in der Luft: ← → Whip, E halten Superman, Q halten Backflip. Gleitschirm: E Wingover, Q Looping, R SAT.
+- Sonst: B ab- und aufsteigen, P oder Esc Pause, N Neustart, M Karte, H Tasten-Hilfe, F Foto (in der Pause). Menüs mit Pfeilen und Eingabe. Übersicht steht zuoberst in der Anleitung.
+- Wer mit Gas oder in der Kurve abhebt, macht keinen ungewollten Trick: gehaltene Pfeile drehen erst nach 0.3 s, Vor und Zurück zählen nur frisch gedrückt.
+- Dabei gefundene alte Fehler behoben: nach einem Weltwechsel startete er manchmal verdreht und gebremst (`O.ly` blieb stehen); auf der stehenden Welle löste Klatschen und der Knopf Sprung nicht aus; aus der Pause führte die Anleitung ins Hauptmenü.
+- Code: `KB` in `offen.js`. Tests: `taste10.js` (ohne Browser), `taste10.py` (echte Tastendrücke).
+- Geprüft: Skate, Snowboard, Wakeboard, Welle, Motocross, Gleitschirm und die alten Welten per Rechnung, Freistadt, Laax, Firnkessel und Kiesgrube im Browser; acht Welten 0 Fehler. Nicht von Hand gespielt, das Gefühl muss Nero beurteilen.
