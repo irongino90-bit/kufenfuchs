@@ -129,3 +129,7 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 - Auf dem Wasser bremst Querstellen bis auf rund einen Zehntel des Tempos (vorher ein Drittel).
 - Geprüft im Spiel mit fester Spielzeit: Schnee 18,4 → 5,5 m/s bei 90 Grad, Inselsee 19,1 → 2,1 m/s, nach dem Loslassen wieder gerade. Auf der Aare dreht der Stick in der Luft über den Wellen weiter (bestehende Regel für Drehungen in der Luft), dort nicht sauber geprüft.
 - Noch nicht: Handy spiegelt die Brettlage beim Kippen im Querformat, Buttern auf dem Wasser eigens geprüft.
+
+## Runde 27 (28.12.2026, 12:17): Liftfahrt schöner
+- Lange Bahnen (über 700 m) fahren als Gondel mit Glaskabine, kürzere als Sessel. Der Fahrer sitzt in der Gondel oder am Sessel. Kamera seitlich hinter dem Fahrer.
+- An jedem Seilabschnitt fährt ein Sessel oder eine Gondel mit 5 m/s bergwärts (`userData.fahr`, bewegt in `motoBild`).
