@@ -291,3 +291,13 @@ Auftrag Nero (19:24, 19:50): über die ganze Brettphysik gehen, Recherche selber
 - **Fehler behoben:** das grobe Fernland (`fernBau`) ragte in Welten mit kleinen Maschen (unter 40 m) über den echten Boden, als grüne Fläche mitten im Platz (Freistadt, Halle 9, vermutlich auch andere kleine Welten). Jetzt überall Minimum der Umgebung.
 - Pflaster in offenen Welten feiner, mit hellen Bändern alle 6 m (`BU.uP`); alte Welten unverändert (im Bild geprüft: Plaza).
 - Last im Rechner, Freistadt: 262 000 Dreiecke, 147 Aufrufe. Vierzehn Welten 0 Fehler. Flüssigkeit auf dem Handy ungeprüft.
+
+## Runde 50 (28.12.2026, 22:30): Berg-Bausatz aus Blender, dichterer Wald, Brett beim Gehen
+- `blender/berg_bau.py` baut zehn Modelle: Bergstation (3354 Dreiecke), Liftstation (1034), Rundhaus für den Vorab (5048), Holzhaus für Crap Masegn (1190), Liftmast (1096), Maiensäss (994), Pistenfahrzeug (960), Schneekanone, Skiständer, Tisch mit Schirm (steht einzeln noch nirgends). Material «Akzent» nimmt im Spiel die Farbe der Station.
+- `bergMoebel()` in `offen.js` ersetzt nach dem Bau jeder offenen Schneewelt die Stationen (ausser Crap Sogn Gion) und Liftmasten durch die Modelle; die alten Objekte bleiben für Kollision und Lifte (`leer:1`). Vorher stand als Liftmast ein Flutlichtmast.
+- Laax neu: 47 Maiensässe in Gruppen und 23 Schneekanonen (beide mit Kollision, Lage frei gewählt), 18 Pistenfahrzeuge, 81 Skiständer. Wald von 7698 auf 16 071 Bäume (Raster 13 statt 17 m).
+- `stadtSerien()` zeichnet nur noch, was in der Nähe steht (`WEIT` je Modell), neu gewählt alle 20 m. Aufrufe in Laax vorher 187 bis 443, jetzt 115 bis 274; Dreiecke bis 348 000 im Wald.
+- `landFrei()` räumt jetzt auch Kicker und Rails, die in oder dicht an einer Station stehen.
+- **Fehler aus Runde 45 behoben:** beim Gehen stand er weiter auf dem Brett und hatte keine Schuhe, weil ein Kommentar den Rest der Zeile verschluckte. Jetzt trägt er das Brett unter dem rechten Arm und trägt Schuhe. In Runde 45 stand fälschlich, das Brett sei ausgeblendet.
+- Neues Werkzeug `ort10.py`: Bilder von bestimmten Orten mit freier Kamera.
+- Geprüft: dreizehn Welten 0 Fehler, vier Starts in Laax ohne Sturz, `setup10.js` 0 Treffer in Laax und Firnkessel, Bilder. Nicht auf dem Handy.

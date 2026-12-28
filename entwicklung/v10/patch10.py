@@ -78,7 +78,7 @@ N('r3.js',[
 W=open(E+'welten10.js').read()
 N('parks.js',[
  ("for(const w of ['kar','arena','welle'])TUNNEL[w]=[];",W+"\nfor(const w of ['kar','arena','welle'])TUNNEL[w]=[];"),
- ("\n // ===== Arena: Slopestyle-Kurs =====","\n else if(typeof OW!=='undefined'&&OW[WE]){OW[WE].bau(H);if(typeof landFrei==='function'&&!OW[WE].mx)landFrei()}\n // ===== Arena: Slopestyle-Kurs ====="),
+ ("\n // ===== Arena: Slopestyle-Kurs =====","\n else if(typeof OW!=='undefined'&&OW[WE]){OW[WE].bau(H);if(typeof bergMoebel==='function')bergMoebel();if(typeof landFrei==='function'&&!OW[WE].mx)landFrei()}\n // ===== Arena: Slopestyle-Kurs ====="),
  ("Skateboard:['stadt',","Skateboard:['ogross','ostadt','obeton','ohalle','stadt',"),("Winchsurfen:['aare'","Winchsurfen:['oinsel','aare'"),("Winchsurfen:['oinsel','aare']","Winchsurfen:['oinsel','aare'],Motocross:['omx','omx2'],Gleitschirm:['oflug'],Flusssurfen:['osurf1','osurf2','osurf3','osurf4'],Foilsurfen:['ofoil']"),("Wakeboard:['wake',","Wakeboard:['osee','wake',"),("Snowboard:['schnee',","Snowboard:['laax','okar','schnee',"),("Snowboard:['laax','okar',","Snowboard:['laax','oshred','okar',"),
 ])
 # Runde 14 (28.12.): Schwerkraft einstellbar (Standard etwas mehr, kürzere Flüge; Mond-Welten bleiben), Punkteliste am Rand und im Endbild
@@ -194,7 +194,7 @@ N('index.html',[(" fang:{l:'Rail fängt',"," phys:{l:'Brettphysik',v:[['echt: Ha
 N('index.html',[(" fang:{l:'Rail fängt',"," flh:{l:'Gleitschirm: Flughilfe',v:[['an',1],['aus',0]]},klap:{l:'Gleitschirm: Klapper',v:[['selten',1],['oft',3],['aus',0]]},fd:{l:'Gleitschirm: schnell doppelt klatschen',v:['Looping','SAT','Helikopter','Wingover','Misty Flip','Tumbling'].map(q=>[q,q])},ft:{l:'Gleitschirm: schnell dreifach klatschen',v:['Tumbling','Helikopter','SAT','Looping','Misty Flip','Wingover'].map(q=>[q,q])},\n fang:{l:'Rail fängt',"),
  ("['Springen',['grav',","['Gleitschirm',['flh','klap','fd','ft']],['Springen',['grav',"),
  ("const DESC={","const DESC={flh:'Zeigt unter der Karte, auf welcher Seite es besser steigt, wo die nächste Thermik steht und ob die Höhe bis zum Landeplatz reicht.',klap:'Am Rand starker Thermik klappt manchmal eine Seite des Schirms ein. Lehn dich dagegen, dann öffnet er schneller.',")])
-for _m in ('wohnblock','ladenhaus','altbau','hochhaus','auto','lieferwagen','bank','kuebel','velos','haltestelle','saeule'):shutil.copy(E+_m+'.glb',P+_m+'.glb')
+for _m in ('wohnblock','ladenhaus','altbau','hochhaus','auto','lieferwagen','bank','kuebel','velos','haltestelle','saeule','bergstation','liftstation','rundhaus','holzhaus','liftmast','maiensaess','pistenfahrzeug','schneekanone','skistaender','schirmtisch'):shutil.copy(E+_m+'.glb',P+_m+'.glb')
 # Feineres Pflaster nur in den offenen Welten (uP), die alten Welten bleiben genau gleich
 N('optik.js',[("vec2 c=p/vec2(.42,.26);c.x+=step(1.,mod(c.y,2.))*.5;vec2 cf=","vec2 pz=uP>.5?vec2(.24,.15):vec2(.42,.26);vec2 c=p/pz;c.x+=step(1.,mod(c.y,2.))*.5;vec2 cf="),
  ("(1.-smoothstep(.15,.55,fwidth(c.x)+fwidth(p.y/.26)))","(1.-smoothstep(uP>.5?.08:.15,uP>.5?.36:.55,fwidth(c.x)+fwidth(p.y/pz.y)))"),
