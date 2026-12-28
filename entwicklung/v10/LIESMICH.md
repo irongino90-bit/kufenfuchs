@@ -113,3 +113,9 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 ## Runde 23 (28.12.2026, 12:00): Betonoase nach Instagram, Bremgarten geklärt
 - Instagram-Profil diy_betonoase durchgesehen (rund 40 Beiträge als Vorschaubilder, über Neros Chrome). Ergänzt: lange Betonkante mit Stahlkante, zweite kurze Kante, blaue Stahlrampe, bunt besprayter Schuppen. Lage frei gesetzt. Street View noch nicht angesehen.
 - Bremgarten: Nero meint die Welle beim Inseli. Das passt zur gebauten Welle mit Kiesinsel.
+
+## Runde 24 (28.12.2026, 12:05): Lifte zum Benutzen
+- Laax: 28 Lifte aus der Karte sind benutzbar (`OW.laax.lifte`). Wer sich einer Talstation auf 24 m nähert, steigt ein (geht der Stationswand vor). `liftUpd` trägt den Fahrer am Sessel entlang der Trasse hoch, 6,6 m über Grund, 18 bis 46 m/s (rund 20 s je Lift). Ausstieg vor der Bergstation, umgedreht talwärts, 6 s Sperre.
+- Seil (`seil`) alle 35 m, jeder dritte Abschnitt mit Sessel, Masten alle 70 m. Der eigene Sessel hängt am Fahrer (`sesselBau`).
+- Kein automatisches Ende mehr im Tal: Punkte und Medaille werden beim Erreichen des Tals gutgeschrieben (`W.tal`), die Fahrt geht weiter.
+- Test: alle 28 Lifte im Rechner eingestiegen, oben angekommen, 4 s danach ohne Sturz. Die Sessel am Seil stehen still; Gondeln sehen gleich aus wie Sessel.

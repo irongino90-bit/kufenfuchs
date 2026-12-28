@@ -9,7 +9,7 @@ OFFEN.rot=function(dth,s){const P=this.v2r(s.x,s.d),th=this.th+dth,c=Math.cos(th
  // Spur im Schnee und auf dem Wasser mitdrehen, damit sie in der Welt liegen bleibt
  if(typeof R3!=='undefined'&&R3.spur){const T=R3.spur(),cc=Math.cos(dth),ss=Math.sin(dth);if(T)for(const q of T){const a=q.x-s.x,b=q.d-s.d;q.x=s.x+a*cc-b*ss;q.d=s.d+a*ss+b*cc;const c0=q.cs===undefined?1:q.cs,s0=q.sn||0;q.cs=c0*cc+s0*ss;q.sn=s0*cc-c0*ss}}};
 OFFEN.sichtBau=function(x,d){const t=typeof performance!=='undefined'?performance.now():0;if(this.sicht.length&&this.sT!==undefined&&t-this.sT<400&&Math.hypot(x-this.sX,d-this.sD)<25)return this.sicht;this.sT=t;this.sX=x;this.sD=d;const R=this.W.sicht||330,L=[];for(const o of OBJ)if(o.t!=='baum'&&Math.abs(o.x-x)<R+(o.len||0)&&Math.abs(o.d-d)<R+(o.len||0))L.push(o);return this.sicht=L};
-function offenStart(s){const O=OFFEN,W=O.W;O.KR=KICKS;O.PR=PLATT;O.PIR=PIPES;O.FERN={x:0,a:-9e5,b:-9e5+1,R:1,flach:.5,tief:1};O.um=null;O.prox=new Map();O.sT=undefined;s.offen=1;s.ende=1e12;O.px=s.x;O.pd=s.d;O.lp=[s.x,s.d];O.wend=0;
+function offenStart(s){const O=OFFEN,W=O.W;O.liftT=0;O.wrT=0;O.KR=KICKS;O.PR=PLATT;O.PIR=PIPES;O.FERN={x:0,a:-9e5,b:-9e5+1,R:1,flach:.5,tief:1};O.um=null;O.prox=new Map();O.sT=undefined;s.offen=1;s.ende=1e12;O.px=s.x;O.pd=s.d;O.lp=[s.x,s.d];O.wend=0;
  if(W.start){W.start(s);O.px=s.x;O.pd=s.d;O.lp=[s.x,s.d]}const th=(s.E.th||0)*Math.PI/180;if(th)O.rot(th,s);s.y=surf(s.x,s.d);offenVor(s,0)}
 // vor jedem Rechenschritt: Stellvertreter für alles in der Nähe
 function offenVor(s,dt){const O=OFFEN,P=O.v2r(s.x,s.d);O.px=P[0];O.pd=P[1];
@@ -26,6 +26,8 @@ function offenVor(s,dt){const O=OFFEN,P=O.v2r(s.x,s.d);O.px=P[0];O.pd=P[1];
  KICKS=K;PLATT=PL;O.nah=N}
 // nach jedem Rechenschritt: die Fahrtrichtung folgt dem Bogen, Hindernisse ziehen gerade, Rand und Wände drehen ihn um
 function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v2r(s.x,s.d);O.px=P[0];O.pd=P[1];if(s.count>0)return;
+ // Lift: wer unten an eine Talstation heranfährt (24 m), steigt ein. Das geht der Wand der Station vor
+ if(W.lifte&&!s.air&&!s.grind&&!(O.liftT>s.t))for(const L of W.lifte)if(Math.abs(P[0]-L.a[0])<26&&Math.abs(P[1]-L.a[1])<26&&Math.hypot(P[0]-L.a[0],P[1]-L.a[1])<24){let ue=1-Math.min(.3,18/L.len);for(let k=0;k<12;k++){const ex=L.a[0]+(L.b[0]-L.a[0])*ue,ed=L.a[1]+(L.b[1]-L.a[1])*ue;if(OBJ.every(o=>o.t!=='bergst'||Math.hypot(o.x-ex,o.d-ed)>(o.art==='csg'?50:o.g>=2?34:14)))break;ue-=7/L.len}s.lift={L:L,ue:Math.max(.5,ue),u:Math.hypot(P[0]-L.a[0],P[1]-L.a[1])/L.len,v:klem(L.len/22,18,46)};O.rot(L.ro-O.th,s);s.combo=null;toast('Lift: '+L.n,1);sfx('boost');return}
  // Gebäude sind fest (Nero 28.12.): Häuser nach Grundriss und Stationen. Wer hineinfährt, stürzt; darüber springen geht, wenn man hoch genug ist
  if(O.um&&!(s.safe>0)&&!W.surf)for(const o of O.um){if(o.t==='zelt'||o.t==='tipi'||o.t==='sandk'){if(Math.hypot(P[0]-o.x,P[1]-o.d)<(o.t==='sandk'?(o.b||3)*.55:(o.r||4)*.9)&&s.y<O.real(()=>bergY(o.x,o.d))+(o.t==='sandk'?.3:2.5)){crash(o.t==='sandk'?'Im Sandkasten hängen geblieben':o.t==='zelt'?'Ins Zelt gefahren':'In die Bühne gefahren');return}continue}if(o.t!=='bau'&&o.t!=='bergst'||o.hohl)continue;const dx=P[0]-o.x,dd=P[1]-o.d;if(Math.abs(dx)>70||Math.abs(dd)>70)continue;const ro=o.ro||0,c=Math.cos(ro),sn=Math.sin(ro),lx=dx*c-dd*sn,ld=dx*sn+dd*c;
   let in_,h;if(o.t==='bau'){in_=Math.abs(lx)<o.tf/2+.3&&Math.abs(ld)<o.b/2+.3;h=o.h}else if(o.art==='csg'){in_=(Math.abs(lx)<9&&ld>-38.5&&ld<5)||Math.hypot(lx,ld-18)<14.6||(lx<-7&&lx>-22.5&&ld>-18.5&&ld<2.5);h=17}else if(o.g>=2){in_=Math.abs(lx)<13.8&&ld>-17.5&&ld<21.5;h=10}else{in_=lx>-5.3&&lx<8.3&&Math.abs(ld)<6.8;h=4.4}
@@ -33,6 +35,8 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
   if(in_&&s.y<O.real(()=>bergY(o.x,o.d))+h){crash(o.t==='bau'?'In die Hauswand':'In die Station gefahren');return}}
  if(s.E.zeitO&&s.t>=s.E.zeitO&&!s.air&&!s.grind)return fertig();
  if(W.ziel&&!s.air&&!s.grind&&W.ziel(P[0],P[1],s))return fertig();
+ // Tal erreicht ohne Ende der Fahrt: Punkte gutschreiben, weiter mit dem Lift
+ if(W.tal&&!s.talT&&W.tal(P[0],P[1])){s.talT=1;const E=s.E,m=E.med?E.med.filter(q=>s.score>=q).length:0;if(E.med&&m>(SAVE.med[E.id]||0))SAVE.med[E.id]=m;if(s.score>(SAVE.best[E.id]||0))SAVE.best[E.id]=s.score;sichern();toast('Tal erreicht · '+s.score+' Punkte'+(m?' · '+['','Bronze','Silber','Gold'][m]:'')+' · weiter mit dem Lift',1);sfx('win')}else if(W.tal&&s.talT&&!W.tal(P[0],P[1])&&s.t-(s.talZ||0)>20){s.talT=0;s.talZ=s.t}
  let dth=0;const boden=!s.air&&!s.grind&&!s.pipe,eng=s.grind?s.grind.o:(s.ramp||null);
  if(eng&&eng.rel!==undefined)dth=klem(eng.rel,-5*dt,5*dt);
  else if(typeof PIPE!=='undefined'&&PIPE&&PIPE.rel!==undefined&&s.d>PIPE.a-12&&s.d<PIPE.b&&Math.abs(s.x-PIPE.x)<PIPE.R+3)dth=klem(PIPE.rel,-3*dt,3*dt); // in der Halfpipe gilt der alte Motor: quer die Wand hoch
@@ -155,7 +159,7 @@ function offenRadar(k){const s=S,O=OFFEN,W=O.W,w=150*k,h=150*k,x0=Math.max(18*k,
  WELTEN.laax.zonen=Object.keys(ST).map(k=>({id:'l'+k,name:ST[k][2],a:ST[k][3],sub:{vorab:'Ganz oben am Gletscher',masegn:'Der Kopf über dem Tal',csg:'Mitten im Berg',nagens:'Die Seite gegen Flims',laax:'Talstation',falera:'Talstation',flims:'Talstation'}[k]||'',p:P(k)}));
  const TAL=['laax','falera','flims'].map(P);
  OW.laax={Y:Y,praep:praepL,grenze:[-LX,LX,0,LEN],saum:10,kacheln:3,vmin:1.5,schub:4,schubA:1.4,dreh:1.25,radar:230,sicht:330,mitte:P('csg'),mix:0,nord:Math.PI,ST:ST,ort:P,
-  innen:(x,d)=>Math.abs(x)<LX-10&&d>10&&d<LEN-10,ziel:(x,d)=>TAL.some(q=>Math.hypot(x-q[0],d-q[1])<70),
+  innen:(x,d)=>Math.abs(x)<LX-10&&d>10&&d<LEN-10,tal:(x,d)=>TAL.some(q=>Math.hypot(x-q[0],d-q[1])<70),
   zone:(x,d)=>{let b=null,m=1e9;for(const z of WELTEN.laax.zonen){const q=Math.hypot(x-z.p[0],d-z.p[1]);if(q<m){m=q;b=z}}return b},muem:a=>a>900?a:Math.round(mue(OFFEN.px,OFFEN.pd)),
   fernWald:(x,d)=>.85*waldD(x,d),flug:t=>{const a=P('vorab'),b=P('laax'),q=(t*.012)%1;return[a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q]},
   radarZ(G,f,k){G.lineJoin='round';for(const [w,L,st] of PIS){G.strokeStyle=['rgba(40,110,220,.8)','rgba(220,50,50,.8)','rgba(20,20,20,.8)'][st];G.lineWidth=4*k;G.beginPath();L.forEach((p,i)=>{const q=f(p[0],p[1]);if(i)G.lineTo(q[0],q[1]);else G.moveTo(q[0],q[1])});G.stroke()}G.strokeStyle='rgba(60,60,60,.6)';G.lineWidth=1.2*k;for(const l of OS.lifte){const a=f(l[1][0][0],l[1][0][1]),b=f(l[1][1][0],l[1][1][1]);G.beginPath();G.moveTo(a[0],a[1]);G.lineTo(b[0],b[1]);G.stroke()}},
@@ -182,8 +186,10 @@ function offenRadar(k){const s=S,O=OFFEN,W=O.W,w=150*k,h=150*k,x0=Math.max(18*k,
    let n=0,rest=0;for(const [w,L] of PIS)for(let k=0;k<L.length-1;k++){const a=L[k],b=L[k+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]),ro=Math.atan2(b[0]-a[0],b[1]-a[1]),qx=Math.cos(ro),qd=-Math.sin(ro);rest+=len;if(rest<260||len<16)continue;rest=0;n++;
     const sd=n%2?1:-1,px=(a[0]+b[0])/2+qx*sd*w*.5,pd=(a[1]+b[1])/2+qd*sd*w*.5;if(Y(px,pd,1)<Y(px+Math.sin(ro)*12,pd+Math.cos(ro)*12,1)+.7||!frei2(px,pd,34))continue;belegt.push([px+Math.sin(ro)*20,pd+Math.cos(ro)*20,26]);
     if(n%3===2){const o=rail(px,pd,16+4*(n%3),{box:n%2,rh:.6+.2*(n%2),col:n%4});o.ro=ro}else{const o=kick(['s','m','pop','m','l'][n%5],px,pd,5.5,0,-1);o.ro=ro}}
-   // Lifte: Masten entlang der echten Linien
-   for(const l of OS.lifte){const a=l[1][0],b=l[1][1],len=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let u=20;u<len;u+=70){const x=a[0]+(b[0]-a[0])*u/len,d=a[1]+(b[1]-a[1])*u/len;if(praepL(x,d)<.2)O({t:'mast',x:x,d:d,w:1})}}
+   // Lifte zum Benutzen (Nero 28.12.): Masten und Seil entlang der echten Linien, alle 105 m hängt ein Sessel. Wer unten in die Station fährt, wird hochgetragen (liftUpd)
+   OW.laax.lifte=[];for(const l of OS.lifte){const p=l[1][0],q=l[1][1],unten=Y(p[0],p[1],1)<Y(q[0],q[1],1)?p:q,oben=unten===p?q:p,len=Math.hypot(q[0]-p[0],q[1]-p[1]),ro=Math.atan2(oben[0]-unten[0],oben[1]-unten[1]);
+    if(len<120||Math.abs(unten[0])>LX-40||unten[1]<30||unten[1]>LEN-30||Math.abs(oben[0])>LX-40||oben[1]<30)continue;OW.laax.lifte.push({n:l[0]||'Lift',a:unten,b:oben,len:len,ro:ro});
+    const st=35,nn=Math.floor(len/st);for(let i=0;i<nn;i++){const u0=i*st,u1=Math.min(len,u0+st),x=unten[0]+Math.sin(ro)*u0,d=unten[1]+Math.cos(ro)*u0,x1=unten[0]+Math.sin(ro)*u1,d1=unten[1]+Math.cos(ro)*u1;O({t:'seil',x:x,d:d,ro:ro,len:u1-u0,dy:Y(x1,d1,1)-Y(x,d,1),sessel:i%3===1?1:0,w:1});if(i%2===1&&praepL(x,d)<.2)O({t:'mast',x:x+Math.cos(ro)*1.2,d:d-Math.sin(ro)*1.2,w:1})}}
    // Stationen an beiden Enden jedes Lifts (Lage und Richtung aus der Karte); Gondeln und Seilbahnen bekommen oben die grosse Bergstation
    {const da=[],frei=(x,d,r)=>da.every(q=>Math.hypot(q[0]-x,q[1]-d)>r);for(const k of Object.keys(ST)){const q=P(k);if(Math.abs(q[0])<LX-40&&q[1]>30&&q[1]<LEN-30){da.push(q);O({t:'bergst',x:q[0],d:q[1],g:2,art:k==='csg'?'csg':'',ro:fallL(q[0],q[1]),w:1})}}
     for(const l of OS.lifte){const a=l[1][0],b=l[1][1],oben=Y(a[0],a[1],1)>Y(b[0],b[1],1)?a:b,unten=oben===a?b:a,ro=Math.atan2(unten[0]-oben[0],unten[1]-oben[1]),len=Math.hypot(b[0]-a[0],b[1]-a[1]);
@@ -442,6 +448,13 @@ function offenKarteZu(){const W=OFFEN.W,c=$('kc'),G=c.getContext('2d'),br=KARTEN
    // Bühne aus Holz wie ein Tipi, vorn offen, davor das weisse Zelt; Partyzelt, Sandkästen, Buden (Beschreibung Nero; Lage frei gesetzt, noch nicht nach Luftbild)
    O({t:'tipi',x:-46,d:92,r:3.4,ro:200*G});O({t:'zelt',x:-40,d:84,r:5.5});O({t:'zelt',x:-22,d:50,r:4.2});O({t:'sandk',x:-12,d:68,b:3.2});O({t:'sandk',x:-16,d:72,b:2.6});O({t:'bau',x:-54,d:44,b:4,tf:2.6,h:2.5,k:2,ro:15*G,f:'#d9703a',dach:'#6b4a32',blind:1});O({t:'bau',x:-30,d:96,b:4,tf:2.6,h:2.5,k:4,ro:-10*G,f:'#4a8f8a',dach:'#3f352c',blind:1});
    for(let i=0;i<46;i++){const x=-60+r()*80,d=8+r()*104;if(Math.abs(x)<18&&d>60&&d<104||Math.abs(x+20)<9&&Math.abs(d-20)<6)continue;if(r()<.5)O({t:'baum',x:x<-20?-61-r()*2:x,d:x<-20?d:(d<60?d:112+r()*2),s:.45+r()*.5,k:1+Math.floor(r()*2)})}}};}
+// Liftfahrt: der Fahrer hängt am Sessel und fährt in der Lifttrasse hoch, schneller als echt (rund 20 Sekunden je Lift). Oben steigt er aus und fährt weiter
+function liftUpd(s,dt){const O=OFFEN,q=s.lift,L=q.L;const ue=q.ue;q.u=Math.min(ue,q.u+dt*q.v/L.len);s.t+=dt;if(s.toastT>0)s.toastT-=dt;
+ const xr=L.a[0]+(L.b[0]-L.a[0])*q.u,dr=L.a[1]+(L.b[1]-L.a[1])*q.u,v=O.r2v(xr,dr);s.x=v[0];s.d=v[1];O.px=xr;O.pd=dr;O.lp=[xr,dr];
+ const yz=surf(s.x,s.d)+6.6+.25*Math.sin(s.t*1.7);s.y+=(yz-s.y)*Math.min(1,dt*4);s.air=true;s.airT=.4;s.from='lift';s.v=s.v2=q.v;s.vx=0;s.vy=0;s.lean*=.9;s.safe=.6;s.flips=0;s.spinA=0;s.trickGrab=null;
+ if(q.u>=ue){O.rot(Math.PI,s);s.lift=null;s.air=false;s.from='';s.y=surf(s.x,s.d);s.v=s.v2=4;O.liftT=s.t+6;s.safe=1.5;toast('Oben: '+L.n,1);sfx('star');offenVor(s,0)}}
+{const u1=upd;upd=function(dt){if(OFFEN.an&&S&&S.lift&&mode==='play')return liftUpd(S,dt);return u1(dt)}}
+
 // Flips durch Lehnen (Nero 28.12.): in der Luft lang nach hinten oder vorn lehnen gibt Back- oder Frontflip, dazu seitlich gekippt gibt den Cork (halbe Drehung dazu). Gilt in allen Welten der Variante 10
 {const u0=upd;upd=function(dt){u0(dt);const s=S;if(!s||mode!=='play')return;
  if(!s.air||s.pipe||s.grind||(OFFEN.an&&(OFFEN.W.surf||OFFEN.W.flieg||OFFEN.W.mx))){s.lehnT=0;s.kork=0;return}
