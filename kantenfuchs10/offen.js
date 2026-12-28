@@ -149,6 +149,7 @@ function offenRadar(k){const s=S,O=OFFEN,W=O.W,w=150*k,h=150*k,x0=Math.max(18*k,
   // Halfpipes brauchen ein Bett ohne Quergefälle: rund um jede Pipe gilt die Höhe ihrer Mittellinie
   for(const p of WELTEN.laax.pipes)if(d>p.a-30&&d<p.b+30){const ax=Math.abs(x-p.x);if(ax<p.R+24){const g=(1-glatt((ax-p.R-9)/15))*glatt((d-p.a+30)/30)*(1-glatt((d-p.b)/30));y+=((roh(p.x,d)-HB)/MS-y)*g}}
   y+=formY(x,d);if(!ohne){const sv=PIPES;if(OFFEN.PIR)PIPES=OFFEN.PIR;y+=pipeY(x,d);PIPES=sv}return y};
+ const fallL=(x,d)=>Math.atan2(roh(x-20,d)-roh(x+20,d),roh(x,d-20)-roh(x,d+20)); // Richtung der Falllinie
  const waldD=(x,d)=>{const h=roh(x,d);if(h>2020||praepL(x,d)>.03)return 0;const sx=(roh(x+8,d)-roh(x-8,d))/16/MS,sd=(roh(x,d+8)-roh(x,d-8))/16/MS;return glatt((2020-h)/160)*(.3+.7*glatt((vnoise(x/95+11,d/120+4)-.4)*4))*(1-glatt((Math.hypot(sx,sd)-.75)*4))};
  WELTEN.laax.zonen=Object.keys(ST).map(k=>({id:'l'+k,name:ST[k][2],a:ST[k][3],sub:{vorab:'Ganz oben am Gletscher',masegn:'Der Kopf über dem Tal',csg:'Mitten im Berg',nagens:'Die Seite gegen Flims',laax:'Talstation',falera:'Talstation',flims:'Talstation'}[k]||'',p:P(k)}));
  const TAL=['laax','falera','flims'].map(P);
@@ -157,8 +158,9 @@ function offenRadar(k){const s=S,O=OFFEN,W=O.W,w=150*k,h=150*k,x0=Math.max(18*k,
   zone:(x,d)=>{let b=null,m=1e9;for(const z of WELTEN.laax.zonen){const q=Math.hypot(x-z.p[0],d-z.p[1]);if(q<m){m=q;b=z}}return b},muem:a=>a>900?a:Math.round(mue(OFFEN.px,OFFEN.pd)),
   fernWald:(x,d)=>.85*waldD(x,d),flug:t=>{const a=P('vorab'),b=P('laax'),q=(t*.012)%1;return[a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q]},
   radarZ(G,f,k){G.lineJoin='round';for(const [w,L,st] of PIS){G.strokeStyle=['rgba(40,110,220,.8)','rgba(220,50,50,.8)','rgba(20,20,20,.8)'][st];G.lineWidth=4*k;G.beginPath();L.forEach((p,i)=>{const q=f(p[0],p[1]);if(i)G.lineTo(q[0],q[1]);else G.moveTo(q[0],q[1])});G.stroke()}G.strokeStyle='rgba(60,60,60,.6)';G.lineWidth=1.2*k;for(const l of OS.lifte){const a=f(l[1][0][0],l[1][0][1]),b=f(l[1][1][0],l[1][1][1]);G.beginPath();G.moveTo(a[0],a[1]);G.lineTo(b[0],b[1]);G.stroke()}},
-  orte:Object.keys(ST).map(k=>[ST[k][2]].concat(P(k))),startOrt(e){const q=P(e.ab),z=P(e.nach||'csg');return[q[0]+(z[0]-q[0])*.03,q[1]+(z[1]-q[1])*.03]},
-  start(s){const k=s.E.ab,q=P(k),z=P(s.E.nach||'csg');s.x=q[0]+(z[0]-q[0])*.03;s.d=q[1]+(z[1]-q[1])*.03;s.y=surf(s.x,s.d);s.E.th=Math.atan2(z[0]-q[0],z[1]-q[1])*180/Math.PI},
+  // Start (Nero 28.12.): direkt vor der Bergstation, auf der Talseite vor der Terrasse
+  orte:Object.keys(ST).map(k=>[ST[k][2]].concat(P(k))),startOrt(e){const q=P(e.ab),fr=fallL(q[0],q[1]);return[q[0]+Math.sin(fr)*27,q[1]+Math.cos(fr)*27]},
+  start(s){const o=this.startOrt(s.E),q=P(s.E.ab);s.x=o[0];s.d=o[1];s.y=surf(s.x,s.d);s.E.th=fallL(q[0],q[1])*180/Math.PI},
   bau(H){const {kick,rail,O,r}=H,fall=(x,d)=>Math.atan2(-(Y(x+6,d,1)-Y(x-6,d,1)),-(Y(x,d+6,1)-Y(x,d-6,1)));
    // Parks an ihren echten Orten (Snowpark Curnius, Ils Plauns; Superpipe und MiniPipe stehen als echte Halfpipes in welten10.js): Kicker und Rails in Falllinie
    for(const [nm,pipe,L] of OS.parks){if(pipe)continue;let lg=0;for(let k=0;k<L.length-1;k++)lg+=Math.hypot(L[k+1][0]-L[k][0],L[k+1][1]-L[k][1]);const n=Math.max(3,Math.min(14,Math.round(lg/45)));let i=0;
@@ -171,7 +173,7 @@ function offenRadar(k){const s=S,O=OFFEN,W=O.W,w=150*k,h=150*k,x0=Math.max(18*k,
    // Lifte: Masten entlang der echten Linien
    for(const l of OS.lifte){const a=l[1][0],b=l[1][1],len=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let u=20;u<len;u+=70){const x=a[0]+(b[0]-a[0])*u/len,d=a[1]+(b[1]-a[1])*u/len;if(praepL(x,d)<.2)O({t:'mast',x:x,d:d,w:1})}}
    // Stationen an beiden Enden jedes Lifts (Lage und Richtung aus der Karte); Gondeln und Seilbahnen bekommen oben die grosse Bergstation
-   {const da=[],frei=(x,d,r)=>da.every(q=>Math.hypot(q[0]-x,q[1]-d)>r);for(const k of Object.keys(ST)){const q=P(k);if(Math.abs(q[0])<LX-40&&q[1]>30&&q[1]<LEN-30){da.push(q);const fr=fall(q[0],q[1]);O({t:'bergst',x:q[0]-Math.sin(fr)*36,d:q[1]-Math.cos(fr)*36,g:2,ro:fr,w:1})}}
+   {const da=[],frei=(x,d,r)=>da.every(q=>Math.hypot(q[0]-x,q[1]-d)>r);for(const k of Object.keys(ST)){const q=P(k);if(Math.abs(q[0])<LX-40&&q[1]>30&&q[1]<LEN-30){da.push(q);O({t:'bergst',x:q[0],d:q[1],g:2,ro:fallL(q[0],q[1]),w:1})}}
     for(const l of OS.lifte){const a=l[1][0],b=l[1][1],oben=Y(a[0],a[1],1)>Y(b[0],b[1],1)?a:b,unten=oben===a?b:a,ro=Math.atan2(unten[0]-oben[0],unten[1]-oben[1]),len=Math.hypot(b[0]-a[0],b[1]-a[1]);
      for(const [q,g] of [[oben,len>700?2:1],[unten,1]]){if(Math.abs(q[0])>LX-40||q[1]<30||q[1]>LEN-30||!frei(q[0],q[1],g>1?90:45))continue;da.push(q);O({t:'bergst',x:q[0],d:q[1],g:g,ro:q===oben?ro:ro+Math.PI,f:['#d8321e','#1d6fd6','#f2c230','#2f8f5b'][da.length%4],w:1})}}}
    for(let i=0;i<2600;i++){const x=(r()*2-1)*(LX-30),d=20+r()*(LEN-40),h=roh(x,d);if(h<2050||praepL(x,d)>.02||vnoise(x/70+2,d/90)<.56)continue;O({t:'fels',x:x,d:d,s:.8+r()*1.6})}
@@ -381,3 +383,13 @@ function offenKarteZu(){const W=OFFEN.W,c=$('kc'),G=c.getContext('2d'),br=KARTEN
  // Massstab
  {const m=[10,20,50,100,200,500,1000].find(v=>v/L*br>60)||1000,w=m/L*br,x0=br-w-14,y0=ho-26;G.strokeStyle='#fff';G.lineWidth=3;G.beginPath();G.moveTo(x0,y0);G.lineTo(x0+w,y0);G.moveTo(x0,y0-5);G.lineTo(x0,y0+5);G.moveTo(x0+w,y0-5);G.lineTo(x0+w,y0+5);G.stroke();tx(m>=1000?'1 km':m+' m',x0+w/2,y0-7,11,'#fff')}
  G.restore()}
+
+// Flips durch Lehnen (Nero 28.12.): in der Luft lang nach hinten oder vorn lehnen gibt Back- oder Frontflip, dazu seitlich gekippt gibt den Cork (halbe Drehung dazu). Gilt in allen Welten der Variante 10
+{const u0=upd;upd=function(dt){u0(dt);const s=S;if(!s||mode!=='play')return;
+ if(!s.air||s.pipe||s.grind||(OFFEN.an&&(OFFEN.W.surf||OFFEN.W.flieg||OFFEN.W.mx))){s.lehnT=0;s.kork=0;return}
+ const w=whipDeg(),t=klem(tiltSm*(CFG.hand?1:CFG.inv)+keyTilt,-1,1);
+ if(Math.abs(w)>10&&s.airT>.15)s.lehnT=(s.lehnT||0)+dt;else s.lehnT=0;if(Math.abs(w)<5)s.lehnAus=0;
+ if(s.lehnT>.32&&!s.lehnAus&&s.flips<maxFlips()){const dreh=flipDauer(),rest=restZeit(),offen=s.flips-(s.flipP||0);s.lehnAus=1;if(rest>=(offen+1)*dreh*.94){if(!s.flips)s.flipDir=w>0?1:-1;s.flips++;sfx('kick');if(Math.abs(t)>.4)s.kork=(s.kork||0)+Math.sign(t)*180}}
+ if(s.kork){const st=Math.sign(s.kork)*Math.min(Math.abs(s.kork),180/flipDauer()*dt);s.spinA+=st;s.kork-=st}}}
+// Karte zoomen: Knöpfe in der Karte der offenen Welten
+{const kz=()=>{if(typeof karteAuf!=='function'||karteAuf.zoom)return;const k0=karteAuf;karteAuf=function(von){const h2=$('kartem').querySelector('h2');if(h2)h2.style.display=OW[WE]?'none':'';if(OW[WE]){const v=2*WELTEN[WE].rand/WELTEN[WE].len,ba=Math.min(W-24,(H-128)/v);KARTEN.z=klem((W-24)/ba,1,4)}else KARTEN.z=1;k0(von);if(!OFFEN.an)return;const R=$('kpipes'),mk=(tx,f)=>{const b=document.createElement('button');b.className='sec';b.textContent=tx;b.onclick=()=>{KARTEN.z=klem(f(KARTEN.z),1,5);karteZeichnen()};R.insertBefore(b,R.firstChild)};mk('Kleiner −',z=>z/1.6);mk('Grösser +',z=>z*1.6);const T=$('kartem').querySelector('p');T.textContent='Mit dem Finger verschieben, mit den Knöpfen zoomen.'};karteAuf.zoom=1;if($('tokarte'))$('tokarte').onclick=()=>karteAuf('menu');if($('tokarte2'))$('tokarte2').onclick=()=>karteAuf('pausem')};if(typeof karteAuf==='function')kz();else if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('load',kz)}

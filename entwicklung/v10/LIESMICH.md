@@ -74,3 +74,9 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 ## Runde 15 (28.12.2026, 11:26): graue Schicht, feste Gebäude
 - Graue Schicht in Laax (und Hinterkar, Talwind): Das Fernnetz hat Maschen bis 92 m und stach überall durch das nahe Gelände. Jeder Punkt des Fernnetzes nimmt jetzt die tiefste Höhe im Umkreis einer Masche (patch10.py, fernBau).
 - Gebäude sind fest: `bau` und `bergst` in offenNach, Rechteck nach Grundriss und Drehung, darüber springen geht. Meldung «In die Hauswand» / «In die Station gefahren». Die grossen Stationen stehen jetzt 36 m bergseits des Startpunkts.
+
+## Runde 16 (28.12.2026, 11:32): Flips durch Lehnen, Karte gross und zoombar, Start an der Station, Tiefschnee
+- Flips: in der Luft länger als 0,32 s mehr als 10 Grad nach hinten oder vorn lehnen gibt Back- oder Frontflip (wenn die Höhe reicht), dazu seitlich gekippt (über 0,4) kommt eine halbe Drehung dazu: Cork. Wrapper um `upd` in offen.js, gilt in allen Welten der Variante 10.
+- Karte der offenen Welten: füllt die Breite, Knöpfe «Grösser +» und «Kleiner −», verschieben mit dem Finger (Rahmen `kwrap`).
+- Laax: Die grosse Station steht am echten Ort, der Start liegt 27 m davor auf der Talseite, Blick in der Falllinie.
+- Tiefschnee: das Brett sinkt weniger als halb so tief ein (r3.js, Formel `ti`).

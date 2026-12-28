@@ -578,7 +578,7 @@ function render(R,st,film){
  {const q=Math.abs(Math.sin(st.th)),z=!S.grind?0:SB()?-.105-.1*q:SK?-.035+.03*q:-.015+.03*q;last.gr=(last.gr||0)+(z-(last.gr||0))*Math.min(1,dtR*16)}
  foxP.position.set(R.x,R.y,-R.d);foxG.position.set(0,last.gr+hv+(SK?.05:S.grind||S.ramp?.03:0),0);
  // Im Schnee liegt das Brett im Schnee: auf der Piste ganz wenig, im Pulver tief, je nach Druck auf der Kante, Landung und Tempo
- {const pu=1-praep(R.x,R.d),dr=Math.abs(st.edge||0),ti=SK||S.air||S.grind||S.ramp?0:.03+.03*dr+pu*(.09+.07*dr+.1*(st.sq||0)+.05*Math.abs(st.press||0)+.07*(1-klem((R.v2||0)/20,0,1)));last.tief=(last.tief||0)+(ti-(last.tief||0))*Math.min(1,dtR*(ti>(last.tief||0)?14:8));foxG.position.y-=last.tief;P.tief=last.tief}
+ {const pu=1-praep(R.x,R.d),dr=Math.abs(st.edge||0),ti=SK||S.air||S.grind||S.ramp?0:.03+.03*dr+pu*(.035+.03*dr+.04*(st.sq||0)+.02*Math.abs(st.press||0)+.025*(1-klem((R.v2||0)/20,0,1)));last.tief=(last.tief||0)+(ti-(last.tief||0))*Math.min(1,dtR*(ti>(last.tief||0)?14:8));foxG.position.y-=last.tief;P.tief=last.tief}
  P.board.scale.set(1.8,1,1.3);P.board.rotation.z=(!S.air&&!S.grind?-(st.edge||0)*.34*Math.cos(st.th):0);{const sk=S.air||S.grind?0:Math.abs(st.edge||0);last.sk=(last.sk||0)+(sk-(last.sk||0))*.2;foxG.position.y+=last.sk*(SK?.05:.055)}
  const carve=(!S.air&&!S.grind)?Math.atan2(R.vx,Math.max(6,R.v2||0))*.85:0;last.cv=(last.cv||0)+(carve-(last.cv||0))*(1-Math.exp(-dtR*9));
  // In der Luft zieht er die Knie an und streckt sie vor der Landung

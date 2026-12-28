@@ -57,7 +57,7 @@ button.wahl{outline:4px solid #ffd24a;outline-offset:3px}
 </div>
 <div class="ov" id="stat"><h2>Wo willst du starten?</h2><div class="row" id="stats"></div><div class="row"><button class="sec" id="statback">Zurück</button></div></div>
 <div class="ov" id="spot"><h2>Session: Spot wählen</h2><div class="row" id="spots"></div><div class="row"><button class="sec" id="spotback">Zurück</button></div></div>
-<div class="ov" id="kartem"><h2>Karte</h2><canvas id="kc" style="border-radius:12px;flex:none"></canvas><p>Tippe auf eine Stelle, dann startest du dort.</p><div class="row" id="kpipes"></div></div>
+<div class="ov" id="kartem"><h2>Karte</h2><div id="kwrap" style="max-width:100%;max-height:calc(100vh - 112px);overflow:auto;border-radius:12px;flex:none;-webkit-overflow-scrolling:touch"><canvas id="kc" style="display:block"></canvas></div><p>Tippe auf eine Stelle, dann startest du dort.</p><div class="row" id="kpipes"></div></div>
 <div class="ov" id="help">
 <h2>Anleitung</h2>
 <div class="grp"><h3>Fahren</h3>
@@ -110,7 +110,7 @@ button.wahl{outline:4px solid #ffd24a;outline-offset:3px}
 <div class="row"><button id="next2">Weiter</button><button class="sec" id="again2">Nochmal</button><button class="sec" id="tomenu2">Menü</button></div></div>
 <div id="kl">Klatschen: 1× nächster, 2× wählen, 3× zurück</div>
 </div>
-<script>window.STAND="V10 · 28.12. 11:25 Netz";document.write(['berg.js','stadt.js','wild.js','form.js','aare.js','aarekarte.js','wake.js','fortschritt.js','spiel.js','parks.js','laaxdem.js','laaxosm.js','offen.js','ruf.js','sinn.js','karte.js','kommentar.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
+<script>window.STAND="V10 · 28.12. 11:29 Flip";document.write(['berg.js','stadt.js','wild.js','form.js','aare.js','aarekarte.js','wake.js','fortschritt.js','spiel.js','parks.js','laaxdem.js','laaxosm.js','offen.js','ruf.js','sinn.js','karte.js','kommentar.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
 <script>
 // ---- Stellschrauben ----
 const CLAP_MIN=0.07; // Grundschwelle fürs Klatschen im hohen Tonbereich (höher = unempfindlicher)
