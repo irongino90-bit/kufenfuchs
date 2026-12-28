@@ -190,6 +190,10 @@ N('spiel.js',[("if(!s.air&&!s.grind)s.v=klem(s.v+(A*klem(g0,-.25,.75)-A*(SK?s.ho
 N('index.html',[(" fang:{l:'Rail fängt',"," phys:{l:'Brettphysik',v:[['echt: Hangkraft und Reibung',1],['wie bisher',0]]},\n fang:{l:'Rail fängt',"),
  ("['Steuerung',['kam',","['Steuerung',['phys','kam',"),
  ("const DESC={","const DESC={phys:'Echt: Bergab zieht die Hangkraft, bergauf bremst sie gleich stark, dazu Gleitreibung auf Schnee, Rollreibung auf Asphalt und Luftwiderstand. Im Tiefschnee und auf Pflaster bremst es mehr, auf der Kante im Bogen auch. Gilt in den offenen Welten für Snowboard und Skateboard.',")])
+# Runde 48: Gleitschirm-Einstellungen
+N('index.html',[(" fang:{l:'Rail fängt',"," flh:{l:'Gleitschirm: Flughilfe',v:[['an',1],['aus',0]]},klap:{l:'Gleitschirm: Klapper',v:[['selten',1],['oft',3],['aus',0]]},fd:{l:'Gleitschirm: schnell doppelt klatschen',v:['Looping','SAT','Helikopter','Wingover','Misty Flip','Tumbling'].map(q=>[q,q])},ft:{l:'Gleitschirm: schnell dreifach klatschen',v:['Tumbling','Helikopter','SAT','Looping','Misty Flip','Wingover'].map(q=>[q,q])},\n fang:{l:'Rail fängt',"),
+ ("['Springen',['grav',","['Gleitschirm',['flh','klap','fd','ft']],['Springen',['grav',"),
+ ("const DESC={","const DESC={flh:'Zeigt unter der Karte, auf welcher Seite es besser steigt, wo die nächste Thermik steht und ob die Höhe bis zum Landeplatz reicht.',klap:'Am Rand starker Thermik klappt manchmal eine Seite des Schirms ein. Lehn dich dagegen, dann öffnet er schneller.',")])
 shutil.copy(E+'offen.js',P+'offen.js');shutil.copy(E+'toeff.glb',P+'toeff.glb');shutil.copy(E+'toeff-e.glb',P+'toeff-e.glb');
 for n in ('csg','gondel','sessel'):shutil.copy(E+n+'.glb',P+n+'.glb')
 shutil.copy(E+'laaxdem.js',P+'laaxdem.js');shutil.copy(E+'laaxosm.js',P+'laaxosm.js')

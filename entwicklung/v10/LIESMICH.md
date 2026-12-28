@@ -273,3 +273,13 @@ Auftrag Nero (19:24, 19:50): über die ganze Brettphysik gehen, Recherche selber
 - Teilen: Knopf «Geist teilen» in der Pause macht einen Text `KF1.<welt>.<level>.<punkte>.<name>.<orte>` (Unterschiede in Basis 36; 30 Orte = 84 Zeichen) und teilt oder kopiert ihn. Knopf «Geist laden» im Hauptmenü nimmt den Text und wechselt in die Welt.
 - Der Geist nutzt die bestehende Gegner-Zeichnung (`s.opp`, durchscheinend); `geistTick` rechnet für offene Welten den echten Ort in die Fahrersicht um.
 - Geprüft im Browser (`geist10.py`): aufzeichnen, Text, laden, Gegner entsteht, Abstand zum Fahrer stimmt in beiden Koordinaten überein, Sieg wird gemeldet. Den Geist selbst habe ich im Bild nicht gesehen (er war hinter dem Fahrer). Die alten Geister in Steilkurven und Regattasee bleiben unverändert.
+
+## Runde 48 (28.12.2026, 21:25): Landungen, Pumpen, Kantenwechsel; Gleitschirm nach den neusten Spielen
+**Brettphysik (Snowboard und Skateboard, offene Welten, nur bei `phys` echt):**
+- Landung (Hülle um `land`): es bleibt der Teil der Geschwindigkeit entlang des Bodens, abzüglich 0,09 mal Aufprall. `land10.js`, Fall aus 4 m bei 15 m/s: Gefälle 40 % Faktor 1,17; 25 % 1,08; 10 % 1,01; flach 0,96; Gegenhang 12 % 0,87. Begrenzt auf 0,45 bis 1,3.
+- Pumpen (`pumpe()`): Gewicht in einer Mulde zügig verlagern (Press ändert sich um mehr als 4 Grad gegen den gleitenden Mittelwert) oder Kamera «tief gehen». Gewinn je nach Wölbung 0,3 bis 1,5 m/s, 5 Punkte, im Flachen nichts. Ob die Schwelle auf dem Brett passt, ist offen.
+- Kantenwechsel: Änderung der Drehrate begrenzt (Schnee 5,5, Skate 11 rad/s²). Voller Wechsel vorher unter 0,1 s bis zum Nulldurchgang, jetzt rund 0,2 s, ganz drüben nach 0,4 bis 0,5 s (Skate 0,2 bis 0,3 s).
+**Gleitschirm.** Recherche: Paragra (Nov. 2026: Flugschule, Speedbar, Strecke, Wetter), ParaSim (Bericht nach dem Flug mit Höhenkurve, Störungen, Schule), Glider XC (Rennen mit Wendepunkten im Browser), Glider Sim (sichtbarer Aufwind). Daraus eigene Fassung:
+- Flugschule (`fl6`, sechs Übungen), Flughilfe (`flh`: bessere Seite in der Thermik, nächste Thermik, Höhenreserve bis zum Landeplatz ohne Gelände und Wind gerechnet), Klapper (`klap`: am Thermikrand, Gegenlehnen öffnet), Flugbericht mit Höhenkurve (`flBericht`), Thermik im freien Flug lebt (Periode rund 7 Minuten).
+- Klatschen: schnell doppelt und schnell dreifach sind einstellbar (`fd`, `ft`). **Fehler behoben:** schnell doppelt gab den Looping seit der Akro-Runde gar nie, weil der erste Klatscher schon einen Trick startete.
+- Geprüft: `land10.js`, `flug10.js`, `akro10.js`, dreizehn Welten 0 Fehler, Bilder `visuals/v10-gleitschirm-2.png`. Nicht am Gerät.

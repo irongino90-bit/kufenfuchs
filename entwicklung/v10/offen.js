@@ -67,7 +67,9 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
  // Grip (Runde 44, Nero: Grip wie in den besten Games): die Kurve kann nie enger werden, als der Belag an Seitenkraft hält (Haftkreis: Drehrate höchstens mu·g/v). Wer mehr will, rutscht: der Bogen wird weiter und er verliert Tempo
  if(!s.air&&!s.grind&&!s.pipe&&!(O.wend>0)&&dt>0&&!W.mx&&!W.flieg&&!W.surf&&(CFG.grip||1)<50){const pr=klem(praep(s.x,s.d),0,1),mu=(SK?.6+.4*pr:WA()?.7:.8+.5*pr)*(CFG.grip||1),wm=mu*9.81/Math.max(s.v,2.5)*dt;
   if(Math.abs(dth)>wm){const ex=(Math.abs(dth)-wm)/dt;dth=Math.sign(dth)*wm;s.v=Math.max(W.vmin||1.5,s.v-Math.min(4,ex*1.6)*dt);s.rutsch=.2}}
- if(s.rutsch>0)s.rutsch-=dt; // quer im Butter bei Tempo: er rutscht, statt zu lenken
+ if(s.rutsch>0)s.rutsch-=dt;
+ // Kantenwechsel (Runde 48): von der einen auf die andere Kante braucht es einen Moment, die Drehrate wechselt nicht schlagartig. Snowboard langsamer als Skateboard
+ if(!s.air&&!s.grind&&!s.pipe&&!(O.wend>0)&&dt>0&&!W.mx&&!W.flieg&&!W.surf&&!WA()&&CFG.phys!==0){const w=dth/dt,q=(SK?11:5.5)*dt,o=O.dr===undefined?w:O.dr;O.dr=o+klem(w-o,-q,q);dth=O.dr*dt}else O.dr=undefined; // quer im Butter bei Tempo: er rutscht, statt zu lenken
  if(dth){const frei=boden&&!eng&&!(PIPE&&PIPE.rel!==undefined&&s.d>PIPE.a-12&&s.d<PIPE.b&&Math.abs(s.x-PIPE.x)<PIPE.R+3);O.rot(dth,s);if(frei)s.vx-=s.v2*Math.sin(dth)*.85}
  if(boden&&!(O.wend>0)){const Q=O.v2r(s.x,s.d);if(!W.innen||W.innen(Q[0],Q[1])){O.lp=Q;O.ly=s.y}}else if(!boden)O.ly=undefined}
 // Radar statt Streckenkarte: Fahrtrichtung zeigt nach oben
@@ -412,8 +414,12 @@ function tiltLes(dt){let raw=CFG.hand===1?(q=>Math.sign(q)*Math.pow(Math.abs(q),
 // Gleitschirm-Akro (Nero 28.12., 13:17; Tricks nach der Trickliste der Akro-Szene: Wingover, SAT, Helikopter, Misty Flip, Looping, Tumbling, Infinity Tumbling, dazu die Verbindungen Joker und Esfera)
 // Knöpfe: Grab = Wingover, Dreh = SAT (gebremst: Helikopter), Flip = Looping (nochmals: Tumbling, dann Infinity Tumbling), Sprung = Misty Flip.
 // Auf dem Brett zählt das Klatschen: neutral Misty Flip, seitlich gekippt SAT, nach hinten Helikopter, nach vorn oder schnell doppelt Looping. Nochmals drücken oder klatschen hängt eine Umdrehung an
+const FLT={Looping:{D:1.8,art:'l',sink:4.5,p:400},Tumbling:{D:2.9,art:'l',sink:4.5,p:400,rev:2},SAT:{D:1.25,art:'s',sink:5,p:150},Helikopter:{D:1.6,art:'h',sink:3.2,p:220},Wingover:{D:2.4,art:'w',sink:1.5,p:80},'Misty Flip':{D:1.3,art:'m',sink:3,p:300}};
 function flAkro(k,r){const s=S;if(!s||!s.fl||mode!=='play'||s.count>0)return;const F=s.fl,t=klem(tiltSm*(CFG.hand?1:CFG.inv)+keyTilt,-1,1),p=klem(pressDeg()/13,-1,1),a=F.ak;let brems=0;
- if(k==='sprung'){const q=s.t-(F.klT===undefined?-9:F.klT)<.33;F.klT=s.t;if(a)k=/Loop|Tumbl/.test(a.n)?'flip':'dreh';else if(q||p>.5)k='flip';else if(p<-.5){k='dreh';brems=1}else if(Math.abs(t)>.5){k='dreh';r=Math.sign(t)}else k='misty'}
+ if(k==='sprung'){const q=s.t-(F.klT===undefined?-9:F.klT)<.33;F.klT=s.t;F.klN=q?(F.klN||1)+1:1;
+  // Rhythmus: der erste Klatscher startet schon einen Trick; ein schneller zweiter oder dritter ersetzt ihn durch den gewählten
+  if(q&&(!a||a.t<.75)&&(F.hg||0)>=70){const nm=F.klN>=3?CFG.ft||'Tumbling':CFG.fd||'Looping',T=FLT[nm];if(T){F.ak=Object.assign({n:nm,r:(F.b||0)<0?-1:1,t:0,rev:1},T);sfx('kick');return}}
+  if(a)k=/Loop|Tumbl/.test(a.n)?'flip':'dreh';else if(q||p>.5)k='flip';else if(p<-.5){k='dreh';brems=1}else if(Math.abs(t)>.5){k='dreh';r=Math.sign(t)}else k='misty'}
  if(a){if(k==='flip'&&/Loop|Tumbl/.test(a.n)){a.n=a.n==='Looping'?'Tumbling':'Infinity Tumbling';a.D+=1.1;a.rev++;sfx('kick')}else if(k==='dreh'&&(a.n==='SAT'||a.n==='Helikopter')){a.D+=a.n==='SAT'?1.25:1.6;a.rev++;sfx('kick')}return}
  if((F.hg||0)<70){toast('Zu tief für Akro');return}
  const heli=k==='dreh'&&(p<-.4||brems),ri=r||((F.b||0)<0?-1:1);
@@ -458,14 +464,14 @@ function flAkro(k,r){const s=S;if(!s||!s.fl||mode!=='play'||s.count>0)return;con
   // Thermik: der Kern lehnt sich mit der Höhe in den Wind, pulsiert langsam, ist unten schmal und oben breit; am Rand sinkt es leicht, unter der Wolke läuft sie aus. Sie dreht sanft
   const g=W.Y(P[0],P[1]),hg=s.y-g,wind=s.E.ringe===1||s.E.ringe===2?0:W.WINDX;let auf=0,wx=wind,wd=0;
   const ruhig=s.E.ringe===1||s.E.ringe===2;W.TH.forEach((q,i)=>{const fu=W.Y(q[0],q[1]),h0=s.y-fu,hr=Math.max(0,h0);const cx=q[0]+(ruhig?0:W.LEE*hr),R=q[2]*(ruhig?1:.72+.5*klem(hr/W.BASIS,0,1)),ex=P[0]-cx,ed=P[1]-q[1],r=Math.hypot(ex,ed)/R;if(r>2.2)return;
-   const st=(ruhig?1:1.2*W.thSt(i,s.t))*q[3]*(s.E.ringe===1?.35:1),oben=klem((W.BASIS-h0)/70,0,1),kern=Math.exp(-r*r*1.6);auf+=st*(kern-(ruhig?0:.15*Math.exp(-Math.pow((r-1.3)/.3,2))))*(ruhig?1:klem(hg/25,0,1))*oben+(ruhig?0:.25*Math.sin(s.t*3.1+i*2)*Math.exp(-Math.pow((r-1)/.3,2))*oben);
+   const st=(ruhig?1:1.2*W.thSt(i,s.t)*(s.E.id==='fl4'?.65+.5*Math.sin(s.t/70+i*2.1):1))*q[3]*(s.E.ringe===1?.35:1),oben=klem((W.BASIS-h0)/70,0,1),kern=Math.exp(-r*r*1.6);auf+=st*(kern-(ruhig?0:.15*Math.exp(-Math.pow((r-1.3)/.3,2))))*(ruhig?1:klem(hg/25,0,1))*oben+(ruhig?0:.25*Math.sin(s.t*3.1+i*2)*Math.exp(-Math.pow((r-1)/.3,2))*oben);
    const dr=1.1*st/q[3]*kern*r*2;wx+=-ed/(r*R+1)*dr;wd+=ex/(r*R+1)*dr;
    if(r<.8&&hr>W.BASIS-22&&!(F.wb&&F.wb[i])){(F.wb=F.wb||{})[i]=1;s.score+=150;toast('Wolkenbasis erreicht +150');sfx('star')}});
   // Hangaufwind (Wind aus Westen, also in +x)
   {const gx=(W.Y(P[0]+12,P[1])-W.Y(P[0]-12,P[1]))/24;auf+=klem(gx*5.5,0,3.2)*klem(1-hg/110,0,1)}
   if(hg<5&&p<-.4)sink*=.45;                                                         // Abfangen vor dem Aufsetzen
   F.vy+=((auf-sink)-F.vy)*Math.min(1,dt*1.6);s.y+=F.vy*dt;s.d+=F.v*dt+(wx*O.s+wd*O.c)*dt;s.x+=(wx*O.c-wd*O.s)*dt;s.v=s.v2=F.v;s.vx=0;s.vy=F.vy;s.air=true;s.airT=.3;s.lean+=(b*.9-s.lean)*Math.min(1,dt*5);
-  O.rot(b*.82*dt,s);F.hg=hg;F.auf=F.vy;
+  flKlapper(s,F,b,hg,ruhig,P,dt);O.rot((b*.82+(F.kl?F.kl.r*.9:0))*dt,s);F.hg=hg;F.auf=F.vy;
   // Vario: piepst beim Steigen, je stärker desto schneller und höher
   if(F.vy>.35&&CFG.vario!==0&&typeof SN!=='undefined'&&SN&&CFG.snd&&AC.state==='running'){F.vt=(F.vt||0)-dt;if(F.vt<=0){F.vt=klem(.5-.07*F.vy,.13,.5);const f=560+130*F.vy;tone(f,f*1.04,.07,.07,'sine')}}
   if(F.vy>0){F.st=(F.st||0)+F.vy*dt;if(s.E.steig&&F.st>=1){const n=Math.floor(F.st);F.st-=n;s.score+=n}}
@@ -814,3 +820,38 @@ try{GEIST.knoepfe()}catch(e){}
 {const st0=start;start=function(){const r=st0.apply(this,arguments);try{GEIST.start()}catch(e){}return r}}
 {const u0=upd;upd=function(dt){u0(dt);GEIST.tick(dt)}}
 {const g0=geistTick;geistTick=function(o,s){if(!o.real)return g0(o,s);const G=o.geist,q=(s.gT||0)/GEIST.dt,i=Math.min(G.length-2,Math.floor(q)),f=Math.min(1,q-i),A=G[i],B=G[i+1],X=A[0]+(B[0]-A[0])*f,D=A[1]+(B[1]-A[1])*f,L=OFFEN.re?[X,D]:OFFEN.r2v(X,D);o.x=L[0];o.d=L[1];o.v=Math.hypot(B[0]-A[0],B[1]-A[1])/GEIST.dt;o.vx=0;o.rx=X;o.rd=D}}
+
+// ===== Runde 48 (Nero 28.12., 21:14 «weiter»): Landungen, Pumpen, Gleitschirm nach den neusten Spielen =====
+const BRETT=()=>OFFEN.an&&!WA()&&!OFFEN.W.mx&&!OFFEN.W.flieg&&!OFFEN.W.surf&&CFG.phys!==0;
+// Landung: vom Flug bleibt nur der Teil der Geschwindigkeit übrig, der entlang des Bodens zeigt. In eine Landung hinein gibt das Tempo, im Flachen bremst der Aufprall, gegen den Hang kostet es viel
+{const l0=land;land=function(){const s=S,an=BRETT()&&s.v2>2,vh=s.v2,vz=s.vy,x=s.x,d=s.d;const r=l0.apply(this,arguments);if(!an||s.fall||mode!=='play'||s.grind)return r;
+ const m=klem((bergY(x,d+1.5,1)-bergY(x,d-1.5,1))/3,-1.2,1.2),imp=Math.max(0,(m*vh-vz)/Math.sqrt(1+m*m)),n=(vh+vz*m)/(1+m*m)-.09*imp;s.landF=klem(n/vh,.45,1.3);s.v*=s.landF;return r}}
+// Pumpen: in der Mulde (Boden wölbt sich nach oben) das Gewicht zügig verlagern oder, mit der Kamera, aus den Knien hochkommen. Je enger die Mulde, desto mehr Tempo
+function pumpe(){const s=S;if(!s||mode!=='play'||s.air||s.grind||s.halt||s.zuFuss||s.puwT>0||!BRETT())return 0;const k=(bergY(s.x,s.d+1.5,1)+bergY(s.x,s.d-1.5,1)-2*bergY(s.x,s.d,1))/2.25;if(k<.03||s.v<2)return 0;const g=klem(6*k,.3,1.5)*klem((V0*(CFG.diff||1)*1.35-s.v)/4,0,1);if(g<.1)return 0;s.v+=g;s.puwT=.6;s.sq=Math.max(s.sq||0,.3);sfx('kick');punkte(5,'Gepumpt');return g}
+{const u0=upd;upd=function(dt){u0(dt);const s=S;if(!s||mode!=='play'||!BRETT())return;if(s.puwT>0)s.puwT-=dt;const p=pressDeg();s.pwm=s.pwm===undefined?p:s.pwm+(p-s.pwm)*Math.min(1,dt*4);if(Math.abs(p-s.pwm)>4)pumpe()}}
+{const k0=kamPump;kamPump=function(){if(BRETT()){if(pumpe())return}return k0()}}
+
+// Klapper: am Rand starker Thermik klappt manchmal eine Seite ein. Der Schirm dreht dorthin weg und sinkt; Gegenlehnen öffnet ihn schneller
+function flKlapper(s,F,b,hg,ruhig,P,dt){const an=CFG.klap===undefined?1:CFG.klap;
+ if(F.kl){const k=F.kl;k.t+=dt;if(b*k.r<-.3)k.g+=dt;F.vy-=3.2*dt;F.akV=[0,0,-(.4+.08*Math.sin(k.t*19))*k.r*Math.min(1,k.t*5)];if(k.g>.5||k.t>2.6){F.kl=null;F.akV=null;if(k.g>.5){s.score+=50;toast('Schirm wieder offen +50')}else toast('Schirm wieder offen');sfx('star')}return}
+ if(!an||ruhig||s.E.schule||F.ak||F.stall>0||hg<90||s.t-(F.klZ||0)<25)return;const e=flFeld(P[0],P[1],s).rand;if(e>0&&Math.random()<e*.12*an*dt){F.kl={r:Math.random()<.5?-1:1,t:0,g:0};F.klZ=s.t;toast('Klapper '+(F.kl.r<0?'links':'rechts')+': dagegen lehnen!');sfx('crash')}}
+// Aufwind an einem Ort (nur Thermik), dazu wie nah man am unruhigen Rand ist, und die nächste Thermik
+function flFeld(x,d,s){const W=OFFEN.W;let a=0,rand=0,nah=null;W.TH.forEach((q,i)=>{const hr=Math.max(0,s.y-W.Y(q[0],q[1])),ru=s.E.ringe===1||s.E.ringe===2,cx=q[0]+(ru?0:W.LEE*hr),R=q[2]*(ru?1:.72+.5*klem(hr/W.BASIS,0,1)),w=Math.hypot(x-cx,d-q[1]),r=w/R,st=W.thSt(i,s.t);a+=q[3]*st*Math.exp(-r*r*1.6);if(r>.8&&r<1.5)rand=Math.max(rand,st);if(!nah||w<nah.w)nah={w,x:cx,d:q[1],r}});return{a,rand,nah}}
+const PF=['↑','↗','→','↘','↓','↙','←','↖'],flPfeil=(X,D)=>{let e=Math.atan2(X-OFFEN.px,D-OFFEN.pd)-OFFEN.th;e-=Math.round(e/6.2832)*6.2832;return PF[(Math.round(e/.7854)+8)%8]};
+// Flughilfe: wo der Aufwind besser ist, wo die nächste Thermik steht, ob die Höhe bis zum Landeplatz reicht
+function flHilfe(s){const O=OFFEN,W=O.W,F=s.fl,f=flFeld(O.px,O.pd,s),L=[];if(f.nah&&f.nah.r<1.3){const c=Math.cos(O.th)*18,n=-Math.sin(O.th)*18,li=flFeld(O.px-c,O.pd-n,s).a,re=flFeld(O.px+c,O.pd+n,s).a;L.push(Math.abs(li-re)<.25?'Im Kern: weiter kreisen':li>re?'← links steigt es besser':'rechts steigt es besser →')}else if(f.nah)L.push('Thermik '+flPfeil(f.nah.x,f.nah.d)+' '+Math.round(f.nah.w/10)*10+' m');
+ const q=Math.hypot(W.LP[0]-O.px,W.LP[1]-O.pd),rest=s.y-W.Y(W.LP[0],W.LP[1])-q*.115;L.push('Landeplatz '+flPfeil(W.LP[0],W.LP[1])+' '+Math.round(q/10)*10+' m · '+(rest>=0?'reicht, +':'reicht nicht, ')+Math.round(rest)+' m');return L}
+{const r0=offenRadar;offenRadar=function(k){r0(k);const s=S;if(!OFFEN.W.flieg||!s||!s.fl||mode!=='play')return;const x0=Math.max(18*k,window.RANDL||0);let y0=(8+(CFG.hand?112:150)+(s.E.med?38:14)+17)*k;g.font='600 '+12*k+'px system-ui,sans-serif';g.textAlign='left';g.fillStyle='#fff';g.strokeStyle='rgba(10,20,40,.7)';g.lineWidth=3*k;
+ if(CFG.flh!==0)for(const q of flHilfe(s)){g.strokeText(q,x0,y0);g.fillText(q,x0,y0);y0+=16*k}
+ if(s.E.schule&&s.fl.sch<SCHULE.length){const q=(s.fl.sch+1)+'/'+SCHULE.length+' '+SCHULE[s.fl.sch][0];g.font='700 '+15*k+'px system-ui,sans-serif';g.textAlign='center';g.strokeText(q,W/2,H-46*k);g.fillText(q,W/2,H-46*k)}}}
+// Flugschule: sechs Übungen der Reihe nach
+const SCHULE=[['Lehn dich nach links, bis der Schirm dreht',(F,p,dt)=>F.b<-.35?dt/1.2:0],['Jetzt nach rechts',(F,p,dt)=>F.b>.35?dt/1.2:0],['Gewicht nach vorn: schneller fliegen',(F,p,dt)=>p>.35?dt/2:0],['Gewicht leicht nach hinten: bremsen, wenig sinken',(F,p,dt)=>p<-.2&&p>-.85?dt/2:0],['Flieg zur Wolke und kreise: 30 Meter steigen',(F,p,dt)=>Math.max(0,F.vy)*dt/30],['Flieg zum Landeplatz und bremse kurz vor dem Boden',()=>0]];
+{const f0=fliegUpd;window.fliegUpd=function(s,dt){const F0=s.fl;f0(s,dt);const F=s.fl;if(!F||s.count>0)return;if(F.sch===undefined){F.sch=0;F.schP=0;F.tr=[];F.y0=s.y;F.weg=0;F.best=0;F.stg=0}
+ F.weg+=F.v*dt;F.best=Math.max(F.best,F.vy);if(F.vy>0)F.stg+=F.vy*dt;if(F.tr.length<=s.t)F.tr.push([s.y,OFFEN.W.Y(OFFEN.px,OFFEN.pd)]);
+ if(s.E.schule&&mode==='play'&&F.sch<SCHULE.length-1){const p=klem(pressDeg()/13,-1,1);F.schP+=SCHULE[F.sch][1](F,p,dt);if(F.schP>=1){F.schP=0;F.sch++;s.score+=150;toast('Geschafft +150');sfx('star')}}}}
+fliegUpd=window.fliegUpd;
+// Flugbericht nach der Landung: Höhenkurve über dem Boden, dazu die wichtigsten Zahlen
+function flBericht(s){const F=s.fl,T=F.tr||[];if(T.length<4||typeof document==='undefined')return;const e=document.getElementById('epl');if(!e||!e.insertBefore)return;const c=document.createElement('canvas'),w=320,h=84;c.width=w*2;c.height=h*2;c.style.cssText='display:block;width:'+w+'px;height:'+h+'px;margin:6px auto 2px;border-radius:8px;background:rgba(255,255,255,.12)';const q=c.getContext('2d');q.scale(2,2);const en=document.getElementById('end');if(en)en.style.background='rgba(8,18,32,.72)';let lo=1e9,hi=-1e9;for(const a of T){lo=Math.min(lo,a[1]);hi=Math.max(hi,a[0])}const X=i=>4+(w-8)*i/(T.length-1),Yy=v=>h-5-(h-12)*(v-lo)/Math.max(1,hi-lo);
+ q.beginPath();q.moveTo(X(0),h);T.forEach((a,i)=>q.lineTo(X(i),Yy(a[1])));q.lineTo(X(T.length-1),h);q.fillStyle='rgba(120,170,110,.75)';q.fill();q.beginPath();T.forEach((a,i)=>i?q.lineTo(X(i),Yy(a[0])):q.moveTo(X(i),Yy(a[0])));q.strokeStyle='#ffd34d';q.lineWidth=2;q.stroke();
+ const t=document.createElement('div');t.id='flber';t.textContent='Flugbericht: '+(F.weg/1000).toFixed(1)+' km geflogen · '+Math.round(F.stg)+' m gestiegen · höchster Punkt '+Math.round(hi-F.y0)+' m über dem Start · bestes Steigen '+F.best.toFixed(1)+' m/s';e.insertBefore(t,e.firstChild);e.insertBefore(c,e.firstChild)}
+{const f0=fertig;fertig=function(){const s=S,r=f0.apply(this,arguments);if(s&&s.fl&&OFFEN.an&&OFFEN.W.flieg)try{flBericht(s)}catch(e){console.error(e)}return r}}
