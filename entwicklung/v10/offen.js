@@ -63,7 +63,11 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
   if(W.mx&&pressDeg()>9)s.v=Math.max(3,s.v-11*dt)} // Motocross: nach vorn lehnen bremst
  if(s.air&&!s.grind&&s.airT>.12&&s.vy<1.5){for(const o of O.um||[]){if(o.t!=='rail')continue;const p=O.prox.get(o);if(!p||p.rel!==undefined)continue;const ro=o.ro||0,a=P[0]-o.x,b=P[1]-o.d,u=a*Math.sin(ro)+b*Math.cos(ro),q=a*Math.cos(ro)-b*Math.sin(ro),h=s.y-surf(s.x,s.d),rh=o.rh||.6;
    if(u>.3&&u<o.len-2.3&&Math.abs(q)<1&&h<rh+.8&&h>rh-.6){let e=ro-O.th;e-=Math.round(e/Math.PI)*Math.PI;O.rot(e,s);yawZero+=e*57.2958;s.vx=0;break}}} // die Fahrt folgt dem Rail, das Brett bleibt quer: Boardslide
- if(s.qb>.25)dth*=.3; // quer im Butter bei Tempo: er rutscht, statt zu lenken
+ if(s.qb>.25)dth*=.3;
+ // Grip (Runde 44, Nero: Grip wie in den besten Games): die Kurve kann nie enger werden, als der Belag an Seitenkraft hält (Haftkreis: Drehrate höchstens mu·g/v). Wer mehr will, rutscht: der Bogen wird weiter und er verliert Tempo
+ if(!s.air&&!s.grind&&!s.pipe&&!(O.wend>0)&&dt>0&&!W.mx&&!W.flieg&&!W.surf&&(CFG.grip||1)<50){const pr=klem(praep(s.x,s.d),0,1),mu=(SK?.6+.4*pr:WA()?.7:.8+.5*pr)*(CFG.grip||1),wm=mu*9.81/Math.max(s.v,2.5)*dt;
+  if(Math.abs(dth)>wm){const ex=(Math.abs(dth)-wm)/dt;dth=Math.sign(dth)*wm;s.v=Math.max(W.vmin||1.5,s.v-Math.min(4,ex*1.6)*dt);s.rutsch=.2}}
+ if(s.rutsch>0)s.rutsch-=dt; // quer im Butter bei Tempo: er rutscht, statt zu lenken
  if(dth){const frei=boden&&!eng&&!(PIPE&&PIPE.rel!==undefined&&s.d>PIPE.a-12&&s.d<PIPE.b&&Math.abs(s.x-PIPE.x)<PIPE.R+3);O.rot(dth,s);if(frei)s.vx-=s.v2*Math.sin(dth)*.85}
  if(boden&&!(O.wend>0)){const Q=O.v2r(s.x,s.d);if(!W.innen||W.innen(Q[0],Q[1])){O.lp=Q;O.ly=s.y}}else if(!boden)O.ly=undefined}
 // Radar statt Streckenkarte: Fahrtrichtung zeigt nach oben
@@ -658,7 +662,12 @@ function trickTun(id){const s=S;if(!id||!s||!s.air||mode!=='play'||typeof TV==='
  else{if(!SB())return false;if(s.bf&&s.bf.t<s.bf.D)return true;brettFlip(n)}
  s.tkN=(s.tkN||0)+1;return true}
 // Rhythmus (Nero 13:05): zwei Klatscher dicht hintereinander (unter 0,33 s) sind ein eigener Platz
-function trickPlatz(art,n){const s=S,schnell=s.klT!==undefined&&s.t-s.klT<.33;s.klT=s.t;if(schnell&&(CFG.kd|0)){const id=CFG.kd|0;return trickTun(SB()&&id>=8&&id<=11?14:id)}return trickTun(CFG[art+Math.min(n,3)]|0)}
+// Runde 44: drei einfache Rhythmen als Grundeinstellung. Klatsch-Klatsch (schnell) = Backflip, Klatsch-Klatsch-Klatsch (schnell) = dazu 360, Klatsch, Pause, Klatsch = Frontflip
+function trickPlatz(art,n){const s=S,dk=s.klT===undefined?9:s.t-s.klT,schnell=dk<.33,sk=id=>SB()&&id>=8&&id<=11?14:id;s.klT=s.t;s.klN=schnell?(s.klN||1)+1:1;
+ if(schnell&&s.klN>=3&&(CFG.kt|0))return trickTun(sk(CFG.kt|0));
+ if(schnell&&(CFG.kd|0))return trickTun(sk(CFG.kd|0));
+ if(!schnell&&dk>.45&&dk<1.1&&n>=2&&(CFG.kp|0))return trickTun(sk(CFG.kp|0));
+ return trickTun(CFG[art+Math.min(n,3)]|0)}
 function trickWisch(r){const t=performance.now(),H=HAND,dp=H.wl===r&&t-(H.wt||0)<450;H.wl=r;H.wt=t;return trickTun((dp?(CFG['w'+r+r]||CFG['w'+r]):CFG['w'+r])|0)}
 {const u0=upd;upd=function(dt){const s0=S,war=s0&&s0.air&&mode==='play';u0(dt);const s=S;if(!s)return;if(war&&!s.air){if(mode==='play'&&s.tkN>=2){const p=60*s.tkN*(s.tkN-1);punkte(p,'Kombo ×'+s.tkN);toast('Kombo ×'+s.tkN+' +'+p)}s.tkN=0}}}
 // Karte zoomen: Knöpfe in der Karte der offenen Welten
@@ -714,3 +723,31 @@ function kamPush(){if(typeof handPush==='function')handPush()}
 {const st0=start;start=function(){if(CFG.kam&&!KAM.an)kamStart();return st0.apply(this,arguments)}}
 // Gleitschirm: die Bremsen aus der Kamera lenken mit
 {const t0=tiltLes;tiltLes=function(dt){t0(dt);if(CFG.kam&&KAM.da&&OFFEN.an&&OFFEN.W.flieg)tiltSm=klem(tiltSm+KAM.lenk*.8*Math.min(1,dt*6),-1,1)}}
+
+// ===== Runde 44 (Nero 28.12., 19:04 «Weiter»): Tageschallenge und Foto-Modus =====
+// Tageschallenge: jeden Tag eine Aufgabe, für alle gleich (aus dem Datum gerechnet). Geschafft wird gespeichert, Tage in Folge zählen als Serie
+const TAGL=[['ostadt','Freistadt',1500],['laax','Laax',2500],['oshred','Firnkessel',3000],['ogross','Nordquartier',2000],['osee','Kabelpark',1500],['ohalle','Halle 9',1800],['okar','Hinterkar',2500],['obeton','Betonoase',1200],['omx','Kiesgrube',1500],['oinsel','Inselsee',1200],['osurf2','Eisbach',900],['oflug','Talwind',1200]];
+const TAG={akt:0,
+ datum(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},
+ heute(){const q=this.datum();let h=7;for(const c of q)h=(h*31+c.charCodeAt(0))>>>0;return TAGL[h%TAGL.length]},
+ lies(){try{return JSON.parse(localStorage.getItem('kf10_tag')||'{}')}catch(e){return{}}},
+ fertig(){return this.lies().d===this.datum()},
+ text(){const a=this.heute(),z=this.lies(),se=z.serie&&(z.d===this.datum()||z.d===this.datum(new Date(Date.now()-864e5)))?z.serie:0;return'Tageschallenge'+(this.fertig()?' ✓':'')+': '+a[1]+', '+a[2]+' Punkte in einer Fahrt'+(se?' · Serie '+se:'')},
+ los(){const a=this.heute();weltStart(a[0]);start(0);this.akt=1;toast('Tageschallenge: '+a[2]+' Punkte')},
+ schau(){const s=S;if(!this.akt||!s||mode!=='play')return;const a=this.heute();if(WE!==a[0]){this.akt=0;return}if(s.score>=a[2]){this.akt=0;const z=this.lies(),g=this.datum(new Date(Date.now()-864e5));try{localStorage.setItem('kf10_tag',JSON.stringify({d:this.datum(),serie:z.d===g?(z.serie||0)+1:z.d===this.datum()?z.serie||1:1}))}catch(e){}toast('Tageschallenge geschafft!');sfx('boost');this.knopf()}},
+ knopf(){if(typeof document==='undefined'||!document.getElementById)return;const m=document.getElementById('tokarte');if(!m||!m.parentNode)return;let b=document.getElementById('tagb');if(!b){b=document.createElement('button');b.className='sec';b.id='tagb';b.onclick=()=>TAG.los();m.parentNode.insertBefore(b,m)}b.textContent=this.text()}};
+{const u0=upd;upd=function(dt){u0(dt);TAG.schau()}}
+try{TAG.knopf()}catch(e){}
+// Foto-Modus: in der Pause die Kamera frei um den Fahrer drehen (ziehen), zoomen (zwei Finger oder Rad) und das Bild speichern. Die Anzeigen sind dabei weg
+const FOTO={an:0,a:.6,e:.25,r:6,
+ auf(){if(typeof document==='undefined'||this.an||mode!=='pause')return;this.an=1;window.FOTOK=this;show('');document.getElementById('pause').style.display='none';this.c=document.getElementById('c');if(this.c)this.c.style.visibility='hidden';
+  const d=document.createElement('div');d.id='fotom';d.style.cssText='position:fixed;inset:0;z-index:70;touch-action:none';d.innerHTML='<div style="position:absolute;left:0;right:0;bottom:10px;display:flex;gap:10px;justify-content:center;pointer-events:none"><button class="sec" id="fotos" style="pointer-events:auto">Bild speichern</button><button class="sec" id="fotoz" style="pointer-events:auto">Zurück</button></div>';document.body.appendChild(d);this.d=d;
+  const P=new Map();let z0=0;d.onpointerdown=e=>{if(e.target.tagName==='BUTTON')return;P.set(e.pointerId,[e.clientX,e.clientY]);z0=0};
+  d.onpointermove=e=>{const q=P.get(e.pointerId);if(!q)return;if(P.size===1){this.a-=(e.clientX-q[0])*.008;this.e=klem(this.e+(e.clientY-q[1])*.006,-.05,1.3)}P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2){const v=[...P.values()],w=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]);if(z0)this.r=klem(this.r*z0/w,2,40);z0=w}};
+  d.onpointerup=d.onpointercancel=e=>{P.delete(e.pointerId);z0=0};d.onwheel=e=>{this.r=klem(this.r*(e.deltaY>0?1.1:.9),2,40)};
+  document.getElementById('fotoz').onclick=()=>this.zu();document.getElementById('fotos').onclick=()=>this.speicher()},
+ zu(){if(!this.an)return;this.an=0;window.FOTOK=null;if(this.d)this.d.remove();if(this.c)this.c.style.visibility='';show('pausem')},
+ speicher(){let gl=null;for(const c of document.querySelectorAll('canvas'))if(c.id!=='c'&&c.width>200){gl=c;break}if(!gl)return;if(!this.wr){this.wr=1;const r0=R3.render;R3.render=function(){const q=r0.apply(this,arguments);if(FOTO.snap){const f=FOTO.snap;FOTO.snap=null;f()}return q}}
+  // das Bild muss im selben Takt wie das Zeichnen gelesen werden, sonst ist die Leinwand leer
+  this.snap=()=>gl.toBlob(async b=>{if(!b)return;const n='kufenfuchs-'+TAG.datum()+'-'+Date.now()%100000+'.jpg';try{const f=new File([b],n,{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();FOTO.letzt=b.size},'image/jpeg',.92)}};
+if(typeof document!=='undefined'&&document.getElementById){try{const r=document.getElementById('recal');if(r&&r.parentNode&&!document.getElementById('fotob')){const b=document.createElement('button');b.className='sec';b.id='fotob';b.textContent='Foto-Modus';b.onclick=()=>FOTO.auf();r.parentNode.insertBefore(b,r)}}catch(e){}}

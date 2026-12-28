@@ -546,6 +546,8 @@ function gondelAlt(){const g=new T.Group(),dk=M('#2b3036',{roughness:.6,metalnes
 function motoBild(){{const li=!!(S&&S.lift),go=li&&S.lift.L.len>700;if(li&&!P.sessel){P.sessel=sesselBau();P.sessel.position.set(0,3.15,.15);foxT.add(P.sessel);P.gondel=gondelBau();P.gondel.position.set(0,3.75,0);foxT.add(P.gondel)}if(P.sessel){P.sessel.visible=li&&!go;P.gondel.visible=go}
  // Liftfahrt: Kamera seitlich hinter dem Fahrer, damit das Seil nicht durchs Bild läuft
  if(li){const f=foxP.position;cam.position.set(f.x+5.5,f.y+2.4,f.z+9.5);cam.lookAt(f.x-.5,f.y+1.2,f.z-14)}
+ // Foto-Modus: Kamera frei um den Fahrer
+ if(!li&&window.FOTOK){const F=window.FOTOK,f=foxP.position,ce=Math.cos(F.e);cam.position.set(f.x+F.r*Math.sin(F.a)*ce,f.y+1+F.r*Math.sin(F.e),f.z+F.r*Math.cos(F.a)*ce);cam.lookAt(f.x,f.y+1,f.z)}
  // Im Lift (Nero 28.12., 13:08): er sitzt auf dem Sessel oder steht in der Gondel und dreht sich nicht mehr mit dem Brett. Kippen lässt Sessel oder Gondel schaukeln
  if(li&&P.mensch&&P.mensch.g.visible&&P.mensch.poseMoto){const sw=klem(tiltSm*(CFG.hand?1:CFG.inv)+keyTilt,-1,1)*.24+.035*Math.sin(S.t*1.3),Z=go?P.gondel:P.sessel;P.liftSw=(P.liftSw||0)+(sw-(P.liftSw||0))*.07;Z.rotation.z=P.liftSw;
   if(P.mgr0===undefined)P.mgr0=P.mensch.g.rotation.y;P.mensch.g.rotation.y=P.mgr0+Math.PI/2;const hh=go?3.2:2.3,ox=Math.sin(P.liftSw)*hh,oy=(go?.55:0)+(1-Math.cos(P.liftSw))*hh;P.mensch.g.position.set(ox,oy,0);foxT.updateMatrixWorld(true);
