@@ -133,3 +133,7 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 ## Runde 27 (28.12.2026, 12:17): Liftfahrt schöner
 - Lange Bahnen (über 700 m) fahren als Gondel mit Glaskabine, kürzere als Sessel. Der Fahrer sitzt in der Gondel oder am Sessel. Kamera seitlich hinter dem Fahrer.
 - An jedem Seilabschnitt fährt ein Sessel oder eine Gondel mit 5 m/s bergwärts (`userData.fahr`, bewegt in `motoBild`).
+
+## Runde 28 (28.12.2026, 12:21): weitere Stationen nach Fotos
+- Vorab Gletscher (`art:'vorab'`): flacher dunkler Rundbau mit Glasband und auskragendem Dach. Crap Masegn (`art:'masegn'`): braunroter Holzbau mit Satteldach, helle Bahnhalle. Laax Murschetg: sechs graue Steinwürfel um die Talstation. Nach Fotos aus der Bildersuche, Masse geschätzt.
+- Im Bild geprüft: Vorab. Crap Masegn war im Bild hinter der Kuppe, nicht gesehen. Übrige Stationen (Nagens, Curnius, Falera, Flims und die kleinen) einfache Form.
