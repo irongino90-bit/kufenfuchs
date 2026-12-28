@@ -12,7 +12,9 @@ def N(n,L):
 STAND=sys.argv[1] if len(sys.argv)>1 else 'Bau'
 KERN='''// Variante 10: offene Welten. Das Spiel rechnet weiter in seinem eigenen Rahmen (x quer, d voraus). Neu ist, dass dieser Rahmen in der Welt liegt und sich mit der Fahrtrichtung dreht:
 // echter Ort = (ax,ad) + x*(c,-s) + d*(s,c). OFFEN.re = true heisst: gerade wird in echten Koordinaten gerechnet (Weltbau, Karte)
-const OFFEN={re:false,th:0,c:1,s:0,ax:0,ad:0,nah:[],sicht:[],KR:null,PR:null,PIR:null,px:0,pd:0,
+const OFFEN={re:false,th:0,c:1,s:0,ax:0,ad:0,nah:[],sicht:[],KR:null,PR:null,PIR:null,
+ // im Press oder Butter rutscht er weiter, auch quer gestellt: dann gilt das alte Mindesttempo (Nero 28.12.: der seitliche Nose Press war in den offenen Welten weg, weil er fast stehen blieb)
+ vmin(){const s=typeof S!=='undefined'&&S,w=this.W.vmin||1.5;return s&&!this.W.mx&&(Math.abs(s.pr||0)>.35||s.bu||(typeof HAND!=='undefined'&&HAND.bu))?Math.max(5.5,w):w},px:0,pd:0,
  get an(){return typeof OW!=='undefined'&&typeof WE!=='undefined'&&!!OW[WE]},get W(){return OW[WE]},
  setz(th,ax,ad){this.th=th;this.c=Math.cos(th);this.s=Math.sin(th);this.ax=ax;this.ad=ad},
  v2r(x,d){return[this.ax+x*this.c+d*this.s,this.ad-x*this.s+d*this.c]},
@@ -40,9 +42,13 @@ N('spiel.js',[
  ("// Kantenfuchs 9.1:","// Kantenfuchs 10 (offene Welten):"),
  ("const zoneAn=d=>BERG.zonen.find(z=>d<z.b)","const zoneAn=d=>OFFEN.an?(OFFEN.W.zone?OFFEN.W.zone(OFFEN.px,OFFEN.pd):BERG.zonen.find(z=>OFFEN.pd<z.b)||BERG.zonen[BERG.zonen.length-1]):BERG.zonen.find(z=>d<z.b)"),
  ("function upd(dt){const s=S;PIPE=pipeBei(s.d);","function upd(dt){if(!OFFEN.an||!S||!S.offen)return upd0(dt);offenVor(S,dt);upd0(dt);if(S&&S.offen)offenNach(S,dt)}\nfunction upd0(dt){const s=S;PIPE=pipeBei(s.d);"),
- ("*(1+.1*ae*(1-pr)))*dt,5.5,vT*1.5);","*(1+.1*ae*(1-pr)))*dt,OFFEN.an?OFFEN.W.vmin||1.5:5.5,vT*1.5);"),
- ("s.v=Math.max(nass?6:7,s.v-dt*((1-pr)*3.2+(nass?7:0)))","s.v=Math.max(OFFEN.an?OFFEN.W.vmin||1.5:nass?6:7,s.v-dt*((1-pr)*3.2+(nass?7:0)))"),
+ ("*(1+.1*ae*(1-pr)))*dt,5.5,vT*1.5);","*(1+.1*ae*(1-pr)))*dt,OFFEN.an?OFFEN.vmin():5.5,vT*1.5);"),
+ ("s.v=Math.max(nass?6:7,s.v-dt*((1-pr)*3.2+(nass?7:0)))","s.v=Math.max(OFFEN.an?OFFEN.vmin():nass?6:7,s.v-dt*((1-pr)*3.2+(nass?7:0)))"),
  ("-BERG.rand,BERG.rand)","-(OFFEN.an?1e9:BERG.rand),OFFEN.an?1e9:BERG.rand)"),
+ # Rail fängt feiner (Nero 28.12.: «es zieht einem immer noch zu krass drauf», aber fangbar bleiben): kleinerer Bereich, schwächerer Zug
+ ("dx<2.6*F)s.x+=(X-s.x)*Math.min(1,dtR3*F*(u>-2?5:2.4));","dx<1.6*F)s.x+=(X-s.x)*Math.min(1,dtR3*F*(u>-2?2.2:1));"),
+ ("u<0&&dx<2.6*F)s.x+=(X-s.x)*Math.min(1,dtR3*6*(F-1));","u<0&&dx<1.8*F)s.x+=(X-s.x)*Math.min(1,dtR3*3*(F-1));"),
+ ("u<0&&dx<2.4*F){s.spin0=yaw","u<0&&dx<1.15*F){s.spin0=yaw"),
 ])
 N('r3.js',[
  ("world=scene;","world=new T.Group();scene.add(world);"),

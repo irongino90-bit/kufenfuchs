@@ -215,13 +215,13 @@ function upd0(dt){const s=S;PIPE=pipeBei(s.d);if(s.flash>0){s.flash-=dt;dt*=.74}
  // Tempo: Gefälle, Schnee, Carven, Pumpen, Flow
  // Schwung: das Gefälle unter dem Brett beschleunigt, der Schnee bremst mit dem Quadrat des Tempos. Nichts wird direkt gesetzt: Wellen, Landehänge und Absätze geben von selbst Tempo, flache Stellen und Gegenhänge nehmen es
  {const vT=V0*(CFG.diff||1)*(1.09+.05*pr)*FR().ende,A=11*FR().zug,ae=Math.abs(s.edge),g0=(WA()?(s.aus?0:WE==='aare'&&!windeBei(s.d)?.06:.185):0)-(bergY(s.x,s.d+2.5,1)-bergY(s.x,s.d-2.5,1))/5;
-  if(!s.air&&!s.grind)s.v=klem(s.v+(A*klem(g0,-.25,.75)-A*(SK?s.hover?.17:.19:.28)*(s.v*s.v)/(vT*vT)*(1+.1*ae*(1-pr)))*dt,OFFEN.an?OFFEN.W.vmin||1.5:5.5,vT*1.5);
+  if(!s.air&&!s.grind)s.v=klem(s.v+(A*klem(g0,-.25,.75)-A*(SK?s.hover?.17:.19:.28)*(s.v*s.v)/(vT*vT)*(1+.1*ae*(1-pr)))*dt,OFFEN.an?OFFEN.vmin():5.5,vT*1.5);
   s.spd+=((1+.06*pr*ae)-s.spd)*Math.min(1,dt*1.2);
   const w=-(bergY(s.x,s.d+1.5,1)-bergY(s.x,s.d-1.5,1))/3+(grundY(s.d+1.5)-grundY(s.d-1.5))/3; // >0: steiler als der Berg = Rückseite einer Welle
   s.pf=((!s.air||s.from==='roll')&&!kk&&!s.grind&&Math.abs(offDeg())<40)?pressDeg()*(Math.cos(psi()*Math.PI/180)<0?-1:1):0;
   if(w<-.1&&!s.air){s.pmp=.5;s.pmT=s.t}else if(w>.1&&!s.air&&s.pmp&&s.pf>6){s.mo=Math.min(1,s.mo+s.pmp);s.pmp=0;sfx('boost')}else if(s.t-(s.pmT||0)>2.5)s.pmp=0;
   s.mo=Math.max(0,s.mo-dt*.2);s.mos+=(s.mo-s.mos)*Math.min(1,dt*4);if(s.E.turbo)s.turbo=1;if(s.turbo>0)s.turbo-=dt;s.tb+=((s.turbo>0?1:0)-s.tb)*Math.min(1,dt*3);
-  if(SK&&!s.air&&!s.grind&&!s.hover){const nass=wasserY(s.x,s.d)>s.y+.2;s.nass=nass;s.v=Math.max(OFFEN.an?OFFEN.W.vmin||1.5:nass?6:7,s.v-dt*((1-pr)*3.2+(nass?7:0)))}
+  if(SK&&!s.air&&!s.grind&&!s.hover){const nass=wasserY(s.x,s.d)>s.y+.2;s.nass=nass;s.v=Math.max(OFFEN.an?OFFEN.vmin():nass?6:7,s.v-dt*((1-pr)*3.2+(nass?7:0)))}
   s.flow=Math.max(0,s.flow-dt*(s.combo?.008:.03));
   // Quer zum Hang geht weniger Tempo talwärts; der Druck im Bogen wird gespeichert und kommt beim Kantenwechsel als Schub zurück
   const kb=s.air||s.grind?0:Math.min(1,Math.abs(s.vx)/LAT);s.bog=(s.bog||0)+(kb*kb-(s.bog||0))*Math.min(1,dt*5);
@@ -276,9 +276,9 @@ function stoesse(d0){const s=S,hoch=s.y-bergY(s.x,s.d);
     else if(o.mz){s.mz=(s.mz||0)+1;xpPlus(10);sfx('coin')}
     else{s.score+=10;s.kr=(s.kr||0)+1;sfx('coin');s.flow=Math.min(1,s.flow+.02)}}}
   else if(o.t==='rail'&&!s.pipe){const u=s.d-o.d,F=CFG.fang||1; // F = wie stark das Rail fängt (Einstellung)
-   if(s.air&&u>-8&&u<o.len-2&&dx<2.6*F)s.x+=(X-s.x)*Math.min(1,dtR3*F*(u>-2?5:2.4));
-   else if(F>1&&!s.air&&!s.grind&&u>-11&&u<0&&dx<2.6*F)s.x+=(X-s.x)*Math.min(1,dtR3*6*(F-1));
-   if(!s.grind&&!s.air&&!s.ramp&&u>=-2.2&&u<0&&dx<2.4*F){s.spin0=yaw;s.spinA=0;s.spinMax=0;s.grind={o:o,d0:o.d,slide:0};s.vx=0;sfx('land')}
+   if(s.air&&u>-8&&u<o.len-2&&dx<1.6*F)s.x+=(X-s.x)*Math.min(1,dtR3*F*(u>-2?2.2:1));
+   else if(F>1&&!s.air&&!s.grind&&u>-11&&u<0&&dx<1.8*F)s.x+=(X-s.x)*Math.min(1,dtR3*3*(F-1));
+   if(!s.grind&&!s.air&&!s.ramp&&u>=-2.2&&u<0&&dx<1.15*F){s.spin0=yaw;s.spinA=0;s.spinMax=0;s.grind={o:o,d0:o.d,slide:0};s.vx=0;sfx('land')}
    else if(!s.grind&&!s.air&&u>=0&&u<o.len&&dx<1){s.x=X+(s.x<X?-1:1)*1;s.vx*=.3}
    else if(s.air&&!s.grind&&s.airT>.12&&u>-.6&&u<o.len-2&&dx<1.7*F&&s.vy<1.5&&hoch<rhAt(o,u)+.8*F&&hoch>rhAt(o,u)-.75*Math.min(F,1.6)){const dreh=s.spinA,dn=drehName();s.grind={o:o,d0:Math.max(o.d,s.d),slide:0,luft:1};if(dn||s.flips){if(s.flips&&s.flipP<s.flips-.14){s.grind=null;return}punkte(80,(dn||'Flip')+' auf');s.trickN=(dn||'Flip')+' aufs Rail';s.trickS=0;s.trickT=1.6}s.air=false;s.trickGrab=null;s.auto=null;s.flips=0;s.flipP=0;s.brk=1;s.vx=0;s.vy=0;sfx('land')}}
  })}
