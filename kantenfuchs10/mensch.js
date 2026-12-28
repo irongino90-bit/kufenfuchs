@@ -124,7 +124,7 @@ export function menschBau(T,fill){
  // Motocross: Hüfte über der Sitzbank (sitzend) oder darüber (stehend), Oberkörper nach vorn, Ellbogen hoch. Superman: Körper gestreckt hinter dem Lenker. Nac-Nac: ein Bein hinten über das Heck
  function poseMoto(o){const st=o.steh,su=o.sup,na=o.nac,w=o.whip||0;LUFT.k=o.wind||0;LUFT.t=o.t;const gm=o.gL.clone().add(o.gR).multiplyScalar(.5),H=o.sitz.clone().add(V(-.04+.13*st,.1+.2*st,0));
   if(su>0)H.lerp(gm.clone().add(V(-.86,.1,0)),su);if(na)H.add(V(.03*Math.abs(na),.12*Math.abs(na),.05*na));
-  const gv=o.gR.clone().sub(o.gL),tw=Math.atan2(gv.x,gv.z)*.6,lean=-(.5+.2*st+.78*su);q.setFromEuler(E.set(-w*.12,tw,lean,'YXZ'));const an=(x,y,z)=>V(x,y,z).applyQuaternion(q).add(H),quer=Z1.clone().applyQuaternion(q);
+  const gv=o.gR.clone().sub(o.gL),tw=Math.atan2(gv.x,gv.z)*.6,lean=o.lz!==undefined?-o.lz:-(.5+.2*st+.78*su);q.setFromEuler(E.set(-w*.12,tw,lean,'YXZ'));const an=(x,y,z)=>V(x,y,z).applyQuaternion(q).add(H),quer=Z1.clone().applyQuaternion(q);
   rumpf(an(0,-.1,0),an(-.035,.26,0),an(.015,.6,0),quer);becken.position.copy(H);becken.quaternion.setFromEuler(E.set(0,tw*.35,lean*.4));ruecken.position.copy(H);ruecken.quaternion.copy(q);
   for(const [leg,z,peg,bt] of [[bF,-1,o.pL,stiefel[0]],[bB,1,o.pR,stiefel[1]]]){const a=H.clone().add(V(0,-.03,.1*z)),b=peg.clone().add(V(-.03,.14,0));let fr=0;
    if(su>0){b.lerp(H.clone().add(V(-.84,-.04,.14*z)),su);fr=su}

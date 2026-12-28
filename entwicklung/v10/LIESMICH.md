@@ -178,3 +178,10 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 - `trickTun`, `trickPlatz`, `trickWisch` in offen.js; eingehängt in `clap()` (spiel.js) und ins Wischfeld (parks.js). Zwei oder mehr Platz-Tricks in einem Flug geben «Kombo ×n».
 - Fehler behoben: der Cork (auch der durch Lehnen aus Runde 18) zählte auf dem Brett nicht, weil der Motor die Drehung jedes Bild neu rechnet. Jetzt wird der Startwinkel geschoben.
 - Test `trick10.js`: unbelegt wie bisher (Backflip Indy 155), Stalefish und Backflip auf Plätzen, Cork gibt «Rodeo 180», Rhythmus gibt Frontflip. Wischen nicht im Rechner geprüft.
+
+## Runde 35 (28.12.2026, 13:14): Rückmeldungen aus Neros Test
+- Blinken bei Gleitschirm, Flusswelle und im Lift behoben: diese Rechnungen zählten die Schonzeit `s.safe` nie herunter, darum blinkte die Figur dauernd.
+- Bewegungssteuerung: `tiltLes(dt)` liest das Kippen von Brett oder Handy auch in `fliegUpd`, `welleUpd`, `liftUpd`. Vorher kam dort nur der Daumen an.
+- Lift: der Fahrer steht in der Gondel oder sitzt auf dem Sessel (`poseMoto` mit `lz`), dreht sich nicht mehr mit dem Brett; Kippen lässt Gondel oder Sessel schaukeln.
+- Startmenü: Sport und Welt stehen oben, die Levels darunter.
+- Nicht geändert: Bremgarten (Lage und Fliessrichtung unklar, kommt mit dem Detail-Durchgang). Sessel im Bild nicht geprüft (nur Gondel). Kippen am echten Gerät nicht geprüft.

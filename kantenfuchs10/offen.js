@@ -394,6 +394,8 @@ const MX=()=>OFFEN.an&&!!OFFEN.W.mx;
    O({t:'huette',x:0,d:2262,s:1.2});O({t:'huette',x:-60,d:40,s:.9});O({t:'leute',x:100,d:700,n:8,k:2,ro:0});O({t:'leute',x:-140,d:1110,n:6,k:4,ro:0});
    for(let d=1100;d<2250;d+=13)for(let x=-400;x<=400;x+=13){const X=x+(r()-.5)*11,D=d+(r()-.5)*11;if(Math.abs(X+345)<12||Math.abs(X-345)<12||Math.abs(X+262)<10&&D<1360)continue;if(r()<wald(X,D)*.55)O({t:'baum',x:X,d:D,s:.8+r()*.9,k:Math.floor(r()*3)})}}};}
 
+// Kippen lesen (28.12., 13:07): Gleitschirm, Flusswelle und Lift rechnen ohne den Fahr-Motor, darum kam das Kippen von Brett und Handy dort nie an (nur der Daumen). Gleiche Rechnung wie im Motor
+function tiltLes(dt){let raw=CFG.hand===1?(q=>Math.sign(q)*Math.pow(Math.abs(q),1.25))(klem((typeof HAND!=='undefined'?HAND.deg||0:0)/24,-1,1)):CFG.hand===2?0:klem(steerDeg()/CFG.fine,-1,1);if(Math.abs(raw)<.04)raw=0;tiltSm+=(raw-tiltSm)*Math.min(1,dt*CFG.lag)}
 // ================= Gleitschirm (neue Sportart, Wunsch Nero 27.12.2026) =================
 // Eigene, einfache Flugrechnung statt des Fahr-Motors: Vorwärtsfahrt, Sinken, Kurven über die Schräglage, Thermik und Hangaufwind. Die Welt und der mitdrehende Rahmen sind dieselben wie bei den anderen offenen Welten
 {const LX=700,LEN=2600,LP=[80,2250]; // Landeplatz
@@ -417,7 +419,7 @@ const MX=()=>OFFEN.an&&!!OFFEN.W.mx;
    for(let d=20;d<2580;d+=15)for(let x=-680;x<=680;x+=15){const X=x+(r()-.5)*13,D=d+(r()-.5)*13;if(r()<wald(X,D)*.5)O({t:'baum',x:X,d:D,s:.9+r()*.9,k:Math.floor(r()*3)})}}};
  // Flugrechnung
  window.fliegUpd=function(s,dt){const O=OFFEN,W=O.W;if(s.count>0){const a=Math.ceil(s.count);s.count-=dt;if(Math.ceil(s.count)!==a)sfx(s.count>0?'star':'boost');s.v2=0;if(!s.fl){s.fl={v:10.5,vy:0,h0:s.y,max:0,ri:0};s.y=surf(s.x,s.d)+26;s.air=true;s.airT=.3;s.from='flug'}return}
-  if(!s.fl){s.fl={v:10.5,vy:0,h0:s.y,max:0,ri:0};s.y=surf(s.x,s.d)+26}const F=s.fl;s.t+=dt;
+  if(!s.fl){s.fl={v:10.5,vy:0,h0:s.y,max:0,ri:0};s.y=surf(s.x,s.d)+26}const F=s.fl;s.t+=dt;s.safe=0;tiltLes(dt);
   const t=klem(tiltSm*(CFG.hand?1:CFG.inv)+keyTilt,-1,1),p=klem(pressDeg()/13,-1,1),P=O.v2r(s.x,s.d);O.px=P[0];O.pd=P[1];
   // Fahrt und Sinken (28.12.2026): die Schräglage baut sich träge auf, leicht gebremst ist das Sinken am kleinsten, vorn schnell und mehr Sinken. Zu lange voll gebremst reisst die Strömung ab
   F.b=(F.b||0)+(t-(F.b||0))*Math.min(1,dt*2.6);const b=F.b;
@@ -461,7 +463,7 @@ const surfWelt=(id,o)=>{const DC=38,L=o.L,H=o.H,B=o.B/2,FB=o.frei?o.frei/2:B; //
   flug:t=>[4*Math.sin(t*.3),30+8*Math.sin(t*.2)],bau(H2){o.deko(H2,B,DC,FB)}}};
 window.welleUpd=function(s,dt){const W=OFFEN.W,Q=W.surf,mid=Q.DC+Q.L*.45,neuF=()=>({vx:0,ri:0,ko:0,ps:psi(),y0:psi(),rt:0,sv:0,svT:0,st:0,E:.8,tr:0});
  if(s.count>0){const a=Math.ceil(s.count);s.count-=dt;if(Math.ceil(s.count)!==a)sfx(s.count>0?'star':'boost');s.v2=0;if(!s.sf)s.sf=neuF();s.sf.ps=s.sf.y0=psi();s.x+=(0-s.x)*Math.min(1,dt*4);s.d+=(mid-s.d)*Math.min(1,dt*4);s.y=W.wasser(s.x,s.d);s.air=false;return}
- const F=s.sf||(s.sf=neuF());s.t+=dt;OFFEN.px=s.x;OFFEN.pd=s.d;
+ const F=s.sf||(s.sf=neuF());s.t+=dt;OFFEN.px=s.x;OFFEN.pd=s.d;s.safe=0;tiltLes(dt);
  const t=klem(tiltSm*(CFG.hand?1:CFG.inv)+keyTilt,-1,1),p=klem(pressDeg()/12,-1,1);
  // Brett drehen (Nero 28.12.): langsam gedreht ist Lenken, schnell gedreht ist der Trick. Das Brett dreht beim Shuvit wirklich ganz mit, gemessen am Drehsensor
  const q=psi();let dq=q-F.ps;dq-=Math.round(dq/360)*360;F.ps=q;F.rt+=(dq/Math.max(dt,.004)-F.rt)*Math.min(1,dt*20);
@@ -573,9 +575,9 @@ function offenKarteZu(){const W=OFFEN.W,c=$('kc'),G=c.getContext('2d'),br=KARTEN
    O({t:'tipi',x:-46,d:92,r:3.4,ro:200*G});O({t:'zelt',x:-40,d:84,r:5.5});O({t:'zelt',x:-22,d:50,r:4.2});O({t:'sandk',x:-12,d:68,b:3.2});O({t:'sandk',x:-16,d:72,b:2.6});O({t:'bau',x:-54,d:44,b:4,tf:2.6,h:2.5,k:2,ro:15*G,f:'#d9703a',dach:'#6b4a32',blind:1});O({t:'bau',x:-30,d:96,b:4,tf:2.6,h:2.5,k:4,ro:-10*G,f:'#4a8f8a',dach:'#3f352c',blind:1});
    for(let i=0;i<46;i++){const x=-60+r()*80,d=8+r()*104;if(Math.abs(x)<18&&d>60&&d<104||Math.abs(x+20)<9&&Math.abs(d-20)<6)continue;if(r()<.5)O({t:'baum',x:x<-20?-61-r()*2:x,d:x<-20?d:(d<60?d:112+r()*2),s:.45+r()*.5,k:1+Math.floor(r()*2)})}}};}
 // Liftfahrt: der Fahrer hängt am Sessel und fährt in der Lifttrasse hoch, schneller als echt (rund 20 Sekunden je Lift). Oben steigt er aus und fährt weiter
-function liftUpd(s,dt){const O=OFFEN,q=s.lift,L=q.L;const ue=q.ue;q.u=Math.min(ue,q.u+dt*q.v/L.len);s.t+=dt;if(s.toastT>0)s.toastT-=dt;
+function liftUpd(s,dt){const O=OFFEN,q=s.lift,L=q.L;const ue=q.ue;q.u=Math.min(ue,q.u+dt*q.v/L.len);s.t+=dt;tiltLes(dt);if(s.toastT>0)s.toastT-=dt;
  const xr=L.a[0]+(L.b[0]-L.a[0])*q.u,dr=L.a[1]+(L.b[1]-L.a[1])*q.u,v=O.r2v(xr,dr);s.x=v[0];s.d=v[1];O.px=xr;O.pd=dr;O.lp=[xr,dr];
- const yz=surf(s.x,s.d)+6.6+.25*Math.sin(s.t*1.7);s.y+=(yz-s.y)*Math.min(1,dt*4);s.air=true;s.airT=.4;s.from='lift';s.v=s.v2=q.v;s.vx=0;s.vy=0;s.lean*=.9;s.safe=.6;s.flips=0;s.spinA=0;s.trickGrab=null;
+ const yz=surf(s.x,s.d)+6.6+.25*Math.sin(s.t*1.7);s.y+=(yz-s.y)*Math.min(1,dt*4);s.air=true;s.airT=.4;s.from='lift';s.v=s.v2=q.v;s.vx=0;s.vy=0;s.lean*=.9;s.safe=0;s.flips=0;s.spinA=0;s.trickGrab=null;
  if(q.u>=ue){O.rot(Math.PI,s);s.lift=null;s.air=false;s.from='';s.y=surf(s.x,s.d);s.v=s.v2=4;O.liftT=s.t+6;s.safe=1.5;toast('Oben: '+L.n,1);sfx('star');offenVor(s,0)}}
 {const u1=upd;upd=function(dt){if(OFFEN.an&&S&&S.lift&&mode==='play')return liftUpd(S,dt);return u1(dt)}}
 
