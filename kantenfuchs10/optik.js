@@ -32,11 +32,11 @@ if(na>.02){vec2 e=vec2(${uv?'.006':'.02'},0.);o_art(p+e.xy,h2,f2,r2,s2);o_art(p+
  m.customProgramCacheKey=()=>'o'+art+(uv?'u':'')+(m.userData.k||'');return m};
 export const oberfl=zusatz;
 // ---- Boden der Stadt: Gras, Asphalt, Pflaster, Beton ----
-export const BU={uN:{value:0},uW:{value:0}};
+export const BU={uN:{value:0},uW:{value:0},uE:{value:0}};
 export function stadtMat(){const m=new T.MeshStandardMaterial({color:'#ffffff',roughness:.92});
  m.onBeforeCompile=q=>{Object.assign(q.uniforms,BU);
   q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aB;varying vec4 vB;varying vec2 vQ;varying float vSt;').replace('#include <begin_vertex>','#include <begin_vertex>\nvB=aB;vQ=uv;vSt=normal.y;');
-  q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vB;varying vec2 vQ;varying float vSt;uniform float uN;float o_r=0.;vec3 o_g=vec3(0.);'+RAUSCH+`
+  q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vB;varying vec2 vQ;varying float vSt;uniform float uN;uniform float uE;float o_r=0.;vec3 o_g=vec3(0.);'+RAUSCH+`
 float hoch(vec2 p,vec4 b,float na){float h=0.;
  h+=b.y*(o_n(p*24.)*.0035+o_n(p*57.)*.0016);
  {vec2 c=p/vec2(.42,.26);c.x+=step(1.,mod(c.y,2.))*.5;vec2 f=abs(fract(c)-.5);h+=b.z*(.028*(1.-smoothstep(.36,.5,max(f.x,f.y)))+.01*o_h(floor(c)));}
@@ -49,7 +49,7 @@ float hoch(vec2 p,vec4 b,float na){float h=0.;
  {float r=abs(o_f(p*.42+3.)-.5);as*=1.-.4*(1.-smoothstep(0.,.005,r))*na*smoothstep(.5,.62,o_n(p*.13+20.));}
  {float ax=abs(p.x),w=p.y<690.?17.+3.*sin(p.y/90.):15.;float ab=.6+.4*smoothstep(.25,.5,o_f(p*3.));float l=(1.-smoothstep(.07,.1,ax))*step(fract(p.y/9.),.42)+(1.-smoothstep(.06,.09,abs(ax-w+.55)));if(p.y>2260.)l=(1.-smoothstep(.09,.12,abs(ax-15.)))+(1.-smoothstep(.09,.12,abs(ax-34.)));as=mix(as,p.y>2260.?vec3(.62,.43,.08):vec3(.62,.62,.6),l*ab*mi*step(.5,b.y));}
  vec2 c=p/vec2(.42,.26);c.x+=step(1.,mod(c.y,2.))*.5;vec2 cf=abs(fract(c)-.5);float fu=smoothstep(.4,.49,max(cf.x,cf.y))*(1.-smoothstep(.15,.55,fwidth(c.x)+fwidth(p.y/.26)));vec3 pf=mix(vec3(.33,.29,.25),vec3(.44,.39,.33),mix(.5,o_h(floor(c)),na))*(.8+.4*o_f(p*.4));pf*=1.-.55*fu*na;
- vec3 be=vec3(.45,.455,.46)*(.76+.42*o_f(p*.17))*(.94+.1*o_n(p*9.));{vec2 f=abs(fract(p/3.6)-.5);float fb=1.-smoothstep(.004,.03,fwidth(p.x/3.6)+fwidth(p.y/3.6));be*=1.-.3*smoothstep(.4925,.4965,max(f.x,f.y))*fb;be*=1.-.22*smoothstep(.6,.75,o_n(vec2(p.x*1.4,p.y*.12)));}
+ vec3 be=vec3(.45,.455,.46)*(.76+.42*o_f(p*.17))*(.94+.1*o_n(p*9.));{vec2 f=abs(fract(p/3.6)-.5);float fb=1.-smoothstep(.004,.03,fwidth(p.x/3.6)+fwidth(p.y/3.6));be*=1.-.3*smoothstep(.4925,.4965,max(f.x,f.y))*fb;be*=1.-.22*smoothstep(.6,.75,o_n(vec2(p.x*1.4,p.y*.12)));}if(uE>.5){be=vec3(.36,.255,.165)*(.7+.55*o_f(p*.23))*(.9+.2*o_n(p*11.));be*=1.-.28*smoothstep(.5,.7,o_n(vec2(p.x*.8,p.y*2.6)));}
  vec3 g1=mix(vec3(.055,.12,.028),vec3(.16,.22,.06),o_f(p*.24));g1*=.7+.6*mix(.5,o_n(p*13.)*.6+o_n(p*31.)*.4,na);g1=mix(g1,vec3(.24,.2,.11),smoothstep(.68,.8,o_f(p*.11+5.))*.5);
  diffuseColor.rgb=g1*b.x+as*b.y+pf*b.z+be*b.w;o_r=-.12*b.w-.1*b.y*smoothstep(.55,.75,o_f(p*.15));
  if(uN>.01){float li=0.;float i0=floor((p.y-2270.)/24.+.5);for(float j=-2.;j<=2.;j+=1.){float i=i0+j,sd=mod(i,2.)<.5?-1.:1.;if(i>=0.&&i<26.){vec2 q=(p-vec2(sd*27.,2270.+i*24.))/vec2(30.,17.);li+=exp(-dot(q,q)*1.4);}}diffuseColor.rgb*=mix(vec3(1.),vec3(.4,.46,.66)+vec3(1.9,1.55,1.05)*min(li,1.1),uN);}

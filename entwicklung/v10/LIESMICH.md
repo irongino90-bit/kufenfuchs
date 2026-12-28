@@ -145,3 +145,10 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 - Einstellungen `mxan` (Benzin/Elektro) und `mxgas` (von selbst / nach hinten lehnen). Motorton `mxTon`.
 - Tests: `mx10.js` (Tricks, Landungen, Gas), `posetest.html` mit `posebild.py` (Prüfbild der Haltungen), `bildnah10.py`.
 - Nicht geprüft: Flug im Spielbild aus der Nähe, Motorton (nicht gehört), Fuchs-Figur auf dem Töff.
+
+## Runde 30 (28.12.2026, 12:44): neue Crosspiste
+- `mxWelt` neu: Sprünge wie auf einer Crosspiste statt runder Buckel. Tables, Doubles, Step-ups, ein Wellenfeld; Längen ans Tempo angepasst (`LS`), keine Sprünge näher als 16 m an einer Kurve. Anlieger in den Kurven (Aussenseite steigt an). Piste 16 m breit.
+- Freestyle-Ecke im Innenfeld: Stahlrampe, dahinter Landehügel aus Erde, Zuschauer, Zelt. Die Holzrampen auf der Piste sind weg.
+- Boden: brauner Erdboden (`erde:1`, Uniform `uE` im Stadtboden-Shader in `optik.js`). Zuschauer an den grossen Sprüngen.
+- Test `mxbahn10.js`: Testfahrer folgt der Mittellinie. Kiesgrube 13 Sprünge, 90 s ohne Sturz. Waldrunde 14 Sprünge, 110 s, ein Sturz (Baum, nach Abkommen von der Piste).
+- Nicht geprüft: Anlieger und Freestyle-Ecke im Bild, Fahrgefühl der Sprünge von Hand.

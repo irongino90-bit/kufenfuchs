@@ -216,25 +216,46 @@ function offenRadar(k){const s=S,O=OFFEN,W=O.W,w=150*k,h=150*k,x0=Math.max(18*k,
 
 // ================= Kiesgrube (Motocross, Idee Nero 26.12.2026, 08:51) =================
 // Erste Fassung: die Maschine zieht von selbst (W.schub), lenken wie sonst, nach vorn lehnen bremst. Sprünge sind Gelände: Tables und Wellen auf der Piste
-const mxWelt=(id,X0,X1,D0,D1,PT,o)=>{o=o||{};const N=PT.length,SEG=[],MD=(D0+D1)/2,HD=(D1-D0)/2,HX=(X1-X0)/2;let LG=0;
+const mxWelt=(id,X0,X1,D0,D1,PT,o)=>{o=o||{};const N=PT.length,SEG=[],MD=(D0+D1)/2,HD=(D1-D0)/2,HX=(X1-X0)/2,BR=8,HS=o.h||1;let LG=0;
  for(let i=0;i<N;i++){const a=PT[i],b=PT[(i+1)%N],l=Math.hypot(b[0]-a[0],b[1]-a[1]);SEG.push({a:a,b:b,l:l,u0:LG,ex:(b[0]-a[0])/l,ed:(b[1]-a[1])/l});LG+=l}
- const an=(x,d)=>{let m=1e9,u=0;for(const s of SEG){const t=klem(((x-s.a[0])*s.ex+(d-s.a[1])*s.ed),0,s.l),q=Math.hypot(x-s.a[0]-t*s.ex,d-s.a[1]-t*s.ed);if(q<m){m=q;u=s.u0+t}}return[m,u]};
- // Sprünge entlang der Piste: [Ort, Höhe, halbe Länge]; dazwischen ein Wellenfeld
- const SP=[];for(let u=55;u<LG-30;u+=(o.ab||62))SP.push([u,(1.5+((u*7)%10)/9)*(o.h||1),7+((u*3)%4)]);
- const Y=(x,d)=>{const e=Math.min(x-X0,X1-x,d-D0,D1-d),[q,u]=an(x,d),t=1-glatt((q-7)/5);let y=(vnoise(x/60+2,d/70)-.5)*7*(1-t)+(vnoise(x/17,d/21+3)-.5)*1.1*(1-t);
+ // Kurven: Drehsinn pro Ecke (für die Anlieger), k>0 = Kurve nach der einen Seite, k<0 nach der anderen
+ SEG.forEach((s,i)=>{const v=SEG[(i+N-1)%N];s.k=v.ex*s.ed-v.ed*s.ex});
+ // an(x,d) = [Abstand zur Mittellinie, Ort entlang der Piste, seitliche Lage mit Vorzeichen, Abschnitt]
+ const an=(x,d)=>{let m=1e9,u=0,sl=0,si=0;for(let i=0;i<N;i++){const s=SEG[i],t=klem(((x-s.a[0])*s.ex+(d-s.a[1])*s.ed),0,s.l),qx=x-s.a[0]-t*s.ex,qd=d-s.a[1]-t*s.ed,q=Math.hypot(qx,qd);if(q<m){m=q;u=s.u0+t;sl=s.ex*qd-s.ed*qx;si=i}}return[m,u,sl,si]};
+ const bahn=u=>{u=((u%LG)+LG)%LG;for(const s of SEG)if(u<=s.u0+s.l)return[s.a[0]+s.ex*(u-s.u0),s.a[1]+s.ed*(u-s.u0)];return PT[0]};
+ // Sprünge wie auf einer echten Crosspiste (28.12.2026): Tables, Doubles, Step-up, Rhythmus-Sektion, Wellen. Keine Sprünge in den Kurven
+ const F=[],ecke=u=>{for(const s of SEG){const e=Math.abs(u-s.u0);if(Math.min(e,LG-e)<16)return true}return false},frei=(u0,u1)=>{for(let u=u0;u<=u1;u+=4)if(ecke(u))return false;return !ecke(u1)};
+ {const ART=['table','double','rhy','stepup','table','wellen','double','table','rhy','double'],LS=Math.pow((o.v||19)/19,2),
+   mass=(k,i)=>{const a=(k==='rhy'?6:9)*HS,L=k==='table'?12*LS:k==='double'?15*LS:k==='stepup'?7*LS:k==='wellen'?44:8*LS,h=k==='wellen'?.38:HS*(k==='table'?1.7+.5*((i*7)%3)/2:k==='double'?2.1+.4*((i*5)%3)/2:k==='stepup'?3:1),
+    ende=k==='table'?L+a*1.4:k==='double'?L+a*1.5:k==='stepup'?L+14+a*2.2:k==='wellen'?L:3*(L+a*1.5+a+2);return{k:k,a:a,L:L,h:h,ende:ende}};
+   let u=46,i=0,zu=0;while(u<LG-40&&zu++<600){let m=null;for(const k of [ART[i%ART.length],'double','table']){const q=mass(k,i);if(frei(u-q.a-4,u+q.ende+4)){m=q;break}}
+    if(!m){u+=5;continue}
+    if(m.k==='rhy'){const ab=m.L+m.a*1.5+m.a+2;for(let j=0;j<3;j++)F.push({k:'double',u:u+j*ab,a:m.a,L:m.L,h:m.h})}else F.push({k:m.k,u:u,a:m.a,L:m.L,h:m.h});u+=m.ende+m.a+14;i++}}
+ const lip=x=>Math.pow(klem(x,0,1),1.6),prof=(f,w)=>{const h=f.h,a=f.a,L=f.L;if(w<-a)return 0;
+  if(f.k==='table')return w<0?h*lip(1+w/a):w<L?h:h*(1-glatt((w-L)/(a*1.4)));
+  if(f.k==='double')return w<0?h*lip(1+w/a):w<1.2?h*(1-glatt(w/1.2)):w<L-2.5?0:w<L?.85*h*glatt((w-L+2.5)/2.5):.85*h*(1-glatt((w-L)/(a*1.5)));
+  if(f.k==='stepup')return w<0?.55*h*lip(1+w/a):w<1.2?.55*h*(1-glatt(w/1.2)):w<L-2.5?0:w<L?h*glatt((w-L+2.5)/2.5):w<L+14?h:h*(1-glatt((w-L-14)/(a*2.2)));
+  return w<0||w>L?0:h*(.5-.5*Math.cos(w/5.5*6.2832))*glatt(w/4)*glatt((L-w)/4)};
+ // Freestyle-Ecke im Innenfeld: Rampe aus Stahl, dahinter ein Landehügel aus Erde
+ const FMX=o.fmx||[[-45,118,Math.PI/2]],fmxL=(x,d)=>{let r=[0,0];for(const q of FMX){const ax=Math.sin(q[2]),ad=Math.cos(q[2]),al=(x-q[0])*ax+(d-q[1])*ad,qu=(x-q[0])*ad-(d-q[1])*ax,pad=glatt((al+22)/8)*(1-glatt((al-62)/10))*(1-glatt((Math.abs(qu)-9)/6));
+   const hg=3.4*HS*Math.exp(-(qu/7.5)*(qu/7.5))*(al<19?glatt((al-15)/4):1-glatt((al-19)/17));r=[Math.max(r[0],pad),r[1]+hg]}return r};
+ const Y=(x,d)=>{const e=Math.min(x-X0,X1-x,d-D0,D1-d),[q,u,sl,si]=an(x,d),t=1-glatt((q-BR)/5),fm=fmxL(x,d),fl=Math.max(t,fm[0]);let y=(vnoise(x/60+2,d/70)-.5)*7*(1-fl)+(vnoise(x/17,d/21+3)-.5)*1.1*(1-fl);
   if(e<10)y+=4.5*Math.pow(1-Math.max(e,-4)/10,2);
-  if(t>.01){for(const s of SP){const w=(u-s[0])/s[2];if(Math.abs(w)<1.6)y+=t*s[1]*Math.exp(-w*w*2.2)*(Math.abs(w)<.45?1:1)}
-   if(u>LG*.47&&u<LG*.47+60)y+=t*.7*(.5-.5*Math.cos((u-LG*.47)/7.5*6.2832))}
-  return y+formY(x,d)};
- OW[id]={mx:1,Y:Y,grenze:[X0,X1,D0,D1],saum:80,kacheln:2,vmin:3,schub:o.v||19,schubA:7,dreh:1.35,radar:110,sicht:320,mitte:[0,MD],
-  boden:(x,d)=>{const t=1-glatt((an(x,d)[0]-7)/3);return[1-t,0,0,t]},
+  if(t>.01)for(const f of F){const w=u-f.u;if(w>-f.a&&w<120)y+=t*prof(f,w)}
+  // Anlieger: in den Kurven steigt die Aussenseite an
+  {const s=SEG[si],v=SEG[(si+1)%N],d0=u-s.u0,d1=s.u0+s.l-u,nah=d0<d1?[d0,s.k]:[d1,v.k],fen=1-glatt((nah[0]-5)/11),aus=sl*(nah[1]>0?1:-1)*(Math.abs(nah[1])>.15?1:0);
+   if(fen>.01&&aus>-3)y+=2.6*HS*fen*glatt((aus+3)/(BR+3))*(1-glatt((aus-BR-3)/6))}
+  return y+fm[1]+formY(x,d)};
+ OW[id]={mx:1,erde:1,Y:Y,grenze:[X0,X1,D0,D1],saum:80,kacheln:2,vmin:3,schub:o.v||19,schubA:7,dreh:1.35,radar:110,sicht:320,mitte:[0,MD],bahn:bahn,LG:LG,F:F,
+  boden:(x,d)=>{const t=Math.max(1-glatt((an(x,d)[0]-BR)/3),fmxL(x,d)[0]);return[1-t,0,0,t]},
   innen:(x,d)=>x>X0+2&&x<X1-2&&d>D0+2&&d<D1-2,
   flug:t=>[HX*.5*Math.sin(t*.13),MD+HD*.6*Math.sin(t*.09)],
   radarZ(G,f,k){G.strokeStyle='rgba(120,90,50,.7)';G.lineWidth=6*k;G.lineJoin='round';G.beginPath();PT.forEach((p,i)=>{const q=f(p[0],p[1]);if(i)G.lineTo(q[0],q[1]);else G.moveTo(q[0],q[1])});G.closePath();G.stroke()},
   bau(H){const {kick,O,r}=H;
-   // Rampen auf den langen Geraden, in Pistenrichtung
-   for(const s of SEG){if(s.l<110)continue;const ro=Math.atan2(s.ex,s.ed);for(const f of [.33,.72]){const o=kick(f<.5?'m':'l',s.a[0]+s.ex*s.l*f+Math.cos(ro)*4.5,s.a[1]+s.ed*s.l*f-Math.sin(ro)*4.5,3.4,0,-1);o.ro=ro}}
-   for(let i=0;i<(o.wald||260);i++){const x=X0+r()*(X1-X0),d=D0+r()*(D1-D0),q=an(x,d)[0];if(q<22)continue;if(r()<(o.wald?.06:.2))O({t:'fels',x:x,d:d,s:.5+r()*1.1});else O({t:'baum',x:x,d:d,s:.7+r()*.8,k:Math.floor(r()*3)})}
+   for(const q of FMX){const k=kick('l',q[0],q[1],3.4,0,-1);k.ro=q[2];const ax=Math.sin(q[2]),ad=Math.cos(q[2]);O({t:'leute',x:q[0]+ax*30+ad*16,d:q[1]+ad*30-ax*16,n:9,k:3,ro:q[2]});O({t:'zelt',x:q[0]-ax*34,d:q[1]-ad*34,r:5,h:4.2,f:'#e2572b'})}
+   // Zuschauer an Start und an den grossen Sprüngen, je neben der Piste
+   for(const f of F){if(f.k!=='table'&&f.k!=='stepup')continue;const p=bahn(f.u+6),p2=bahn(f.u+8),ex=p2[0]-p[0],ed=p2[1]-p[1],l=Math.hypot(ex,ed)||1;O({t:'leute',x:p[0]+ed/l*17,d:p[1]-ex/l*17,n:6,k:Math.floor(f.u)%7,ro:Math.atan2(ex,ed)})}
+   for(let i=0;i<(o.wald||260);i++){const x=X0+r()*(X1-X0),d=D0+r()*(D1-D0),q=an(x,d)[0];if(q<24||fmxL(x,d)[0]>.02)continue;if(r()<(o.wald?.06:.2))O({t:'fels',x:x,d:d,s:.5+r()*1.1});else O({t:'baum',x:x,d:d,s:.7+r()*.8,k:Math.floor(r()*3)})}
    for(let a=0;a<360;a+=3){const w=a*Math.PI/180;O({t:'baum',x:Math.sin(w)*(HX+20+r()*40),d:MD+Math.cos(w)*(HD+25+r()*40),s:1+r(),k:Math.floor(r()*3)})}}}};
 mxWelt('omx',-150,150,0,400,[[-100,60],[90,60],[118,150],[45,200],[112,270],[80,350],[-90,350],[-122,250],[-50,200],[-122,140]]);
 // Waldrunde: längere Piste im Wald, höhere Sprünge, schneller
