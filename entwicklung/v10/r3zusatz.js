@@ -13,6 +13,11 @@ function motoBau(){const g=new T.Group(),sw=M('#16181c',{roughness:.9}),rt=M('#d
  ad(new T.BoxGeometry(.2,.26,.62),rt,0,.74,-.08);ad(new T.BoxGeometry(.22,.1,.6),sw,0,.9,.22);ad(new T.BoxGeometry(.26,.3,.36),st,0,.5,-.02);
  ad(new T.CylinderGeometry(.035,.035,.74,6),st,0,.68,-.6,-.42);ad(new T.CylinderGeometry(.03,.03,.7,6).rotateZ(Math.PI/2),st,0,1.04,-.46);ad(new T.BoxGeometry(.3,.05,.34),rt,0,.74,-.74);
  ad(new T.BoxGeometry(.07,.07,.62),st,0,.45,.4,.12);ad(new T.BoxGeometry(.24,.05,.4),rt,0,.8,.62,-.25);ad(new T.BoxGeometry(.5,.04,.12),st,0,.36,.02);return g}
+// Modelle aus Blender (28.12.2026, Detail-Durchgang): jedes Modell wird einmal geladen und dann geklont. Bis es da ist, steht die alte einfache Form
+const MODELL={};function modell(name,alt){const g=new T.Group();if(alt)g.add(alt);const use=m=>{const c=m.clone(true);if(alt)alt.visible=false;g.add(c)},q=MODELL[name]||(MODELL[name]={m:null,w:[]});
+ if(q.m)use(q.m);else{q.w.push(use);if(!q.l){q.l=1;new GLTFLoader().load(name+'.glb?v='+encodeURIComponent(window.STAND||''),r=>{q.m=r.scene;r.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;if(o.material&&o.material.transparent)o.material.depthWrite=false}});for(const f of q.w)f(q.m);q.w=[]})}}return g}
+function sesselBau(){return modell('sessel',sesselAlt())}
+function gondelBau(){return modell('gondel',gondelAlt())}
 // Töff aus Blender (28.12.2026): zwei eigene Modelle, Benzin (toeff.glb) und Elektro (toeff-e.glb). Knoten: Rahmen, RadH, Gabel > RadV. Bis sie geladen sind, steht der alte Klötzchen-Töff da
 function toeffLad(){const g=new T.Group();g.userData.v=[];const alt=motoBau();g.userData.alt=alt;g.add(alt);
  ['toeff.glb','toeff-e.glb'].forEach((f,i)=>new GLTFLoader().load(f+'?v='+encodeURIComponent(window.STAND||''),q=>{const m=q.scene;m.traverse(o=>{if(o.isMesh)o.castShadow=true});m.userData.radV=m.getObjectByName('RadV');m.userData.radH=m.getObjectByName('RadH');m.userData.gabel=m.getObjectByName('Gabel');m.visible=false;g.userData.v[i]=m;g.add(m)}));return g}
@@ -37,10 +42,10 @@ function schirmBau(){const g=new T.Group(),F=['#e8452c','#f2f2ee','#e8452c','#f2
   if(i%2===0)for(const z of [-.5,1.4]){const p0=new T.Vector3(Math.sign(a||0)*.35,.9,0),p1=new T.Vector3(Math.sin(a)*5.4,5.9*Math.cos(a)+.55,z),l=new T.Mesh(new T.CylinderGeometry(.012,.012,p0.distanceTo(p1),4),st);l.position.copy(p0).add(p1).multiplyScalar(.5);l.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),p1.clone().sub(p0).normalize());g.add(l)}}
  const sitz=new T.Mesh(new T.BoxGeometry(.5,.5,.6),M('#22262c',{roughness:.8}));sitz.position.set(0,.55,.12);g.add(sitz);return g}
 // Sessel am Seil: Gehänge, Sitzbank, Bügel. Ursprung am Seil
-function sesselBau(){const g=new T.Group(),dk=M('#2b3036',{roughness:.6,metalness:.4}),rt=M('#d8321e',{roughness:.6}),ad=(geo,m,x,y,z)=>{const q=new T.Mesh(geo,m);q.position.set(x,y,z);g.add(q)};
+function sesselAlt(){const g=new T.Group(),dk=M('#2b3036',{roughness:.6,metalness:.4}),rt=M('#d8321e',{roughness:.6}),ad=(geo,m,x,y,z)=>{const q=new T.Mesh(geo,m);q.position.set(x,y,z);g.add(q)};
  ad(new T.CylinderGeometry(.05,.05,2.2,5),dk,0,-1.1,0);ad(new T.BoxGeometry(2.2,.08,.5),rt,0,-2.3,0);ad(new T.BoxGeometry(2.2,.6,.08),rt,0,-2,.25);ad(new T.BoxGeometry(2.3,.05,.05),dk,0,-1.75,-.3);for(const sx of [-1.1,1.1])ad(new T.BoxGeometry(.05,1.2,.05),dk,sx,-1.75,.05);ad(new T.BoxGeometry(.5,.12,.3),dk,0,0,0);return g}
 // Gondel: Kabine mit Glas rundum, Gehänge zum Seil. Ursprung am Seil
-function gondelBau(){const g=new T.Group(),dk=M('#2b3036',{roughness:.6,metalness:.4}),rt=M('#d8321e',{roughness:.5,metalness:.2}),gl=new T.MeshStandardMaterial({color:'#9fc4d8',transparent:true,opacity:.35,roughness:.1,metalness:.3}),ad=(geo,m,x,y,z)=>{const q=new T.Mesh(geo,m);q.position.set(x,y,z);g.add(q)};
+function gondelAlt(){const g=new T.Group(),dk=M('#2b3036',{roughness:.6,metalness:.4}),rt=M('#d8321e',{roughness:.5,metalness:.2}),gl=new T.MeshStandardMaterial({color:'#9fc4d8',transparent:true,opacity:.35,roughness:.1,metalness:.3}),ad=(geo,m,x,y,z)=>{const q=new T.Mesh(geo,m);q.position.set(x,y,z);g.add(q)};
  ad(new T.CylinderGeometry(.06,.06,1.5,5),dk,0,-.75,0);ad(new T.BoxGeometry(.6,.14,.4),dk,0,0,0);ad(new T.BoxGeometry(2.1,.12,2.4),rt,0,-1.5,0);ad(new T.BoxGeometry(2.1,.5,2.4),rt,0,-3.45,0);ad(new T.BoxGeometry(2.05,1.5,2.35),gl,0,-2.45,0);for(const sx of [-1,1])for(const sz of [-1,1])ad(new T.BoxGeometry(.08,1.6,.08),dk,sx*1.02,-2.45,sz*1.17);return g}
 function motoBild(){{const li=!!(S&&S.lift),go=li&&S.lift.L.len>700;if(li&&!P.sessel){P.sessel=sesselBau();P.sessel.position.set(0,3.15,.15);foxT.add(P.sessel);P.gondel=gondelBau();P.gondel.position.set(0,3.75,0);foxT.add(P.gondel)}if(P.sessel){P.sessel.visible=li&&!go;P.gondel.visible=go}
  // Liftfahrt: Kamera seitlich hinter dem Fahrer, damit das Seil nicht durchs Bild läuft
@@ -56,6 +61,7 @@ function motoBild(){{const li=!!(S&&S.lift),go=li&&S.lift.L.len>700;if(li&&!P.se
 // Flusswellen nach Karte (28.12.): gedrehte Häuser nach echtem Grundriss, Brücke über den Kanal, Zuschauer
 let _fenT=null;function fensterTex(){if(_fenT)return _fenT;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,64,64);g.fillStyle='#39485a';g.fillRect(18,14,28,34);g.fillStyle='#c9d3da';g.fillRect(18,30,28,2);g.fillRect(31,14,2,34);_fenT=new T.CanvasTexture(c);_fenT.wrapS=_fenT.wrapT=T.RepeatWrapping;_fenT.colorSpace=T.SRGBColorSpace;return _fenT}
 function zusatzBau(o){
+ if(o.t==='bergst'&&o.art==='csg'&&!o._alt){o._alt=1;const alt=zusatzBau(o);o._alt=0;return modell('csg',alt)} // Bergstation Crap Sogn Gion: Modell aus Blender, die einfache Form bleibt als Platzhalter
  // Thermik (28.12.2026): fast unsichtbar. Man erkennt sie an der Quellwolke darüber; im Schlauch schrauben sich wenige blasse Flocken hoch, zwei Vögel kreisen
  if(o.t==='thermik'){const g=new T.Group(),w=new T.MeshStandardMaterial({color:'#ffffff',transparent:true,opacity:.93,roughness:1}),gr=new T.MeshStandardMaterial({color:'#b9c2ce',transparent:true,opacity:.9,roughness:1}),wo=new T.Group(),B=o.B||540;
   for(let i=0;i<12;i++){const a=i*2.4,r=i?24+((i*37)%34):0,q=new T.Mesh(new T.SphereGeometry(19+((i*53)%17),10,8),w);q.position.set(Math.cos(a)*r,12+((i*17)%24),Math.sin(a)*r);q.scale.y=.72;wo.add(q)}

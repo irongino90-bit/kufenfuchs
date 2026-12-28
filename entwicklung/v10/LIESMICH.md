@@ -185,3 +185,9 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 - Lift: der Fahrer steht in der Gondel oder sitzt auf dem Sessel (`poseMoto` mit `lz`), dreht sich nicht mehr mit dem Brett; Kippen lässt Gondel oder Sessel schaukeln.
 - Startmenü: Sport und Welt stehen oben, die Levels darunter.
 - Nicht geändert: Bremgarten (Lage und Fliessrichtung unklar, kommt mit dem Detail-Durchgang). Sessel im Bild nicht geprüft (nur Gondel). Kippen am echten Gerät nicht geprüft.
+
+## Runde 36 (28.12.2026, 13:20): Detail-Durchgang, erste Modelle aus Blender
+- `blender/station_bau.py` baut drei eigene Modelle: `csg.glb` (Bergstation Crap Sogn Gion nach Fotos: Trommel mit vier Geschossen, Fensterbänder mit Sprossen, Dachgeländer, Antennenmast, langer Trakt, Bahnhalle mit Seilscheiben, Holzterrasse mit Tischen und Schirmen; 13 400 Dreiecke), `gondel.glb` (Kabine mit Glas, Wanne, Skiköcher, Gehänge), `sessel.glb` (Vierersessel mit Bügel und Fussraste). Rohdateien `.blend` und Vorschaubilder im Vault unter `entwicklung/blender/`.
+- `modell(name, alt)` in r3zusatz.js lädt ein Modell einmal und klont es; bis es da ist, steht die alte Form. `sesselBau`, `gondelBau` und die Station `art:'csg'` nutzen es.
+- Im Spielbild geprüft: Gondel (Firnkessel), Sessel am Seil (klein, Laax). Die Station im Spiel nur am Bildrand gesehen (Terrassenpfosten), nicht als Ganzes.
+- Offen im Detail-Durchgang: übrige Stationen, Masten, Häuser, Bäume, Texturen, Licht, Grafik-Stufe; Bremgarten und die anderen Spots nach Fotos.
