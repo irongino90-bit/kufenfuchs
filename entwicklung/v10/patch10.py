@@ -55,6 +55,7 @@ N('r3.js',[
  ("function welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}",open(E+'r3zusatz.js').read()+"\nfunction welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}if(OFFEN.an)return weltO(d,x,t);"),
  ("if(o.t==='baum'&&o.d>=k*CL&&o.d<(k+1)*CL)L[o.k].push(o);","if(o.t==='baum'&&o.d>=k*CL&&o.d<(k+1)*CL&&(TKX===null||o.x>=TKX*CL&&o.x<(TKX+1)*CL))L[o.k].push(o);"),
  ("if(SK){const t=teile().stueckTeile(k*CL,(k+1)*CL);G.add(t)}","if(SK&&(TKX===null||TKX===0)){const t=teile().stueckTeile(k*CL,(k+1)*CL);G.add(t)}"),
+ ("for(let x=-960;x<=960;x+=30)xs.push(x);","if(OFFEN.an){const G=OFFEN.W.grenze,st=Math.max(30,(G[1]-G[0]+400)/64);for(let x=G[0]-200;x<=G[1]+200;x+=st)xs.push(x)}else for(let x=-960;x<=960;x+=30)xs.push(x);"),
  ("pos.push(x,bergY(x,d,1)-(in_?14:.5),-d);","pos.push(x,bergY(x,d,1)-(in_?(OFFEN.an?1.6:14):.5),-d);"),
  ("const a=o.d-d;if(a<-22-(o.len||0)","const a=OFFEN.an?0:o.d-d;if(a<-22-(o.len||0)"),
  ("if(!m){m=dingBau(o);const y=bergY(o.x,o.d);","if(!m){m=o.ro?OFFEN.lokal(o,()=>dingBau(o)):dingBau(o);if(o.ro)m.rotation.y=-o.ro;const y=bergY(o.x,o.d);"),
@@ -82,11 +83,11 @@ N('parks.js',[
 ])
 N('karte.js',[("function miniKarte(k){","function miniKarte(k){if(OFFEN.an)return offenRadar(k);"),("function bergBand(k){","function bergBand(k){if(OFFEN.an)return;"),("function kompassZiel(s){","function kompassZiel(s){if(OFFEN.an)return null;"),("function kompass(k){","function kompass(k){if(OFFEN.an)return;"),
  ("function karteZeichnen(){","function karteZeichnen(){if(!OFFEN.an||OFFEN.re)return karteZeichnen0();const s=typeof S!=='undefined'&&S&&S.offen?S:null,x=s&&s.x,d=s&&s.d;if(s){s.x=OFFEN.px;s.d=OFFEN.pd}try{return OFFEN.real(karteZeichnen0)}finally{if(s){s.x=x;s.d=d}}}\nfunction karteZeichnen0(){")])
-shutil.copy(E+'offen.js',P+'offen.js')
+shutil.copy(E+'offen.js',P+'offen.js');shutil.copy(E+'laaxdem.js',P+'laaxdem.js')
 s=open(P+'index.html').read()
 import re
 m=re.search(r'window\.STAND="[^"]*"',s);s=s.replace(m.group(0),'window.STAND="V10 · '+STAND+'"')
-assert s.count("'parks.js',")==1;s=s.replace("'parks.js',","'parks.js','offen.js',")
+assert s.count("'parks.js',")==1;s=s.replace("'parks.js',","'parks.js','laaxdem.js','offen.js',")
 s=s.replace('Kantenfuchs 9.1','Kantenfuchs 10')
 open(P+'index.html','w').write(s)
 print('V10 gebaut:',STAND)

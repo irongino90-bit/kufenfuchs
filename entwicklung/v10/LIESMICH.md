@@ -49,3 +49,10 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 - **Flusssurfen** (`osurf1` Bremgarten, `osurf2` Eisbach, `osurf3` Stadtwelle Zürich, `osurf4` Wellenhalle): `surfWelt(id,{B,H,L,mauer,deko})`, Rechnung `welleUpd` (`W.surf`): quer fahren, auf der Flanke vor und zurück, Wenden an den Rändern, Sprung, 360, Abgänge. Die Wasserfläche folgt der Welle über `W.wasserM` und `W.wstep`. Test: `node entwicklung/v10/surf10.js`.
 - **Foilsurfen** (`ofoil` Foilbucht): Wasserwelt ohne Seil (`ohneSeil`), Dünung als Wasserform, Brett auf Mast und Flügel (`W.foil`).
 - Die Surf-Orte sind frei gebaut, keine Nachbauten nach Karte oder Foto.
+
+## Nachtrag 28.12., 10:55: Flusswelle neu, Press, Rail, Laax nach echten Höhen
+- **Flusswelle** (`welleUpd`): Schwung `F.E` aus Bögen, Lage auf der Flanke hängt an Ort und Schwung (Mitte tief, Rand hoch an der Lippe), Brett langsam drehen lenkt, schnell drehen (über 300 Grad pro Sekunde) ist Shuvit 180 oder 360, kurz nach einem Sprung «gesprungen». Schwellen geschätzt.
+- **Seitlicher Press in offenen Welten:** `OFFEN.vmin()` hält im Press oder Butter das alte Mindesttempo 5,5 m/s.
+- **Rail fängt feiner** (nur V10): Bereich 1,6·F statt 2,6·F in der Luft, Zug 2,2 statt 5, am Boden 1,15·F statt 2,4·F.
+- **Laax nach echten Höhen:** `entwicklung/karte/laax-hoehen.json` (swisstopo, Raster 50 m, 221 × 171 Punkte, über Neros Chrome von api3.geo.admin.ch `profile.json` geladen und aus seinem Download-Ordner geholt). Daraus baut patch10.py `laaxdem.js`. Massstab 1:2, x nach Westen, d nach Süden. Stationen an echten Koordinaten (`ST` in offen.js). Pisten von Hand zwischen die Stationen gelegt: OpenStreetMap (Overpass) hat am 28.12. mit 406 und 504 abgelehnt, später noch einmal versuchen.
+- Weg für weitere Karten: in Chrome eine Seite von geo.admin.ch öffnen, Daten per Skript holen, als Datei herunterladen, aus `C:\Users\gino9\Downloads` holen (Ordner ist nur lesend freigegeben).

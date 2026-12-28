@@ -10,7 +10,7 @@ OFFEN.rot=function(dth,s){const P=this.v2r(s.x,s.d),th=this.th+dth,c=Math.cos(th
  if(typeof R3!=='undefined'&&R3.spur){const T=R3.spur(),cc=Math.cos(dth),ss=Math.sin(dth);if(T)for(const q of T){const a=q.x-s.x,b=q.d-s.d;q.x=s.x+a*cc-b*ss;q.d=s.d+a*ss+b*cc;const c0=q.cs===undefined?1:q.cs,s0=q.sn||0;q.cs=c0*cc+s0*ss;q.sn=s0*cc-c0*ss}}};
 OFFEN.sichtBau=function(x,d){const t=typeof performance!=='undefined'?performance.now():0;if(this.sicht.length&&this.sT!==undefined&&t-this.sT<400&&Math.hypot(x-this.sX,d-this.sD)<25)return this.sicht;this.sT=t;this.sX=x;this.sD=d;const R=this.W.sicht||330,L=[];for(const o of OBJ)if(o.t!=='baum'&&Math.abs(o.x-x)<R+(o.len||0)&&Math.abs(o.d-d)<R+(o.len||0))L.push(o);return this.sicht=L};
 function offenStart(s){const O=OFFEN,W=O.W;O.KR=KICKS;O.PR=PLATT;O.PIR=PIPES;O.FERN={x:0,a:-9e5,b:-9e5+1,R:1,flach:.5,tief:1};O.um=null;O.prox=new Map();O.sT=undefined;s.offen=1;s.ende=1e12;O.px=s.x;O.pd=s.d;O.lp=[s.x,s.d];O.wend=0;
- if(W.start)W.start(s);const th=(s.E.th||0)*Math.PI/180;if(th)O.rot(th,s);s.y=surf(s.x,s.d);offenVor(s,0)}
+ if(W.start){W.start(s);O.px=s.x;O.pd=s.d;O.lp=[s.x,s.d]}const th=(s.E.th||0)*Math.PI/180;if(th)O.rot(th,s);s.y=surf(s.x,s.d);offenVor(s,0)}
 // vor jedem Rechenschritt: Stellvertreter für alles in der Nähe
 function offenVor(s,dt){const O=OFFEN,P=O.v2r(s.x,s.d);O.px=P[0];O.pd=P[1];
  if(!O.um||Math.abs(s.t-O.umT)>.4||Math.hypot(P[0]-O.umX,P[1]-O.umD)>12){O.umT=s.t;O.umX=P[0];O.umD=P[1];O.um=[];for(const o of OBJ){const R=75+(o.len||0);if(Math.abs(o.x-P[0])<R&&Math.abs(o.d-P[1])<R)O.um.push(o)}}
@@ -59,7 +59,7 @@ function offenRadar(k){const s=S,O=OFFEN,W=O.W,w=150*k,h=150*k,x0=Math.max(18*k,
  if(W.radarZ)W.radarZ(G,(X,D)=>{const v=O.r2v(X,D);return[cx+(v[0]-s.x)*m,cy-(v[1]-s.d)*m]},k);
  G.fillStyle='#ffd24a';G.strokeStyle='#1a2a3a';G.lineWidth=1.5*k;G.beginPath();G.moveTo(cx,cy-9*k);G.lineTo(cx+6*k,cy+7*k);G.lineTo(cx,cy+3*k);G.lineTo(cx-6*k,cy+7*k);G.closePath();G.fill();G.stroke();G.restore();
  // Norden
- {const a=-O.th,X=x0+w-14*k,Y=y0+14*k;G.save();G.translate(X,Y);G.rotate(a);G.fillStyle='rgba(20,40,60,.8)';G.beginPath();G.moveTo(0,-8*k);G.lineTo(4*k,4*k);G.lineTo(-4*k,4*k);G.closePath();G.fill();G.restore()}}
+ {const a=-O.th+(W.nord||0),X=x0+w-14*k,Y=y0+14*k;G.save();G.translate(X,Y);G.rotate(a);G.fillStyle='rgba(20,40,60,.8)';G.beginPath();G.moveTo(0,-8*k);G.lineTo(4*k,4*k);G.lineTo(-4*k,4*k);G.closePath();G.fill();G.restore()}}
 
 // ================= Freistadt (Skate) =================
 // Platz oben (d < 84, 1,8 m höher), unten der Park. Rundherum eine Bank wie eine Quarterpipe. Alle Masse in Metern, x quer, d nach Süden
@@ -128,61 +128,41 @@ function offenRadar(k){const s=S,O=OFFEN,W=O.W,w=150*k,h=150*k,x0=Math.max(18*k,
    for(let a=0;a<360;a+=7){const w=a*Math.PI/180,q=1.4+r()*.5;O({t:'baum',x:CX+RX*q*Math.sin(w),d:CD+RD*q*Math.cos(w),s:1.1+r(),k:Math.floor(r()*3)})}}};}
 
 // ================= Laax: der ganze Berg (Snowboard) =================
-// Frei nach dem Skigebiet (Wunsch Nero 26.12.2026): Vorab-Gletscher hinten oben, Crap Masegn, Crap Sogn Gion in der Mitte, Nagens gegen Flims, Curnius gegen Falera, unten drei Talstationen.
-// Massstab rund 1:3, Lage und Formen aus dem Gedächtnis, nicht aus Kartendaten. x: West (minus, Falera) nach Ost (plus, Flims). d: talwärts.
-{const LX=880,LEN=3600;
- const SEG=[[-100,.11],[150,.18],[800,.30],[1300,.15],[1750,.13],[1900,.27],[2600,.20],[3300,.10],[3480,0]];
- const sl=d=>{let v=SEG[0][1];for(const q of SEG)if(d>=q[0])v=q[1];return v};
- const HT=new Float32Array(9600);{let y=0;for(let i=0;i<9600;i++){HT[i]=y;y-=sl(i-100)}const e=HT[3700];for(let i=0;i<9600;i++)HT[i]-=e}
- const H0=d=>{const q=klem(d+100,0,9598),i=Math.floor(q),f=q-i;return HT[i]*(1-f)+HT[i+1]*f};
- const KOPF=[[100,1750,175,40],[-200,1150,165,34],[550,1340,175,40],[-330,40,230,22],[-430,780,150,24]];
- const RINNE=[[-455,1850,3450,85,20],[310,1960,2700,75,16],[-60,2000,2500,45,10],[560,2250,3450,70,14]];
- // Pisten: Linienzüge mit halber Breite
- const PIS=[[20,[[-330,20],[-300,400],[-230,800],[-205,1130],[-70,1480],[90,1730]]],
-  [22,[[104,1790],[70,2100],[110,2500],[40,2900],[0,3300],[0,3560]]],
-  [20,[[60,1840],[-240,2090],[-440,2480],[-555,3000],[-600,3560]]],
-  [46,[[190,1830],[320,2090],[330,2460],[170,2660],[60,2900]]],
-  [20,[[550,1380],[565,1800],[490,2300],[555,2800],[600,3560]]],
-  [18,[[-185,1185],[150,1300],[520,1375]]],
-  [18,[[-420,60],[-530,500],[-420,860],[-230,1130]]],
-  [16,[[420,2440],[500,2640],[560,2800]]]];
+// Seit 28.12.2026 nach echten Höhen: Höhenmodell von swisstopo (laaxdem.js, Raster 50 m, über Neros Chrome geladen), Massstab 1:2 in Länge und Höhe, die Gefälle sind also echt.
+// x zeigt nach Westen, d nach Süden (so bleibt die Karte seitenrichtig). Stationen an ihren echten Orten. Die Pisten sind noch von Hand zwischen die Stationen gelegt, nicht aus Kartendaten.
+{const D=LAAXDEM,MS=2,EM=2736000,NT=1195000,HB=995,LX=2750,LEN=4250;
+ const g=(E,N)=>[(EM-E)/MS,(NT-N)/MS];
+ const roh=(x,d)=>{const u=klem((EM-x*MS-D.e0)/D.de,0,D.nx-1.001),v=klem((NT-d*MS-D.n0)/D.dn,0,D.ny-1.001),i=Math.floor(u),j=Math.floor(v),fu=u-i,fv=v-j,o=j*D.nx+i,H=D.h;return((H[o]*(1-fu)+H[o+1]*fu)*(1-fv)+(H[o+D.nx]*(1-fu)+H[o+D.nx+1]*fu)*fv)/10};
+ const ST={vorab:[2732857,1192817,'Vorab Gletscher',2570],masegn:[2732126,1190259,'Crap Masegn',2477],csg:[2735618,1188630,'Crap Sogn Gion',2228],nagens:[2736998,1191659,'Nagens',2127],grauberg:[2736938,1192629,'Grauberg',2228],startgels:[2738212,1191159,'Startgels',1590],foppa:[2739566,1190060,'Foppa',1420],curnius:[2736920,1187033,'Curnius',1644],laax:[2738093,1187210,'Laax Murschetg',1100],falera:[2734901,1188335,'Falera',1220],flims:[2740949,1188955,'Flims',1100],siala:[2735900,1192900,'La Siala',2810]};
+ const P=k=>g(ST[k][0],ST[k][1]),zw=(a,b,t,q)=>{const A=P(a),B=P(b);return[A[0]+(B[0]-A[0])*t+(q||0),A[1]+(B[1]-A[1])*t]};
+ const PIS=[[20,[P('vorab'),zw('vorab','masegn',.5,-40),P('masegn')]],[20,[P('masegn'),zw('masegn','csg',.5,30),P('csg')]],[22,[P('csg'),zw('csg','curnius',.5,25),P('curnius'),P('laax')]],[20,[P('csg'),zw('csg','falera',.5,-20),P('falera')]],
+  [20,[P('vorab'),zw('vorab','nagens',.5,30),P('nagens')]],[20,[P('grauberg'),P('nagens'),P('startgels'),P('foppa'),P('flims')]],[18,[P('nagens'),zw('nagens','csg',.5,-30),P('csg')]],[18,[P('curnius'),zw('curnius','falera',.5,20),P('falera')]],[18,[P('startgels'),zw('startgels','laax',.5,-30),P('laax')]]];
  const GR=12,NX=Math.ceil(2*LX/GR)+1,ND=Math.ceil(LEN/GR)+1;let PG=null;
  const pgBau=()=>{PG=new Float32Array(NX*ND);for(const [w,L] of PIS)for(let k=0;k<L.length-1;k++){const a=L[k],b=L[k+1],x0=Math.min(a[0],b[0])-w-10,x1=Math.max(a[0],b[0])+w+10,d0=Math.min(a[1],b[1])-w-10,d1=Math.max(a[1],b[1])+w+10,ex=b[0]-a[0],ed=b[1]-a[1],ll=ex*ex+ed*ed;
-   for(let j=Math.max(0,Math.floor(d0/GR));j<=Math.min(ND-1,Math.ceil(d1/GR));j++)for(let i=Math.max(0,Math.floor((x0+LX)/GR));i<=Math.min(NX-1,Math.ceil((x1+LX)/GR));i++){const x=i*GR-LX,d=j*GR,t=klem(((x-a[0])*ex+(d-a[1])*ed)/ll,0,1),q=Math.hypot(x-a[0]-t*ex,d-a[1]-t*ed),g=1-glatt((q-w)/9);if(g>PG[j*NX+i])PG[j*NX+i]=g}}};
+   for(let j=Math.max(0,Math.floor(d0/GR));j<=Math.min(ND-1,Math.ceil(d1/GR));j++)for(let i=Math.max(0,Math.floor((x0+LX)/GR));i<=Math.min(NX-1,Math.ceil((x1+LX)/GR));i++){const x=i*GR-LX,d=j*GR,t=klem(((x-a[0])*ex+(d-a[1])*ed)/ll,0,1),q=Math.hypot(x-a[0]-t*ex,d-a[1]-t*ed),v=1-glatt((q-w)/9);if(v>PG[j*NX+i])PG[j*NX+i]=v}}};
  const praepL=(x,d)=>{if(!PG)pgBau();const u=(x+LX)/GR,v=d/GR;if(u<0||v<0||u>=NX-1||v>=ND-1)return 0;const i=Math.floor(u),j=Math.floor(v),fu=u-i,fv=v-j,o=j*NX+i;return (PG[o]*(1-fu)+PG[o+1]*fu)*(1-fv)+(PG[o+NX]*(1-fu)+PG[o+NX+1]*fu)*fv};
- const waldD=(x,d)=>{const g=praepL(x,d);if(g>.03||d<1980)return 0;return glatt((d-1980)/330)*(.25+.75*glatt((vnoise(x/95+11,d/120+4)-.38)*4))*(1-glatt((d-3470)/40))};
- const Y=(x,d,ohne)=>{const g=praepL(x,d),ax=Math.abs(x),s=klem((H0(d-110)-H0(d+110))/44,.35,1.4);let y=H0(d);
-  for(const k of KOPF){const q=1-Math.hypot(x-k[0],d-k[1])/k[2];if(q>0)y+=k[3]*q*q*(3-2*q)}
-  for(const k of RINNE){if(d<k[1]-150||d>k[2]+150)continue;const f=glatt((d-k[1]+150)/150)*(1-glatt((d-k[2])/150)),u=(x-k[0]-30*Math.sin(d/260+k[0]))/k[3];y-=k[4]*f*Math.exp(-u*u)}
-  y+=(vnoise(x/420+3,d/520+1)-.5)*34*s*s+(vnoise(x/140+7,d/170)-.5)*13*s*s*(1-.7*g);
-  const r=1-g;if(r>.01)y+=r*((vnoise(x/34+7,d/52)-.5)*6*s+(vnoise(x/11+3,d/17+9)-.5)*.85+(vnoise(x/4.3,d/5.1)-.5)*.16);
-  if(ax>790){const e=Math.min(ax-790,150);y+=e*e*.0045*(.6+.8*vnoise(x/60,d/150+5))+Math.min(e,60)*.25*(vnoise(x/23+1,d/31)-.3)}if(d<12)y+=(12-d)*1.4;
+ const mue=(x,d)=>roh(x,d),Y=(x,d,ohne)=>{const pr=praepL(x,d),r=1-pr;let y=(roh(x,d)-HB)/MS;if(r>.01)y+=r*((vnoise(x/34+7,d/52)-.5)*3+(vnoise(x/11+3,d/17+9)-.5)*.8+(vnoise(x/4.3,d/5.1)-.5)*.16);
   y+=formY(x,d);if(!ohne){const sv=PIPES;if(OFFEN.PIR)PIPES=OFFEN.PIR;y+=pipeY(x,d);PIPES=sv}return y};
- const ZN=()=>WELTEN.laax.zonen;
- OW.laax={Y:Y,praep:praepL,grenze:[-LX,LX,0,LEN],saum:10,kacheln:3,vmin:1.5,dreh:1.25,radar:230,sicht:330,mitte:[0,1800],mix:0,
-  innen:(x,d)=>Math.abs(x)<LX-8&&d>6&&d<LEN-10,
-  ziel:(x,d)=>d>3415,
-  zone:(x,d)=>{let b=null,m=1e9;for(const z of ZN()){const q=Math.hypot(x-z.p[0],(d-z.p[1])*.8);if(q<m){m=q;b=z}}return b},
-  muem:a=>a>900?a:Math.round(1100+Y(OFFEN.px,OFFEN.pd,1)*2.72),
-  fernWald:(x,d)=>.85*waldD(x,d),
-  flug:t=>[300*Math.sin(t*.05),300+(t*22)%2900],
+ const waldD=(x,d)=>{const h=roh(x,d);if(h>2020||praepL(x,d)>.03)return 0;const sx=(roh(x+8,d)-roh(x-8,d))/16/MS,sd=(roh(x,d+8)-roh(x,d-8))/16/MS;return glatt((2020-h)/160)*(.3+.7*glatt((vnoise(x/95+11,d/120+4)-.4)*4))*(1-glatt((Math.hypot(sx,sd)-.75)*4))};
+ WELTEN.laax.zonen=Object.keys(ST).map(k=>({id:'l'+k,name:ST[k][2],a:ST[k][3],sub:{vorab:'Ganz oben am Gletscher',masegn:'Der Kopf über dem Tal',csg:'Mitten im Berg',nagens:'Die Seite gegen Flims',laax:'Talstation',falera:'Talstation',flims:'Talstation'}[k]||'',p:P(k)}));
+ const TAL=['laax','falera','flims'].map(P);
+ OW.laax={Y:Y,praep:praepL,grenze:[-LX,LX,0,LEN],saum:10,kacheln:3,vmin:1.5,schub:4,schubA:1.4,dreh:1.25,radar:230,sicht:330,mitte:P('csg'),mix:0,nord:Math.PI,ST:ST,ort:P,
+  innen:(x,d)=>Math.abs(x)<LX-10&&d>10&&d<LEN-10,ziel:(x,d)=>TAL.some(q=>Math.hypot(x-q[0],d-q[1])<70),
+  zone:(x,d)=>{let b=null,m=1e9;for(const z of WELTEN.laax.zonen){const q=Math.hypot(x-z.p[0],d-z.p[1]);if(q<m){m=q;b=z}}return b},muem:a=>a>900?a:Math.round(mue(OFFEN.px,OFFEN.pd)),
+  fernWald:(x,d)=>.85*waldD(x,d),flug:t=>{const a=P('vorab'),b=P('laax'),q=(t*.012)%1;return[a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q]},
   radarZ(G,f,k){G.strokeStyle='rgba(255,255,255,.75)';G.lineWidth=5*k;G.lineJoin='round';for(const [w,L] of PIS){G.beginPath();L.forEach((p,i)=>{const q=f(p[0],p[1]);if(i)G.lineTo(q[0],q[1]);else G.moveTo(q[0],q[1])});G.stroke()}},
-  bau(H){const {kick,rail,tisch,jib,O,F,r}=H;
-   // Snowpark unter Crap Sogn Gion: drei Linien, daneben die Halfpipe
-   {const A=[['m','m','l','m','xl'],['s','m','m','l','m'],['m','l','xl','l','xl']];[292,326,360].forEach((x,li)=>{for(let i=0;i<5;i++){const d=2125+i*64;tisch(A[li][i],x,d,6+(A[li][i]==='xl'?1.5:0))}});
-    for(let i=0;i<5;i++){const d=2150+i*64;rail(309,d,20,{col:i%4,rh:.9});rail(343,d+8,18,{box:1,rh:.7,col:(i+1)%4});if(i%2)jib(275,d+20,20,{col:(i+2)%4})}}
-   // an den Pisten: Kicker und Rails in Pistenrichtung, abwechselnd links und rechts
-   let n=0;for(const [w,L] of PIS){if(w>30)continue;for(let k=0;k<L.length-1;k++){const a=L[k],b=L[k+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]),ro=Math.atan2(b[0]-a[0],b[1]-a[1]),qx=Math.cos(ro),qd=-Math.sin(ro);
-     for(let u=70;u<len-60;u+=150,n++){const sd=n%2?1:-1,px=a[0]+(b[0]-a[0])*u/len,pd=a[1]+(b[1]-a[1])*u/len,off=sd*(w*.45);
-      if(pd>3440||Math.hypot(px-420,pd-2280)<190&&px>230)continue;
-      if(n%3===2){const o=rail(px+qx*off,pd+qd*off,16+4*(n%3),{box:n%2,rh:.6+.2*(n%2),col:n%4});o.ro=ro}
-      else{const o=kick(['s','m','pop','m','l'][n%5],px+qx*off,pd+qd*off,5.5,0,-1);o.ro=ro}}}}
-   // Hütten: Bergstationen und Talstationen
-   for(const p of [[-385,20],[-250,1118],[142,1742],[594,1318],[0,3545],[-600,3545],[600,3545],[172,2548],[-502,2478]])O({t:'huette',x:p[0],d:p[1],s:1});
-   // Felsen im Steilen über der Waldgrenze, abseits der Pisten
-   for(let i=0;i<520;i++){const x=(r()*2-1)*820,d=820+r()*1500;if(sl(d)<.25||praepL(x,d)>.02||vnoise(x/70+2,d/90)<.52)continue;O({t:'fels',x:x,d:d,s:.8+r()*1.6})}
-   // Wald
-   for(let d=1990;d<3570;d+=12.5)for(let x=-860;x<=860;x+=12.5){const X=x+(r()-.5)*11,D=d+(r()-.5)*11;if(r()<waldD(X,D)*.8)O({t:'baum',x:X,d:D,s:.8+r()*.9,k:Math.floor(r()*3)})}}};}
+  start(s){const k=s.E.ab,q=P(k),z=P(s.E.nach||'csg');s.x=q[0]+(z[0]-q[0])*.03;s.d=q[1]+(z[1]-q[1])*.03;s.y=surf(s.x,s.d);s.E.th=Math.atan2(z[0]-q[0],z[1]-q[1])*180/Math.PI},
+  bau(H){const {kick,rail,O,r}=H,fall=(x,d)=>Math.atan2(-(Y(x+6,d,1)-Y(x-6,d,1)),-(Y(x,d+6,1)-Y(x,d-6,1)));
+   // Snowpark unter Crap Sogn Gion (dort liegt er auch in echt): drei Linien in Falllinie
+   {const c=P('csg'),z=P('curnius'),ux=(z[0]-c[0]),ud=(z[1]-c[1]),l=Math.hypot(ux,ud),ex=ux/l,ed=ud/l,qx=ed,qd=-ex;for(let li=-1;li<=1;li++)for(let i=0;i<7;i++){const u=70+i*48,x=c[0]+ex*u+qx*(li*26+60),d=c[1]+ed*u+qd*(li*26+60),ro=fall(x,d);
+     if(i%3===2){const o=rail(x,d,18,{col:(i+li+4)%4,rh:.85,box:li?0:1});o.ro=ro}else{const o=kick(['m','l','xl','m','l','xl','m'][(i+li+7)%7],x,d,6,0,-1);o.ro=ro}}}
+   // an den Pisten: Kicker und Rails in Pistenrichtung
+   let n=0;for(const [w,L] of PIS)for(let k=0;k<L.length-1;k++){const a=L[k],b=L[k+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]),ro=Math.atan2(b[0]-a[0],b[1]-a[1]),qx=Math.cos(ro),qd=-Math.sin(ro);
+    for(let u=90;u<len-70;u+=140,n++){const sd=n%2?1:-1,px=a[0]+(b[0]-a[0])*u/len+qx*sd*w*.45,pd=a[1]+(b[1]-a[1])*u/len+qd*sd*w*.45;if(Y(px,pd,1)<Y(px+Math.sin(ro)*12,pd+Math.cos(ro)*12,1)+.6)continue; // nur wo es in Pistenrichtung wirklich abwärts geht
+     if(n%3===2){const o=rail(px,pd,16+4*(n%3),{box:n%2,rh:.6+.2*(n%2),col:n%4});o.ro=ro}else{const o=kick(['s','m','pop','m','l'][n%5],px,pd,5.5,0,-1);o.ro=ro}}}
+   for(const k of Object.keys(ST)){const q=P(k);O({t:'huette',x:q[0]+26,d:q[1]-8,s:1})}
+   for(let i=0;i<2600;i++){const x=(r()*2-1)*(LX-30),d=20+r()*(LEN-40),h=roh(x,d);if(h<2050||praepL(x,d)>.02||vnoise(x/70+2,d/90)<.56)continue;O({t:'fels',x:x,d:d,s:.8+r()*1.6})}
+   for(let d=20;d<LEN-10;d+=17)for(let x=-LX+20;x<=LX-20;x+=17){const X=x+(r()-.5)*15,Dd=d+(r()-.5)*15;if(r()<waldD(X,Dd)*.5)O({t:'baum',x:X,d:Dd,s:.8+r()*.9,k:Math.floor(r()*3)})}}};}
 
 // ================= Inselsee (Winchsurfen) =================
 {const CX=0,CD=180,RX=120,RD=170,IX=42,ID=78,ro=(x,d)=>Math.hypot((x-CX)/RX,(d-CD)/RD),ri=(x,d)=>Math.hypot((x-CX)/IX,(d-CD)/ID);
