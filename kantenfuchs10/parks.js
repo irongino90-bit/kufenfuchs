@@ -1062,15 +1062,15 @@ function handMot(e){const A=e.accelerationIncludingGravity;if(!A||A.x==null)retu
 // Stick am Boden: lenken. Stick in der Luft: links oder rechts halten = drehen, beim Loslassen dreht er auf die nächste halbe Drehung fertig.
 // Knopf «Grab» greift bis zur Landung, die Stickrichtung wählt den Griff. Knopf «Flip»: Stick nach vorn = Frontflip, sonst Backflip; auf dem Skateboard dreht das Brett, die Stickrichtung wählt den Flip.
 Object.assign(HAND,{jx:0,jy:0,z:0,zt:0,zr:0,alt:0});
-function handGrab(){if(typeof flAkro==='function'&&OFFEN.an&&OFFEN.W.flieg){flAkro('grab');return}const s=S;if(mode!=='play'||!s||s.count>0||!s.air||s.trickGrab)return;const x=HAND.jx,y=HAND.jy,w=.5;
+function handGrab(){if(typeof welleTrick==='function'&&OFFEN.an&&OFFEN.W.surf){welleTrick('grab');return}if(typeof flAkro==='function'&&OFFEN.an&&OFFEN.W.flieg){flAkro('grab');return}const s=S;if(mode!=='play'||!s||s.count>0||!s.air||s.trickGrab)return;const x=HAND.jx,y=HAND.jy,w=.5;
  s.trickGrab=y<-w&&x<-w?'Method':y>w&&x>w?'Stalefish':y<-w?'Nosegrab':y>w?'Tailgrab':x<-w?'Melon':x>w?'Mute':'Indy';s.grabT=0;sfx('kick')}
-function handFlip(fd,bn){if(typeof flAkro==='function'&&OFFEN.an&&OFFEN.W.flieg){flAkro('flip');return}const s=S;if(mode!=='play'||!s||s.count>0||!s.air)return;const x=HAND.jx,y=HAND.jy,w=.5;
- if(SB()){const rz=restZeit();if(!s.bf){if(rz>.55)brettFlip(bn?bn:y<-w?'360 Flip':y>w?'Hardflip':x<-w?'Heelflip':x>w?'Varial Flip':'Kickflip')}else if(s.bf.t<s.bf.D&&s.bf.m<3&&rz>s.bf.D-s.bf.t+.5){s.bf.m++;s.bf.D+=.42;sfx('kick')}return}
+function handFlip(fd,bn){if(typeof welleTrick==='function'&&OFFEN.an&&OFFEN.W.surf){welleTrick('flip');return}if(typeof flAkro==='function'&&OFFEN.an&&OFFEN.W.flieg){flAkro('flip');return}const s=S;if(mode!=='play'||!s||s.count>0||!s.air)return;const x=HAND.jx,y=HAND.jy,w=.5;
+ if(SB()||WE==='aare'||WE==='oinsel'){const rz=restZeit();if(!s.bf){if(rz>.55)brettFlip(bn?bn:y<-w?'360 Flip':y>w?'Hardflip':x<-w?'Heelflip':x>w?'Varial Flip':'Kickflip')}else if(s.bf.t<s.bf.D&&s.bf.m<3&&rz>s.bf.D-s.bf.t+.5){s.bf.m++;s.bf.D+=.42;sfx('kick')}return}
  if(s.flips>=maxFlips()){toast(maxFlips()>3?'Mehr geht nicht':'Mehr Flips mit dem nächsten Stern');return}
  if(restZeit()<(s.flips-(s.flipP||0)+1)*flipDauer()*.94){toast('Zu wenig Höhe für den Flip');return}
  if(!s.flips)s.flipDir=fd?fd:y<-w?1:-1;s.flips++;sfx('kick')}
 // eine ganze Drehung auf einmal, für den Knopf «Dreh» und fürs Wischen
-function handSpin(r){if(typeof flAkro==='function'&&OFFEN.an&&OFFEN.W.flieg){flAkro('dreh',r);return}const s=S,H=HAND;if(mode!=='play'||!s||s.count>0)return;H.zr=0;H.zl=r;H.zt=s.air?Math.round(H.zt/180)*180+r*360:Math.round(H.zt/90)*90+r*90;sfx('kick')} // am Boden und auf dem Rail eine Vierteldrehung: Brett quer stellen wie auf dem Balanceboard
+function handSpin(r){if(typeof welleTrick==='function'&&OFFEN.an&&OFFEN.W.surf){welleTrick('dreh',r);return}if(typeof flAkro==='function'&&OFFEN.an&&OFFEN.W.flieg){flAkro('dreh',r);return}const s=S,H=HAND;if(mode!=='play'||!s||s.count>0)return;H.zr=0;H.zl=r;H.zt=s.air?Math.round(H.zt/180)*180+r*360:Math.round(H.zt/90)*90+r*90;sfx('kick')} // am Boden und auf dem Rail eine Vierteldrehung: Brett quer stellen wie auf dem Balanceboard
 function handTick(s,dt){const H=HAND;if(!CFG.hand)return;haveYaw=true;const R=430*dt;
  // Stick halten dreht: in der Luft auf halbe Drehungen, auf dem Rail auf Vierteldrehungen (quer = Boardslide). Wer quer vom Rail kommt, dreht von selbst fertig
  // Drehen: mit dem Stick (halten) oder mit dem Steuerrad (Wunsch Nero 26.12., 03:27): über Kicker und auf dem Rail gibt kurzes Einlenken einen Shifty, der wieder zurückdreht; wer länger einlenkt, dreht weiter

@@ -493,8 +493,9 @@ window.welleUpd=function(s,dt){const W=OFFEN.W,Q=W.surf,mid=Q.DC+Q.L*.45,neuF=()
  // Wende: Richtungswechsel nahe am Rand mit Tempo
  const rv=Math.abs(F.vx)>.4?Math.sign(F.vx):0;if(rv&&F.lr&&rv!==F.lr){if(Math.abs(s.x)>Q.B*.45&&F.vmax>3){const oben=s.d<Q.DC+Q.L*.36,pk=(oben?160:70)+20*Math.min(F.ko,5);F.ko++;F.ri++;F.E=Math.min(1.2,F.E+.3);s.score+=pk;toast((oben?'Snap an der Lippe':'Bottom Turn')+(F.ko>1?' ×'+F.ko:'')+' +'+pk);sfx('star')}else F.ko=0;F.vmax=0}if(rv)F.lr=rv;F.vmax=Math.max(F.vmax||0,Math.abs(F.vx));
  // Sprung: Klatschen oder Ruck. Kurz danach zählt eine schnelle Drehung als gesprungen
- if(s.pop&&!F.luft){F.luft=.8;s.pop=0;F.vy=3.6}if(F.lz>0)F.lz-=dt;
- if(F.luft){F.luft-=dt;F.h=(F.h||0)+F.vy*dt;F.vy-=9.5*dt;if(F.luft<=0||F.h<=0){F.luft=0;F.h=0;F.lz=.25;const oben=s.d<Q.DC+Q.L*.45;s.score+=oben?220:90;toast((oben?'Air an der Lippe':'Hüpfer')+' +'+(oben?220:90))}}
+ if(s.pop&&!F.luft){F.luft=.8;s.pop=0;F.vy=3.6;if(F.pend){const k=F.pend;F.pend=0;welleTrick(k,F.pendR)}}if(F.lz>0)F.lz-=dt;
+ if(s.bf){s.bf.t+=dt;if(s.bf.t>=s.bf.D){s.bf=null;if(F.luft>0||F.lz>0){s.score+=260;F.tr++;toast('Pop Shuvit +260');sfx('star')}}}
+ if(F.luft){F.luft-=dt;F.h=(F.h||0)+F.vy*dt;F.vy-=9.5*dt;if(F.luft<=0||F.h<=0){F.luft=0;F.h=0;F.lz=.25;const oben=s.d<Q.DC+Q.L*.45,gr=s.trickGrab,pk=(oben?220:90)+(gr?150:0);s.trickGrab=null;s.score+=pk;toast((oben?'Air an der Lippe':'Ollie')+(gr?' mit '+gr:'')+' +'+pk)}}
  s.y=W.wasser(s.x,s.d)+(F.h||0);s.air=F.luft>0;s.airT=s.air?.3:0;s.v=s.v2=4.2+2*F.E;s.vx=F.vx;s.lean+=(klem(F.vx/5,-1,1)*.95-s.lean)*Math.min(1,dt*6);
  // Abgang: Mauer, hinten über den Kamm, vorn ins flache Wasser
  let ab=null;if(Q.frei){if(Math.abs(s.x)>Q.B+.8)ab='Aus der Welle gefahren'}else if(Math.abs(s.x)>Q.B-.45){s.x=Math.sign(s.x)*(Q.B-.45);if(Math.abs(F.vx)>2.4)ab='An die Mauer';F.vx=0}if(s.d<Q.DC-.2)ab='Hinten rausgespült';if(s.d>Q.DC+Q.L+1.6)ab='Vorn abgetaucht';
@@ -605,6 +606,12 @@ function liftUpd(s,dt){const O=OFFEN,q=s.lift,L=q.L;const ue=q.ue;q.u=Math.min(u
  if(Math.abs(w)>10&&s.airT>.15)s.lehnT=(s.lehnT||0)+dt;else s.lehnT=0;if(Math.abs(w)<5)s.lehnAus=0;
  if(s.lehnT>.32&&!s.lehnAus&&s.flips<maxFlips()){const dreh=flipDauer(),rest=restZeit(),offen=s.flips-(s.flipP||0);s.lehnAus=1;if(rest>=(offen+1)*dreh*.94){if(!s.flips)s.flipDir=w>0?1:-1;s.flips++;sfx('kick');if(Math.abs(t)>.4)s.kork=(s.kork||0)+Math.sign(t)*180}}
  if(s.kork){const st=Math.sign(s.kork)*Math.min(Math.abs(s.kork),180/flipDauer()*dt);s.spin0-=st;s.spinA+=st;s.kork-=st}}} // der Motor rechnet die Drehung jedes Bild neu aus Brettwinkel minus Startwinkel: darum den Startwinkel schieben
+// Flusswelle: die Knöpfe Sprung, Grab, Dreh, Flip geben die passenden Skate-Tricks (Nero 28.12., 13:22). Sprung = Ollie, Grab = Ollie mit Grab, Dreh = 180, Flip = Pop Shuvit. Vom Wasser aus springt er zuerst ab
+function welleTrick(k,r){const s=S;if(!s||!s.sf||mode!=='play'||s.count>0)return;const F=s.sf;
+ if(k==='dreh'){if(typeof HAND!=='undefined'&&CFG.hand){HAND.zr=0;HAND.zl=r||1;HAND.zt=Math.round(HAND.zt/180)*180+(r||1)*180;sfx('kick')}return}
+ if(!(F.luft>0)){F.pend=k;F.pendR=r;s.pop=1;return}
+ if(k==='grab'){if(!s.trickGrab){const x=CFG.hand?HAND.jx:0,y=CFG.hand?HAND.jy:0;s.trickGrab=y<-.5?'Nosegrab':y>.5?'Tailgrab':x<-.5?'Melon':x>.5?'Mute':'Indy';s.grabT=0;sfx('kick')}}
+ else if(k==='flip'){if(!s.bf){s.bf={n:'Varial Flip',t:0,D:.5,m:1};sfx('kick')}}}
 // Motocross-Tricks (Nero 28.12.2026). In der Luft: seitlich kippen = Whip (je weiter, desto extremer), nach vorn lehnen = Superman, nach vorn und seitlich = Nac-Nac, lang nach hinten lehnen = Backflip.
 // Vor der Landung muss der Fahrer zurück auf dem Töff sein, sonst stürzt er. Punkte gibt es bei der Landung
 {const u0=upd;upd=function(dt){const s0=S,mx0=s0&&mode==='play'&&MX(),war=mx0&&s0.air;u0(dt);const s=S;mxTon(s&&mode==='play'&&MX()?s:null);if(!s||!MX())return;const m=s.mxT=s.mxT||{w:0,su:0,na:0,wM:0,suT:0,naT:0,bT:0};
@@ -634,7 +641,7 @@ function trickTun(id){const s=S;if(!id||!s||!s.air||mode!=='play'||typeof TV==='
  else{if(!SB())return false;if(s.bf&&s.bf.t<s.bf.D)return true;brettFlip(n)}
  s.tkN=(s.tkN||0)+1;return true}
 // Rhythmus (Nero 13:05): zwei Klatscher dicht hintereinander (unter 0,33 s) sind ein eigener Platz
-function trickPlatz(art,n){const s=S,schnell=s.klT!==undefined&&s.t-s.klT<.33;s.klT=s.t;if(schnell&&(CFG.kd|0))return trickTun(CFG.kd|0);return trickTun(CFG[art+Math.min(n,3)]|0)}
+function trickPlatz(art,n){const s=S,schnell=s.klT!==undefined&&s.t-s.klT<.33;s.klT=s.t;if(schnell&&(CFG.kd|0)){const id=CFG.kd|0;return trickTun(SB()&&id>=8&&id<=11?14:id)}return trickTun(CFG[art+Math.min(n,3)]|0)}
 function trickWisch(r){const t=performance.now(),H=HAND,dp=H.wl===r&&t-(H.wt||0)<450;H.wl=r;H.wt=t;return trickTun((dp?(CFG['w'+r+r]||CFG['w'+r]):CFG['w'+r])|0)}
 {const u0=upd;upd=function(dt){const s0=S,war=s0&&s0.air&&mode==='play';u0(dt);const s=S;if(!s)return;if(war&&!s.air){if(mode==='play'&&s.tkN>=2){const p=60*s.tkN*(s.tkN-1);punkte(p,'Kombo ×'+s.tkN);toast('Kombo ×'+s.tkN+' +'+p)}s.tkN=0}}}
 // Karte zoomen: Knöpfe in der Karte der offenen Welten

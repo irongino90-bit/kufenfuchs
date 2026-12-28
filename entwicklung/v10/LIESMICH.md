@@ -207,3 +207,9 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 - Sternenleiste wird beim Gleitschirm, auf der Flusswelle und beim Motocross nicht gezeigt (dort bewirken Sterne nichts).
 - Kippen nach vorn und hinten wirkt beim Gleitschirm in «kippen und Daumen» bereits über `pressDeg` (seit Runde 35 kommt das Kippen an). «Mitte» nullt dort die Kipp-Lage.
 - Test `akro10.js`: Misty Flip 300, SAT ×3 450, Helikopter 220, Infinity Tumbling 1280, Joker 720.
+
+## Runde 40 (28.12.2026, 13:45): Skate-Tricks auf den Knöpfen von Flusswelle und Winchsurfen, Rhythmus als Grundeinstellung
+- Flusswelle (`welleTrick` in offen.js, eingehängt in `handGrab`, `handFlip`, `handSpin`): Sprung = Ollie, Grab = Ollie mit Grab (Stick wählt den Grab), Dreh = 180, Flip = Pop Shuvit. Vom Wasser aus springt er zuerst ab. Die Namen der Knöpfe bleiben.
+- Winchsurfen (`aare`, `oinsel`): Flip dreht das Brett unter den Füssen wie beim Skaten (`brettFlip`) statt eines Körper-Flips.
+- Grundeinstellung «Schnelles Doppelklatschen» = Backflip (beim Skaten Kickflip); die anderen Plätze bleiben «wie bisher».
+- Test im Rechner (Eisbach): Ollie 90, Ollie mit Indy 240, Pop Shuvit 260 plus Ollie 90. Dreh und Winchsurf-Flip nicht im Rechner geprüft, Bild des Shuvit nicht geprüft.
