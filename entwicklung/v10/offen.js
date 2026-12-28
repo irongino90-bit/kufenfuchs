@@ -29,6 +29,7 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
  // Gebäude sind fest (Nero 28.12.): Häuser nach Grundriss und Stationen. Wer hineinfährt, stürzt; darüber springen geht, wenn man hoch genug ist
  if(O.um&&!(s.safe>0)&&!W.surf)for(const o of O.um){if(o.t!=='bau'&&o.t!=='bergst'||o.hohl)continue;const dx=P[0]-o.x,dd=P[1]-o.d;if(Math.abs(dx)>70||Math.abs(dd)>70)continue;const ro=o.ro||0,c=Math.cos(ro),sn=Math.sin(ro),lx=dx*c-dd*sn,ld=dx*sn+dd*c;
   let in_,h;if(o.t==='bau'){in_=Math.abs(lx)<o.tf/2+.3&&Math.abs(ld)<o.b/2+.3;h=o.h}else if(o.g>=2){in_=Math.abs(lx)<13.8&&ld>-17.5&&ld<21.5;h=10}else{in_=lx>-5.3&&lx<8.3&&Math.abs(ld)<6.8;h=4.4}
+  if(in_&&o.wallride){if(!(O.wrT>s.t)){O.wrT=s.t+.7;O.rot(Math.PI,s)}continue}
   if(in_&&s.y<O.real(()=>bergY(o.x,o.d))+h){crash(o.t==='bau'?'In die Hauswand':'In die Station gefahren');return}}
  if(s.E.zeitO&&s.t>=s.E.zeitO&&!s.air&&!s.grind)return fertig();
  if(W.ziel&&!s.air&&!s.grind&&W.ziel(P[0],P[1],s))return fertig();
@@ -383,6 +384,34 @@ function offenKarteZu(){const W=OFFEN.W,c=$('kc'),G=c.getContext('2d'),br=KARTEN
  // Massstab
  {const m=[10,20,50,100,200,500,1000].find(v=>v/L*br>60)||1000,w=m/L*br,x0=br-w-14,y0=ho-26;G.strokeStyle='#fff';G.lineWidth=3;G.beginPath();G.moveTo(x0,y0);G.lineTo(x0+w,y0);G.moveTo(x0,y0-5);G.lineTo(x0,y0+5);G.moveTo(x0+w,y0-5);G.lineTo(x0+w,y0+5);G.stroke();tx(m>=1000?'1 km':m+' m',x0+w/2,y0-7,11,'#fff')}
  G.restore()}
+
+// ================= Betonoase Aarau (Skateboard), nach Fotos und Luftbild =================
+// DIY-Park des Teams DIY Betonoase und des Skateboard Vereins Aarau auf dem Terrain Sud, Torfeldstrasse 17 (47.39248 N, 8.06214 E). Massstab 1:1, x nach Westen, d nach Süden, Parkmitte bei (0, 34).
+// Quellen (28.12.2026 angesehen): Fotos auf terrain-sud.ch/projekte/betonoase, Video «DIY Skatepark Betonoase, Torfeld Aarau», Luftbild. Lage der Teile aus dem Luftbild auf etwa 2 m genau, Höhen aus den Fotos geschätzt.
+{const X0=-26,X1=26,D0=4,D1=64,platte=(x,d)=>Math.min(x+17,17-x,d-14,54-d);
+ const Y=(x,d)=>{let y=0;const e=platte(x,d);if(e<0)y+=.12*glatt(-e/3)+(vnoise(x/3,d/3)-.5)*.12*glatt(-e/2); // neben der Platte: Kies und Unkraut, leicht höher
+  // die Kurve: Viertelrund im Westen und Norden um (8, 34.4), Radius 6, Coping oben, zu beiden Enden läuft sie flach aus (die Form auf den Fotos vom Bau)
+  {const dx=x-8,dd=d-34.4,r=Math.hypot(dx,dd),w=klem((dx+1)/2,0,1)*klem((-dd+1)/2,0,1),R=6,h=1.25;if(w>0&&r>R-2.7&&r<R+1){const f=r<=R?Math.pow((r-(R-2.7))/2.7,2):r<R+.6?1:1-(r-R-.6)/.4;y+=h*f*w}}
+  // Bank mit rundem Abschluss im Norden um (-0.8, 22.7)
+  {const dx=x+.8,dd=d-22.7,r=Math.hypot(dx,dd),w=klem(-dd/1.5,0,1)*klem((3.4-Math.abs(dx))/1.2,0,1),R=5,h=1.0;if(w>0&&r>R-2.4&&r<R+.9){const f=r<=R?Math.pow((r-(R-2.4))/2.4,2):r<R+.5?1:1-(r-R-.5)/.4;y+=h*f*w}}
+  // Wallride am gelben Baucontainer im Osten: steile Rundung bis 1,8 m an der Containerwand
+  {const u=x+6.6,v=klem((d-31.2)/.8,0,1)*klem((39.2-d)/.8,0,1);if(u>-.1&&u<2.8&&v>0)y+=1.8*Math.pow(1-klem(u/2.8,0,1),2)*v}
+  return y+formY(x,d)};
+ OW.obeton={Y:Y,grenze:[X0,X1,D0,D1],saum:60,kacheln:2,vmin:1.6,schub:6.2,dreh:1.9,radar:28,sicht:240,mitte:[0,34],
+  innen:(x,d)=>x>X0+1.2&&x<X1-1.2&&d>D0+1.2&&d<D1-1.2,flug:t=>[9*Math.sin(t*.25),34+12*Math.sin(t*.17)],
+  bau(H){const {kick,rail,O,r}=H,G=Math.PI/180,K=(kind,x,d,ro,hw)=>{const o=kick(kind,x,d,hw||1.4,0,-1);o.ro=ro*G;return o},Rl=(x,d,len,ro,o)=>{const q=rail(x,d,len,Object.assign({rh:.2,dorf:1},o||{}));q.ro=ro*G;return q};
+   // zwei kleine Rampen nebeneinander vor der Sprayerwand
+   K('s',10.4,46.5,0,1.3);K('s',13.4,46.5,0,1.3);
+   // Slappy Curbs: tiefe Betonkanten auf dem Platz
+   Rl(-.4,29.6,2.6,70,{box:1,rh:.16,col:0});Rl(3,43,2.6,20,{box:1,rh:.16,col:0});Rl(-11,47,3.2,90,{box:1,rh:.18,col:0});
+   // Coping der Kurve: drei gerade Stücke entlang des Bogens
+   for(const a of [22,45,68]){const w=a*G;const q=rail(8+6.05*Math.sin(w),34.4-6.05*Math.cos(w),3.2,{rh:1.3,col:1,dorf:1});q.ro=(a+90)*G}
+   // gelber Baucontainer (Wallride), blauer Container, Sprayerwand im Westen und Süden, Bürohaus, Holzbau
+   O({t:'bau',x:-8.4,d:35.2,b:7.4,tf:2.5,h:2.6,k:1,f:'#f2b21a',dach:'#d99a10',blind:1,wallride:1});O({t:'bau',x:-14,d:9,b:6,tf:2.5,h:2.6,k:1,ro:90*G,f:'#2c63b8',dach:'#234f93',blind:1});
+   O({t:'bau',x:19,d:36,b:44,tf:.4,h:2.1,k:1,f:'#5a7fb4',dach:'#3c3f44',blind:1});O({t:'bau',x:2,d:57,b:.4,tf:34,h:2.1,k:1,f:'#8a6fb0',dach:'#3c3f44',blind:1});
+   O({t:'bau',x:44,d:44,b:52,tf:18,h:24,k:4,f:'#b9b08f',dach:'#6f6a5a'});O({t:'bau',x:-40,d:14,b:30,tf:16,h:19,k:5,f:'#8a6a4a',dach:'#4a3a2c'});O({t:'bau',x:46,d:6,b:26,tf:14,h:11,k:0,f:'#e6d9bf',giebel:1});
+   // Fichte am Platz, Büsche und Unkraut am Rand
+   O({t:'baum',x:-3.6,d:40.2,s:1.9,k:0});O({t:'baum',x:-5.5,d:42.5,s:1.5,k:0});for(let i=0;i<34;i++){const sd=i%4,x=sd===0?-19-r()*5:sd===1?19.5+r()*0:(-17+r()*34),d=sd===2?10+r()*3:sd===3?55.5:14+r()*40;if(sd===1||sd===3)continue;O({t:'baum',x:x,d:d,s:.5+r()*.5,k:1+Math.floor(r()*2)})}}};}
 
 // Flips durch Lehnen (Nero 28.12.): in der Luft lang nach hinten oder vorn lehnen gibt Back- oder Frontflip, dazu seitlich gekippt gibt den Cork (halbe Drehung dazu). Gilt in allen Welten der Variante 10
 {const u0=upd;upd=function(dt){u0(dt);const s=S;if(!s||mode!=='play')return;

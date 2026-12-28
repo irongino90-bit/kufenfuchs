@@ -44,3 +44,10 @@ for(const [id,name,unter,li] of [['osurf1','Bremgarten','Bremgarten an der Reuss
 PARKS.ofoil={name:'Foilbucht',sport:'Foilsurfen',unter:'Foilbucht. Das Brett fliegt auf dem Foil über dem Wasser: leise, schnell, über eine lange Dünung. Von den Wellenkämmen hebst du ab.',licht:ABEND};WAW.ofoil=1;TUNNEL.ofoil=[];
 WELTEN.ofoil={len:520,rand:185,ufer:180,oben:0,zonen:[{id:'ofo',name:'Foilbucht',a:0,b:1e9,sub:'Dünung in der Bucht'}],gef:[[-80,0],[9300,0]],pipes:[{x:0,a:-900,b:-880,R:1,flach:.5,tief:1}]};
 PARKS.ofoil.ev=[{id:'ofrei',name:'Freie Fahrt',sub:'Ohne Uhr und ohne Ziel. Aufhören über die Pause.',a:120,x:-60,th:0},{id:'ojam',name:'Session: 3 Minuten',sub:'Drei Minuten, alles zählt.',a:120,x:-60,th:0,zeitO:180,med:[1500,4000,8000]}];PARKS.ofoil.sp=[];
+
+// Betonoase Aarau: echter DIY-Park auf dem Terrain Sud (Runde 17, 28.12.2026)
+PARKS.obeton={name:'Betonoase Aarau',sport:'Skateboard',unter:'Betonoase Aarau. Der selbst gebaute Park auf dem Terrain Sud im Torfeld: die betonierte Kurve mit Coping, die Bank im Norden, der Wallride am gelben Container, zwei kleine Rampen und Slappy Curbs. Klein, roh, im Massstab 1:1.',licht:SOMMER};
+SKW.obeton=(x,d)=>{const e=Math.min(x+17,17-x,d-14,54-d),i=glatt(e/1.5+.5),dx=x-8,dd=d-34.4,r=Math.hypot(dx,dd),bt=(dx>-1&&dd<1&&r>3&&r<7.2)||(Math.abs(x+.8)<3.6&&d>17&&d<22.7)||(x>-6.8&&x<-3.6&&d>31&&d<39.4)?1:0;return[1-i,0,i*bt,i*(1-bt)]};
+WELTEN.obeton={len:64,rand:26,oben:384,zonen:[{id:'obe',name:'Betonoase',a:0,b:1e9,sub:'DIY-Park im Torfeld Süd'}],gef:[[-80,0],[9300,0]],pipes:[{x:0,a:-900,b:-880,R:1,flach:.5,tief:1}]};
+TUNNEL.obeton=[];
+PARKS.obeton.ev=[{id:'ofrei',name:'Freie Fahrt',sub:'Ohne Uhr und ohne Ziel. Aufhören über die Pause.',a:17,x:-11,th:0},{id:'obj',name:'Session: 2 Minuten',sub:'Zwei Minuten in der Oase, alles zählt.',a:17,x:-11,th:0,zeitO:120,med:[800,2000,4000]}];PARKS.obeton.sp=[];

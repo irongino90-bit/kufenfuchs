@@ -80,3 +80,9 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 - Karte der offenen Welten: füllt die Breite, Knöpfe «Grösser +» und «Kleiner −», verschieben mit dem Finger (Rahmen `kwrap`).
 - Laax: Die grosse Station steht am echten Ort, der Start liegt 27 m davor auf der Talseite, Blick in der Falllinie.
 - Tiefschnee: das Brett sinkt weniger als halb so tief ein (r3.js, Formel `ti`).
+
+## Runde 17 (28.12.2026, 11:37): Betonoase Aarau nach Fotos und Luftbild
+- Neue offene Skate-Welt `obeton` «Betonoase Aarau» (offen.js, welten10.js), Massstab 1:1, 52 × 60 m mit Umgebung, die Platte 34 × 40 m.
+- Quellen, am 28.12.2026 über Neros Chrome angesehen: Fotos auf terrain-sud.ch/projekte/betonoase, Video «DIY Skatepark Betonoase, Torfeld Aarau» (YouTube, MBommeli), Luftbild in Google Maps (Betonoase Skatepark, Torfeldstrasse 17, 47.39248 N / 8.06214 E). Keine Bilder gespeichert, nur angesehen.
+- Gebaut: die betonierte Kurve mit Coping (Radius 6 m, 1,25 m hoch), Bank mit rundem Abschluss im Norden, Wallride am gelben Baucontainer (1,8 m), zwei kleine Rampen vor der Sprayerwand, drei Slappy Curbs, Fichte, Sprayerwände, Bürohaus, Holzbau, blauer Container.
+- Genauigkeit: Lage aus dem Luftbild auf etwa 2 m, Höhen und Radien aus Fotos geschätzt. Miniramp und Spineramp des Terrain Sud fehlen. Am Container dreht der Fahrer um, statt zu stürzen (`wallride`).

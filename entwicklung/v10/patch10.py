@@ -79,7 +79,7 @@ W=open(E+'welten10.js').read()
 N('parks.js',[
  ("for(const w of ['kar','arena','welle'])TUNNEL[w]=[];",W+"\nfor(const w of ['kar','arena','welle'])TUNNEL[w]=[];"),
  ("\n // ===== Arena: Slopestyle-Kurs =====","\n else if(typeof OW!=='undefined'&&OW[WE]){OW[WE].bau(H)}\n // ===== Arena: Slopestyle-Kurs ====="),
- ("Skateboard:['stadt',","Skateboard:['ostadt','ohalle','stadt',"),("Winchsurfen:['aare'","Winchsurfen:['oinsel','aare'"),("Winchsurfen:['oinsel','aare']","Winchsurfen:['oinsel','aare'],Motocross:['omx','omx2'],Gleitschirm:['oflug'],Flusssurfen:['osurf1','osurf2','osurf3','osurf4'],Foilsurfen:['ofoil']"),("Wakeboard:['wake',","Wakeboard:['osee','wake',"),("Snowboard:['schnee',","Snowboard:['laax','okar','schnee',"),
+ ("Skateboard:['stadt',","Skateboard:['ostadt','obeton','ohalle','stadt',"),("Winchsurfen:['aare'","Winchsurfen:['oinsel','aare'"),("Winchsurfen:['oinsel','aare']","Winchsurfen:['oinsel','aare'],Motocross:['omx','omx2'],Gleitschirm:['oflug'],Flusssurfen:['osurf1','osurf2','osurf3','osurf4'],Foilsurfen:['ofoil']"),("Wakeboard:['wake',","Wakeboard:['osee','wake',"),("Snowboard:['schnee',","Snowboard:['laax','okar','schnee',"),
 ])
 # Runde 14 (28.12.): Schwerkraft einstellbar (Standard etwas mehr, kürzere Flüge; Mond-Welten bleiben), Punkteliste am Rand und im Endbild
 N('spiel.js',[("GRAV=6.6*(E0.grav||WELTEN[WE].grav||1);","GRAV=6.6*(E0.grav||WELTEN[WE].grav||1)*((E0.grav||WELTEN[WE].grav||1)<1?1:(CFG.grav||1));"),

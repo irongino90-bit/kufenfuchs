@@ -254,12 +254,19 @@ PARKS.ofoil={name:'Foilbucht',sport:'Foilsurfen',unter:'Foilbucht. Das Brett fli
 WELTEN.ofoil={len:520,rand:185,ufer:180,oben:0,zonen:[{id:'ofo',name:'Foilbucht',a:0,b:1e9,sub:'Dünung in der Bucht'}],gef:[[-80,0],[9300,0]],pipes:[{x:0,a:-900,b:-880,R:1,flach:.5,tief:1}]};
 PARKS.ofoil.ev=[{id:'ofrei',name:'Freie Fahrt',sub:'Ohne Uhr und ohne Ziel. Aufhören über die Pause.',a:120,x:-60,th:0},{id:'ojam',name:'Session: 3 Minuten',sub:'Drei Minuten, alles zählt.',a:120,x:-60,th:0,zeitO:180,med:[1500,4000,8000]}];PARKS.ofoil.sp=[];
 
+// Betonoase Aarau: echter DIY-Park auf dem Terrain Sud (Runde 17, 28.12.2026)
+PARKS.obeton={name:'Betonoase Aarau',sport:'Skateboard',unter:'Betonoase Aarau. Der selbst gebaute Park auf dem Terrain Sud im Torfeld: die betonierte Kurve mit Coping, die Bank im Norden, der Wallride am gelben Container, zwei kleine Rampen und Slappy Curbs. Klein, roh, im Massstab 1:1.',licht:SOMMER};
+SKW.obeton=(x,d)=>{const e=Math.min(x+17,17-x,d-14,54-d),i=glatt(e/1.5+.5),dx=x-8,dd=d-34.4,r=Math.hypot(dx,dd),bt=(dx>-1&&dd<1&&r>3&&r<7.2)||(Math.abs(x+.8)<3.6&&d>17&&d<22.7)||(x>-6.8&&x<-3.6&&d>31&&d<39.4)?1:0;return[1-i,0,i*bt,i*(1-bt)]};
+WELTEN.obeton={len:64,rand:26,oben:384,zonen:[{id:'obe',name:'Betonoase',a:0,b:1e9,sub:'DIY-Park im Torfeld Süd'}],gef:[[-80,0],[9300,0]],pipes:[{x:0,a:-900,b:-880,R:1,flach:.5,tief:1}]};
+TUNNEL.obeton=[];
+PARKS.obeton.ev=[{id:'ofrei',name:'Freie Fahrt',sub:'Ohne Uhr und ohne Ziel. Aufhören über die Pause.',a:17,x:-11,th:0},{id:'obj',name:'Session: 2 Minuten',sub:'Zwei Minuten in der Oase, alles zählt.',a:17,x:-11,th:0,zeitO:120,med:[800,2000,4000]}];PARKS.obeton.sp=[];
+
 for(const w of ['kar','arena','welle'])TUNNEL[w]=[];
 for(const w in PARKS)TUNNEL[w]=[];
 {const W=weltWahl;weltWahl=w=>{W(w);if(WAW[w]||SKW[w])SK=true;GRAV=6.6*(WELTEN[w]&&WELTEN[w].grav||1)}}
 const PARKTORE={};
 // Reihenfolge der Welten beim Knopf «Welt»
-const WELTNACH={},SPORTW={Snowboard:['laax','okar','schnee','spitz','horn','linie','kar','form','arena','mond','welle','kurve','zwerg','wild'],Skateboard:['ostadt','ohalle','stadt','frei','plaza','beton','kai','gasse','rampen','phaus','schule','graben'],Wakeboard:['osee','wake','kabel','fjord','strom','bojen','becken','brand','eis','gracht','slider'],Winchsurfen:['oinsel','aare'],Motocross:['omx','omx2'],Gleitschirm:['oflug'],Flusssurfen:['osurf1','osurf2','osurf3','osurf4'],Foilsurfen:['ofoil']},SPORTVON={};
+const WELTNACH={},SPORTW={Snowboard:['laax','okar','schnee','spitz','horn','linie','kar','form','arena','mond','welle','kurve','zwerg','wild'],Skateboard:['ostadt','obeton','ohalle','stadt','frei','plaza','beton','kai','gasse','rampen','phaus','schule','graben'],Wakeboard:['osee','wake','kabel','fjord','strom','bojen','becken','brand','eis','gracht','slider'],Winchsurfen:['oinsel','aare'],Motocross:['omx','omx2'],Gleitschirm:['oflug'],Flusssurfen:['osurf1','osurf2','osurf3','osurf4'],Foilsurfen:['ofoil']},SPORTVON={};
 for(const k in SPORTW)SPORTW[k].forEach((w,i,F)=>{WELTNACH[w]=F[(i+1)%F.length];SPORTVON[w]=k});
 // Im Menü: Knopf «Sport» wechselt die Sportart, Knopf «Welt» blättert nur noch durch die Welten dieser Sportart (25 Welten an einem Knopf waren zu viele)
 if(typeof document!=='undefined'&&document.getElementById&&document.getElementById('weltb')&&document.getElementById('weltb').parentNode){const W=document.getElementById('weltb'),B=document.createElement('button');B.className='sec';B.id='sportb';W.parentNode.insertBefore(B,W);const N=Object.keys(SPORTW),LETZT={};
