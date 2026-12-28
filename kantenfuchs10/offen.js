@@ -585,7 +585,7 @@ function liftUpd(s,dt){const O=OFFEN,q=s.lift,L=q.L;const ue=q.ue;q.u=Math.min(u
  const w=whipDeg(),t=klem(tiltSm*(CFG.hand?1:CFG.inv)+keyTilt,-1,1);
  if(Math.abs(w)>10&&s.airT>.15)s.lehnT=(s.lehnT||0)+dt;else s.lehnT=0;if(Math.abs(w)<5)s.lehnAus=0;
  if(s.lehnT>.32&&!s.lehnAus&&s.flips<maxFlips()){const dreh=flipDauer(),rest=restZeit(),offen=s.flips-(s.flipP||0);s.lehnAus=1;if(rest>=(offen+1)*dreh*.94){if(!s.flips)s.flipDir=w>0?1:-1;s.flips++;sfx('kick');if(Math.abs(t)>.4)s.kork=(s.kork||0)+Math.sign(t)*180}}
- if(s.kork){const st=Math.sign(s.kork)*Math.min(Math.abs(s.kork),180/flipDauer()*dt);s.spinA+=st;s.kork-=st}}}
+ if(s.kork){const st=Math.sign(s.kork)*Math.min(Math.abs(s.kork),180/flipDauer()*dt);s.spin0-=st;s.spinA+=st;s.kork-=st}}} // der Motor rechnet die Drehung jedes Bild neu aus Brettwinkel minus Startwinkel: darum den Startwinkel schieben
 // Motocross-Tricks (Nero 28.12.2026). In der Luft: seitlich kippen = Whip (je weiter, desto extremer), nach vorn lehnen = Superman, nach vorn und seitlich = Nac-Nac, lang nach hinten lehnen = Backflip.
 // Vor der Landung muss der Fahrer zurück auf dem Töff sein, sonst stürzt er. Punkte gibt es bei der Landung
 {const u0=upd;upd=function(dt){const s0=S,mx0=s0&&mode==='play'&&MX(),war=mx0&&s0.air;u0(dt);const s=S;mxTon(s&&mode==='play'&&MX()?s:null);if(!s||!MX())return;const m=s.mxT=s.mxT||{w:0,su:0,na:0,wM:0,suT:0,naT:0,bT:0};
@@ -605,5 +605,18 @@ function liftUpd(s,dt){const O=OFFEN,q=s.lift,L=q.L;const ue=q.ue;q.u=Math.min(u
 // Motorton: Benzin tief und rau, Elektro ein leises Surren. Leise gehalten, damit die Erkennung von Klatschen und Rufen nicht gestört wird
 function mxTon(s){if(typeof AC==='undefined'||!AC||typeof SN==='undefined'||!SN)return;let q=SN.mx;const an=!!s&&CFG.snd&&AC.state==='running';if(!q){if(!an)return;const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();f.type='lowpass';g.gain.value=0;o.connect(f);f.connect(g);g.connect(SN.out);o.start();q=SN.mx={o:o,f:f,g:g}}
  const t=AC.currentTime,e=CFG.mxan?1:0,v=s?s.v2||0:0,gas=s&&!(s.air)?1:.75;q.o.type=e?'triangle':'sawtooth';q.f.frequency.setTargetAtTime(e?2200:420+v*14,t,.1);q.o.frequency.setTargetAtTime(e?150+v*26:48+v*4.6*gas+(s&&s.air?18:0),t,.08);q.g.gain.setTargetAtTime(an?(e?.035:.075):0,t,.12)}
+// Trick-Plätze (Nero 28.12.2026): auf jedes Klatschen in der Luft (1., 2., 3.) und auf jedes Wischen (hoch, runter, links, rechts, je einfach und doppelt) lässt sich im Menü ein Trick legen.
+// «wie bisher» lässt den Platz, wie er war. Mehrere Platz-Tricks in einem Flug geben bei der Landung einen Kombo-Bonus
+function trickTun(id){const s=S;if(!id||!s||!s.air||mode!=='play'||typeof TV==='undefined'||!TV[id])return false;const n=TV[id][0];
+ if(id<=7){if(s.trickGrab)return false;s.trickGrab=n;s.grabT=0;sfx('kick')}
+ else if(id<=11){if((s.flips||0)>=maxFlips()){toast(maxFlips()>3?'Mehr geht nicht':'Mehr Flips mit dem nächsten Stern');return true}const dreh=flipDauer(),offen=(s.flips||0)-(s.flipP||0);if(restZeit()<(offen+1)*dreh*.94){toast('Zu wenig Höhe für den Flip');return true}
+  if(!s.flips)s.flipDir=id===9?1:-1;s.flips=(s.flips||0)+1;if(id>=10)s.kork=(s.kork||0)+(id===10?-180:180);sfx('kick')}
+ else if(id<=13){if(CFG.hand&&typeof handSpin==='function')handSpin(id===12?-1:1);else{s.kork=(s.kork||0)+(id===12?-360:360);sfx('kick')}}
+ else{if(!SB())return false;if(s.bf&&s.bf.t<s.bf.D)return true;brettFlip(n)}
+ s.tkN=(s.tkN||0)+1;return true}
+// Rhythmus (Nero 13:05): zwei Klatscher dicht hintereinander (unter 0,33 s) sind ein eigener Platz
+function trickPlatz(art,n){const s=S,schnell=s.klT!==undefined&&s.t-s.klT<.33;s.klT=s.t;if(schnell&&(CFG.kd|0))return trickTun(CFG.kd|0);return trickTun(CFG[art+Math.min(n,3)]|0)}
+function trickWisch(r){const t=performance.now(),H=HAND,dp=H.wl===r&&t-(H.wt||0)<450;H.wl=r;H.wt=t;return trickTun((dp?(CFG['w'+r+r]||CFG['w'+r]):CFG['w'+r])|0)}
+{const u0=upd;upd=function(dt){const s0=S,war=s0&&s0.air&&mode==='play';u0(dt);const s=S;if(!s)return;if(war&&!s.air){if(mode==='play'&&s.tkN>=2){const p=60*s.tkN*(s.tkN-1);punkte(p,'Kombo ×'+s.tkN);toast('Kombo ×'+s.tkN+' +'+p)}s.tkN=0}}}
 // Karte zoomen: Knöpfe in der Karte der offenen Welten
 {const kz=()=>{if(typeof karteAuf!=='function'||karteAuf.zoom)return;const k0=karteAuf;karteAuf=function(von){const h2=$('kartem').querySelector('h2');if(h2)h2.style.display=OW[WE]?'none':'';if(OW[WE]){const v=2*WELTEN[WE].rand/WELTEN[WE].len,ba=Math.min(W-24,(H-128)/v);KARTEN.z=klem((W-24)/ba,1,4)}else KARTEN.z=1;k0(von);if(!OFFEN.an)return;const R=$('kpipes'),mk=(tx,f)=>{const b=document.createElement('button');b.className='sec';b.textContent=tx;b.onclick=()=>{KARTEN.z=klem(f(KARTEN.z),1,5);karteZeichnen()};R.insertBefore(b,R.firstChild)};mk('Kleiner −',z=>z/1.6);mk('Grösser +',z=>z*1.6);const T=$('kartem').querySelector('p');T.textContent='Mit dem Finger verschieben, mit den Knöpfen zoomen.'};karteAuf.zoom=1;if($('tokarte'))$('tokarte').onclick=()=>karteAuf('menu');if($('tokarte2'))$('tokarte2').onclick=()=>karteAuf('pausem')};if(typeof karteAuf==='function')kz();else if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('load',kz)}

@@ -107,6 +107,7 @@ function clap(){
  if(s.airT>.7&&s.flips-(s.flipP||0)<.1&&!s.stomp&&restZeit()<.42){s.stomp=true;sfx('boost');toast('Stomp!');return}
  s.claps++;
  if(s.claps===1&&s.airT<.5&&s.from!=='jump'&&s.from!=='rail'&&s.from!=='roll'&&s.from!=='pipe'&&!s.pop){s.pop=true;const K=KICK[s.from];if(K)s.vy+=K.vh[1]-K.vh[0];s.claps=0;s.popP=false;sfx('boost');return}
+ if(typeof trickPlatz==='function'&&trickPlatz('k',s.claps))return;
  // Skate: zuerst dreht das Brett unter den Füssen, erst danach kommt der Griff
  if(SB()&&!s.trickGrab){const rz=restZeit();if(!s.bf&&rz>.55){brettFlip();return}if(s.bf&&s.bf.t<s.bf.D&&s.bf.m<3&&rz>s.bf.D-s.bf.t+.5){s.bf.m++;s.bf.D+=.42;sfx('kick');return}if(s.bf&&s.bf.t<s.bf.D||rz<.35)return}
  if(!s.trickGrab){grabStart();return}

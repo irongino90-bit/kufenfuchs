@@ -172,3 +172,9 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 - Boden nach Bereich: Asphalt, Pflaster (Plaza), Beton (Park und Kanal). Superpipe heisst in Firnkessel und Laax jetzt «Superpipe» statt «Naturpipe» (karte.js).
 - Test: Zufallsfahrer in sechs Starts je 40 s, keine Fehler, keine Stürze, Rails werden gefahren. Nicht geprüft: Treppen, Bowl, Pool, Miniramp und Vert von Hand; Bild nach dem Tausch der Bodenarten nicht neu gemacht.
 - Notiert für später (Brainstorm 12:56): Geister-Duell gegen den Lauf eines Kollegen. Erst nach dieser Etappe.
+
+## Runde 34 (28.12.2026, 13:09): Trick-Plätze
+- Einstellungen, Gruppe «Trick-Plätze»: 1., 2., 3. Klatschen in der Luft (`k1`–`k3`), schnelles Doppelklatschen (`kd`, Rhythmus unter 0,33 s), Wischen hoch, runter, links, rechts einfach und doppelt (`wo`, `wu`, `wl`, `wr`, `woo`, `wuu`, `wll`, `wrr`). 18 Tricks zur Wahl (`TV` in index.html), «wie bisher» lässt den Platz unverändert (Grundeinstellung überall).
+- `trickTun`, `trickPlatz`, `trickWisch` in offen.js; eingehängt in `clap()` (spiel.js) und ins Wischfeld (parks.js). Zwei oder mehr Platz-Tricks in einem Flug geben «Kombo ×n».
+- Fehler behoben: der Cork (auch der durch Lehnen aus Runde 18) zählte auf dem Brett nicht, weil der Motor die Drehung jedes Bild neu rechnet. Jetzt wird der Startwinkel geschoben.
+- Test `trick10.js`: unbelegt wie bisher (Backflip Indy 155), Stalefish und Backflip auf Plätzen, Cork gibt «Rodeo 180», Rhythmus gibt Frontflip. Wischen nicht im Rechner geprüft.
