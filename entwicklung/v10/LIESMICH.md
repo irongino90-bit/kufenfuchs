@@ -200,3 +200,10 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 - Ollie aus dem Nichts: echte Ollies brauchen 1,5-mal länger freien Fall (Regler `oemp` «Echte Ollies: Empfindlichkeit», «fein (wie bisher)» stellt den alten Wert); das Mikrofon hört nicht hin, solange der Kommentator redet (`KO.redet`); Rufen braucht 11 statt 8 Bilder und einen höheren Pegel; «Klatschen» hat eine Stufe «sehr unempfindlich» mehr.
 - Anzeige in offenen Welten: Karte ganz oben links (in der Hand 112 statt 150 Punkte gross), Punkte und Fluginfo darunter; Sternenleiste oben neben der Pause.
 - Im Bild geprüft: Handsteuerung in Laax, Gleitschirm. Ollie-Erkennung nicht am Gerät geprüft; Ursache des Dauerspringens ist eine Vermutung (Kommentator im Mikrofon, feine Freifall-Schwelle).
+
+## Runde 39 (28.12.2026, 13:36): Gleitschirm-Akro, Bremgarten gedreht, Sterne nur wo sinnvoll
+- Akro (`flAkro` in offen.js, eingehängt in `clap`, `handGrab`, `handFlip`, `handSpin`): Wingover, SAT, Helikopter, Misty Flip, Looping, Tumbling, Infinity Tumbling; Verbindungen Joker (Looping in Helikopter) und Esfera (SAT, Tumbling, SAT); Kombos zählen mehr. Mindesthöhe 70 m, Abbruch unter 22 m. Auf dem Brett wählt das Lehnen beim Klatschen den Trick, schnelles Doppelklatschen gibt den Looping. Bild: der Schirm dreht mit (`akV`).
+- Bremgarten: die Umgebung steht um 180 Grad gedreht (`osm(..., um)`), die Insel ist gespiegelt. Der Surfer steht damit auf der anderen Seite des Buckels und schaut flussaufwärts. Im Bild nicht eindeutig zu beurteilen.
+- Sternenleiste wird beim Gleitschirm, auf der Flusswelle und beim Motocross nicht gezeigt (dort bewirken Sterne nichts).
+- Kippen nach vorn und hinten wirkt beim Gleitschirm in «kippen und Daumen» bereits über `pressDeg` (seit Runde 35 kommt das Kippen an). «Mitte» nullt dort die Kipp-Lage.
+- Test `akro10.js`: Misty Flip 300, SAT ×3 450, Helikopter 220, Infinity Tumbling 1280, Joker 720.

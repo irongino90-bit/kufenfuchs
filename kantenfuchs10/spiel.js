@@ -93,7 +93,7 @@ function hebAb(from,vrel,keep){const s=S;if(from!=='roll'&&from!=='rail')vrel*=p
 function restZeit(){const s=S;let y=s.y,vy=s.vy,d=s.d,x=s.x;for(let t=0;t<6;t+=.08){vy-=GRAV*.08;y+=vy*.08;d+=s.v2*.08;if(!s.pipe)x+=s.vx*.03;if(y<=surf(x,d,y)+.02)return t}return 6}
 function clap(){
  if(mode!=='play'&&mode!=='fall'&&typeof menuKlatsch==='function'){menuKlatsch();return}
- if(mode!=='play'||!S||S.count>0)return;const now=performance.now();if(now-lastClap<190)return;lastClap=now;const s=S;
+ if(mode!=='play'||!S||S.count>0)return;const now=performance.now();if(now-lastClap<190)return;lastClap=now;const s=S;if(typeof flAkro==='function'&&OFFEN.an&&OFFEN.W.flieg){flAkro('sprung');return}
  const kk=s.air?null:kickAn(s.x,s.d);if(kk||s.nah){if(!s.pop){const K=kk&&KICK[kk.o.kind],r=kk?(kk.o.d+K.dep-s.d)/Math.max(6,s.v2):1;s.pop=true;s.popG=r<.38?1.12:r<.8?1:.86;s.popP=r<.38;sfx('boost')}return}
  if(!s.air&&!s.grind&&Math.abs(s.x-(PIPE=pipeBei(s.d)).x)<PIPE.R+1&&s.d>PIPE.a+10&&s.d<PIPE.b-10){s.pop=true;s.popT=1.2;return}
  // Vom Rail wegklatschen = Pop-Out

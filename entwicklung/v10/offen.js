@@ -396,6 +396,16 @@ const MX=()=>OFFEN.an&&!!OFFEN.W.mx;
 
 // Kippen lesen (28.12., 13:07): Gleitschirm, Flusswelle und Lift rechnen ohne den Fahr-Motor, darum kam das Kippen von Brett und Handy dort nie an (nur der Daumen). Gleiche Rechnung wie im Motor
 function tiltLes(dt){let raw=CFG.hand===1?(q=>Math.sign(q)*Math.pow(Math.abs(q),1.25))(klem((typeof HAND!=='undefined'?HAND.deg||0:0)/24,-1,1)):CFG.hand===2?0:klem(steerDeg()/CFG.fine,-1,1);if(Math.abs(raw)<.04)raw=0;tiltSm+=(raw-tiltSm)*Math.min(1,dt*CFG.lag)}
+// Gleitschirm-Akro (Nero 28.12., 13:17; Tricks nach der Trickliste der Akro-Szene: Wingover, SAT, Helikopter, Misty Flip, Looping, Tumbling, Infinity Tumbling, dazu die Verbindungen Joker und Esfera)
+// Knöpfe: Grab = Wingover, Dreh = SAT (gebremst: Helikopter), Flip = Looping (nochmals: Tumbling, dann Infinity Tumbling), Sprung = Misty Flip.
+// Auf dem Brett zählt das Klatschen: neutral Misty Flip, seitlich gekippt SAT, nach hinten Helikopter, nach vorn oder schnell doppelt Looping. Nochmals drücken oder klatschen hängt eine Umdrehung an
+function flAkro(k,r){const s=S;if(!s||!s.fl||mode!=='play'||s.count>0)return;const F=s.fl,t=klem(tiltSm*(CFG.hand?1:CFG.inv)+keyTilt,-1,1),p=klem(pressDeg()/13,-1,1),a=F.ak;let brems=0;
+ if(k==='sprung'){const q=s.t-(F.klT===undefined?-9:F.klT)<.33;F.klT=s.t;if(a)k=/Loop|Tumbl/.test(a.n)?'flip':'dreh';else if(q||p>.5)k='flip';else if(p<-.5){k='dreh';brems=1}else if(Math.abs(t)>.5){k='dreh';r=Math.sign(t)}else k='misty'}
+ if(a){if(k==='flip'&&/Loop|Tumbl/.test(a.n)){a.n=a.n==='Looping'?'Tumbling':'Infinity Tumbling';a.D+=1.1;a.rev++;sfx('kick')}else if(k==='dreh'&&(a.n==='SAT'||a.n==='Helikopter')){a.D+=a.n==='SAT'?1.25:1.6;a.rev++;sfx('kick')}return}
+ if((F.hg||0)<70){toast('Zu tief für Akro');return}
+ const heli=k==='dreh'&&(p<-.4||brems),ri=r||((F.b||0)<0?-1:1);
+ F.ak=k==='grab'?{n:'Wingover',D:2.4,art:'w',sink:1.5,p:80,r:ri}:k==='misty'?{n:'Misty Flip',D:1.3,art:'m',sink:3,p:300,r:t<0?-1:1}:k==='flip'?{n:'Looping',D:1.8,art:'l',sink:4.5,p:400,r:1}:heli?{n:'Helikopter',D:1.6,art:'h',sink:3.2,p:220,r:ri}:{n:'SAT',D:1.25,art:'s',sink:5,p:150,r:ri};
+ F.ak.t=0;F.ak.rev=1;sfx('kick')}
 // ================= Gleitschirm (neue Sportart, Wunsch Nero 27.12.2026) =================
 // Eigene, einfache Flugrechnung statt des Fahr-Motors: Vorwärtsfahrt, Sinken, Kurven über die Schräglage, Thermik und Hangaufwind. Die Welt und der mitdrehende Rahmen sind dieselben wie bei den anderen offenen Welten
 {const LX=700,LEN=2600,LP=[80,2250]; // Landeplatz
@@ -425,6 +435,13 @@ function tiltLes(dt){let raw=CFG.hand===1?(q=>Math.sign(q)*Math.pow(Math.abs(q),
   F.b=(F.b||0)+(t-(F.b||0))*Math.min(1,dt*2.6);const b=F.b;
   if(p<-.85)F.stT=(F.stT||0)+dt;else F.stT=Math.max(0,(F.stT||0)-dt*2);if(F.stT>1.7&&!(F.stall>0)){F.stall=1.5;F.stT=0;toast('Strömungsabriss');sfx('crash')}
   F.v+=((F.stall>0?6:10.5+4.5*Math.max(p,0)-3.5*Math.max(-p,0))-F.v)*Math.min(1,dt*1.2);let sink=1.1-.15*klem(-p/.5,0,1)+.65*b*b+1.7*Math.max(p,0)**2+.6*Math.max(-p-.6,0);if(F.stall>0){F.stall-=dt;sink+=5.5}
+  // Akro läuft: mehr Sinken, weniger Fahrt; am Ende Punkte, Verbindungen geben mehr (Looping in Helikopter = Joker, SAT, Infinity, SAT = Esfera)
+  if(F.ak){const a=F.ak,hg0=F.hg||99;a.t+=dt;sink+=a.sink;F.v+=(4-F.v)*Math.min(1,dt*2);const u=a.t/a.D,ein=Math.sin(Math.PI*klem(u,0,1)),um=6.2832*a.rev*u;
+   F.akV=a.art==='w'?[0,0,1.25*Math.sin(6.2832*u)*a.r]:a.art==='s'?[0,a.r*um,a.r*.95*Math.min(1,ein*3)]:a.art==='h'?[-.25*Math.min(1,ein*3),a.r*um,0]:a.art==='m'?[-.9*ein,a.r*6.2832*u,0]:[um,0,0];
+   if(hg0<22){toast('Zu tief, abgebrochen');F.ak=null;F.akV=null}
+   else if(a.t>=a.D){const pk=Math.round(a.p*(a.n==='Infinity Tumbling'?a.rev*.8:a.n==='Tumbling'?1.5:a.rev)),H=F.hist=F.hist||[],v=H.length&&s.t-a.D-H[H.length-1][1]<1.2?H[H.length-1][0]:'',w=v&&H.length>1?H[H.length-2][0]:'';let nm=a.n+(a.rev>1&&!/Tumbl/.test(a.n)?' ×'+a.rev:''),bon=0;
+    if(v==='Looping'&&a.n==='Helikopter'){nm='Joker';bon=500}else if(w==='SAT'&&/Tumbl/.test(v)&&a.n==='SAT'){nm='Esfera';bon=1200}else if(v){F.kb=(F.kb||1)+1;bon=Math.round(pk*.5*(F.kb-1));nm+=' (Kombo ×'+F.kb+')'}else F.kb=1;
+    H.push([a.n,s.t]);s.score+=pk+bon;(s.pl=s.pl||[]).push([nm,pk+bon,s.t]);toast(nm+' +'+(pk+bon));sfx('trick');F.ak=null;F.akV=null}}
   // Thermik: der Kern lehnt sich mit der Höhe in den Wind, pulsiert langsam, ist unten schmal und oben breit; am Rand sinkt es leicht, unter der Wolke läuft sie aus. Sie dreht sanft
   const g=W.Y(P[0],P[1]),hg=s.y-g,wind=s.E.ringe===1||s.E.ringe===2?0:W.WINDX;let auf=0,wx=wind,wd=0;
   const ruhig=s.E.ringe===1||s.E.ringe===2;W.TH.forEach((q,i)=>{const fu=W.Y(q[0],q[1]),h0=s.y-fu,hr=Math.max(0,h0);const cx=q[0]+(ruhig?0:W.LEE*hr),R=q[2]*(ruhig?1:.72+.5*klem(hr/W.BASIS,0,1)),ex=P[0]-cx,ed=P[1]-q[1],r=Math.hypot(ex,ed)/R;if(r>2.2)return;
@@ -485,10 +502,10 @@ window.welleUpd=function(s,dt){const W=OFFEN.W,Q=W.surf,mid=Q.DC+Q.L*.45,neuF=()
  if(s.E.zeitO&&s.t>=s.E.zeitO){toast('Zeit um');return fertig()}};
 {const baeume=(H,B,n,x0)=>{const {O,r}=H;for(let i=0;i<n;i++){const sd=i%2?1:-1;O({t:'baum',x:sd*(B+x0+r()*14),d:5+r()*80,s:.9+r()*.8,k:Math.floor(r()*3)})}},haeuser=(H,B,sd,x0,h)=>{const {O,r}=H;let d=-10;while(d<100){const w=9+r()*7;O({t:'haus',x:sd*(B+x0+w*.4),d:d+w/2,b:w,h:h+r()*5,k:Math.floor(r()*1e4),w:sd,z:2});d+=w+.5+r()*2}};
  // Umgebung nach Karte: Häuser nach echtem Grundriss, Lage und Drehung (laaxosm.js, © OpenStreetMap-Mitwirkende). dOff legt den Kartenpunkt der Welle auf die Mitte der Flanke. Im Spiel fliesst das Wasser gegen d (der Surfer schaut flussaufwärts in Richtung +d), die Karte ist darum um 180 Grad gedreht eingesetzt
- const osm=(H,id,dOff,R,ohne)=>{const S=SURFOSM[id];let n=0;for(const h of S.h){const [x,d,b,tf,hh,ro,nm]=h,cx=x+Math.cos(ro)*tf/2,cd=d-Math.sin(ro)*tf/2;if(Math.hypot(cx,cd)>R||(ohne&&ohne(cx,cd,h)))continue;n++;H.O({t:'bau',x:-cx,d:dOff-cd,b:b,tf:tf,h:hh||(6.5+(n*37)%5),k:n*3+1,ro:ro,giebel:!hh&&b<22?1:0})}};
+ const osm=(H,id,dOff,R,ohne,um)=>{const S=SURFOSM[id];let n=0;for(const h of S.h){const [x,d,b,tf,hh,ro,nm]=h,cx=x+Math.cos(ro)*tf/2,cd=d-Math.sin(ro)*tf/2;if(Math.hypot(cx,cd)>R||(ohne&&ohne(cx,cd,h)))continue;n++;H.O({t:'bau',x:um?cx:-cx,d:um?dOff+cd:dOff-cd,b:b,tf:tf,h:hh||(6.5+(n*37)%5),k:n*3+1,ro:um?ro+Math.PI:ro,giebel:!hh&&b<22?1:0})}}; // um: Umgebung anders herum (Bremgarten, Nero 28.12., 13:16: der Surfer stand auf der falschen Seite des Buckels)
  // Bremgarten: die «Bremgartner Welle» steht mitten in der Reuss unterhalb der Altstadt. Fluss rund 64 m breit (angenommen), links das Bootshaus des Kanu-Verbands, Ufer mit Wald
  // Nach Fotos (28.12.): breiter grüner Fluss, die Welle läuft als lange Linie quer, daneben eine Kiesinsel mit Büschen, auf der die Surfer warten; bewaldete Ufer, flussaufwärts die Altstadt mit Turm und Giebelhäusern. Welche der zwei Bremgartner Wellen die Fotos zeigen, ist nicht sicher geklärt
- surfWelt('osurf1',{B:26,H:1.0,L:5,frei:70,mauer:1.6,hang:.09,sicht:340,saum:160,insel:[17.5,41,5.5,10],deko(H,B,DC,FB){const {O,r}=H,dO=DC+2.5;osm(H,'osurf1',dO,250,(x,d)=>Math.abs(x)<FB+12);
+ surfWelt('osurf1',{B:26,H:1.0,L:5,frei:70,mauer:1.6,hang:.09,sicht:340,saum:160,insel:[-17.5,40,5.5,10],deko(H,B,DC,FB){const {O,r}=H,dO=DC+2.5;osm(H,'osurf1',dO,250,(x,d)=>Math.abs(x)<FB+12,1);
    O({t:'bau',x:FB+4.5,d:dO-42.5,b:7.3,tf:6.9,h:4,k:2,ro:-1.739,f:'#8a6a4a',dach:'#3f352c',blind:1});
    for(let i=0;i<170;i++){const sd=i%2?1:-1,d=-5+r()*100;O({t:'baum',x:sd*(FB+3+r()*r()*45),d:d,s:1+r()*1,k:Math.floor(r()*3)})}
    for(let i=0;i<7;i++)O({t:'baum',x:17.5+(r()-.5)*5,d:44+r()*6,s:.5+r()*.4,k:1+Math.floor(r()*2)});O({t:'leute',x:16,d:38,n:5,k:3,ab:1,hy:1.2,ro:.5});
