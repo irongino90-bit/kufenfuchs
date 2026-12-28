@@ -32,7 +32,7 @@ const grundY0=d=>{const q=klem(d+100,0,9399),i=Math.floor(q),f=q-i;return BT[i]*
 const parkMix=d=>OFFEN.an?(OFFEN.W.mix||0):WE!=='schnee'&&!SK?WELTEN[WE].park(d):Math.max(glatt((d-2900)/90)*(1-glatt((d-4070)/90)),.8*glatt((d-5820)/90));
 const pisteX=d=>0;
 const pisteW=d=>WE!=='schnee'&&!SK?WELTEN[WE].pisteW(d):d<5000?150:36;
-function praep(x,d){if(OFFEN.an){if(OFFEN.an&&!OFFEN.re){const X_=OFFEN.ax+x*OFFEN.c+d*OFFEN.s,D_=OFFEN.ad-x*OFFEN.s+d*OFFEN.c;x=X_;d=D_}if(OFFEN.W.praep)return OFFEN.W.praep(x,d)}if(SK)return stadtPraep(x,d);const g=WE!=='schnee'?WELTEN[WE].praep(d):Math.max(glatt((d-2930)/60)*(1-glatt((d-4080)/60)),glatt((d-5850)/80));if(g<=0)return 0;return g*(1-glatt((Math.abs(x)-pisteW(d))/5))}
+function praep(x,d){if(OFFEN.an){if(OFFEN.an&&!OFFEN.re){const X_=OFFEN.ax+x*OFFEN.c+d*OFFEN.s,D_=OFFEN.ad-x*OFFEN.s+d*OFFEN.c;x=X_;d=D_}if(OFFEN.W.praep)return OFFEN.W.praep(x,d);if(SK&&OFFEN.W.boden)return 1-OFFEN.W.boden(x,d)[0];if(SK&&typeof SKW!=='undefined'&&SKW[WE])return 1-SKW[WE](x,d)[0]}if(SK)return stadtPraep(x,d);const g=WE!=='schnee'?WELTEN[WE].praep(d):Math.max(glatt((d-2930)/60)*(1-glatt((d-4080)/60)),glatt((d-5850)/80));if(g<=0)return 0;return g*(1-glatt((Math.abs(x)-pisteW(d))/5))}
 const hoeheM=d=>OFFEN.an&&OFFEN.W.muem?OFFEN.W.muem(d):Math.round(BERG.oben+grundY(d)-grundY(0));
 // Halfpipes: die grosse beginnt direkt unter der Mittelstation (Wunsch Nero: gleicher Ort wie im Skigebiet) und seit V9.1 eine weiter oben auf dem Firn. PIPE ist immer die, bei der man gerade ist
 let PIPES=[{x:-76,a:2962,b:3322,R:11,flach:4.4,tief:7},{x:70,a:1010,b:1330,R:11,flach:4.4,tief:6}],PIPE=PIPES[0];

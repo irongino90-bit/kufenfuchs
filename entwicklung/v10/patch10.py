@@ -27,7 +27,7 @@ T='if(OFFEN.an&&!OFFEN.re){const X_=OFFEN.ax+x*OFFEN.c+d*OFFEN.s,D_=OFFEN.ad-x*O
 N('berg.js',[
  ("const grundY=d=>{const q=klem(d+100,0,9399)",KERN+"const grundY=d=>OFFEN.an?(OFFEN.re?(OFFEN.W.grund?OFFEN.W.grund(d):OFFEN.W.Y(0,d,1)):bergY(typeof S!=='undefined'&&S?S.x:0,d,1)):grundY0(d);\nconst grundY0=d=>{const q=klem(d+100,0,9399)"),
  ("function bergY(x,d,ohne){if(SK)return","function bergY(x,d,ohne){if(OFFEN.an){"+T+"return OFFEN.W.Y(x,d,ohne)}if(SK)return"),
- ("function praep(x,d){if(SK)return stadtPraep(x,d);","function praep(x,d){if(OFFEN.an){"+T+"if(OFFEN.W.praep)return OFFEN.W.praep(x,d)}if(SK)return stadtPraep(x,d);"),
+ ("function praep(x,d){if(SK)return stadtPraep(x,d);","function praep(x,d){if(OFFEN.an){"+T+"if(OFFEN.W.praep)return OFFEN.W.praep(x,d);if(SK&&OFFEN.W.boden)return 1-OFFEN.W.boden(x,d)[0];if(SK&&typeof SKW!=='undefined'&&SKW[WE])return 1-SKW[WE](x,d)[0]}if(SK)return stadtPraep(x,d);"),
  ("const hoeheM=d=>Math.round(","const hoeheM=d=>OFFEN.an&&OFFEN.W.muem?OFFEN.W.muem(d):Math.round("),
  ("const parkMix=d=>WE!=='schnee'","const parkMix=d=>OFFEN.an?(OFFEN.W.mix||0):WE!=='schnee'"),
  ("const inDerNaehe=(d,f)=>{const k=","const inDerNaehe=(d,f)=>{if(OFFEN.an&&!OFFEN.re){for(const o of OFFEN.nah)f(o);return}const k="),
@@ -157,6 +157,24 @@ N('index.html',[(" fang:{l:'Rail fängt',"," mxan:{l:'Motocross: Antrieb',v:[['B
 N('index.html',[(" fang:{l:'Rail fängt',"," anschl:{l:'Daumen am Anschlag dreht bis',v:[['quer: 90 Grad',90],['fein: 45 Grad',45],['halbe Drehung: 180 Grad',180],['ganze Drehung',360],['aus',0]]},\n fang:{l:'Rail fängt',"),("['Steuerung',['winch','hand',","['Steuerung',['winch','hand','anschl',"),("const DESC={","const DESC={anschl:'In der Hand: Wer den Stick eine halbe Sekunde ganz zur Seite hält, dreht das Brett weiter, bis zu diesem Winkel. Loslassen stellt es zurück. Quer gestellt bremst, auf dem Wasser fast bis zum Stillstand.',")])
 N('karte.js',[("q=Math.min(2,window.devicePixelRatio||1);KARTEN.w=br;","q=Math.min(2,window.devicePixelRatio||1,2600/Math.max(br,ho));KARTEN.w=br;"),("nx=Math.round(br/2),ny=Math.round(ho/2)","nx=Math.round(br/2/KARTEN.gr),ny=Math.round(ho/2/KARTEN.gr)"),("const c=$('kc'),br=Math.min(1100,W-40),ho=Math.max(130,Math.min(260,H-190)),","const c=$('kc');let br=Math.min(1100,W-40),ho=Math.max(130,Math.min(260,H-190));KARTEN.gr=1;if(OFFEN.an){const v=2*BERG.rand/BERG.len,z=KARTEN.z||1;br=Math.min(W-24,(H-128)/v);ho=br*v;br*=z;ho*=z;KARTEN.gr=z}const "),("function miniKarte(k){","function miniKarte(k){if(OFFEN.an)return offenRadar(k);"),("function bergBand(k){","function bergBand(k){if(OFFEN.an)return;"),("function kompassZiel(s){","function kompassZiel(s){if(OFFEN.an)return null;"),("function kompass(k){","function kompass(k){if(OFFEN.an)return;"),
  ("function karteZeichnen(){","function karteZeichnen(){if(!OFFEN.an||OFFEN.re)return karteZeichnen0();const s=typeof S!=='undefined'&&S&&S.offen?S:null,x=s&&s.x,d=s&&s.d;if(s){s.x=OFFEN.px;s.d=OFFEN.pd}try{OFFEN.real(karteZeichnen0);offenKarteZu()}finally{if(s){s.x=x;s.d=d}}}\nfunction karteZeichnen0(){")])
+# Runde 42: Regler mit mehr Stufen, Fahrgefühl, Einmitten nullt auch die Neigung
+N('index.html',[
+ ("['grob, viel kippen',22]]}","['grob, viel kippen',22],['etwas feiner',11.5],['etwas gröber',17],['sehr grob',30]]}"),
+ ("['träge',5],['sehr träge',2.5]]}","['träge',5],['sehr träge',2.5],['etwas direkter',20],['etwas träger',8]]}"),
+ ("['unempfindlich',1.6],['sehr unempfindlich',2.4]]","['unempfindlich',1.6],['sehr unempfindlich',2.4],['etwas empfindlicher',.8],['etwas unempfindlicher',1.25]]"),
+ ("['stark',.8],['sehr stark',.45],['aus',1e9]]}","['stark',.8],['sehr stark',.45],['aus',1e9],['etwas stärker',1.1],['schwach',2.2]]}"),
+ ("['sehr stark',1.65],['leicht: sehr lange Flüge',.85]]}","['sehr stark',1.65],['leicht: sehr lange Flüge',.85],['etwas stärker',1.28],['etwas leichter',1.08]]}"),
+ ("['sportlich',1.2],['Vollgas',1.65],['gemütlich',.8]]}","['sportlich',1.2],['Vollgas',1.65],['gemütlich',.8],['ruhig',1],['zügig',1.4],['sehr gemütlich',.65]]}"),
+ ("v:[['normal',1],['stark',1.6],['sehr stark',2.2],['schwach',.55]]}","v:[['normal',1],['stark',1.6],['sehr stark',2.2],['schwach',.55],['etwas stärker',1.3],['etwas schwächer',.8]]}"),
+ (" fang:{l:'Rail fängt',"," gef:{l:'Fahrgefühl',v:[['weich',.7],['sehr weich',.5],['mittel',.85],['direkt (wie bisher)',1]]},\n fang:{l:'Rail fängt',"),
+ ("['Steuerung',['winch','hand',","['Steuerung',['gef','winch','hand',"),
+ ("const DESC={","const DESC={gef:'Wie weich der Fahrer auf dein Kippen antwortet. Weich glättet kleine Wackler und zieht die Bögen runder, direkt folgt jeder Bewegung sofort.',"),
+ ("function onOri(e){\n bet=e.beta||0;gam=e.gamma||0;","let betR=0,gamR=0,NB=0,NG=0;\n// Einmitten nullt auch die Neigung: die Lage des Bretts in diesem Moment gilt als gerade (Nero 28.12.)\nfunction nullen(){if(!CFG.hand&&Math.abs(betR)<35&&Math.abs(gamR)<35){NB=betR;NG=gamR;bet=0;gam=0;tiltSm=0}}\nfunction onOri(e){\n betR=e.beta||0;gamR=e.gamma||0;bet=betR-NB;gam=gamR-NG;"),
+ ("$('recal').onclick=()=>{calibrate();","$('recal').onclick=()=>{nullen();calibrate();"),
+ ("id=\"recal\">Neu ausrichten</button>","id=\"recal\">Einmitten und nullen</button>")])
+N('spiel.js',[("tiltSm+=(raw-tiltSm)*Math.min(1,dt*CFG.lag);","tiltSm+=(raw-tiltSm)*Math.min(1,dt*CFG.lag*(CFG.gef||.7));"),
+ ("(auf?FR().auf:FR().ab)*(s.quer||1)));","(auf?FR().auf:FR().ab)*(s.quer||1)*(.4+.6*(CFG.gef||.7))));"),
+ (" s.lean+=(tilt-s.lean)*Math.min(1,dt*8);"," s.lean+=(tilt-s.lean)*Math.min(1,dt*8*(CFG.gef||.7));")])
 shutil.copy(E+'offen.js',P+'offen.js');shutil.copy(E+'toeff.glb',P+'toeff.glb');shutil.copy(E+'toeff-e.glb',P+'toeff-e.glb');
 for n in ('csg','gondel','sessel'):shutil.copy(E+n+'.glb',P+n+'.glb')
 shutil.copy(E+'laaxdem.js',P+'laaxdem.js');shutil.copy(E+'laaxosm.js',P+'laaxosm.js')

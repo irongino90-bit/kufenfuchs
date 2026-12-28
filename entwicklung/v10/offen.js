@@ -44,17 +44,25 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
   // Wand oder Weltrand: zurück auf den letzten guten Ort und umdrehen
   // von der Seite oder von hinten in einen Kicker oder eine Fläche: das ist eine Wand
   let quer=false;for(const o of O.um||[]){if(o.t!=='kick'&&o.t!=='platt')continue;const p=O.prox.get(o);if(!p||p.rel!==undefined)continue;const ro=o.ro||0,a=P[0]-o.x,b=P[1]-o.d,u=a*Math.sin(ro)+b*Math.cos(ro),q=a*Math.cos(ro)-b*Math.sin(ro),L=o.t==='kick'?KICK[o.kind].dep:o.len;if(u>.3&&u<L&&Math.abs(q)<o.hw){quer=true;break}}
+  // Rail oder Box quer zur Fahrt (Nero 28.12., 13:39): am Boden ist es ein Hindernis. Er prallt ab und richtet sich längs dazu aus
+  let rq=null;for(const o of O.um||[]){if(o.t!=='rail')continue;const p=O.prox.get(o);if(!p||p.rel!==undefined)continue;const ro=o.ro||0,a=P[0]-o.x,b=P[1]-o.d,u=a*Math.sin(ro)+b*Math.cos(ro),q=a*Math.cos(ro)-b*Math.sin(ro);if(u>-.2&&u<o.len+.2&&Math.abs(q)<(o.box?.6:.4)){rq=o;break}}
   const raus=W.innen&&!W.innen(P[0],P[1]),stufe=quer||O.ly!==undefined&&s.y-O.ly>.75&&!(s.safe>1.5);
-  if(raus||stufe){const c=Math.cos(O.th),sn=Math.sin(O.th);O.setz(O.th,O.lp[0]-(s.x*c+s.d*sn),O.lp[1]-(-s.x*sn+s.d*c));s.y=surf(s.x,s.d);s.v=Math.max(W.vmin||1.5,s.v*.55);s.vx=0;if(!O.wend){O.wend=Math.PI*.95;O.ws=tiltSm<0?-1:1;if(raus&&W.mitte){const m=W.mitte,w=Math.atan2(m[0]-O.lp[0],m[1]-O.lp[1]);let e=w-O.th;e-=Math.round(e/6.2832)*6.2832;O.ws=Math.sign(e)||1;O.wend=Math.abs(e)}}}
-  if(O.wend>0){const q=Math.min(O.wend,4.2*dt);O.wend-=q;dth=O.ws*q}
+  if(rq&&!raus&&!stufe&&!(O.wend>0)){const c=Math.cos(O.th),sn=Math.sin(O.th);O.setz(O.th,O.lp[0]-(s.x*c+s.d*sn),O.lp[1]-(-s.x*sn+s.d*c));s.y=surf(s.x,s.d);s.v=Math.max(W.vmin||1.5,s.v*.6);s.vx=0;let e=(rq.ro||0)-O.th;e-=Math.round(e/Math.PI)*Math.PI;O.ws=Math.sign(e)||1;O.wend=Math.abs(e)+.05;sfx('land')}
+  else if(raus||stufe){const c=Math.cos(O.th),sn=Math.sin(O.th);O.setz(O.th,O.lp[0]-(s.x*c+s.d*sn),O.lp[1]-(-s.x*sn+s.d*c));s.y=surf(s.x,s.d);s.v=Math.max(W.vmin||1.5,s.v*.55);s.vx=0;if(!O.wend){O.wend=Math.PI*.95;O.ws=tiltSm<0?-1:1;if(raus&&W.mitte){const m=W.mitte,w=Math.atan2(m[0]-O.lp[0],m[1]-O.lp[1]);let e=w-O.th;e-=Math.round(e/6.2832)*6.2832;O.ws=Math.sign(e)||1;O.wend=Math.abs(e)}}}
+  if(O.wend>0){const q=Math.min(O.wend,4.2*dt);O.wend-=q;dth=O.ws*q;if(O.rb){yawZero+=dth*57.2958;if(!(O.wend>0))O.rb=0}} // beim Zurückrollen bleibt der Fahrer stehen, wie er steht: nur die Fahrtrichtung kehrt
   else{dth=Math.atan2(s.vx,Math.max(s.v2,3))*(W.dreh||1.5)*dt;
    // langsam bergauf: er dreht von selbst zur Falllinie (Kickturn an der Bank)
-   const gd=(bergY(s.x,s.d+1.2,1)-bergY(s.x,s.d-1.2,1))/2.4;if(gd>.07&&s.v<(W.vmin||1.5)+1.6){const gx=(bergY(s.x+1.2,s.d,1)-bergY(s.x-1.2,s.d,1))/2.4;dth+=(gx>0?-1:1)*(Math.abs(gx)>.01||tiltSm===0?1:Math.sign(tiltSm)*(gx>0?-1:1))*3.4*dt}
+   const gd=(bergY(s.x,s.d+1.2,1)-bergY(s.x,s.d-1.2,1))/2.4;
+   // Skaten (Nero 28.12., 13:37): bleibt er an einer Rampe stehen und lenkt nicht, rollt er rückwärts wieder hinunter (fakie). Mit Kippen macht er wie bisher den Kickturn
+   if(SK&&!W.mx&&gd>.1&&s.v<(W.vmin||1.5)+.45&&Math.abs(tiltSm)<.3){O.wend=Math.PI;O.ws=O.ws||1;O.rb=1;s.vx=0;sfx('land')}
+   else if(gd>.07&&s.v<(W.vmin||1.5)+1.6&&!(SK&&!W.mx&&Math.abs(tiltSm)<.3)){const gx=(bergY(s.x+1.2,s.d,1)-bergY(s.x-1.2,s.d,1))/2.4;dth+=(gx>0?-1:1)*(Math.abs(gx)>.01||tiltSm===0?1:Math.sign(tiltSm)*(gx>0?-1:1))*3.4*dt}
    // kurz vor einem Kicker oder Rail: genau ausrichten
    let b=null,bd=1e9;for(const p of O.nah){if(p.rel===undefined)continue;const u=p.d-s.d;if(u>-.5&&u<15&&Math.abs(p.x-s.x)<(p.hw||.7)+1.5&&u<bd){bd=u;b=p}}
    if(b)dth+=klem(b.rel,-3.2*dt,3.2*dt)}
-  {const gas=!(W.mx&&CFG.mxgas)||pressDeg()<-5;if(W.schub&&s.v<W.schub&&!(O.wend>0)&&gas)s.v+=(W.schubA||2.6)*dt;if(!gas)s.v=Math.max(3,s.v-2.2*dt)} // Motocross mit «Gas durch Lehnen»: ohne Lehnen rollt er aus
+  {const gas=!(W.mx&&CFG.mxgas)||pressDeg()<-5;if(W.schub&&s.v<W.schub&&!(O.wend>0)&&gas&&!(SK&&!W.mx&&(bergY(s.x,s.d+1.2,1)-bergY(s.x,s.d-1.2,1))/2.4>.1))s.v+=(W.schubA||2.6)*dt;if(!gas)s.v=Math.max(3,s.v-2.2*dt)} // Motocross mit «Gas durch Lehnen»: ohne Lehnen rollt er aus
   if(W.mx&&pressDeg()>9)s.v=Math.max(3,s.v-11*dt)} // Motocross: nach vorn lehnen bremst
+ if(s.air&&!s.grind&&s.airT>.12&&s.vy<1.5){for(const o of O.um||[]){if(o.t!=='rail')continue;const p=O.prox.get(o);if(!p||p.rel!==undefined)continue;const ro=o.ro||0,a=P[0]-o.x,b=P[1]-o.d,u=a*Math.sin(ro)+b*Math.cos(ro),q=a*Math.cos(ro)-b*Math.sin(ro),h=s.y-surf(s.x,s.d),rh=o.rh||.6;
+   if(u>.3&&u<o.len-2.3&&Math.abs(q)<1&&h<rh+.8&&h>rh-.6){let e=ro-O.th;e-=Math.round(e/Math.PI)*Math.PI;O.rot(e,s);yawZero+=e*57.2958;s.vx=0;break}}} // die Fahrt folgt dem Rail, das Brett bleibt quer: Boardslide
  if(s.qb>.25)dth*=.3; // quer im Butter bei Tempo: er rutscht, statt zu lenken
  if(dth){const frei=boden&&!eng&&!(PIPE&&PIPE.rel!==undefined&&s.d>PIPE.a-12&&s.d<PIPE.b&&Math.abs(s.x-PIPE.x)<PIPE.R+3);O.rot(dth,s);if(frei)s.vx-=s.v2*Math.sin(dth)*.85}
  if(boden&&!(O.wend>0)){const Q=O.v2r(s.x,s.d);if(!W.innen||W.innen(Q[0],Q[1])){O.lp=Q;O.ly=s.y}}else if(!boden)O.ly=undefined}
@@ -99,8 +107,8 @@ function offenRadar(k){const s=S,O=OFFEN,W=O.W,rz=CFG.hand?112:150,w=rz*k,h=rz*k
    Rl(-30,30,16,0,{box:1,rh:.45,col:0});Rl(30,22,16,0,{box:1,rh:.45,col:3});Rl(-18,48,14,90,{box:1,rh:.4,col:1});Rl(40,52,12,-90,{rh:.5,col:2});
    Rl(-48,60,18,0,{rh:.6,col:3});Rl(14,30,12,45,{rh:.5,col:0});K('s',16,74,0,3);K('s',-16,74,0,3);K('pop',50,70,0,3); // über die Kante
    // unten: Linien in alle Richtungen
-   K('m',0,104,0,3.4);K('m',0,150,180,3.4);Rl(-3,118,18,0,{rh:.6,col:1});
-   K('s',-20,128,90,3);K('s',20,150,-90,3);Rl(-22,140,20,90,{box:1,rh:.45,col:2});Rl(-46,96,22,0,{box:1,rh:.5,col:0});
+   K('m',0,104,0,3.4);K('m',0,150,180,3.4);Rl(-7,118,18,0,{rh:.6,col:1}); // Rail neben der Landung, nicht darin
+   K('s',-34,112,90,3);K('s',34,150,-90,3);Rl(-22,140,20,90,{box:1,rh:.45,col:2});Rl(-46,96,22,0,{box:1,rh:.5,col:0});
    Rl(8,128,16,45,{rh:.55,col:3});Rl(18,170,16,-45,{rh:.55,col:0});Rl(-10,160,14,135,{box:1,rh:.4,col:1});
    Rl(30,190,22,-90,{rh:.7,col:2});Rl(52,96,26,0,{rh:.6,col:1});K('pop',-50,140,0,3);K('pop',-50,128,180,3);
    Rl(-52,186,20,0,{box:1,rh:.45,col:3});K('s',10,204,-90,3);K('s',-26,204,90,3);
@@ -143,7 +151,7 @@ function offenRadar(k){const s=S,O=OFFEN,W=O.W,rz=CFG.hand?112:150,w=rz*k,h=rz*k
    // Strasse
    Rl(-100,128,30,90,{box:1,rh:.25,col:1});Rl(-20,136,24,90,{box:1,rh:.3,col:0});Rl(40,124,26,90,{rh:.5,col:2});K('m',-60,118,90,3.2);K('m',100,140,-90,3.2);Rl(10,142,14,90,{rh:.45,col:3});Rl(70,144,8,90,{box:1,rh:.5,col:1});
    // Skatepark
-   K('m',-50,160,0);K('m',-50,235,180);Rl(-22,180,18,0,{rh:.6,col:1});Rl(-60,228,20,90,{box:1,rh:.45,col:2});Rl(-112,232,20,0,{rh:.6,col:0});K('s',-20,240,90,3);Rl(-15,270,16,0,{box:1,rh:.5,col:3});Rl(-70,284,24,90,{rh:.7,col:2});K('pop',-112,165,0,3);Rl(-58,168,14,45,{rh:.55,col:3});
+   K('m',-50,160,0);K('m',-50,235,180);Rl(-22,180,18,0,{rh:.6,col:1});Rl(-60,228,20,90,{box:1,rh:.45,col:2});Rl(-112,232,20,0,{rh:.6,col:0});K('s',-20,240,90,3);Rl(-15,270,16,0,{box:1,rh:.5,col:3});Rl(-70,284,24,90,{rh:.7,col:2});K('pop',-112,165,0,3);Rl(-78,170,14,45,{rh:.55,col:3});
    // Kanal: unten Rails und Kicker, oben auf der Fläche Kanten
    Rl(70,170,20,0,{rh:.6,col:1});Rl(60,205,16,0,{box:1,rh:.45,col:0});K('m',70,225,0,3.4);Rl(80,250,18,0,{rh:.7,col:2});K('s',70,276,180,3);Rl(109,180,24,0,{box:1,rh:.4,col:3});Rl(31,200,22,0,{box:1,rh:.4,col:1});Rl(109,236,20,0,{rh:.55,col:0});
    // Rampenplatz: Coping an Miniramp und Vert, Funbox mit Rail, dazu Rails und Kanten
@@ -323,8 +331,8 @@ const MX=()=>OFFEN.an&&!!OFFEN.W.mx;
   innen:(x,d)=>x>X0+1&&x<X1-1&&d>D0+1&&d<D1-1,flug:t=>[20*Math.sin(t*.2),75+45*Math.sin(t*.13)],
   bau(H){const {kick,rail,O,r}=H,G=Math.PI/180,K=(k,x,d,ro,hw)=>{const o=kick(k,x,d,hw||3,0,-1);o.ro=ro*G},Rl=(x,d,l,ro,o)=>{const q=rail(x,d,l,Object.assign({rh:.55,dorf:1},o||{}));q.ro=ro*G};
    Rl(-6.5,60,30,0,{box:1,rh:.5,col:0});Rl(6.5,62,26,0,{rh:.7,col:1});Rl(30,86,12,0,{rh:.9,col:2});Rl(24,88,10,0,{rh:.9,col:2});
-   Rl(-40,90,24,0,{box:1,rh:.45,col:3});Rl(-22,104,18,90,{rh:.55,col:1});Rl(-12,124,16,45,{rh:.5,col:0});Rl(12,24,16,-45,{box:1,rh:.45,col:2});Rl(-20,22,14,90,{rh:.6,col:3});
-   K('m',0,36,0,3.2);K('m',0,114,180,3.2);K('s',-18,70,90);K('s',18,80,-90);K('pop',-36,128,0);K('pop',38,22,180);K('s',14,134,-90);
+   Rl(-40,90,24,0,{box:1,rh:.45,col:3});Rl(-22,104,18,90,{rh:.55,col:1});Rl(-22,116,16,45,{rh:.5,col:0});Rl(12,24,16,-45,{box:1,rh:.45,col:2});Rl(-20,22,14,90,{rh:.6,col:3});
+   K('m',0,36,0,3.2);K('m',0,114,180,3.2);K('s',-16,44,0);K('s',14,92,180);K('pop',-36,128,0);K('pop',38,22,180);K('s',14,134,-90);
    for(const sd of [-1,1]){let d=-25;while(d<175){const w=16+r()*8;O({t:'haus',x:sd*(60+w*.3),d:d+w/2,b:w,h:12+r()*6,k:Math.floor(r()*1e4),w:sd,z:2});d+=w+1+r()*3}for(let d2=10;d2<150;d2+=28)O({t:'lampe',x:sd*50,d:d2})}}};}
 
 // ================= Hinterkar (Snowboard, zweite offene Welt) =================
@@ -396,7 +404,7 @@ const MX=()=>OFFEN.an&&!!OFFEN.W.mx;
    for(let d=1100;d<2250;d+=13)for(let x=-400;x<=400;x+=13){const X=x+(r()-.5)*11,D=d+(r()-.5)*11;if(Math.abs(X+345)<12||Math.abs(X-345)<12||Math.abs(X+262)<10&&D<1360)continue;if(r()<wald(X,D)*.55)O({t:'baum',x:X,d:D,s:.8+r()*.9,k:Math.floor(r()*3)})}}};}
 
 // Kippen lesen (28.12., 13:07): Gleitschirm, Flusswelle und Lift rechnen ohne den Fahr-Motor, darum kam das Kippen von Brett und Handy dort nie an (nur der Daumen). Gleiche Rechnung wie im Motor
-function tiltLes(dt){let raw=CFG.hand===1?(q=>Math.sign(q)*Math.pow(Math.abs(q),1.25))(klem((typeof HAND!=='undefined'?HAND.deg||0:0)/24,-1,1)):CFG.hand===2?0:klem(steerDeg()/CFG.fine,-1,1);if(Math.abs(raw)<.04)raw=0;tiltSm+=(raw-tiltSm)*Math.min(1,dt*CFG.lag)}
+function tiltLes(dt){let raw=CFG.hand===1?(q=>Math.sign(q)*Math.pow(Math.abs(q),1.25))(klem((typeof HAND!=='undefined'?HAND.deg||0:0)/24,-1,1)):CFG.hand===2?0:klem(steerDeg()/CFG.fine,-1,1);if(Math.abs(raw)<.04)raw=0;tiltSm+=(raw-tiltSm)*Math.min(1,dt*CFG.lag*(CFG.gef||.7))}
 // Gleitschirm-Akro (Nero 28.12., 13:17; Tricks nach der Trickliste der Akro-Szene: Wingover, SAT, Helikopter, Misty Flip, Looping, Tumbling, Infinity Tumbling, dazu die Verbindungen Joker und Esfera)
 // Knöpfe: Grab = Wingover, Dreh = SAT (gebremst: Helikopter), Flip = Looping (nochmals: Tumbling, dann Infinity Tumbling), Sprung = Misty Flip.
 // Auf dem Brett zählt das Klatschen: neutral Misty Flip, seitlich gekippt SAT, nach hinten Helikopter, nach vorn oder schnell doppelt Looping. Nochmals drücken oder klatschen hängt eine Umdrehung an
