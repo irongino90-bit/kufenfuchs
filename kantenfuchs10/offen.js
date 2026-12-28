@@ -302,6 +302,52 @@ const MX=()=>OFFEN.an&&!!OFFEN.W.mx;
    for(let d=1250;d<2370;d+=13)for(let x=-500;x<=500;x+=13){const X=x+(r()-.5)*11,D=d+(r()-.5)*11;if(r()<wald(X,D)*.55)O({t:'baum',x:X,d:D,s:.8+r()*.9,k:Math.floor(r()*3)})}
    O({t:'huette',x:60,d:2350,s:1})}};}
 
+// ================= Firnkessel (Snowboard, offene Welt nach Art der Park- und Backcountry-Spiele; Wunsch Nero 28.12.2026) =================
+// Eigene Anlage in einem weiten Kessel: links die gebauten Linien (Slopestyle mit Rails und vier Tischen, daneben eine mittlere Kickerlinie, Jib-Linie und Sidehits), in der Mitte Big Air und Superpipe,
+// rechts freies Gelände mit Felsstufen, Kissen und Windlippen, unten der Jib-Garten und lichter Wald. Drei Lifte bringen dich wieder hoch.
+// Die Sprünge sind gebaut wie im echten Park: Anlauf auf einem Podest, Kicker, flacher Tisch, steile lange Landung
+{const LX=420,LEN=2300,SL=.27;
+ // Tische: x, d der Absprungkante, Kicker, Tischlänge, Landungslänge, halbe Breite
+ const J=[[-170,520,'m',12,34],[-170,690,'l',14,40],[-170,875,'xl',16,46],[-170,1085,'pro',18,50],[-40,330,'s',10,30],[-40,455,'m',12,34],[-40,600,'m',12,34],[-40,770,'l',14,40],[-40,950,'xl',16,46],[70,640,'xxl',22,60],[70,930,'mega',20,54]].map(q=>({x:q[0],d:q[1],k:q[2],L:q[3],LL:q[4],w:q[2]==='xxl'||q[2]==='mega'?12:9,dep:KICK[q[2]].dep,h0:1.2}));
+ const tisch=(x,d)=>{let r=0;for(const j of J){const a=d-j.d;if(a<-j.dep-18||a>j.L+j.LL+1)continue;const q=1-glatt((Math.abs(x-j.x)-j.w)/6);if(q<=0)continue;const top=j.h0+SL*.85*j.L,v=a<-j.dep?j.h0*glatt((a+j.dep+18)/18):a<0?j.h0:a<j.L?j.h0+SL*.85*a:top*(1-klem((a-j.L)/j.LL,0,1));r=Math.max(r,v*q)}return r};
+ const park=(x,d)=>(1-glatt((x-130)/50))*glatt((x+300)/40)*glatt((d-90)/60)*(1-glatt((d-1760)/120));
+ const STUFE=[[380,5],[640,7],[900,4],[1150,8],[1400,5],[1640,6]];
+ const roh=(x,d)=>{const ax=Math.abs(x),pk=park(x,d),nat=glatt((x-170)/60),f=1-.93*pk;let y=-d*SL-14*Math.sin(d/300)*(1-pk)+(vnoise(x/260+15,d/300)-.5)*40*f+(vnoise(x/90+11,d/110+7)-.5)*12*f+(vnoise(x/30+2,d/36)-.5)*2.6*f+(vnoise(x/9,d/11+4)-.5)*.45*f;
+  if(nat>.01){for(const s of STUFE){const c=s[0]+60*Math.sin(x/170+s[0]),m=glatt((vnoise(x/120+s[0],3)-.35)*5);y-=s[1]*m*glatt((d-c)/2.2)*nat}y+=1.6*Math.max(0,Math.sin(d/23+x/60))*glatt((vnoise(x/70+9,d/90)-.55)*6)*nat}
+  if(ax>370){const e=Math.min(ax-370,110);y+=e*e*.006*(.6+.8*vnoise(x/50,d/140+2))}if(d<10)y+=Math.min(10-d,40)*1.4;if(d>2180)y+=(d-2180)*SL*glatt((d-2180)/60);return y};
+ const Y=(x,d,ohne)=>{let y=roh(x,d)+tisch(x,d);
+  for(const p of WELTEN.oshred.pipes)if(d>p.a-30&&d<p.b+30){const ax=Math.abs(x-p.x);if(ax<p.R+24){const g=(1-glatt((ax-p.R-9)/15))*glatt((d-p.a+30)/30)*(1-glatt((d-p.b)/30));y+=(roh(p.x,d)-y)*g}}
+  y+=formY(x,d);if(!ohne){const sv=PIPES;if(OFFEN.PIR)PIPES=OFFEN.PIR;y+=pipeY(x,d);PIPES=sv}return y};
+ const wald=(x,d)=>glatt((d-1780)/250)*(.25+.75*glatt((vnoise(x/80+3,d/100)-.42)*4))*(1-glatt((d-2190)/40))+.5*glatt((x-150)/80)*glatt((d-1100)/300)*glatt((vnoise(x/60+8,d/80)-.5)*5)*(1-glatt((d-2190)/40));
+ const LIFT=[['Kessellift',[-345,2215],[-345,70]],['Parklift',[-262,1345],[-262,95]],['Gratlift',[345,2170],[345,110]]];
+ WELTEN.oshred.zonen.forEach((z,i)=>{z.p=[[0,150],[-100,700],[60,1200],[-100,1480],[0,2100]][i]});
+ OW.oshred={Y:Y,praep:(x,d)=>park(x,d),grenze:[-LX,LX,0,LEN],saum:10,kacheln:3,vmin:1.5,schub:4,schubA:1.4,dreh:1.25,radar:200,sicht:330,mitte:[0,1100],mix:0,J:J,
+  innen:(x,d)=>Math.abs(x)<LX-8&&d>6&&d<LEN-10,tal:(x,d)=>d>2215,
+  zone:(x,d)=>{let b=null,m=1e9;for(const z of WELTEN.oshred.zonen){const q=Math.abs(d-z.p[1]);if(q<m){m=q;b=z}}return b},muem:a=>a>900?a:Math.round(2400+(Y(OFFEN.px,OFFEN.pd,1)+0)*1.0),
+  fernWald:(x,d)=>.85*wald(x,d),flug:t=>[150*Math.sin(t*.06),200+(t*20)%1900],
+  orte:[['Slopestyle',-170,300],['Kickerlinie',-40,250],['Big Air',70,560],['Superpipe',70,1150],['Jib-Garten',-110,1420],['Felsstufen',280,600],['Talhütte',0,2230]],
+  radarZ(G,f,k){G.fillStyle='rgba(40,110,220,.75)';for(const j of J){const q=f(j.x,j.d);G.beginPath();G.arc(q[0],q[1],(j.w>10?3.4:2.4)*k,0,6.3);G.fill()}G.strokeStyle='rgba(60,60,60,.6)';G.lineWidth=1.2*k;for(const l of LIFT){const a=f(l[1][0],l[1][1]),b=f(l[2][0],l[2][1]);G.beginPath();G.moveTo(a[0],a[1]);G.lineTo(b[0],b[1]);G.stroke()}},
+  bau(H){const {kick,rail,O,r}=H,PFK={knick:[[0,1.15],[.42,1.15],[.58,.55],[1,.55]],dfd:[[0,1.35],[.3,.95],[.7,.95],[1,.45]],kanone:[[0,.3],[1,1.75]]};
+   // Tische: der Kicker steht auf dem Podest, seine Kante am Anfang des Tisches
+   for(const j of J){const o=kick(j.k,j.x,j.d-j.dep,j.w-1.5,0,-1);o.ro=0}
+   // Slopestyle oben: drei Rail-Sektionen vor dem ersten Tisch, je zwei Teile zur Wahl nebeneinander
+   {const R=(x,d,len,o)=>{const q=rail(x,d,len,o);q.ro=0};R(-176,215,22,{col:0,rh:.8});R(-163,217,20,{box:1,rh:.6,col:2});R(-176,300,24,{col:1,pf:PFK.knick});R(-163,302,20,{col:3,pf:PFK.kanone});R(-176,385,26,{col:0,pf:PFK.dfd});R(-163,387,20,{col:1,rb:1.8,rh:.7});
+    // Jib-Linie neben den Tischen und Sidehits aussen
+    const T=[{col:0,rh:.8},{col:1,pf:PFK.knick},{box:1,rh:.6,col:2},{col:3,pf:PFK.kanone},{col:0,pf:PFK.dfd},{col:1,rb:1.8,rh:.7}];for(let i=0;i<11;i++)R(-108,250+i*84,[20,24,22,18,26,20][i%6],T[i%6]);
+    for(let i=0;i<9;i++){const o=kick(i%2?'pop':'s',-232,330+i*100,5,0,-1);o.ro=-.5}for(let i=0;i<7;i++){const o=kick(i%2?'s':'pop',22,400+i*110,5,0,-1);o.ro=(i%2?1:-1)*.5}}
+   // Jib-Garten: Reihen quer zum Hang, alle 34 m ein Teil, jede zweite Reihe versetzt
+   {const T=[{col:0,rh:.7},{box:1,rh:.55,col:2},{col:1,pf:PFK.knick},{col:3,rb:1.6,rh:.7},{box:1,rh:.9,col:0},{col:2,pf:PFK.kanone}];let n=0;for(let d=1400;d<=1700;d+=60)for(let x=-250+(n%2)*17;x<=40;x+=34){n++;if(n%5===0){const o=kick('pop',x,d,4.5,0,-1);o.ro=0}else if(n%7===0)O({t:'bonk',x:x,d:d+8,h:1.5,k:n%3,r:0});else{const q=rail(x,d,14+4*(n%3),T[n%6]);q.ro=0}}}
+   // freies Gelände rechts: Windlippen, Baumstämme, Felsen
+   for(let i=0;i<34;i++){const x=215+r()*170,d=220+r()*1700,o=kick(['s','m','m','l','pop'][i%5],x,d,5.5,1,-1);o.ro=(r()-.5)*.5}
+   for(let i=0;i<9;i++){const o=rail(200+r()*170,1250+r()*750,14+r()*8,{holz:1,rh:.6,col:0});o.ro=(r()-.5)*.6}
+   for(let i=0;i<420;i++){const x=180+r()*220,d=250+r()*1700;if(vnoise(x/120+d,3)<.55)continue;O({t:'fels',x:x,d:d,s:.8+r()*1.8})}
+   // Lifte: Seil, Masten, kleine Stationen
+   OW.oshred.lifte=[];for(const [nm,a,b] of LIFT){const len=Math.hypot(b[0]-a[0],b[1]-a[1]),ro=Math.atan2(b[0]-a[0],b[1]-a[1]);OW.oshred.lifte.push({n:nm,a:a,b:b,len:len,ro:ro});const st=35,nn=Math.floor(len/st);
+    for(let i=0;i<nn;i++){const u0=i*st,u1=Math.min(len,u0+st),x=a[0]+Math.sin(ro)*u0,d=a[1]+Math.cos(ro)*u0,x1=a[0]+Math.sin(ro)*u1,d1=a[1]+Math.cos(ro)*u1;O({t:'seil',x:x,d:d,ro:ro,len:u1-u0,dy:Y(x1,d1,1)-Y(x,d,1),gondel:0,k:i,w:1});if(i%2===1)O({t:'mast',x:x+Math.cos(ro)*1.2,d:d-Math.sin(ro)*1.2,w:1})}
+    O({t:'bergst',x:a[0],d:a[1],g:1,ro:ro,f:'#d8321e',w:1});O({t:'bergst',x:b[0],d:b[1],g:1,ro:ro+Math.PI,f:'#1d6fd6',w:1})}
+   O({t:'huette',x:0,d:2262,s:1.2});O({t:'huette',x:-60,d:40,s:.9});O({t:'leute',x:100,d:700,n:8,k:2,ro:0});O({t:'leute',x:-140,d:1110,n:6,k:4,ro:0});
+   for(let d=1100;d<2250;d+=13)for(let x=-400;x<=400;x+=13){const X=x+(r()-.5)*11,D=d+(r()-.5)*11;if(Math.abs(X+345)<12||Math.abs(X-345)<12||Math.abs(X+262)<10&&D<1360)continue;if(r()<wald(X,D)*.55)O({t:'baum',x:X,d:D,s:.8+r()*.9,k:Math.floor(r()*3)})}}};}
+
 // ================= Gleitschirm (neue Sportart, Wunsch Nero 27.12.2026) =================
 // Eigene, einfache Flugrechnung statt des Fahr-Motors: Vorwärtsfahrt, Sinken, Kurven über die Schräglage, Thermik und Hangaufwind. Die Welt und der mitdrehende Rahmen sind dieselben wie bei den anderen offenen Welten
 {const LX=700,LEN=2600,LP=[80,2250]; // Landeplatz

@@ -160,3 +160,9 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 - Neues Level «Streckenflug» (`fl5`, `ringe:3`): drei Wendepunkte (Typ `wende`), dann landen. «Wolkenbasis erreicht» gibt 150 Punkte.
 - Test `flug10.js`: Talflug 10 von 10 Ringen, Thermik kreisen 227 Punkte in 180 s (vorher 220), Streckenflug alle drei Wendepunkte. Hangflug-Testflieger schafft wie vorher nur einen Ring.
 - Nicht geprüft: Wolkenschatten, Flocken und Vögel im Bild; Vario-Ton nicht gehört.
+
+## Runde 32 (28.12.2026, 12:58): Firnkessel, Snowboard-Welt im Stil der Park- und Backcountry-Spiele
+- Neue offene Welt `oshred` «Firnkessel» (offen.js, welten10.js), 840 × 2300 m, eigene Anlage. Links Slopestyle (drei Rail-Sektionen, vier Tische m, l, xl, pro), Kickerlinie (fünf Tische s bis xl), Jib-Linie, Sidehits; Mitte Big Air (xxl, mega) und Superpipe; rechts freies Gelände (Felsstufen, Kissen, Windlippen, Stämme); unten Jib-Garten und Wald. Drei Lifte (`lifte`), sechs Aufgaben.
+- Gebaute Sprünge (`tisch` im Gelände): Podest im Anlauf, Kicker, flacher Tisch, lange steile Landung. Tisch- und Landungslängen nach gemessenen Flugweiten gesetzt.
+- Test `linie10.js welt ev x`: fährt eine Linie gerade ab und meldet jeden Flug. Slopestyle 36, 42, 48, 53 m; Kickerlinie 30 bis 48 m; Big Air 63 und 58 m; alle landen in der Landung, kein Sturz. Lifte: alle drei tragen hoch, kein Sturz beim Aussteigen.
+- Nicht geprüft: Sprünge und Pipe im Bild, Rails und Pipe vom Testfahrer nicht gefahren, Tempo unter 18 m/s (dann landet man eher auf dem Tisch).
