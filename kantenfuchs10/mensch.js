@@ -54,7 +54,7 @@ export function menschBau(T,fill){
   {// Helm mit Ohrschutz und Riemen
    const hs=M('#f2efe6',{roughness:.28}),hd=M('#0f8f8a',{roughness:.35}),pf=M('#191d24',{roughness:.6}),helm=[];const a=add(new T.SphereGeometry(.164,26,16,0,6.3,0,1.62),hs,-.012,.035,0);a.scale.set(1.08,1.04,1.02);const r=add(new T.TorusGeometry(.163,.011,8,30),pf,-.012,.03,0,Math.PI/2);r.scale.set(1.08,1.02,1.4);
    for(const z of [-1,1]){const o=add(new T.SphereGeometry(.062,14,10),pf,-.045,-.02,z*.132);o.scale.set(.75,1.05,.4);const s=add(new T.CapsuleGeometry(.006,.13,3,6),pf,.03,-.09,z*.1,z*.45,0,.5);helm.push(o,s)}const st=add(new T.SphereGeometry(.1665,20,14,1.25,.62,.05,1.45),hd,-.012,.035,0);st.scale.set(1.08,1.04,1.02);const s2=add(new T.SphereGeometry(.1665,20,14,1.25+Math.PI,.62,.05,1.45),hd,-.012,.035,0);s2.scale.set(1.08,1.04,1.02);
-   helm.push(a,r,st,s2);kleider.push(k=>{for(const o of helm)o.visible=k===2;mz.visible=um.visible=lb.visible=k!==2})}
+   helm.push(a,r,st,s2);kleider.push(k=>{for(const o of helm)o.visible=k===2;mz.visible=um.visible=lb.visible=k!==2});g.userData.helm=an=>{const h=an||an_===2;for(const o of helm)o.visible=h;mz.visible=um.visible=lb.visible=!h}}
   kleider.push(k=>{for(const o of schnee)o.visible=!k;for(const o of strasse)o.visible=!!k});
   for(let i=0;i<8;i++){const w=2.0+i*.33;const h=add(new T.CapsuleGeometry(.027,.07,3,6),haar,Math.cos(w)*.112,-.105,Math.sin(w)*.108);h.rotation.set(-.2*Math.sin(w),0,.2*Math.cos(w))}}
  kopf.scale.setScalar(.96);
@@ -120,8 +120,20 @@ export function menschBau(T,fill){
    if(o.seil);else if(w[0]===zB)zF.lerp(an(.05,.62,-.62),gk*.8);else zB.lerp(an(-.1,.66,.6),gk*.8)} // freier Arm geht hoch und hält das Gleichgewicht
   for(const [arm,h,z,b] of [[aF,hF,-1,zF],[aB,hB,1,zB]]){const a=an(.0,.47,.185*z),m=gelenk(a,b,V(-.55,-.55,.6*z),.66+.1*gk);arm(a,m,b,V(.3,1,0).normalize());h.position.copy(b);h.quaternion.setFromUnitVectors(V(0,-1,0),b.clone().sub(m).normalize())}
   kopf.position.copy(an(.045,.775,0));const want=f?.3:(fk<0?-1:1)*1.36-vxn*.3*foot+spinR*1.2*foot;E.set(-(o.kante||0)*.32*foot*0,spr('mh',want,70,14),spr('mn',-.05-c*.12-(st.sq>0?.25*st.sq:0),100,12),'YXZ');kopf.quaternion.setFromEuler(E)}
+ const stiefel=[0,1].map(()=>{const b=new T.Group(),m=M('#20242a'),f=new T.Mesh(new T.CapsuleGeometry(.058,.17,6,10),m),sch=new T.Mesh(new T.CapsuleGeometry(.068,.2,6,10),m);f.rotation.z=Math.PI/2;f.position.set(.06,-.085,0);sch.position.set(-.02,.06,0);f.castShadow=sch.castShadow=true;b.add(f);b.add(sch);b.visible=false;g.add(b);return b});
+ // Motocross: Hüfte über der Sitzbank (sitzend) oder darüber (stehend), Oberkörper nach vorn, Ellbogen hoch. Superman: Körper gestreckt hinter dem Lenker. Nac-Nac: ein Bein hinten über das Heck
+ function poseMoto(o){const st=o.steh,su=o.sup,na=o.nac,w=o.whip||0;LUFT.k=o.wind||0;LUFT.t=o.t;const gm=o.gL.clone().add(o.gR).multiplyScalar(.5),H=o.sitz.clone().add(V(-.04+.13*st,.1+.2*st,0));
+  if(su>0)H.lerp(gm.clone().add(V(-.86,.1,0)),su);if(na)H.add(V(.03*Math.abs(na),.12*Math.abs(na),.05*na));
+  const gv=o.gR.clone().sub(o.gL),tw=Math.atan2(gv.x,gv.z)*.6,lean=-(.5+.2*st+.78*su);q.setFromEuler(E.set(-w*.12,tw,lean,'YXZ'));const an=(x,y,z)=>V(x,y,z).applyQuaternion(q).add(H),quer=Z1.clone().applyQuaternion(q);
+  rumpf(an(0,-.1,0),an(-.035,.26,0),an(.015,.6,0),quer);becken.position.copy(H);becken.quaternion.setFromEuler(E.set(0,tw*.35,lean*.4));ruecken.position.copy(H);ruecken.quaternion.copy(q);
+  for(const [leg,z,peg,bt] of [[bF,-1,o.pL,stiefel[0]],[bB,1,o.pR,stiefel[1]]]){const a=H.clone().add(V(0,-.03,.1*z)),b=peg.clone().add(V(-.03,.14,0));let fr=0;
+   if(su>0){b.lerp(H.clone().add(V(-.84,-.04,.14*z)),su);fr=su}
+   if(na&&Math.sign(na)===z){const k=Math.abs(na);b.lerp(o.heck.clone().add(V(-.12,.12,-z*.3)),k);fr=Math.max(fr,k)}
+   const m=gelenk(a,b,V(1,.3,.3*z),.9);leg(a,m,b,V(0,.12*z,1).normalize());bt.position.copy(b);bt.rotation.set(0,0,-1.3*fr)}
+  for(const [arm,h,z,b0] of [[aF,hF,-1,o.gL],[aB,hB,1,o.gR]]){const a=an(0,.47,.185*z),b=b0.clone().add(V(-.01,.03,0)),m=gelenk(a,b,V(-.25,.4,.9*z),.66);arm(a,m,b,V(.3,1,0).normalize());h.position.copy(b);h.quaternion.setFromUnitVectors(V(0,-1,0),b.clone().sub(m).normalize())}
+  griff.visible=false;kopf.position.copy(an(.045,.775,0));kopf.quaternion.setFromEuler(E.set(0,tw*.5,-.1-.18*su,'YXZ'))}
  let an_=-1;const kleid=k=>{if(k===an_)return;an_=k;for(const f of kleider)f(k);beckM.color.set(k===2?'#e2572b':k?'#8a7a5e':'#2c2f36');for(const o of handM)o.material=k?haut:schwarz;muetze.color.set(k?'#c98a1e':'#a33a2a')};kleid(0);
- return{g:g,pose:pose,brett:brett,wake,surf,griff,kleid}}
+ return{g:g,pose:pose,poseMoto,stiefel,helmAuf:an=>g.userData.helm(an),brett:brett,wake,surf,griff,kleid}}
 // ---- Skateboard und Schwebebrett, dazu die Turnschuhe. Sie gehören beiden Fahrern. Formen und Bilder sind eigene Entwürfe ----
 export function brettBau(T,fill){
  const g=new T.Group(),M=(c,o)=>{const m=new T.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o||{}));fill(m);return m};

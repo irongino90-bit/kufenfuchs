@@ -53,7 +53,7 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
    // kurz vor einem Kicker oder Rail: genau ausrichten
    let b=null,bd=1e9;for(const p of O.nah){if(p.rel===undefined)continue;const u=p.d-s.d;if(u>-.5&&u<15&&Math.abs(p.x-s.x)<(p.hw||.7)+1.5&&u<bd){bd=u;b=p}}
    if(b)dth+=klem(b.rel,-3.2*dt,3.2*dt)}
-  if(W.schub&&s.v<W.schub&&!(O.wend>0))s.v+=(W.schubA||2.6)*dt;
+  {const gas=!(W.mx&&CFG.mxgas)||pressDeg()<-5;if(W.schub&&s.v<W.schub&&!(O.wend>0)&&gas)s.v+=(W.schubA||2.6)*dt;if(!gas)s.v=Math.max(3,s.v-2.2*dt)} // Motocross mit «Gas durch Lehnen»: ohne Lehnen rollt er aus
   if(W.mx&&pressDeg()>9)s.v=Math.max(3,s.v-11*dt)} // Motocross: nach vorn lehnen bremst
  if(dth){const frei=boden&&!eng&&!(PIPE&&PIPE.rel!==undefined&&s.d>PIPE.a-12&&s.d<PIPE.b&&Math.abs(s.x-PIPE.x)<PIPE.R+3);O.rot(dth,s);if(frei)s.vx-=s.v2*Math.sin(dth)*.85}
  if(boden&&!(O.wend>0)){const Q=O.v2r(s.x,s.d);if(!W.innen||W.innen(Q[0],Q[1])){O.lp=Q;O.ly=s.y}}else if(!boden)O.ly=undefined}
@@ -462,5 +462,24 @@ function liftUpd(s,dt){const O=OFFEN,q=s.lift,L=q.L;const ue=q.ue;q.u=Math.min(u
  if(Math.abs(w)>10&&s.airT>.15)s.lehnT=(s.lehnT||0)+dt;else s.lehnT=0;if(Math.abs(w)<5)s.lehnAus=0;
  if(s.lehnT>.32&&!s.lehnAus&&s.flips<maxFlips()){const dreh=flipDauer(),rest=restZeit(),offen=s.flips-(s.flipP||0);s.lehnAus=1;if(rest>=(offen+1)*dreh*.94){if(!s.flips)s.flipDir=w>0?1:-1;s.flips++;sfx('kick');if(Math.abs(t)>.4)s.kork=(s.kork||0)+Math.sign(t)*180}}
  if(s.kork){const st=Math.sign(s.kork)*Math.min(Math.abs(s.kork),180/flipDauer()*dt);s.spinA+=st;s.kork-=st}}}
+// Motocross-Tricks (Nero 28.12.2026). In der Luft: seitlich kippen = Whip (je weiter, desto extremer), nach vorn lehnen = Superman, nach vorn und seitlich = Nac-Nac, lang nach hinten lehnen = Backflip.
+// Vor der Landung muss der Fahrer zurück auf dem Töff sein, sonst stürzt er. Punkte gibt es bei der Landung
+{const u0=upd;upd=function(dt){const s0=S,mx0=s0&&mode==='play'&&MX(),war=mx0&&s0.air;u0(dt);const s=S;mxTon(s&&mode==='play'&&MX()?s:null);if(!s||!MX())return;const m=s.mxT=s.mxT||{w:0,su:0,na:0,wM:0,suT:0,naT:0,bT:0};
+ if(mode!=='play'){m.w*=.9;m.su*=.9;m.na*=.9;return}
+ const t=klem(tiltSm*(CFG.hand?1:CFG.inv)+keyTilt,-1,1),p=pressDeg(),at=Math.abs(t);
+ if(s.air&&s.airT>.12&&!s.lift){s.spinA=0;
+  const zw=p<6&&at>.22?Math.sign(t)*klem((at-.18)/.6,0,1):0,zs=p>9&&at<.35?1:0,zn=p>9&&at>=.35?Math.sign(t):0,k=Math.min(1,dt*6.5);m.w+=(zw-m.w)*k;m.su+=(zs-m.su)*k;m.na+=(zn-m.na)*k;
+  m.wM=Math.max(m.wM,Math.abs(m.w));if(m.su>.7)m.suT+=dt;if(Math.abs(m.na)>.7)m.naT+=dt;
+  if(p<-10)m.bT+=dt;else m.bT=0;if(p>-5)m.bAus=0;
+  if(m.bT>.32&&!m.bAus&&(s.flips||0)<maxFlips()){const dr=flipDauer(),offen=(s.flips||0)-(s.flipP||0);m.bAus=1;if(restZeit()>=(offen+1)*dr*.94){s.flipDir=-1;s.flips=(s.flips||0)+1;sfx('kick')}}}
+ else{const k=Math.min(1,dt*9);
+  if(war&&!s.air&&mode==='play'){
+   if(m.su>.45||Math.abs(m.na)>.45){s.safe=0;crash('Nicht zurück auf dem Töff')}else if(Math.abs(m.w)>.8){s.safe=0;crash('Quer gelandet')}
+   else{const n=[];if(m.suT>.25){punkte(180+Math.round(200*Math.min(1,m.suT)),'Superman');n.push('Superman')}if(m.naT>.25){punkte(140+Math.round(150*Math.min(1,m.naT)),'Nac-Nac');n.push('Nac-Nac')}if(m.wM>.35){const nm=m.wM>.85?'Whip extrem':'Whip';punkte(60+Math.round(240*m.wM),nm);n.push(nm)}if(n.length){toast(n.join(' + '));sfx('trick')}}
+   m.wM=m.suT=m.naT=m.bT=0}
+  m.w+=(0-m.w)*k;m.su+=(0-m.su)*k;m.na+=(0-m.na)*k}}}
+// Motorton: Benzin tief und rau, Elektro ein leises Surren. Leise gehalten, damit die Erkennung von Klatschen und Rufen nicht gestört wird
+function mxTon(s){if(typeof AC==='undefined'||!AC||typeof SN==='undefined'||!SN)return;let q=SN.mx;const an=!!s&&CFG.snd&&AC.state==='running';if(!q){if(!an)return;const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();f.type='lowpass';g.gain.value=0;o.connect(f);f.connect(g);g.connect(SN.out);o.start();q=SN.mx={o:o,f:f,g:g}}
+ const t=AC.currentTime,e=CFG.mxan?1:0,v=s?s.v2||0:0,gas=s&&!(s.air)?1:.75;q.o.type=e?'triangle':'sawtooth';q.f.frequency.setTargetAtTime(e?2200:420+v*14,t,.1);q.o.frequency.setTargetAtTime(e?150+v*26:48+v*4.6*gas+(s&&s.air?18:0),t,.08);q.g.gain.setTargetAtTime(an?(e?.035:.075):0,t,.12)}
 // Karte zoomen: Knöpfe in der Karte der offenen Welten
 {const kz=()=>{if(typeof karteAuf!=='function'||karteAuf.zoom)return;const k0=karteAuf;karteAuf=function(von){const h2=$('kartem').querySelector('h2');if(h2)h2.style.display=OW[WE]?'none':'';if(OW[WE]){const v=2*WELTEN[WE].rand/WELTEN[WE].len,ba=Math.min(W-24,(H-128)/v);KARTEN.z=klem((W-24)/ba,1,4)}else KARTEN.z=1;k0(von);if(!OFFEN.an)return;const R=$('kpipes'),mk=(tx,f)=>{const b=document.createElement('button');b.className='sec';b.textContent=tx;b.onclick=()=>{KARTEN.z=klem(f(KARTEN.z),1,5);karteZeichnen()};R.insertBefore(b,R.firstChild)};mk('Kleiner −',z=>z/1.6);mk('Grösser +',z=>z*1.6);const T=$('kartem').querySelector('p');T.textContent='Mit dem Finger verschieben, mit den Knöpfen zoomen.'};karteAuf.zoom=1;if($('tokarte'))$('tokarte').onclick=()=>karteAuf('menu');if($('tokarte2'))$('tokarte2').onclick=()=>karteAuf('pausem')};if(typeof karteAuf==='function')kz();else if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('load',kz)}

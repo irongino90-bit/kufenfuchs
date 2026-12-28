@@ -137,3 +137,11 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 ## Runde 28 (28.12.2026, 12:21): weitere Stationen nach Fotos
 - Vorab Gletscher (`art:'vorab'`): flacher dunkler Rundbau mit Glasband und auskragendem Dach. Crap Masegn (`art:'masegn'`): braunroter Holzbau mit Satteldach, helle Bahnhalle. Laax Murschetg: sechs graue Steinwürfel um die Talstation. Nach Fotos aus der Bildersuche, Masse geschätzt.
 - Im Bild geprüft: Vorab. Crap Masegn war im Bild hinter der Kuppe, nicht gesehen. Übrige Stationen (Nagens, Curnius, Falera, Flims und die kleinen) einfache Form.
+
+## Runde 29 (28.12.2026, 12:37): Motocross mit Töff aus Blender
+- Zwei eigene Modelle ohne Marke: `toeff.glb` (Benzin, orange, Motor und Auspuff) und `toeff-e.glb` (Elektro, hell, Akkugehäuse). Quelle: `blender/toeff_bau.py` (in Blender ausführen, `ELEKTRO=1` für die zweite Variante), Rohdateien `toeff.blend`, `toeff-e.blend`. Vorlagen für die Proportionen nach Nero (12:24): übliche Crossmaschine, Elektro nach Art des Stark Varg.
+- `toeffBild()` in `r3zusatz.js`: Räder drehen, Lenker schlägt ein, Whip dreht den Töff um die Mitte. `poseMoto()` in `mensch.js` (über `patch10.py`): Hände am Lenker, Füsse auf den Rasten, sitzen oder stehen, Superman, Nac-Nac. Helm und Stiefel.
+- Tricks in `offen.js` (in der Luft): seitlich kippen = Whip, nach vorn lehnen = Superman, vorn und seitlich = Nac-Nac, lang nach hinten = Backflip. Landung im Trick = Sturz. Punkte bei der Landung.
+- Einstellungen `mxan` (Benzin/Elektro) und `mxgas` (von selbst / nach hinten lehnen). Motorton `mxTon`.
+- Tests: `mx10.js` (Tricks, Landungen, Gas), `posetest.html` mit `posebild.py` (Prüfbild der Haltungen), `bildnah10.py`.
+- Nicht geprüft: Flug im Spielbild aus der Nähe, Motorton (nicht gehört), Fuchs-Figur auf dem Töff.

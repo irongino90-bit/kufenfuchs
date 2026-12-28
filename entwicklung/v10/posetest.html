@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#cfd8e2"><canvas id="c" width="1500" height="900"></canvas>
+<script type="importmap">{"imports":{"three":"../../kantenfuchs10/three.module.min.js"}}</script>
+<script type="module">
+// Prüfbild für die Motocross-Haltungen: Sitzen, Stehen, Whip, Superman, Nac-Nac, Elektro. Gleiche Rechnung wie toeffBild in r3zusatz.js
+import * as T from 'three';import {GLTFLoader} from '../../kantenfuchs10/jsm/loaders/GLTFLoader.js';import {menschBau} from '../../kantenfuchs10/mensch.js';
+const rn=new T.WebGLRenderer({canvas:document.getElementById('c'),antialias:true});rn.setClearColor('#cfd8e2');const sz=new T.Scene();sz.add(new T.HemisphereLight('#ffffff','#667',1.6));const su=new T.DirectionalLight('#fff',2.2);su.position.set(3,6,4);sz.add(su);
+const AX=new T.Vector3(0,Math.cos(27*Math.PI/180),Math.sin(27*Math.PI/180)),lad=f=>new Promise(r=>new GLTFLoader().load(f,q=>r(q.scene)));
+const A=await lad('../../kantenfuchs10/toeff.glb'),B=await lad('../../kantenfuchs10/toeff-e.glb');
+const F=[['Sitzen',0,0,0,0,A],['Stehen',1,0,0,0,A],['Whip',1,0,0,.9,A],['Superman',1,1,0,0,A],['Nac-Nac',1,0,1,0,A],['Elektro',0,0,0,0,B]];
+F.forEach(([n,steh,sup,nac,w,mod],i)=>{const foxT=new T.Group();foxT.position.set((i%3-1)*3.1,i<3?1.9:-1.2,0);foxT.rotation.y=Math.PI*(window.WINKEL||.68);sz.add(foxT);
+ const K=new T.Group();K.position.y=.7;K.rotation.order='YZX';const G=mod.clone(true);G.position.y=-.7;K.add(G);foxT.add(K);const gab=G.getObjectByName('Gabel');gab.quaternion.setFromAxisAngle(AX,-w*.75);K.rotation.set(-.35*sup,w*1.2+nac*.35,-w*1.25-nac*.2);
+ const me=menschBau(T,()=>{});me.g.rotation.y=Math.PI/2;foxT.add(me.g);me.kleid(0);me.helmAuf(1);me.brett.visible=false;for(const b of me.stiefel)b.visible=true;sz.updateMatrixWorld(true);
+ const pt=(x,y,z)=>me.g.worldToLocal(G.localToWorld(new T.Vector3(x,y,z))),gp=sx=>me.g.worldToLocal(gab.localToWorld(new T.Vector3(sx*.345,.32,.093))),a=gp(-1),b=gp(1);
+ me.poseMoto({t:1,gL:a.z<b.z?a:b,gR:a.z<b.z?b:a,pL:pt(-.23,.4,.1),pR:pt(.23,.4,.1),sitz:pt(0,.955,.12),heck:pt(0,1.08,.75),steh,sup,nac,whip:w,wind:.5})});
+const cam=new T.PerspectiveCamera(30,1500/900,.1,100);cam.position.set(0,.9,15.5);cam.lookAt(0,.9,0);rn.render(sz,cam);window.FERTIG=1;
+</script>
