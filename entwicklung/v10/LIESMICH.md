@@ -103,3 +103,9 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 ## Runde 21 (28.12.2026, 11:52): Bergstation Crap Sogn Gion nach Fotos
 - `bergst` mit `art:'csg'` (r3zusatz.js): weisse runde Trommel (Durchmesser 28 m, vier Geschosse) auf schmalerem Sockel mit dunklen Fensterbändern, langer weisser Trakt mit Bandfenstern, Bahnhalle seitlich, Terrasse, Antennenmast. Nach Fotos aus der Bildersuche (über Neros Chrome angesehen, nichts gespeichert), Masse geschätzt, ohne Schriftzüge. Kollision nach den drei Baukörpern, Start 40 m vor der Station.
 - Im Spiel nur aus der Nähe und angeschnitten gesehen, nicht als Ganzes geprüft. Die übrigen Stationen haben weiter die einfache Form.
+
+## Runde 22 (28.12.2026, 11:56): Wellen nach Fotos
+- Angesehen (Bildersuche über Neros Chrome, nichts gespeichert): Eisbachwelle, Flusswelle Bremgarten, Indoor-Welle in der Mall of Switzerland.
+- Eisbach: Steinbrücke mit drei flachen Bögen, Pfeilern und Brüstung, Holzstege an beiden Seiten, Häuser hinter der Brücke.
+- Bremgarten: Welle 26 m breit quer im Fluss, Kiesinsel mit Büschen und wartenden Surfern (`insel` in surfWelt), flussaufwärts Turm und Giebelhäuser. Unsicher: Bremgarten hat zwei Wellen; der Kartenpunkt «Bremgartner Welle» und die Fotos mit Altstadt passen nicht sicher zusammen.
+- Ebikon: dunkle Decke, Holzwände, Glasbrüstung ums Becken, Pflanzen. Beckenboden nicht blau.

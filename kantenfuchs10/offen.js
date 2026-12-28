@@ -326,8 +326,8 @@ const surfWelt=(id,o)=>{const DC=38,L=o.L,H=o.H,B=o.B/2,FB=o.frei?o.frei/2:B; //
  const wl=d=>d<DC-3?-.25:d<DC?-.25+(H+.25)*glatt((d-DC+3)/3):d<DC+L?H*(.5+.5*Math.cos(Math.PI*(d-DC)/L)):Math.min(.5,(d-DC-L)*.02),fl=d=>d<DC?-.25:Math.min(.1,-.25+(d-DC)*.04);
  const wx=(x,d)=>{if(!o.frei)return wl(d);const g=glatt((Math.abs(x)-B)/3.5);return wl(d)*(1-g)+fl(d)*g};
  OW[id]={surf:{DC:DC,L:L,H:H,B:B,frei:o.frei?1:0},ohneSeil:1,grund:wl,grenze:[-(FB+34),FB+34,0,90],saum:o.saum||70,kacheln:2,radar:30,sicht:o.sicht||200,mitte:[0,45],
-  wstep:.5,wasserM:(x,d)=>wx(x,d)+.05,Y:(x,d)=>{const ax=Math.abs(x);return ax<FB-.4?wx(x,d)-.6:(wx(x,d)-.6)*(1-glatt((ax-FB+.4)/.5))+(o.mauer||1.4)*glatt((ax-FB+.4)/.8)+Math.max(0,ax-FB-3)*(o.hang||.04)},
-  boden:(x,d)=>{const g=glatt((Math.abs(x)-FB+.3)/.6);return o.boden?o.boden(x,d,g):[g,0,0,1-g]},wasser:(x,d)=>Math.abs(x)<FB?wx(x,d)+.05:-1e9,ufer:d=>FB,
+  wstep:.5,wasserM:(x,d)=>wx(x,d)+.05,Y:(x,d)=>{const ax=Math.abs(x);if(o.insel){const q=Math.hypot((x-o.insel[0])/o.insel[2],(d-o.insel[1])/o.insel[3]);if(q<1)return wx(x,d)-.6+(1.4+.5*vnoise(x/2,d/2))*glatt((1-q)*2.2)}return ax<FB-.4?wx(x,d)-.6:(wx(x,d)-.6)*(1-glatt((ax-FB+.4)/.5))+(o.mauer||1.4)*glatt((ax-FB+.4)/.8)+Math.max(0,ax-FB-3)*(o.hang||.04)},
+  boden:(x,d)=>{let g=glatt((Math.abs(x)-FB+.3)/.6);if(o.insel){const q=Math.hypot((x-o.insel[0])/o.insel[2],(d-o.insel[1])/o.insel[3]);if(q<1)g=Math.max(g,glatt((1-q)*3))}return o.boden?o.boden(x,d,g):[g,0,0,1-g]},wasser:(x,d)=>Math.abs(x)<FB?wx(x,d)+.05:-1e9,ufer:d=>FB,
   flug:t=>[4*Math.sin(t*.3),30+8*Math.sin(t*.2)],bau(H2){o.deko(H2,B,DC,FB)}}};
 window.welleUpd=function(s,dt){const W=OFFEN.W,Q=W.surf,mid=Q.DC+Q.L*.45,neuF=()=>({vx:0,ri:0,ko:0,ps:psi(),y0:psi(),rt:0,sv:0,svT:0,st:0,E:.8,tr:0});
  if(s.count>0){const a=Math.ceil(s.count);s.count-=dt;if(Math.ceil(s.count)!==a)sfx(s.count>0?'star':'boost');s.v2=0;if(!s.sf)s.sf=neuF();s.sf.ps=s.sf.y0=psi();s.x+=(0-s.x)*Math.min(1,dt*4);s.d+=(mid-s.d)*Math.min(1,dt*4);s.y=W.wasser(s.x,s.d);s.air=false;return}
@@ -355,19 +355,23 @@ window.welleUpd=function(s,dt){const W=OFFEN.W,Q=W.surf,mid=Q.DC+Q.L*.45,neuF=()
  // Umgebung nach Karte: Häuser nach echtem Grundriss, Lage und Drehung (laaxosm.js, © OpenStreetMap-Mitwirkende). dOff legt den Kartenpunkt der Welle auf die Mitte der Flanke. Im Spiel fliesst das Wasser gegen d (der Surfer schaut flussaufwärts in Richtung +d), die Karte ist darum um 180 Grad gedreht eingesetzt
  const osm=(H,id,dOff,R,ohne)=>{const S=SURFOSM[id];let n=0;for(const h of S.h){const [x,d,b,tf,hh,ro,nm]=h,cx=x+Math.cos(ro)*tf/2,cd=d-Math.sin(ro)*tf/2;if(Math.hypot(cx,cd)>R||(ohne&&ohne(cx,cd,h)))continue;n++;H.O({t:'bau',x:-cx,d:dOff-cd,b:b,tf:tf,h:hh||(6.5+(n*37)%5),k:n*3+1,ro:ro,giebel:!hh&&b<22?1:0})}};
  // Bremgarten: die «Bremgartner Welle» steht mitten in der Reuss unterhalb der Altstadt. Fluss rund 64 m breit (angenommen), links das Bootshaus des Kanu-Verbands, Ufer mit Wald
- surfWelt('osurf1',{B:15,H:1.0,L:5,frei:64,mauer:1.6,hang:.09,sicht:320,saum:150,deko(H,B,DC,FB){const {O,r}=H,dO=DC+2.5;osm(H,'osurf1',dO,250,(x,d)=>Math.abs(x)<FB+12);
+ // Nach Fotos (28.12.): breiter grüner Fluss, die Welle läuft als lange Linie quer, daneben eine Kiesinsel mit Büschen, auf der die Surfer warten; bewaldete Ufer, flussaufwärts die Altstadt mit Turm und Giebelhäusern. Welche der zwei Bremgartner Wellen die Fotos zeigen, ist nicht sicher geklärt
+ surfWelt('osurf1',{B:26,H:1.0,L:5,frei:70,mauer:1.6,hang:.09,sicht:340,saum:160,insel:[17.5,41,5.5,10],deko(H,B,DC,FB){const {O,r}=H,dO=DC+2.5;osm(H,'osurf1',dO,250,(x,d)=>Math.abs(x)<FB+12);
    O({t:'bau',x:FB+4.5,d:dO-42.5,b:7.3,tf:6.9,h:4,k:2,ro:-1.739,f:'#8a6a4a',dach:'#3f352c',blind:1});
-   for(let i=0;i<150;i++){const sd=i%2?1:-1,d=-5+r()*100;O({t:'baum',x:sd*(FB+3+r()*r()*45),d:d,s:1+r()*1,k:Math.floor(r()*3)})}
-   O({t:'leute',x:FB+1.5,d:DC+3,n:7,k:3,ab:.9,hy:1.2});O({t:'leute',x:FB+2.5,d:DC+14,n:4,k:11,ab:1.1,hy:1.2})}});
+   for(let i=0;i<170;i++){const sd=i%2?1:-1,d=-5+r()*100;O({t:'baum',x:sd*(FB+3+r()*r()*45),d:d,s:1+r()*1,k:Math.floor(r()*3)})}
+   for(let i=0;i<7;i++)O({t:'baum',x:17.5+(r()-.5)*5,d:44+r()*6,s:.5+r()*.4,k:1+Math.floor(r()*2)});O({t:'leute',x:16,d:38,n:5,k:3,ab:1,hy:1.2,ro:.5});
+   // Altstadt flussaufwärts: Turm mit Spitzdach und eine Reihe Giebelhäuser am Ufer
+   O({t:'bau',x:-(FB+14),d:112,b:7,tf:7,h:30,k:6,f:'#d8d2c4',giebel:1,blind:0});for(let i=0;i<7;i++)O({t:'bau',x:-(FB+6)-i*1.5,d:96+i*9,b:8.5,tf:9,h:11+((i*5)%4)*1.5,k:i+2,f:['#e6d9bf','#d9b98f','#cfd4c6','#e2c9b4'][i%4],giebel:1});
+   O({t:'leute',x:FB+1.5,d:DC+3,n:6,k:3,ab:.9,hy:1.2})}});
  // Eisbach: Der Bach kommt unter der Prinzregentenstrasse hervor, die Welle steht direkt dahinter. Kanal 12 m, Steinmauern, Zuschauer auf beiden Seiten und auf der Brücke; links das Haus der Kunst, sonst Bäume des Englischen Gartens
  surfWelt('osurf2',{B:12,H:1.1,L:4.4,mauer:1.9,sicht:300,saum:150,deko(H,B,DC){const {O,r}=H,dO=DC+2.2;osm(H,'osurf2',dO,200,(x,d)=>Math.abs(x)<B+3);
-   O({t:'bogen',x:0,d:dO+28,b:B,tf:30,hy:2.5});O({t:'leute',x:0,d:dO+13.6,n:13,k:5,ab:.8,hy:3.2,ro:Math.PI/2});
+   O({t:'bogen',x:0,d:dO+28,b:B,tf:30,hy:2.5});for(const sd of [-1,1])O({t:'bau',x:sd*(B/2+1.6),d:DC+5,b:14,tf:2.4,h:.35,k:1,f:'#8a6a4a',dach:'#7a5c3e',blind:1});for(let i=-1;i<=1;i++)O({t:'bau',x:i*24,d:dO+62,b:22,tf:14,h:16,k:i+5,ro:Math.PI/2,f:['#e6d9bf','#d8d2c4','#c9b8a0'][i+1]});O({t:'leute',x:0,d:dO+13.6,n:13,k:5,ab:.8,hy:3.2,ro:Math.PI/2});
    for(const sd of [-1,1]){O({t:'leute',x:sd*(B/2+2.2),d:DC+4,n:8,k:sd+8,ab:.85,hy:.5});O({t:'leute',x:sd*(B/2+3.2),d:DC-6,n:5,k:sd+20,ab:1,hy:.5})}
    for(let i=0;i<120;i++){const sd=i%2?1:-1,d=DC-2+r()*70;O({t:'baum',x:sd*(B/2+5+r()*38),d:d,s:1.1+r()*1.1,k:Math.floor(r()*3)})}}});
  surfWelt('osurf3',{B:9.5,H:1.1,L:4.6,mauer:1.5,deko(H,B){haeuser(H,B,1,9,16);haeuser(H,B,-1,9,14);for(const sd of [-1,1])for(let d=10;d<80;d+=14)H.O({t:'lampe',x:sd*(B+3),d:d})}});
  // Wellenhalle Ebikon: Indoor-Welle im Freizeitgebäude der Mall of Switzerland. Grundriss des Gebäudes 97 × 67 m aus der Karte, 15 m hoch; das Becken ist in die Mitte gelegt (seine Lage im Gebäude steht nicht in der Karte), Breite geschätzt
  surfWelt('osurf4',{B:8,H:1.35,L:3.6,mauer:1.2,hang:.0001,boden:(x,d,g)=>[0,g,0,1-g],deko(H,B,DC){const {O}=H,hl=SURFOSM.osurf4.halle,m=DC+2;
-   O({t:'bau',x:0,d:m,b:hl[0],tf:hl[1],h:15,k:6,hohl:1,f:'#e9e4da'});
+   O({t:'bau',x:0,d:m,b:hl[0],tf:hl[1],h:9,k:6,hohl:1,f:'#b98d5a',decke:'#2a2d31'});for(const sd of [-1,1]){O({t:'bau',x:sd*(B+.9),d:DC+2,b:16,tf:.12,h:1.1,k:1,f:'#9fd3e6',dach:'#cfe9f2',blind:1});for(let i=0;i<5;i++)O({t:'baum',x:sd*(B+4+i%2*3),d:DC-6+i*5,s:.42,k:1})}
    for(const sd of [-1,1]){O({t:'bau',x:sd*(B+9),d:DC+2,b:22,tf:5,h:.9,k:1,f:'#c9a36a',dach:'#b88d55',blind:1});O({t:'leute',x:sd*(B+2),d:DC+3,n:8,k:sd+4,ab:.9,hy:0});O({t:'leute',x:sd*(B+9),d:DC+2,n:10,k:sd+14,ab:1.6,hy:1.3});for(let d=10;d<75;d+=13)O({t:'lampe',x:sd*(B+16),d:d})}
    O({t:'bau',x:0,d:DC-9,b:B*2+8,tf:10,h:2.2,k:3,ro:Math.PI/2,f:'#3a4a58',dach:'#27323c',blind:1});O({t:'bau',x:0,d:DC+26,b:24,tf:8,h:3.2,k:2,ro:Math.PI/2,f:'#e6d9bf'})}});}
 
