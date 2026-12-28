@@ -70,3 +70,7 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 - Punkteliste: `punkte()` schreibt in `S.pl`; am rechten Rand stehen die letzten vier Tricks mit Punkten, im Endbild die Tricks nach Punkten und das Total.
 - Karte im Pausenmenü: in offenen Welten im richtigen Seitenverhältnis, dazu Grenze der Welt, Pisten, Orte, Starts aller Aufgaben, Massstab (`offenKarteZu`).
 - `plan10.py <Ordner> [Welten]`: speichert die Karte jeder Welt als Bild (Grundrisse).
+
+## Runde 15 (28.12.2026, 11:26): graue Schicht, feste Gebäude
+- Graue Schicht in Laax (und Hinterkar, Talwind): Das Fernnetz hat Maschen bis 92 m und stach überall durch das nahe Gelände. Jeder Punkt des Fernnetzes nimmt jetzt die tiefste Höhe im Umkreis einer Masche (patch10.py, fernBau).
+- Gebäude sind fest: `bau` und `bergst` in offenNach, Rechteck nach Grundriss und Drehung, darüber springen geht. Meldung «In die Hauswand» / «In die Station gefahren». Die grossen Stationen stehen jetzt 36 m bergseits des Startpunkts.
