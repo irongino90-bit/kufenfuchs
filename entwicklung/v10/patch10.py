@@ -14,7 +14,7 @@ KERN='''// Variante 10: offene Welten. Das Spiel rechnet weiter in seinem eigene
 // echter Ort = (ax,ad) + x*(c,-s) + d*(s,c). OFFEN.re = true heisst: gerade wird in echten Koordinaten gerechnet (Weltbau, Karte)
 const OFFEN={re:false,th:0,c:1,s:0,ax:0,ad:0,nah:[],sicht:[],KR:null,PR:null,PIR:null,
  // im Press oder Butter rutscht er weiter, auch quer gestellt: dann gilt das alte Mindesttempo (Nero 28.12.: der seitliche Nose Press war in den offenen Welten weg, weil er fast stehen blieb)
- vmin(){const s=typeof S!=='undefined'&&S,w=this.W.vmin||1.5;return s&&!this.W.mx&&(Math.abs(s.pr||0)>.35||s.bu||(typeof HAND!=='undefined'&&HAND.bu))?Math.max(5.5,w):w},px:0,pd:0,
+ vmin(){const s=typeof S!=='undefined'&&S,w=this.W.vmin||1.5;if(s&&(s.halt||s.zuFuss))return 0;return s&&!this.W.mx&&(Math.abs(s.pr||0)>.35||s.bu||(typeof HAND!=='undefined'&&HAND.bu))?Math.max(5.5,w):w},px:0,pd:0,
  get an(){return typeof OW!=='undefined'&&typeof WE!=='undefined'&&!!OW[WE]},get W(){return OW[WE]},
  setz(th,ax,ad){this.th=th;this.c=Math.cos(th);this.s=Math.sin(th);this.ax=ax;this.ad=ad},
  v2r(x,d){return[this.ax+x*this.c+d*this.s,this.ad-x*this.s+d*this.c]},
@@ -118,10 +118,10 @@ N('index.html',[('<div class="row" id="levels"></div>\n<div class="row"><button 
 # Butter immer in Kipprichtung (Nero 28.12., 13:11): steht das Brett verkehrt herum (Fakie), drückte die Figur aufs falsche Ende. Jetzt drückt sie dorthin, wohin gekippt wird
 N('index.html',[("sq:s.sq,edge:s.edge,press:s.pr,","sq:s.sq,edge:s.edge,press:s.pr*(Math.cos(psi()*Math.PI/180)<0?-1:1),")])
 # Ollie zu empfindlich (Nero 28.12., 13:13): echte Ollies brauchen länger freien Fall (Regler «Echte Ollies: Empfindlichkeit»), das Mikrofon hört nicht hin, solange der Kommentator redet, Rufen braucht länger
-N('sinn.js',[("SI.frei>65","SI.frei>65*(CFG.oemp||1.5)",2),("SI.stoss>13)","SI.stoss>13*(CFG.oemp||1.5))")])
+N('sinn.js',[("SI.frei>65","SI.frei>65*(CFG.oemp||1.25)",2),("SI.stoss>13)","SI.stoss>13*(CFG.oemp||1.25))")])
 N('index.html',[("t>sfxMute","t>sfxMute&&!(typeof KO!=='undefined'&&KO.redet>0)",2),("vo>voiceFloor*2.2+.1*CFG.sens","vo>voiceFloor*2.5+.12*CFG.sens"),("if(voiceRun===8&&CFG.jump>0)","if(voiceRun===11&&CFG.jump>0)"),
  ("['sehr empfindlich',.35],['unempfindlich',1.6]]","['sehr empfindlich',.35],['unempfindlich',1.6],['sehr unempfindlich',2.4]]"),
- (" echt:{l:'Echte Ollies und Flips',"," oemp:{l:'Echte Ollies: Empfindlichkeit',v:[['normal',1.5],['fein (wie bisher)',1],['etwas feiner',1.2],['unempfindlich',2],['sehr unempfindlich',2.7]]},\n echt:{l:'Echte Ollies und Flips',"),
+ (" echt:{l:'Echte Ollies und Flips',"," oemp:{l:'Echte Ollies: Empfindlichkeit',v:[['normal',1.25],['fein (wie bisher)',1],['etwas feiner',1.2],['unempfindlich',2],['sehr unempfindlich',2.7]]},\n echt:{l:'Echte Ollies und Flips',"),
  ("['Springen',['grav',","['Springen',['grav','oemp',"),
  ("const DESC={","const DESC={oemp:'Wie deutlich das Brett wirklich abheben muss, damit ein echter Ollie zählt. Springt er von selbst, stell es unempfindlicher. Hört das Spiel beim Klatschen zu viel, hilft «Klatschen: unempfindlich».',")])
 # Anzeige (Nero 28.12., 13:12): in den offenen Welten steht die Karte ganz oben links (in der Hand kleiner), Punkte und Infos darunter; die Sterne stehen oben neben der Pause statt darunter
@@ -179,9 +179,11 @@ N('spiel.js',[("tiltSm+=(raw-tiltSm)*Math.min(1,dt*CFG.lag);","tiltSm+=(raw-tilt
 N('index.html',[(" fang:{l:'Rail fängt',"," grip:{l:'Grip',v:[['normal',1],['viel',1.3],['sehr viel',1.7],['wenig',.75],['ohne Grenze (wie bisher)',99]]},\n fang:{l:'Rail fängt',"),
  ("const DESC={","const DESC={grip:'Wie viel Seitenkraft Belag und Kante halten. Fährst du schneller in die Kurve, als der Grip hält, rutscht er: der Bogen wird weiter und er verliert Tempo. Auf Asphalt und präparierter Piste hält es besser als auf Pflaster oder im Tiefschnee.',"),
  ("['Steuerung',['gef',","['Steuerung',['gef','grip',")])
-N('index.html',[(" fang:{l:'Rail fängt',"," kam:{l:'Kamera-Erkennung',v:[['aus',0],['an: Grabs, Pushen, Pumpen',1],['an, mit Anzeige',2]]},\n fang:{l:'Rail fängt',"),
- ("['Steuerung',['gef',","['Steuerung',['kam','gef',"),
+N('index.html',[(" fang:{l:'Rail fängt',"," kam:{l:'Kamera-Erkennung',v:[['aus',0],['an: Grabs, Pushen, Pumpen',1],['an, mit Anzeige',2]]},kame:{l:'Kamera: Empfindlichkeit',v:[['normal',1],['empfindlich',.85],['sehr empfindlich',.72],['unempfindlich',1.2]]},\n fang:{l:'Rail fängt',"),
+ ("['Steuerung',['gef',","['Steuerung',['kam','kame','gef',"),
  ("const DESC={","const DESC={kam:'Versuch: Das Handy liegt auf dem Brett, die Frontkamera schaut dich an. Greifst du ans Brett, macht der Fahrer den Grab. Geht ein Fuss weit hinaus, pusht er. Gehst du tief, pumpt er. Beim Gleitschirm ziehen die Hände die Bremsen. Mit Anzeige steht unten, was die Kamera gerade erkennt. Das Bild bleibt auf dem Handy. Körperpunkte: MediaPipe (Google, Apache 2.0).',")])
+# Runde 45: die Arme der Figur folgen der Kamera
+N('mensch.js',[("for(const [arm,h,z,b] of [[aF,hF,-1,zF],[aB,hB,1,zB]]){","const KA=(z,b)=>{const K=typeof KAM!=='undefined'&&typeof CFG!=='undefined'&&CFG.kam&&KAM.da&&KAM.arm&&KAM.arm[z<0?0:1];return K?b.clone().lerp(an(K[1],.47-K[2],.185*z+(z<0?-1:1)*0-K[0]*1),.85):b};for(const [arm,h,z,b] of [[aF,hF,-1,KA(-1,zF)],[aB,hB,1,KA(1,zB)]]){")])
 shutil.copy(E+'offen.js',P+'offen.js');shutil.copy(E+'toeff.glb',P+'toeff.glb');shutil.copy(E+'toeff-e.glb',P+'toeff-e.glb');
 for n in ('csg','gondel','sessel'):shutil.copy(E+n+'.glb',P+n+'.glb')
 shutil.copy(E+'laaxdem.js',P+'laaxdem.js');shutil.copy(E+'laaxosm.js',P+'laaxosm.js')

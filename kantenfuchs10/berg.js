@@ -18,7 +18,7 @@ const btBau=GEF=>{const n=9400,a=new Float32Array(n+1);let y=0,k=0;for(let i=0;i
 // echter Ort = (ax,ad) + x*(c,-s) + d*(s,c). OFFEN.re = true heisst: gerade wird in echten Koordinaten gerechnet (Weltbau, Karte)
 const OFFEN={re:false,th:0,c:1,s:0,ax:0,ad:0,nah:[],sicht:[],KR:null,PR:null,PIR:null,
  // im Press oder Butter rutscht er weiter, auch quer gestellt: dann gilt das alte Mindesttempo (Nero 28.12.: der seitliche Nose Press war in den offenen Welten weg, weil er fast stehen blieb)
- vmin(){const s=typeof S!=='undefined'&&S,w=this.W.vmin||1.5;return s&&!this.W.mx&&(Math.abs(s.pr||0)>.35||s.bu||(typeof HAND!=='undefined'&&HAND.bu))?Math.max(5.5,w):w},px:0,pd:0,
+ vmin(){const s=typeof S!=='undefined'&&S,w=this.W.vmin||1.5;if(s&&(s.halt||s.zuFuss))return 0;return s&&!this.W.mx&&(Math.abs(s.pr||0)>.35||s.bu||(typeof HAND!=='undefined'&&HAND.bu))?Math.max(5.5,w):w},px:0,pd:0,
  get an(){return typeof OW!=='undefined'&&typeof WE!=='undefined'&&!!OW[WE]},get W(){return OW[WE]},
  setz(th,ax,ad){this.th=th;this.c=Math.cos(th);this.s=Math.sin(th);this.ax=ax;this.ad=ad},
  v2r(x,d){return[this.ax+x*this.c+d*this.s,this.ad-x*this.s+d*this.c]},
