@@ -79,7 +79,7 @@ W=open(E+'welten10.js').read()
 N('parks.js',[
  ("for(const w of ['kar','arena','welle'])TUNNEL[w]=[];",W+"\nfor(const w of ['kar','arena','welle'])TUNNEL[w]=[];"),
  ("\n // ===== Arena: Slopestyle-Kurs =====","\n else if(typeof OW!=='undefined'&&OW[WE]){OW[WE].bau(H)}\n // ===== Arena: Slopestyle-Kurs ====="),
- ("Skateboard:['stadt',","Skateboard:['ostadt','obeton','ohalle','stadt',"),("Winchsurfen:['aare'","Winchsurfen:['oinsel','aare'"),("Winchsurfen:['oinsel','aare']","Winchsurfen:['oinsel','aare'],Motocross:['omx','omx2'],Gleitschirm:['oflug'],Flusssurfen:['osurf1','osurf2','osurf3','osurf4'],Foilsurfen:['ofoil']"),("Wakeboard:['wake',","Wakeboard:['osee','wake',"),("Snowboard:['schnee',","Snowboard:['laax','okar','schnee',"),("Snowboard:['laax','okar',","Snowboard:['laax','oshred','okar',"),
+ ("Skateboard:['stadt',","Skateboard:['ogross','ostadt','obeton','ohalle','stadt',"),("Winchsurfen:['aare'","Winchsurfen:['oinsel','aare'"),("Winchsurfen:['oinsel','aare']","Winchsurfen:['oinsel','aare'],Motocross:['omx','omx2'],Gleitschirm:['oflug'],Flusssurfen:['osurf1','osurf2','osurf3','osurf4'],Foilsurfen:['ofoil']"),("Wakeboard:['wake',","Wakeboard:['osee','wake',"),("Snowboard:['schnee',","Snowboard:['laax','okar','schnee',"),("Snowboard:['laax','okar',","Snowboard:['laax','oshred','okar',"),
 ])
 # Runde 14 (28.12.): Schwerkraft einstellbar (Standard etwas mehr, kürzere Flüge; Mond-Welten bleiben), Punkteliste am Rand und im Endbild
 N('spiel.js',[("GRAV=6.6*(E0.grav||WELTEN[WE].grav||1);","GRAV=6.6*(E0.grav||WELTEN[WE].grav||1)*((E0.grav||WELTEN[WE].grav||1)<1?1:(CFG.grav||1));"),
@@ -105,6 +105,7 @@ N('parks.js',[("HAND.dh=1;if(Math.abs(HAND.jx)<=.6)handSpin(HAND.jx<-.3?-1:HAND.
 N('spiel.js',[("const tg=1-.68*klem((ae-20)/70,0,1);","const tg=WA()?1-.9*klem((ae-15)/55,0,1):1-.68*klem((ae-20)/70,0,1);")])
 # Gleitschirm: Vario ein und aus
 N('index.html',[(" fang:{l:'Rail fängt',"," vario:{l:'Gleitschirm: Vario-Ton',v:[['an',1],['aus',0]]},\n fang:{l:'Rail fängt',"),("['Steuerung',['winch','hand',","['Steuerung',['winch','hand','vario',"),("const DESC={","const DESC={vario:'Das Vario piepst, sobald du steigst: je stärker das Steigen, desto schneller und höher der Ton. So findest du den Kern der Thermik, ohne sie zu sehen.',")])
+N('karte.js',[("const pipeName=p=>{if(SK)return 'Betonpipe';","const pipeName=p=>{if(WE==='oshred'||WE==='laax')return p.R>9?'Superpipe':'Minipipe';if(SK)return 'Betonpipe';")])
 # Erdboden für Motocross: der Beton-Anteil des Stadtbodens wird in Welten mit erde:1 braune Erde ohne Fugen
 N('optik.js',[("export const BU={uN:{value:0},uW:{value:0}};","export const BU={uN:{value:0},uW:{value:0},uE:{value:0}};"),("uniform float uN;","uniform float uN;uniform float uE;"),("be*=1.-.22*smoothstep(.6,.75,o_n(vec2(p.x*1.4,p.y*.12)));}","be*=1.-.22*smoothstep(.6,.75,o_n(vec2(p.x*1.4,p.y*.12)));}if(uE>.5){be=vec3(.36,.255,.165)*(.7+.55*o_f(p*.23))*(.9+.2*o_n(p*11.));be*=1.-.28*smoothstep(.5,.7,o_n(vec2(p.x*.8,p.y*2.6)));}")])
 N('r3.js',[("BU.uN.value=","BU.uE.value=OFFEN.an&&OFFEN.W.erde?1:0;BU.uN.value=")])

@@ -166,3 +166,9 @@ Eigene Dateien: `offen.js` (Motor und Welten), `welten10.js` (Weltdaten, kommt i
 - Gebaute Sprünge (`tisch` im Gelände): Podest im Anlauf, Kicker, flacher Tisch, lange steile Landung. Tisch- und Landungslängen nach gemessenen Flugweiten gesetzt.
 - Test `linie10.js welt ev x`: fährt eine Linie gerade ab und meldet jeden Flug. Slopestyle 36, 42, 48, 53 m; Kickerlinie 30 bis 48 m; Big Air 63 und 58 m; alle landen in der Landung, kein Sturz. Lifte: alle drei tragen hoch, kein Sturz beim Aussteigen.
 - Nicht geprüft: Sprünge und Pipe im Bild, Rails und Pipe vom Testfahrer nicht gefahren, Tempo unter 18 m/s (dann landet man eher auf dem Tisch).
+
+## Runde 33 (28.12.2026, 13:05): Nordquartier, grosse offene Skate-Karte
+- Neue Welt `ogross` «Nordquartier» (offen.js, welten10.js), 260 × 420 m, eigene Anlage nach Art der besten Skate-Spiele (Wunsch Nero 13:00): Schulhof, Plaza auf drei Ebenen, Strasse, Skatepark (Nieren-Bowl, Pool, Pyramide, Hip, Buckel), Kanal mit Böschungen, Rampenplatz (Miniramp, Vert, Funbox). Rund 70 Rails, Kanten und Kicker, sieben Aufgaben mit Starts in jedem Bereich.
+- Boden nach Bereich: Asphalt, Pflaster (Plaza), Beton (Park und Kanal). Superpipe heisst in Firnkessel und Laax jetzt «Superpipe» statt «Naturpipe» (karte.js).
+- Test: Zufallsfahrer in sechs Starts je 40 s, keine Fehler, keine Stürze, Rails werden gefahren. Nicht geprüft: Treppen, Bowl, Pool, Miniramp und Vert von Hand; Bild nach dem Tausch der Bodenarten nicht neu gemacht.
+- Notiert für später (Brainstorm 12:56): Geister-Duell gegen den Lauf eines Kollegen. Erst nach dieser Etappe.

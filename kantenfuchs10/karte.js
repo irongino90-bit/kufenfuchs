@@ -1,6 +1,6 @@
 // Kantenfuchs 9.1: Karte (Wunsch Nero 25.12.2026). Kleine Karte beim Fahren mit Wegweiser zur nächsten Pipe, grosse Karte im Menü und in der Pause.
 // Beide Karten sind aus der Sicht des Fahrers gebaut und nicht gespiegelt. Klein: oben ist vorn. Gross: der Berg liegt quer, links ist oben am Berg.
-const pipeName=p=>{if(SK)return 'Betonpipe';if(WE==='wild')return 'Nachtpipe';if(typeof PARKS!=='undefined'&&PARKS[WE])return 'Naturpipe';if(WE==='form')return p.R>10?'Superpipe':'Minipipe';return p.a<2000?'Firnpipe':'Halfpipe'};
+const pipeName=p=>{if(WE==='oshred'||WE==='laax')return p.R>9?'Superpipe':'Minipipe';if(SK)return 'Betonpipe';if(WE==='wild')return 'Nachtpipe';if(typeof PARKS!=='undefined'&&PARKS[WE])return 'Naturpipe';if(WE==='form')return p.R>10?'Superpipe':'Minipipe';return p.a<2000?'Firnpipe':'Halfpipe'};
 // Kompass (Wunsch Nero): Ziel wählen, der Pfeil zeigt den Weg zum nächsten, das noch erreichbar ist
 function pipeZiel(d){return PIPES.filter(p=>p.b>d+40).sort((a,b)=>a.a-b.a)[0]||null}
 let kompZ=null,kompT=-9,kompS=null,kompArt=null;

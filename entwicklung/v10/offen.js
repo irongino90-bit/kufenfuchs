@@ -108,6 +108,52 @@ function offenRadar(k){const s=S,O=OFFEN,W=O.W,w=150*k,h=150*k,x0=Math.max(18*k,
     for(let d2=8;d2<216;d2+=26){O({t:'baum',x:sd*(65.5+r()*2),d:d2+r()*6,s:.8+r()*.4,k:Math.floor(r()*3)});O({t:'lampe',x:sd*63.5,d:d2+13})}}
    for(let x=-58;x<=58;x+=9){O({t:'baum',x:x+r()*3,d:-6-r()*8,s:.8+r()*.5,k:Math.floor(r()*3)});O({t:'baum',x:x+r()*3,d:226+r()*8,s:.8+r()*.5,k:Math.floor(r()*3)})}}};}
 
+// ================= Nordquartier (Skate, grosse offene Karte; Wunsch Nero 28.12.2026: grösser, nach Art der besten Skate-Spiele) =================
+// Eigene Anlage, 260 × 420 m, sechs Bereiche, die ineinander übergehen: Schulhof (Terrasse, Treppen, Handläufe, Tische), Plaza (drei Ebenen, Hubbas, Pflanzkübel), Strasse (Bordsteine, Bänke),
+// Skatepark (Nieren-Bowl, Pool, Pyramide, Hip, Buckel), Kanal (betonierter Graben mit Böschungen und Kante oben), Rampenplatz (Miniramp, Vert, Funbox)
+{const X0=-130,X1=130,D0=0,D1=420,R1=t=>klem(t,0,1);
+ const Y=(x,d,ohne)=>{const e=Math.min(x-X0,X1-x,d-D0,D1-d);let y=0;
+  if(x<-6&&d<120){const g=glatt((-6-x)/2),L=x>-76&&x<-54?5:x<-94?11:.8,L2=x>-40&&x<-22?3:.6;y+=g*1.6*(1-R1((d-(58-L))/L))+g*.9*(1-R1((d-(30-L2))/L2))}      // Schulhof: Terrasse, darauf ein Podest
+  if(x>6&&d<120){const g=glatt((x-6)/2),L1=x>50&&x<72?4.5:x>100?9:.7,L2=x>30&&x<52?4.5:x>100?9:.7;y+=g*1.3*(1-R1((d-(48-L1))/L1))+g*1.3*(1-R1((d-(84-L2))/L2))}  // Plaza: drei Ebenen
+  if(e<7)y+=3.2*Math.pow(1-Math.max(e,-3)/7,2);                                                                                       // Rand: Bank
+  {const r=Math.min(Math.hypot(x+88,d-190)/14,Math.hypot(x+70,d-204)/11);if(r<1)y-=2.6*glatt((1-r)*2.2)}                               // Nieren-Bowl
+  {const q=Math.max(Math.abs(x+35)/9,Math.abs(d-262)/14);if(q<1)y-=2*glatt((1-q)*3)}                                                    // Pool
+  {const q=Math.max(Math.abs(x+40),Math.abs(d-185));if(q<8)y+=1.2*klem((8-q)/5,0,1)}                                                    // Pyramide
+  {const a=Math.abs(x+95),b=Math.abs(d-262);if(a<14&&b<5)y+=1.5*(1-b/5)*klem((14-a)/3,0,1)}                                             // Hip
+  if(Math.abs(x+12)<4&&d>165&&d<225)y+=.55*(.5-.5*Math.cos((d-165)/8*6.2832))*klem((4-Math.abs(x+12))/1.2,0,1);                         // Buckel
+  {const fd=glatt((d-152)/8)*(1-glatt((d-284)/8)),a=Math.abs(x-70);if(fd>0&&a>22)y+=2.6*fd*Math.pow(R1((a-22)/11),1.5)*(1-glatt((a-44)/1.2))}  // Kanal: Böschung, oben Fläche, aussen Kante
+  if(x>-104&&x<-56){const a=Math.abs(d-330);if(a>6)y+=1.8*Math.pow(R1((a-6)/6),2)*(1-glatt((a-15)/.8))}                                 // Miniramp
+  if(x>40&&x<100){const a=Math.abs(d-365);if(a>7)y+=3.4*Math.pow(R1((a-7)/8),2)*(1-glatt((a-18)/.8))}                                   // Vert
+  if(Math.abs(x)<6)y+=1.3*klem((16-Math.abs(d-340))/6,0,1)*klem((6-Math.abs(x))/.8,0,1);                                                // Funbox
+  return y+formY(x,d)};
+ const ZO=(x,d)=>d<112?(x<0?0:1):d<150?2:d<292?(x<12?3:4):5;
+ OW.ogross={Y:Y,grenze:[X0,X1,D0,D1],saum:70,kacheln:2,vmin:1.6,schub:8.4,dreh:1.7,radar:75,sicht:300,mitte:[0,210],
+  innen:(x,d)=>x>X0+1.2&&x<X1-1.2&&d>D0+1.2&&d<D1-1.2,zone:(x,d)=>WELTEN.ogross.zonen[ZO(x,d)],
+  orte:[['Schulhof',-70,80],['Plaza',60,100],['Strasse',0,130],['Skatepark',-60,215],['Kanal',70,220],['Rampenplatz',0,372]],
+  flug:t=>[70*Math.sin(t*.17),210+150*Math.sin(t*.11)],
+  bau(H){const {kick,rail,O,r}=H,G=Math.PI/180;
+   const K=(kind,x,d,ro,hw)=>{const o=kick(kind,x,d,hw||3.2,0,-1);o.ro=(ro||0)*G;return o},Rl=(x,d,len,ro,o)=>{const q=rail(x,d,len,Object.assign({rh:.55,dorf:1},o||{}));q.ro=ro*G;return q};
+   // Schulhof
+   Rl(-70,50,12,0,{rh:.85,col:2});Rl(-60,50,12,0,{rh:.85,col:1});Rl(-52,50,11,0,{box:1,rh:.5,col:0});Rl(-100,20,8,90,{box:1,rh:.75,col:3});Rl(-85,40,8,0,{box:1,rh:.75,col:3});Rl(-31,25,8,0,{rh:.7,col:2});
+   Rl(-110,75,20,0,{box:1,rh:.45,col:0});Rl(-40,90,16,90,{box:1,rh:.4,col:1});Rl(-90,98,14,45,{rh:.5,col:2});K('s',-30,52,0,3);K('pop',-88,70,0,3);Rl(-16,66,18,0,{box:1,rh:.4,col:3});
+   // Plaza
+   Rl(56,40,11,0,{rh:.85,col:1});Rl(66,40,11,0,{rh:.85,col:1});Rl(74,40,10,0,{box:1,rh:.5,col:0});Rl(36,76,11,0,{rh:.85,col:2});Rl(46,76,11,0,{rh:.85,col:2});Rl(28,76,10,0,{box:1,rh:.5,col:3});
+   Rl(20,20,18,0,{box:1,rh:.5,col:0});Rl(90,24,16,90,{box:1,rh:.45,col:1});Rl(84,62,18,0,{box:1,rh:.5,col:2});Rl(60,96,20,90,{box:1,rh:.45,col:3});Rl(104,96,14,0,{rh:.55,col:0});K('s',40,44,0,3);K('s',88,80,0,3);
+   // Strasse
+   Rl(-100,128,30,90,{box:1,rh:.25,col:1});Rl(-20,136,24,90,{box:1,rh:.3,col:0});Rl(40,124,26,90,{rh:.5,col:2});K('m',-60,118,90,3.2);K('m',100,140,-90,3.2);Rl(10,142,14,90,{rh:.45,col:3});Rl(70,144,8,90,{box:1,rh:.5,col:1});
+   // Skatepark
+   K('m',-50,160,0);K('m',-50,235,180);Rl(-22,180,18,0,{rh:.6,col:1});Rl(-60,228,20,90,{box:1,rh:.45,col:2});Rl(-112,232,20,0,{rh:.6,col:0});K('s',-20,240,90,3);Rl(-15,270,16,0,{box:1,rh:.5,col:3});Rl(-70,284,24,90,{rh:.7,col:2});K('pop',-112,165,0,3);Rl(-58,168,14,45,{rh:.55,col:3});
+   // Kanal: unten Rails und Kicker, oben auf der Fläche Kanten
+   Rl(70,170,20,0,{rh:.6,col:1});Rl(60,205,16,0,{box:1,rh:.45,col:0});K('m',70,225,0,3.4);Rl(80,250,18,0,{rh:.7,col:2});K('s',70,276,180,3);Rl(109,180,24,0,{box:1,rh:.4,col:3});Rl(31,200,22,0,{box:1,rh:.4,col:1});Rl(109,236,20,0,{rh:.55,col:0});
+   // Rampenplatz: Coping an Miniramp und Vert, Funbox mit Rail, dazu Rails und Kanten
+   Rl(-104,317.8,48,90,{rh:.1,col:1});Rl(-104,342.2,48,90,{rh:.1,col:1});Rl(40,349.8,60,90,{rh:.1,col:2});Rl(40,380.2,60,90,{rh:.1,col:2});Rl(0,333,14,0,{rh:.5,col:2});
+   Rl(-30,384,24,90,{rh:.8,col:1});Rl(18,398,18,90,{box:1,rh:.5,col:0});K('s',-10,372,90,3);K('s',26,312,-90,3);Rl(-44,402,18,0,{rh:.6,col:3});Rl(-120,372,22,0,{box:1,rh:.45,col:2});K('pop',112,318,0,3);
+   // rundherum: Häuser an den Längsseiten, Lampen, Bäume, Leute
+   for(const sd of [-1,1]){let d=-30;while(d<450){const w=13+r()*9;O({t:'haus',x:sd*(144+w*.3),d:d+w/2,b:w,h:9+r()*13,k:Math.floor(r()*1e4),w:sd,z:2});d+=w+3+r()*8}
+    for(let d2=8;d2<416;d2+=28){O({t:'baum',x:sd*(135.5+r()*2),d:d2+r()*6,s:.8+r()*.4,k:Math.floor(r()*3)});O({t:'lampe',x:sd*133.5,d:d2+14})}}
+   for(let x=-126;x<=126;x+=9){O({t:'baum',x:x+r()*3,d:-6-r()*8,s:.8+r()*.5,k:Math.floor(r()*3)});O({t:'baum',x:x+r()*3,d:426+r()*8,s:.8+r()*.5,k:Math.floor(r()*3)})}
+   for(const q of [[0,12,5],[-124,112,4],[124,150,6],[0,296,5],[118,300,4]])O({t:'leute',x:q[0],d:q[1],n:q[2],k:q[2],ro:0})}};}
+
 // ================= Kabelpark (Wakeboard) =================
 // Ein See als Oval, darüber das Seil im Fünfeck (Wunsch Nero: Lift im Kreis, aber als Vieleck). An jeder Seite Kicker und Slider in Seilrichtung
 {const CX=0,CD=150,RX=100,RD=140,rho=(x,d)=>Math.hypot((x-CX)/RX,(d-CD)/RD);
