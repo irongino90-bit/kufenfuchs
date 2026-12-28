@@ -183,6 +183,7 @@ N('index.html',[(" fang:{l:'Rail fängt',"," kam:{l:'Kamera-Erkennung',v:[['aus'
  ("['Steuerung',['gef',","['Steuerung',['kam','kame','gef',"),
  ("const DESC={","const DESC={kam:'Versuch: Das Handy liegt auf dem Brett, die Frontkamera schaut dich an. Greifst du ans Brett, macht der Fahrer den Grab. Geht ein Fuss weit hinaus, pusht er. Gehst du tief, pumpt er. Beim Gleitschirm ziehen die Hände die Bremsen. Mit Anzeige steht unten, was die Kamera gerade erkennt. Das Bild bleibt auf dem Handy. Körperpunkte: MediaPipe (Google, Apache 2.0).',")])
 # Runde 45: die Arme der Figur folgen der Kamera
+N('r3.js',[('(onSnow?syw*(.1*Math.abs(syw)+.24*(1-S.brk)):0)','(onSnow?syw*(.1*Math.abs(syw)+.24*(1-S.brk)+.2*(window.QBL||0)):0)')]) # quer buttern: er lehnt sich hangwärts
 N('mensch.js',[("for(const [arm,h,z,b] of [[aF,hF,-1,zF],[aB,hB,1,zB]]){","const KA=(z,b)=>{const K=typeof KAM!=='undefined'&&typeof CFG!=='undefined'&&CFG.kam&&KAM.da&&KAM.arm&&KAM.arm[z<0?0:1];return K?b.clone().lerp(an(K[1],.47-K[2],.185*z+(z<0?-1:1)*0-K[0]*1),.85):b};for(const [arm,h,z,b] of [[aF,hF,-1,KA(-1,zF)],[aB,hB,1,KA(1,zB)]]){")])
 # Runde 46: Brettphysik in den offenen Welten (Schnee und Skate): Hangkraft g·sin, Gleit- bzw. Rollreibung, Luftwiderstand. Bergauf verliert er so viel Tempo, wie er bergab gewinnt (Energie stimmt)
 N('spiel.js',[("if(!s.air&&!s.grind)s.v=klem(s.v+(A*klem(g0,-.25,.75)-A*(SK?s.hover?.17:.19:.28)*(s.v*s.v)/(vT*vT)*(1+.1*ae*(1-pr)))*dt,OFFEN.an?OFFEN.vmin():5.5,vT*1.5);",

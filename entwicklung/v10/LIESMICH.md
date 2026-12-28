@@ -301,3 +301,10 @@ Auftrag Nero (19:24, 19:50): über die ganze Brettphysik gehen, Recherche selber
 - **Fehler aus Runde 45 behoben:** beim Gehen stand er weiter auf dem Brett und hatte keine Schuhe, weil ein Kommentar den Rest der Zeile verschluckte. Jetzt trägt er das Brett unter dem rechten Arm und trägt Schuhe. In Runde 45 stand fälschlich, das Brett sei ausgeblendet.
 - Neues Werkzeug `ort10.py`: Bilder von bestimmten Orten mit freier Kamera.
 - Geprüft: dreizehn Welten 0 Fehler, vier Starts in Laax ohne Sturz, `setup10.js` 0 Treffer in Laax und Firnkessel, Bilder. Nicht auf dem Handy.
+
+## Runde 51 (28.12.2026, 23:15): Oberflächen der Modelle, Licht in der Nacht, Lehnen beim Quer-Buttern
+- Die Bausatz-Modelle (Runden 49 und 50) haben gerechnete Oberflächen, keine Bilddateien: Holzbretter mit Maserung, Backstein, Putz und Beton mit Schlieren, Schnee, Ziegeldach, Naturstein; unten etwas dunkler. Stoffart je Punkt im Attribut `aM`, vergeben nach dem Materialnamen aus Blender (`STOFF` in `r3zusatz.js`). In der Ferne blenden die Muster aus.
+- Abend und Nacht (Einstellung «Tageszeit»): etwa die Hälfte der Fenster leuchtet, je Haus anders, dazu die Lichter der Autos und Pistenfahrzeuge (`SNA`). Zusammenhängende Scheiben gelten als ein Fenster (`aW`).
+- Quer buttern bei Tempo: er lehnt sich zusätzlich hangwärts (`QBL`). Im Bild nur schlecht zu sehen, der Schneestaub verdeckt ihn.
+- Nicht dabei: Crap Sogn Gion, Gondel und Sessel (ältere Modelle, eigener Lader), Lichtkegel der Strassenlampen, neue Schneeoberfläche.
+- Geprüft: Bilder Tag, Abend, Nacht in Laax und Freistadt; sechs Welten 0 Fehler. Nicht auf dem Handy; die Oberflächen kosten dort Rechenzeit je Bildpunkt.
