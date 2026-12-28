@@ -56,7 +56,7 @@ N('r3.js',[
  ("if(o.t==='baum'&&o.d>=k*CL&&o.d<(k+1)*CL)L[o.k].push(o);","if(o.t==='baum'&&o.d>=k*CL&&o.d<(k+1)*CL&&(TKX===null||o.x>=TKX*CL&&o.x<(TKX+1)*CL))L[o.k].push(o);"),
  ("if(SK){const t=teile().stueckTeile(k*CL,(k+1)*CL);G.add(t)}","if(SK&&(TKX===null||TKX===0)){const t=teile().stueckTeile(k*CL,(k+1)*CL);G.add(t)}"),
  ("for(let x=-960;x<=960;x+=30)xs.push(x);","if(OFFEN.an){const G=OFFEN.W.grenze,st=Math.max(30,(G[1]-G[0]+400)/64);for(let x=G[0]-200;x<=G[1]+200;x+=st)xs.push(x)}else for(let x=-960;x<=960;x+=30)xs.push(x);"),
- ("pos.push(x,bergY(x,d,1)-(in_?14:.5),-d);","{let yf=bergY(x,d,1);if(OFFEN.an&&in_&&xs[1]-xs[0]>40){const sx=xs[1]-xs[0];for(const u of [-1,-.5,0,.5,1])for(const v of [-24,-12,0,12,24])yf=Math.min(yf,bergY(x+u*sx,d+v,1));yf-=1.5}pos.push(x,yf-(in_?(OFFEN.an?1.6:14):.5),-d)}"),
+ ("pos.push(x,bergY(x,d,1)-(in_?14:.5),-d);","{let yf=bergY(x,d,1);if(OFFEN.an&&in_){const sx=xs[1]-xs[0];for(const u of [-1,-.5,0,.5,1])for(const v of [-24,-12,0,12,24])yf=Math.min(yf,bergY(x+u*sx,d+v,1));yf-=1.5}pos.push(x,yf-(in_?(OFFEN.an?1.6:14):.5),-d)}"),
  ("const a=o.d-d;if(a<-22-(o.len||0)","const a=OFFEN.an?0:o.d-d;if(a<-22-(o.len||0)"),
  ("if(!m){m=dingBau(o);const y=bergY(o.x,o.d);","if(!m){m=o.ro?OFFEN.lokal(o,()=>dingBau(o)):dingBau(o);if(o.ro)m.rotation.y=-o.ro;const y=bergY(o.x,o.d);"),
  (" for(let k=Math.max(0,Math.floor((d-60)/FZ)+2);k<=Math.floor((d+330)/FZ)+2;k++)if(OB[k])OB[k].forEach(f);"," if(OFFEN.an)OFFEN.sichtBau(x0d===undefined?0:x0d,d).forEach(f);else for(let k=Math.max(0,Math.floor((d-60)/FZ)+2);k<=Math.floor((d+330)/FZ)+2;k++)if(OB[k])OB[k].forEach(f);"),
@@ -194,6 +194,13 @@ N('index.html',[(" fang:{l:'Rail fängt',"," phys:{l:'Brettphysik',v:[['echt: Ha
 N('index.html',[(" fang:{l:'Rail fängt',"," flh:{l:'Gleitschirm: Flughilfe',v:[['an',1],['aus',0]]},klap:{l:'Gleitschirm: Klapper',v:[['selten',1],['oft',3],['aus',0]]},fd:{l:'Gleitschirm: schnell doppelt klatschen',v:['Looping','SAT','Helikopter','Wingover','Misty Flip','Tumbling'].map(q=>[q,q])},ft:{l:'Gleitschirm: schnell dreifach klatschen',v:['Tumbling','Helikopter','SAT','Looping','Misty Flip','Wingover'].map(q=>[q,q])},\n fang:{l:'Rail fängt',"),
  ("['Springen',['grav',","['Gleitschirm',['flh','klap','fd','ft']],['Springen',['grav',"),
  ("const DESC={","const DESC={flh:'Zeigt unter der Karte, auf welcher Seite es besser steigt, wo die nächste Thermik steht und ob die Höhe bis zum Landeplatz reicht.',klap:'Am Rand starker Thermik klappt manchmal eine Seite des Schirms ein. Lehn dich dagegen, dann öffnet er schneller.',")])
+for _m in ('wohnblock','ladenhaus','altbau','hochhaus','auto','lieferwagen','bank','kuebel','velos','haltestelle','saeule'):shutil.copy(E+_m+'.glb',P+_m+'.glb')
+# Feineres Pflaster nur in den offenen Welten (uP), die alten Welten bleiben genau gleich
+N('optik.js',[("vec2 c=p/vec2(.42,.26);c.x+=step(1.,mod(c.y,2.))*.5;vec2 cf=","vec2 pz=uP>.5?vec2(.24,.15):vec2(.42,.26);vec2 c=p/pz;c.x+=step(1.,mod(c.y,2.))*.5;vec2 cf="),
+ ("(1.-smoothstep(.15,.55,fwidth(c.x)+fwidth(p.y/.26)))","(1.-smoothstep(uP>.5?.08:.15,uP>.5?.36:.55,fwidth(c.x)+fwidth(p.y/pz.y)))"),
+ ("pf*=1.-.55*fu*na;","pf*=1.-(uP>.5?.34:.55)*fu*na;if(uP>.5){pf=mix(pf,pf*vec3(.82,.84,.9),smoothstep(.52,.66,o_f(p*.09+3.))*.7);vec2 pl=abs(fract(p/6.)-.5);float ba=smoothstep(.462,.47,max(pl.x,pl.y));pf=mix(pf,vec3(.47,.46,.44)*(.85+.25*o_n(p*3.)),ba*.8*mi);}"),
+ ("{vec2 c=p/vec2(.42,.26);c.x+=step(1.,mod(c.y,2.))*.5;vec2 f=abs(fract(c)-.5);h+=b.z*(.028*(1.-smoothstep(.36,.5,max(f.x,f.y)))+.01*o_h(floor(c)));}","{vec2 c=p/(uP>.5?vec2(.24,.15):vec2(.42,.26));c.x+=step(1.,mod(c.y,2.))*.5;vec2 f=abs(fract(c)-.5);h+=b.z*(uP>.5?.33:1.)*(.028*(1.-smoothstep(.36,.5,max(f.x,f.y)))+.01*o_h(floor(c)));}"),
+ ("uE:{value:0}};","uE:{value:0},uP:{value:0}};"),("uniform float uE;","uniform float uE;uniform float uP;")])
 shutil.copy(E+'offen.js',P+'offen.js');shutil.copy(E+'toeff.glb',P+'toeff.glb');shutil.copy(E+'toeff-e.glb',P+'toeff-e.glb');
 for n in ('csg','gondel','sessel'):shutil.copy(E+n+'.glb',P+n+'.glb')
 shutil.copy(E+'laaxdem.js',P+'laaxdem.js');shutil.copy(E+'laaxosm.js',P+'laaxosm.js')

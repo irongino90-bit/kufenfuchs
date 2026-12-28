@@ -283,3 +283,11 @@ Auftrag Nero (19:24, 19:50): über die ganze Brettphysik gehen, Recherche selber
 - Flugschule (`fl6`, sechs Übungen), Flughilfe (`flh`: bessere Seite in der Thermik, nächste Thermik, Höhenreserve bis zum Landeplatz ohne Gelände und Wind gerechnet), Klapper (`klap`: am Thermikrand, Gegenlehnen öffnet), Flugbericht mit Höhenkurve (`flBericht`), Thermik im freien Flug lebt (Periode rund 7 Minuten).
 - Klatschen: schnell doppelt und schnell dreifach sind einstellbar (`fd`, `ft`). **Fehler behoben:** schnell doppelt gab den Looping seit der Akro-Runde gar nie, weil der erste Klatscher schon einen Trick startete.
 - Geprüft: `land10.js`, `flug10.js`, `akro10.js`, dreizehn Welten 0 Fehler, Bilder `visuals/v10-gleitschirm-2.png`. Nicht am Gerät.
+
+## Runde 49 (28.12.2026, 22:00): Stadt-Bausatz aus Blender, Strasse mit Verkehr, Fernland-Fehler
+- `blender/stadt_bau.py` baut elf Modelle: Wohnblock (3304 Dreiecke), Ladenhaus (2160), Altbau (2750), Hochhaus (644), Auto (604), Lieferwagen (548), Bank, Abfallkübel, Veloständer, Haltestelle, Plakatsäule. Front zeigt nach +Y. Zusammen rund 0,7 MB.
+- Im Spiel: `OW[welt].moebel` (Liste m, x, d, ro, f, s) und `OW[welt].verkehr`. `stadtSerien()` in `r3zusatz.js` verschmilzt jedes Modell zu höchstens zwei Netzen (matt mit Punktfarben, Glas) und zeichnet es als Serie. Farbton je Haus und Auto. `strasse()`, `hausreihe()`, `verkehr()` in `offen.js` stellen die Listen auf.
+- Freistadt und Nordquartier: aussen um den Platz eine Fahrbahn mit Mittellinie, Gehweg, parkierten und fahrenden Autos, Möbeln und Häusern; Halle 9: Häuser; Bremgarten: Altstadtreihe aus Altbau-Modellen (Lage weiterhin nach Gefühl). Die alten Häuser der Skate-Ringe sind ersetzt.
+- **Fehler behoben:** das grobe Fernland (`fernBau`) ragte in Welten mit kleinen Maschen (unter 40 m) über den echten Boden, als grüne Fläche mitten im Platz (Freistadt, Halle 9, vermutlich auch andere kleine Welten). Jetzt überall Minimum der Umgebung.
+- Pflaster in offenen Welten feiner, mit hellen Bändern alle 6 m (`BU.uP`); alte Welten unverändert (im Bild geprüft: Plaza).
+- Last im Rechner, Freistadt: 262 000 Dreiecke, 147 Aufrufe. Vierzehn Welten 0 Fehler. Flüssigkeit auf dem Handy ungeprüft.

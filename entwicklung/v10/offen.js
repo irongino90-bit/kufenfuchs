@@ -85,6 +85,18 @@ function offenRadar(k){const s=S,O=OFFEN,W=O.W,rz=CFG.hand?112:150,w=rz*k,h=rz*k
  // Norden
  {const a=-O.th+(W.nord||0),X=x0+w-14*k,Y=y0+14*k;G.save();G.translate(X,Y);G.rotate(a);G.fillStyle='rgba(20,40,60,.8)';G.beginPath();G.moveTo(0,-8*k);G.lineTo(4*k,4*k);G.lineTo(-4*k,4*k);G.closePath();G.fill();G.restore()}}
 
+// ================= Stadt-Bausatz (Runde 49): Häuser, Autos und Strassenmöbel aus Blender (blender/stadt_bau.py) =================
+// Ein Eintrag: m = Modell, x/d = Ort, ro = Drehung (0 = Front talwärts), f = Farbton, s = Grösse. Gezeichnet in r3zusatz.js als Serien, ein Aufruf je Modell
+const FARBH=['#ffffff','#f3dfb8','#e9c79f','#dfe6da','#e8cdbd','#d8dfe6','#f1ead8'],FARBA=['#f2f2f0','#2b2f36','#9aa3ab','#b3261e','#1f4f8f','#2f6b4f','#d8a02a','#6f7780'];
+function hausreihe(x0,a,b,r){const L=[],M=[['wohnblock',20,12],['ladenhaus',16,12],['altbau',13,11],['ladenhaus',16,12],['wohnblock',20,12],['altbau',13,11],['hochhaus',15,15]];for(const sd of [-1,1]){let d=a,i=sd<0?0:3;while(d<b){const m=M[i++%7];L.push({m:m[0],x:sd*(x0+m[2]/2),d:d+m[1]/2,ro:sd*Math.PI/2,f:m[0]==='ladenhaus'?['#ffffff','#e8d2b8','#cfd2d6'][Math.floor(r()*3)]:FARBH[Math.floor(r()*7)],s:1});d+=m[1]+(r()<.3?7+r()*5:.8)}}return L}
+// Strasse aussen um den Platz: Gehweg mit Möbeln, parkierte Autos auf der Hausseite, Mittellinie. X = Rand des Platzes
+function strasse(X,a,b,r){const L=hausreihe(X+18.5,a,b,r);for(const sd of [-1,1]){
+  for(let d=a+6;d<b-6;d+=6.1)if(r()<.62){const li=r()<.16;L.push({m:li?'lieferwagen':'auto',x:sd*(X+12.4),d:d,ro:sd>0?0:Math.PI,f:li?'#ffffff':FARBA[Math.floor(r()*8)],s:1})}
+  for(let d=a+4;d<b-4;d+=9)L.push({m:'strich',x:sd*(X+8.3),d:d,ro:0,f:'#ffffff',s:1});
+  let i=0;for(let d=a+10;d<b-10;d+=11+r()*7,i++){const m=['bank','kuebel','velos','bank','saeule','kuebel','haltestelle'][(i+(sd>0?3:0))%7];L.push({m,x:sd*(X+(m==='haltestelle'?15.2:16.4)),d,ro:sd*Math.PI/2,f:'#ffffff',s:1})}
+  for(let d=10;d<b-55;d+=22)L.push({m:'bank',x:sd*(X+2.2),d:d,ro:sd*Math.PI/2,f:'#ffffff',s:1},{m:'kuebel',x:sd*(X+2.3),d:d+1.7,ro:0,f:'#ffffff',s:1})}return L}
+function verkehr(X,a,b,n){const L=[];for(const sd of [-1,1])for(let i=0;i<n;i++){const hin=i%2;L.push({x:sd*(X+(hin?9.6:7)),a,b,ph:i*(b-a)/n*1.13+sd*17,v:(7+((i*37)%5))*((hin?1:-1)*sd),m:i%5===3?'lieferwagen':'auto',f:i%5===3?'#ffffff':FARBA[(i*3+(sd>0?1:0))%8]})}return L}
+
 // ================= Freistadt (Skate) =================
 // Platz oben (d < 84, 1,8 m höher), unten der Park. Rundherum eine Bank wie eine Quarterpipe. Alle Masse in Metern, x quer, d nach Süden
 {const X0=-60,X1=60,D0=0,D1=220,HO=1.8;
@@ -119,7 +131,7 @@ function offenRadar(k){const s=S,O=OFFEN,W=O.W,rz=CFG.hand?112:150,w=rz*k,h=rz*k
    Rl(30,190,22,-90,{rh:.7,col:2});Rl(52,96,26,0,{rh:.6,col:1});K('pop',-50,140,0,3);K('pop',-50,128,180,3);
    Rl(-52,186,20,0,{box:1,rh:.45,col:3});K('s',10,204,-90,3);K('s',-26,204,90,3);
    // rundherum: Bäume, Lampen, Häuser an den Längsseiten
-   for(const sd of [-1,1]){let d=-30;while(d<250){const w=13+r()*9;O({t:'haus',x:sd*(74+w*.3),d:d+w/2,b:w,h:9+r()*11,k:Math.floor(r()*1e4),w:sd,z:2});d+=w+3+r()*8}
+   OW.ostadt.moebel=strasse(62,-45,265,r);OW.ostadt.verkehr=verkehr(62,-45,265,5);for(const sd of [-1,1]){
     for(let d2=8;d2<216;d2+=26){O({t:'baum',x:sd*(65.5+r()*2),d:d2+r()*6,s:.8+r()*.4,k:Math.floor(r()*3)});O({t:'lampe',x:sd*63.5,d:d2+13})}}
    for(let x=-58;x<=58;x+=9){O({t:'baum',x:x+r()*3,d:-6-r()*8,s:.8+r()*.5,k:Math.floor(r()*3)});O({t:'baum',x:x+r()*3,d:226+r()*8,s:.8+r()*.5,k:Math.floor(r()*3)})}}};}
 
@@ -164,7 +176,7 @@ function offenRadar(k){const s=S,O=OFFEN,W=O.W,rz=CFG.hand?112:150,w=rz*k,h=rz*k
    Rl(-104,317.8,48,90,{rh:.1,col:1});Rl(-104,342.2,48,90,{rh:.1,col:1});Rl(40,349.8,60,90,{rh:.1,col:2});Rl(40,380.2,60,90,{rh:.1,col:2});Rl(0,333,14,0,{rh:.5,col:2});
    Rl(-30,384,24,90,{rh:.8,col:1});Rl(18,398,18,90,{box:1,rh:.5,col:0});K('s',-10,372,90,3);K('s',26,312,-90,3);Rl(-44,402,18,0,{rh:.6,col:3});Rl(-120,372,22,0,{box:1,rh:.45,col:2});K('pop',112,318,0,3);
    // rundherum: Häuser an den Längsseiten, Lampen, Bäume, Leute
-   for(const sd of [-1,1]){let d=-30;while(d<450){const w=13+r()*9;O({t:'haus',x:sd*(144+w*.3),d:d+w/2,b:w,h:9+r()*13,k:Math.floor(r()*1e4),w:sd,z:2});d+=w+3+r()*8}
+   OW.ogross.moebel=strasse(132,-45,465,r);OW.ogross.verkehr=verkehr(132,-45,465,8);for(const sd of [-1,1]){
     for(let d2=8;d2<416;d2+=28){O({t:'baum',x:sd*(135.5+r()*2),d:d2+r()*6,s:.8+r()*.4,k:Math.floor(r()*3)});O({t:'lampe',x:sd*133.5,d:d2+14})}}
    for(let x=-126;x<=126;x+=9){O({t:'baum',x:x+r()*3,d:-6-r()*8,s:.8+r()*.5,k:Math.floor(r()*3)});O({t:'baum',x:x+r()*3,d:426+r()*8,s:.8+r()*.5,k:Math.floor(r()*3)})}
    for(const q of [[0,12,5],[-124,112,4],[124,150,6],[0,296,5],[118,300,4]])O({t:'leute',x:q[0],d:q[1],n:q[2],k:q[2],ro:0})}};}
@@ -339,7 +351,7 @@ const MX=()=>OFFEN.an&&!!OFFEN.W.mx;
    Rl(-6.5,60,30,0,{box:1,rh:.5,col:0});Rl(6.5,62,26,0,{rh:.7,col:1});Rl(30,86,12,0,{rh:.9,col:2});Rl(24,88,10,0,{rh:.9,col:2});
    Rl(-40,90,24,0,{box:1,rh:.45,col:3});Rl(-22,104,18,90,{rh:.55,col:1});Rl(-22,116,16,45,{rh:.5,col:0});Rl(12,24,16,-45,{box:1,rh:.45,col:2});Rl(-20,22,14,90,{rh:.6,col:3});
    K('m',0,36,0,3.2);K('m',0,114,180,3.2);K('s',-16,44,0);K('s',14,92,180);K('pop',-36,128,0);K('pop',38,22,180);K('s',14,134,-90);
-   for(const sd of [-1,1]){let d=-25;while(d<175){const w=16+r()*8;O({t:'haus',x:sd*(60+w*.3),d:d+w/2,b:w,h:12+r()*6,k:Math.floor(r()*1e4),w:sd,z:2});d+=w+1+r()*3}for(let d2=10;d2<150;d2+=28)O({t:'lampe',x:sd*50,d:d2})}}};}
+   OW.ohalle.moebel=hausreihe(62,-25,185,r);for(const sd of [-1,1]){for(let d2=10;d2<150;d2+=28)O({t:'lampe',x:sd*50,d:d2})}}};}
 
 // ================= Hinterkar (Snowboard, zweite offene Welt) =================
 // Freies Gelände ohne Pisten, nach Art der Backcountry-Zonen in Snowboard-Spielen: Felsstufen zum Droppen, Kissen, Rinnen, Windlippen, unten lichter Wald. Vier Einstiege oben am Grat
@@ -530,7 +542,7 @@ window.welleUpd=function(s,dt){const W=OFFEN.W,Q=W.surf,mid=Q.DC+Q.L*.45,neuF=()
    for(let i=0;i<170;i++){const sd=i%2?1:-1,d=-5+r()*100;O({t:'baum',x:sd*(FB+3+r()*r()*45),d:d,s:1+r()*1,k:Math.floor(r()*3)})}
    for(let i=0;i<7;i++)O({t:'baum',x:17.5+(r()-.5)*5,d:44+r()*6,s:.5+r()*.4,k:1+Math.floor(r()*2)});O({t:'leute',x:16,d:38,n:5,k:3,ab:1,hy:1.2,ro:.5});
    // Altstadt flussaufwärts: Turm mit Spitzdach und eine Reihe Giebelhäuser am Ufer
-   O({t:'bau',x:-(FB+14),d:112,b:7,tf:7,h:30,k:6,f:'#d8d2c4',giebel:1,blind:0});for(let i=0;i<7;i++)O({t:'bau',x:-(FB+6)-i*1.5,d:96+i*9,b:8.5,tf:9,h:11+((i*5)%4)*1.5,k:i+2,f:['#e6d9bf','#d9b98f','#cfd4c6','#e2c9b4'][i%4],giebel:1});
+   O({t:'bau',x:-(FB+14),d:112,b:7,tf:7,h:30,k:6,f:'#d8d2c4',giebel:1,blind:0});OW.osurf1.moebel=[0,1,2,3,4,5].map(i=>({m:'altbau',x:-(FB+10)-i*1.5,d:98+i*13.6,ro:-Math.PI/2+.11,f:['#e6d2ab','#d9a878','#cfd4c0','#e0b8a0'][i%4],s:.86+((i*5)%4)*.05}));
    O({t:'leute',x:FB+1.5,d:DC+3,n:6,k:3,ab:.9,hy:1.2})}});
  // Eisbach: Der Bach kommt unter der Prinzregentenstrasse hervor, die Welle steht direkt dahinter. Kanal 12 m, Steinmauern, Zuschauer auf beiden Seiten und auf der Brücke; links das Haus der Kunst, sonst Bäume des Englischen Gartens
  surfWelt('osurf2',{B:12,H:1.1,L:4.4,mauer:1.9,sicht:300,saum:150,deko(H,B,DC){const {O,r}=H,dO=DC+2.2;osm(H,'osurf2',dO,200,(x,d)=>Math.abs(x)<B+3);
