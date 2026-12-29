@@ -73,7 +73,7 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
    const gd=(bergY(s.x,s.d+1.2,1)-bergY(s.x,s.d-1.2,1))/2.4;
    // Skaten (Nero 28.12., 13:37): bleibt er an einer Rampe stehen und lenkt nicht, rollt er rückwärts wieder hinunter (fakie). Mit Kippen macht er wie bisher den Kickturn
    const tl=tiltSm+keyTilt;
-   if(SK&&!W.mx&&gd>.1&&s.v<(W.vmin||1.5)+.45&&Math.abs(tl)<.3&&!s.halt&&!s.zuFuss){O.wend=Math.PI;O.ws=O.ws||1;O.rb=1;s.vx=0;sfx('land')}
+   if(SK&&!W.mx&&!RAMPE.an()&&gd>.1&&s.v<(W.vmin||1.5)+.45&&Math.abs(tl)<.3&&!s.halt&&!s.zuFuss){O.wend=Math.PI;O.ws=O.ws||1;O.rb=1;s.vx=0;sfx('land')}
    else if(gd>.07&&s.v<(W.vmin||1.5)+1.6&&!s.halt&&!s.zuFuss&&!(SK&&!W.mx&&Math.abs(tl)<.3)){const gx=(bergY(s.x+1.2,s.d,1)-bergY(s.x-1.2,s.d,1))/2.4;dth+=(gx>0?-1:1)*(Math.abs(gx)>.01||tl===0?1:Math.sign(tl)*(gx>0?-1:1))*3.4*dt}
    // kurz vor einem Kicker oder Rail: genau ausrichten
    let b=null,bd=1e9;for(const p of O.nah){if(p.rel===undefined||p.t==='kick'&&!(CFG.kfang>0))continue;const u=p.d-s.d;if(u>-.5&&u<15&&Math.abs(p.x-s.x)<(p.hw||.7)+1.5&&u<bd){bd=u;b=p}}
@@ -682,48 +682,50 @@ function offenKarteZu(){const W=OFFEN.W,c=$('kc'),G=c.getContext('2d'),br=KARTEN
  {const m=[10,20,50,100,200,500,1000].find(v=>v/L*br>60)||1000,w=m/L*br,x0=br-w-14,y0=ho-26;G.strokeStyle='#fff';G.lineWidth=3;G.beginPath();G.moveTo(x0,y0);G.lineTo(x0+w,y0);G.moveTo(x0,y0-5);G.lineTo(x0,y0+5);G.moveTo(x0+w,y0-5);G.lineTo(x0+w,y0+5);G.stroke();tx(m>=1000?'1 km':m+' m',x0+w/2,y0-7,11,'#fff')}
  G.restore()}
 
-// ================= Betonoase Aarau (Skateboard), nach Fotos und Luftbild =================
-// DIY-Park des Teams DIY Betonoase und des Skateboard Vereins Aarau auf dem Terrain Sud, Torfeldstrasse 17 (47.39248 N, 8.06214 E). Massstab 1:1, x nach Westen, d nach Süden, Parkmitte bei (0, 34).
-// Quellen (28.12.2026 angesehen): Fotos auf terrain-sud.ch/projekte/betonoase, Video «DIY Skatepark Betonoase, Torfeld Aarau», Luftbild. Dazu die Übersicht des Instagram-Profils diy_betonoase (rund 40 Beiträge als Vorschaubilder). Lage der Teile aus dem Luftbild auf etwa 2 m genau, Höhen aus den Fotos geschätzt.
-// Runde 19: das ganze Terrain Sud als Karte (brache Parzellen zwischen Gleisen im Norden, Industriestrasse im Osten und Süden, Gewerbebau im Westen), rund 90 × 112 m aus dem Luftbild. Der Park liegt im Südwesten, die Miniramp vorn bei den Gleisen, die Spineramp beim Park vor dem Container (Angaben Nero).
-{const V=48,X0=-64,X1=26,D0=4,D1=116,platte=(x,d)=>Math.min(x+62,24-x,d-6,114-d);
- const Y=(x,d0)=>{const d=d0-V;let y=0;const e=platte(x,d0);if(e<0)y+=.12*glatt(-e/3)+(vnoise(x/3,d/3)-.5)*.12*glatt(-e/2); // neben der Platte: Kies und Unkraut, leicht höher
-  // die Kurve: Viertelrund im Westen und Norden um (8, 34.4), Radius 6, Coping oben, zu beiden Enden läuft sie flach aus (die Form auf den Fotos vom Bau)
-  {const dx=x-8,dd=d-34.4,r=Math.hypot(dx,dd),w=klem((dx+1)/2,0,1)*klem((-dd+1)/2,0,1),R=6,h=1.25;if(w>0&&r>R-2.7&&r<R+1){const f=r<=R?Math.pow((r-(R-2.7))/2.7,2):r<R+.6?1:1-(r-R-.6)/.4;y+=h*f*w}}
-  // Bank mit rundem Abschluss im Norden um (-0.8, 22.7)
-  {const dx=x+.8,dd=d-22.7,r=Math.hypot(dx,dd),w=klem(-dd/1.5,0,1)*klem((3.4-Math.abs(dx))/1.2,0,1),R=5,h=1.0;if(w>0&&r>R-2.4&&r<R+.9){const f=r<=R?Math.pow((r-(R-2.4))/2.4,2):r<R+.5?1:1-(r-R-.5)/.4;y+=h*f*w}}
-  // Wallride am gelben Baucontainer im Osten: steile Rundung bis 1,8 m an der Containerwand
-  {const u=x+6.6,v=klem((d-31.2)/.8,0,1)*klem((39.2-d)/.8,0,1);if(u>-.1&&u<2.8&&v>0)y+=1.8*Math.pow(1-klem(u/2.8,0,1),2)*v}
-  // Spineramp beim Park vor dem Container: zwei kleine Rampen Rücken an Rücken, Achse quer (x), 4 m breit
-  {const u=x+12.5,v=klem((d-43.6)/.4,0,1)*klem((48.4-d)/.4,0,1),a=Math.abs(u),h=1.1;if(v>0&&a<8.6){const f=a<2.2?Math.pow(1-a/2.2,2):a<4.2?0:a<6.4?Math.pow((a-4.2)/2.2,2):a<7.6?1:1-(a-7.6);y+=h*Math.max(0,f)*v}}
-  // Miniramp vorn bei den Gleisen: Halfpipe quer (x), 5 m breit, 1,3 m hoch
-  {const u=x+20,v=klem((d0-17.4)/.4,0,1)*klem((22.6-d0)/.4,0,1),a=Math.abs(u),h=1.3;if(v>0&&a<6.6){const f=a<1.8?0:a<4.2?Math.pow((a-1.8)/2.4,2):a<5.6?1:1-(a-5.6);y+=h*Math.max(0,f)*v}}
-  return y+formY(x,d0)};
- OW.obeton={Y:Y,grenze:[X0,X1,D0,D1],saum:60,kacheln:2,vmin:1.6,schub:6.2,dreh:1.9,radar:40,sicht:260,mitte:[-18,60],
+// ================= Betonoase Aarau, zweite Fassung (Runde 73, Nero 29.12.: «zu 90 % der Realität … nicht so eine Playmobil-Welt») =================
+// Quellen, am 29.12.2026 angesehen, keine Bilder gespeichert: Luftbild swisstopo (SWISSIMAGE, Mitte LV95 2'647'064 / 1'249'264, 20 Bildpunkte je Meter), Fotos auf terrain-sud.ch (Betonoase, Miniramp, Spineramp), Video «DIY Skatepark Betonoase, Torfeld Aarau» und «Miniramp Spine Aarau» (MBommeli). Belegte Masse: Miniramp rund 5 x 7 m, Spineramp rund 6 x 18 m. Lage der Betonteile aus dem Luftbild auf etwa 1 m, Höhen und Radien aus Video und Fotos geschätzt. Lage von Spineramp und Miniramp auf dem Platz geschätzt.
+// Massstab 1:1, x nach Westen, d nach Süden. Mitte des Parks (Fichten) bei (0, 82)
+// Lippe = Coping von A nach B. innen liegt links davon (Normale n), h Höhe, R Radius des Kreisbogens, dk Tiefe des Decks (0 = Spine), e0/e1 Auslauf an den Enden, bank = gerade Schräge
+const LIP=(ax,ad,bx,bd,h,R,o)=>{const l=Math.hypot(bx-ax,bd-ad),ux=(bx-ax)/l,ud=(bd-ad)/l,q=Object.assign({ax,ad,bx,bd,l,ux,ud,nx:ud,nd:-ux,h,R,dk:.7,e0:0,e1:0,y0:0},o||{});q.t=q.bank||Math.sqrt(2*R*h-h*h);q.phi=q.bank?Math.atan(h/q.bank):Math.atan2(q.t,R-h);return q};
+const lipLok=(L,x,d)=>{const X=x-L.ax,D=d-L.ad;return[X*L.ux+D*L.ud,X*L.nx+D*L.nd]}; // [längs, Abstand vom Coping nach innen]
+const lipPro=(L,q)=>q<0?(q>-L.dk?L.h:0):q>=L.t?0:L.bank?L.h*(1-q/L.t):L.R-Math.sqrt(L.R*L.R-(L.t-q)*(L.t-q));
+const lipY=(L,x,d)=>{const [a,q]=lipLok(L,x,d);return lipAQ(L,a,q)};
+const lipAQ=(L,a,q)=>{if(a<0&&a>-1e-6)a=0;if(a>L.l&&a<L.l+1e-6)a=L.l;if(q>L.t||q<-L.dk||a<-L.e0||a>L.l+L.e1)return 0;const e=a<0?-a/L.e0:a>L.l?(a-L.l)/L.e1:0;if(!e)return lipPro(L,q);const k=1-e*e*(3-2*e);return lipPro(L,Math.min(L.t,Math.max(q,0)+e*e*L.t*.55))*(q<0&&L.dk?k:Math.sqrt(k))};
+// Rampen aus Holz: Bahn mit ebener Fläche, beide Enden Lippen, dazu bei der Spineramp der Grat in der Mitte
+const BAHN=(id,x,d,ro,b,len,h,R,dk,sp)=>{const c=Math.cos(ro),s=Math.sin(ro),W=(a,u)=>[x+a*c+u*s,d-a*s+u*c],y0=.14,L=[],lip=(u,rt,o)=>{const p=W(rt>0?-b/2:b/2,u),q=W(rt>0?b/2:-b/2,u);L.push(LIP(p[0],p[1],q[0],q[1],h,R,Object.assign({y0,holz:id},o)))};
+ // n zeigt nach innen: am Ende u=+len/2 nach -u, am Ende -len/2 nach +u
+ lip(len/2-dk,1,{dk});lip(-len/2+dk,-1,{dk});if(sp){lip(0,1,{dk:0,spine:1});lip(0,-1,{dk:0,spine:1})}
+ return{id,x,d,ro,b,len,h,R,dk,sp:sp?1:0,y0,L,lok:(X,D)=>{const p=X-x,q=D-d;return[p*c-q*s,p*s+q*c]},W}};
+const OASE={
+ B:[BAHN('mini',-20,20,Math.PI/2,5,7,.95,1.9,.62,0),BAHN('spine',-33,98,-2.03,6,18,1.65,2.3,1.2,1)],
+ L:[LIP(-9.6,84,-6.4,79.25,1.15,2.2,{dk:.8,e0:2.1,e1:2.6,bild:1}),        // lange bemalte Quarter im Osten
+  LIP(2,81,5.9,83.6,.95,1.9,{dk:0,e1:1.9,rohr:1}),LIP(5.9,83.6,2,81,.95,1.9,{dk:0,e0:1.9,rohr:1}), // Grat mit Rohr, vorne rund ausgezogen
+  LIP(-1.6,82.4,2,81,.95,1.9,{dk:.5,e0:1.2,rohr:1}),                       // Tasche daneben
+  LIP(7.9,75.9,12.75,77.9,.9,1.9,{dk:.6,e0:1.4,e1:1.2,bild:2}),            // Quarter im Nordwesten
+  LIP(2.9,68.6,5.1,69.5,1,2,{dk:.7}),                                       // schmale Quarter im Norden mit Betonzunge
+  LIP(14.2,82.6,13.4,85,1.4,2,{dk:.25,bank:2.7,blech:1}),                   // Blechbank im Westen
+  LIP(-10.3,99.6,-7.9,99,1.5,2.2,{dk:.5,blech:2}),LIP(-13.2,97.6,-11.7,98.4,.9,1.8,{dk:.3,blech:2}), // zwei Stahlrampen im Südosten
+  LIP(-14.6,92.6,-14.4,91.2,.85,1.6,{dk:.12}),LIP(-14.4,91,-14.2,89.6,.85,1.6,{dk:.12}), // zwei kleine Quarters nebeneinander
+  LIP(-3,95.4,-.75,92.6,.75,1.7,{dk:.9,rohr:1})]};                          // Quarter am Ende der langen Platte
+OASE.curbs=[[-8.4,88,2.4,-25,.2],[3.6,90,3.2,140,.3],[-4.6,74,4.5,75,.42]];OASE.container=[[-14,58,90,'#2c63b8'],[-36,44,20,'#e0c22a'],[-41,41,24,'#c9502f']];OASE.fichten=[[-1.5,86.4,15],[-3.9,89.4,12.5]];OASE.alle=OASE.L.concat(...OASE.B.map(b=>b.L));
+OASE.hoch=(x,d)=>{let y=0;for(const L of OASE.L)if(Math.abs(x-L.ax)<12&&Math.abs(d-L.ad)<12)y=Math.max(y,lipY(L,x,d));for(const b of OASE.B){const [a,u]=b.lok(x,d);if(Math.abs(a)<=b.b/2&&Math.abs(u)<=b.len/2){let z=0;for(const L of b.L)z=Math.max(z,lipY(L,x,d));y=Math.max(y,b.y0+z)}}return y};
+{const X0=-64,X1=26,D0=4,D1=116,platte=(x,d)=>Math.min(x+62,24-x,d-6,114-d);
+ const Y=(x,d)=>{let y=0;const e=platte(x,d);if(e<0)y+=.12*glatt(-e/3)+(vnoise(x/3,d/3)-.5)*.12*glatt(-e/2);const h=OASE.hoch(x,d);return y+(OFFEN.grob?(h>0?-.06:0):h)+formY(x,d)};
+ OW.obeton={Y:Y,grenze:[X0,X1,D0,D1],saum:60,kacheln:2,vmin:1.6,schub:5.4,dreh:1.9,radar:40,sicht:260,mitte:[-18,60],oase:OASE,
   innen:(x,d)=>x>X0+1.2&&x<X1-1.2&&d>D0+1.2&&d<D1-1.2,flug:t=>[-18+30*Math.sin(t*.2),60+40*Math.sin(t*.13)],
-  bau(H){const {kick,rail,O,r}=H,G=Math.PI/180,n0=OBJ.length,K=(kind,x,d,ro,hw)=>{const o=kick(kind,x,d,hw||1.4,0,-1);o.ro=ro*G;return o},Rl=(x,d,len,ro,o)=>{const q=rail(x,d,len,Object.assign({rh:.2,dorf:1},o||{}));q.ro=ro*G;return q};
-   // zwei kleine Rampen nebeneinander vor der Sprayerwand
-   K('s',10.4,46.5,0,1.3);K('s',13.4,46.5,0,1.3);
-   // Slappy Curbs: tiefe Betonkanten auf dem Platz
-   Rl(-.4,29.6,2.6,70,{box:1,rh:.16,col:0});Rl(3,43,2.6,20,{box:1,rh:.16,col:0});
-   // nach den Instagram-Bildern der DIY Betonoase (28.12.): lange Betonkante mit Stahlkante zum Grinden, blaue Stahlrampe, bunt besprayter Schuppen
-   Rl(4,45.5,7.5,80,{box:1,rh:.5,col:0});Rl(12,24,5,10,{box:1,rh:.4,col:0});K('m',-13,25,200,1.3);O({t:'bau',x:-21,d:20,b:6,tf:4,h:2.8,k:3,ro:15*G,f:'#c05a9a',dach:'#3f352c',blind:1});
-   // Coping der Kurve: drei gerade Stücke entlang des Bogens
-   for(const a of [22,45,68]){const w=a*G;const q=rail(8+6.05*Math.sin(w),34.4-6.05*Math.cos(w),3.2,{rh:1.3,col:1,dorf:1});q.ro=(a+90)*G}
-   // gelber Baucontainer (Wallride), blauer Container, Sprayerwand im Westen und Süden, Bürohaus, Holzbau
-   O({t:'bau',x:-8.4,d:35.2,b:7.4,tf:2.5,h:2.6,k:1,f:'#f2b21a',dach:'#d99a10',blind:1,wallride:1});O({t:'bau',x:-14,d:9,b:6,tf:2.5,h:2.6,k:1,ro:90*G,f:'#2c63b8',dach:'#234f93',blind:1});
-   O({t:'bau',x:19,d:36,b:44,tf:.4,h:2.1,k:1,f:'#5a7fb4',dach:'#3c3f44',blind:1});O({t:'bau',x:2,d:57,b:.4,tf:34,h:2.1,k:1,f:'#8a6fb0',dach:'#3c3f44',blind:1});
-   // Fichte am Platz, Büsche und Unkraut am Rand
-   O({t:'baum',x:-3.6,d:40.2,s:1.9,k:0});O({t:'baum',x:-5.5,d:42.5,s:1.5,k:0});for(let i=0;i<34;i++){const sd=i%4,x=sd===0?-19-r()*5:sd===1?19.5+r()*0:(-17+r()*34),d=sd===2?10+r()*3:sd===3?55.5:14+r()*40;if(sd===1||sd===3)continue;O({t:'baum',x:x,d:d,s:.5+r()*.5,k:1+Math.floor(r()*2)})}
-   // alles bisher Gebaute gehört zum Park: um V nach Süden schieben
-   for(let i=n0;i<OBJ.length;i++)OBJ[i].d+=V;
-   // Terrain Sud rundherum: Gewerbebau im Westen, Häuser im Süden und Osten, Zaun zu den Gleisen, Container und Buden auf dem Platz, Unkraut-Inseln
-   O({t:'bau',x:46,d:70,b:96,tf:34,h:20,k:4,f:'#b9b08f',dach:'#6f6a5a'});O({t:'bau',x:-20,d:132,b:26,tf:60,h:14,k:5,f:'#c9b8a0',dach:'#5b5148'});O({t:'bau',x:-84,d:60,b:70,tf:22,h:12,k:0,f:'#d8d2c4',dach:'#5b5148'});
-   O({t:'bau',x:-19,d:3,b:.3,tf:88,h:1.8,k:1,f:'#7c8288',dach:'#3c3f44',blind:1});
-   O({t:'bau',x:-36,d:44,b:6,tf:2.5,h:2.6,k:1,ro:20*G,f:'#2c63b8',dach:'#234f93',blind:1});O({t:'bau',x:-44,d:30,b:6,tf:2.5,h:2.6,k:1,ro:70*G,f:'#c8452c',dach:'#9a3320',blind:1});O({t:'bau',x:-50,d:64,b:9,tf:5,h:3.2,k:2,ro:10*G,f:'#e6c86a',dach:'#6b4a32'});O({t:'bau',x:-30,d:74,b:5,tf:4,h:2.8,k:3,f:'#7fb08a',dach:'#3f352c',blind:1});
-   // Bühne aus Holz wie ein Tipi, vorn offen, davor das weisse Zelt; Partyzelt, Sandkästen, Buden (Beschreibung Nero; Lage frei gesetzt, noch nicht nach Luftbild)
-   O({t:'tipi',x:-46,d:92,r:3.4,ro:200*G});O({t:'zelt',x:-40,d:84,r:5.5});O({t:'zelt',x:-22,d:50,r:4.2});O({t:'sandk',x:-12,d:68,b:3.2});O({t:'sandk',x:-16,d:72,b:2.6});O({t:'bau',x:-54,d:44,b:4,tf:2.6,h:2.5,k:2,ro:15*G,f:'#d9703a',dach:'#6b4a32',blind:1});O({t:'bau',x:-30,d:96,b:4,tf:2.6,h:2.5,k:4,ro:-10*G,f:'#4a8f8a',dach:'#3f352c',blind:1});
-   for(let i=0;i<46;i++){const x=-60+r()*80,d=8+r()*104;if(Math.abs(x)<18&&d>60&&d<104||Math.abs(x+20)<9&&Math.abs(d-20)<6)continue;if(r()<.5)O({t:'baum',x:x<-20?-61-r()*2:x,d:x<-20?d:(d<60?d:112+r()*2),s:.45+r()*.5,k:1+Math.floor(r()*2)})}}};}
+  bau(H){const {rail,O,r}=H,G=Math.PI/180,n0=OBJ.length,Rl=(x,d,len,ro,o)=>{const q=rail(x,d,len,Object.assign({rh:.2,dorf:1},o||{}));q.ro=ro*G;return q};
+   O({t:'oase',x:0,d:82});for(const b of OASE.B)O({t:'holzrampe',x:b.x,d:b.d,ro:0,B:b});
+   // Curbs und Betonkanten auf dem Platz, kurze Stahlstange
+   for(const c of OASE.curbs)Rl(c[0],c[1],c[2],c[3],{box:1,rh:c[4],col:0,leer:1});Rl(-22,66,5,20,{rh:.42,col:3});
+   // Bunte Hütte neben dem Park, Container (gezeichnet in r3zusatz.js)
+   O({t:'bau',x:-22.6,d:84.6,b:8,tf:5,h:3,k:1,ro:-30*G,f:'#b9863c',dach:'#4a4038',blind:1});for(const c of OASE.container)O({t:'bau',x:c[0],d:c[1],b:6.06,tf:2.44,h:2.6,k:1,ro:c[2]*G,f:c[3],leer:1});
+   for(const f of OASE.fichten)O({t:'baum',x:f[0],d:f[1],s:1.6,k:0,leer:1});O({t:'baum',x:-13.8,d:86.4,s:.9,k:1});
+   // Wohnhaus mit Holzfassade im Westen, Fabrikgebäude im Süden, Häuser im Osten, Bauabschrankung
+   O({t:'bau',x:44,d:66,b:60,tf:30,h:17,k:4,f:'#6b4030',dach:'#3f3a36'});O({t:'bau',x:-8,d:134,b:30,tf:62,h:15,k:5,f:'#b9b39f',dach:'#5b5148'});O({t:'bau',x:-86,d:60,b:70,tf:22,h:11,k:0,f:'#d8d2c4',dach:'#5b5148'});
+   O({t:'bau',x:-19,d:3,b:.25,tf:88,h:1.7,k:1,f:'#c8472c',dach:'#8a2f1c',blind:1});O({t:'bau',x:17.6,d:82,b:30,tf:.15,h:1.1,k:1,f:'#d8d8d4',dach:'#c8372c',blind:1});
+   O({t:'bau',x:-50,d:64,b:9,tf:5,h:3.2,k:2,ro:10*G,f:'#8fa3a8',dach:'#6b4a32'});O({t:'bau',x:-54,d:40,b:4,tf:2.6,h:2.5,k:2,ro:15*G,f:'#d9703a',dach:'#6b4a32',blind:1});
+   O({t:'tipi',x:-52,d:84,r:3.4,ro:200*G});O({t:'zelt',x:-46,d:74,r:5});O({t:'sandk',x:-34,d:60,b:3.2});
+   for(let i=0;i<60;i++){const x=-61+r()*84,d=7+r()*107;if(platte(x,d)>3&&!(x>8&&d>86&&d<112)&&!(x>6&&d>64&&d<74))continue;if(OASE.hoch(x,d)>0||Math.abs(x+20)<8&&Math.abs(d-20)<7)continue;O({t:'baum',x,d,s:.4+r()*.55,k:1+Math.floor(r()*2)})}}};}
 // Wo man oben aussteigt: vor der Bergstation, frei von Gebäuden
 function liftAus(L){let ue=1-Math.min(.3,18/L.len);for(let k=0;k<12;k++){const ex=L.a[0]+(L.b[0]-L.a[0])*ue,ed=L.a[1]+(L.b[1]-L.a[1])*ue;if(OBJ.every(o=>o.t!=='bergst'||Math.hypot(o.x-ex,o.d-ed)>(o.art==='csg'?50:o.g>=2?34:14)))break;ue-=7/L.len}return Math.max(.5,ue)}
 // Eingänge der Lifte: ein Tor mit Zaun auf beiden Seiten, neben der Talstation, in Falllinie offen. b halbe Breite, l Länge
@@ -1399,3 +1401,54 @@ const KANTE={eng(s){return BRETT()&&s.kl>0&&!(s.rutsch>0)?.94+.2*s.kl:1},
   const g=Math.abs(w)*s.v2/9.81,sg=g>.12?Math.sign(w):0,sauber=!(s.rutsch>0),ziel=sauber?klem((g-.12)/.62,0,1):.2,k=s.kl||0;
   if(sg&&s.klS&&sg!==s.klS){const p=s.klP||0;if(p>.4&&s.klZ<.55){const V=(typeof V0==='number'?V0:16)*(CFG.diff||1)*1.2,m=(SK?.55:.8)*(p-.25)*klem((V-s.v)/5,0,1);s.v+=m;s.sq=Math.max(s.sq||0,.12+.16*p);s.klN=(s.klN||0)+1;if(s.klN%4===0)punkte(10,'Kante auf Kante')}else s.klN=0;s.kl=0;s.klP=0;s.klS=sg;s.klZ=0;return}
   if(sg)s.klS=sg;s.kl=k+(ziel-k)*Math.min(1,dt*(ziel>k?2.1:4.5));if(s.kl>=(s.klP||0)){s.klP=s.kl;s.klZ=0}else{s.klZ=(s.klZ||0)+dt;if(s.klZ>.7){s.klP=s.kl;s.klN=0}}}};
+// ===== Rampen-Physik (Runde 73): Kreisbogen statt Schanze =====
+// Recherche: Pumpen in der Halfpipe folgt dem Pendel mit veränderlicher Länge (Kogelbauer u. a., arXiv 2312.17671: tief in die Rundung hinein, aufrichten beim Hinauf, Reibung rund 0,02). True Skate: Druck halten = pumpen. Darum hier: Energie bleibt erhalten, die Schwerkraft wirkt entlang der Fläche, Pumpen gibt den Schwung
+// Oben am Coping: schnell und gerade = Air und zurück, langsam = Stall und rückwärts hinunter, schräg = Grind am Coping, nach vorn drücken = aufs Deck, am Grat = Transfer auf die andere Seite
+const RAMPE={G:8.6,MU:.02,
+ an(){return OFFEN.an&&OFFEN.W.oase&&SK},
+ zone(x,d){const O=OFFEN.W.oase;for(const b of O.B){const [a,u]=b.lok(x,d);if(Math.abs(a)<b.b/2&&Math.abs(u)<b.len/2-b.dk+.02)return b}return null},
+ lip(x,d,hx,hd){let best=null,bq=9;for(const L of OFFEN.W.oase.alle){const [a,q]=lipLok(L,x,d);if(a<-L.e0*.4||a>L.l+L.e1*.4||q<-.05||q>L.t)continue;const z=q+(L.spine&&(hx*L.nx+hd*L.nd)*q<0?0:0);if(z<bq){bq=z;best=L}}return best},
+ pump(s,dt){const p=CFG.hand?-(HAND.jy||0)*13+(CFG.hand===1?HAND.pr||0:0):pressDeg(),r=s.ra,sg=p>4?1:p<-4?-1:0;r.pz=Math.max(0,(r.pz||0)-dt*.45);if(sg&&sg!==r.ps){r.ps=sg;r.pz=Math.min(1,r.pz+.42)}return r.pz},
+ tick(s,dt,v0,x0,d0){const O=OFFEN;if(!this.an()||s.zuFuss||s.lift||s.count>0||mode!=='play'||s.fall){s.ra=null;return}
+  const P=O.v2r(s.x,s.d),hx=Math.sin(O.th),hd=Math.cos(O.th),b=this.zone(P[0],P[1]);
+  if(s.air||s.grind){if(s.ra&&s.air&&s.ra.dreh){const w=Math.min(s.ra.dreh,dt*Math.PI/Math.max(.35,s.ra.T||.5));s.ra.dreh-=w;O.rot(w*s.ra.ds,s)}return}
+  const L=this.lip(P[0],P[1],hx,hd);if(!L&&!b){s.ra=null;for(const Z of O.W.oase.alle){const [a,q]=lipLok(Z,P[0],P[1]),c=hx*Z.nx+hd*Z.nd;if(q>0&&q<Z.t+2.2&&a>-1&&a<Z.l+1&&Math.abs(c)>.3&&!s.halt&&!(s.brk<.6)){s.v=Math.max(s.v,v0-.25*dt);break}}return}
+  const r=s.ra||(s.ra={v:v0,ein:1,pz:0}),c=L?hx*L.nx+hd*L.nd:0;r.b=b;r.L=L;
+  if(r.gr){this.grind(s,dt,r);return}
+  if(r.luft){r.luft=0;r.v=Math.max(r.v,Math.min(7,Math.sqrt(2*this.G*Math.max(0,(r.top||0)-s.y+.02))*.93));if(r.dreh){O.rot(r.dreh*r.ds,s);r.dreh=0}if(r.tr){toast(r.tr);r.tr=''}}
+  const [a,q]=L?lipLok(L,P[0],P[1]):[0,9],w=L?klem(L.t-q,0,L.t):0,m=L?(L.bank?-L.h/L.t:-w/Math.sqrt(L.R*L.R-w*w))*c:0,phi=Math.atan(m),cp=Math.cos(phi),pz=this.pump(s,dt);
+  if(r.st>0){r.st-=dt;s.x=x0;s.d=d0;s.v=s.v2=r.v=.05;if(r.st<=0){this.um(s,r)}return}
+  // Schwung: Hang, Rollreibung (mit Anpressdruck im Bogen), Pushen vom Knopf
+  r.v+=(-this.G*Math.sin(phi)-(r.v>.05?this.MU*(this.G*cp+(L&&!L.bank?r.v*r.v/L.R:0)):0))*dt;if(s.puP!==undefined&&!L)r.v=Math.max(r.v,s.v);
+  // Eintritt in die Rundung hinauf: Pumpen. Ohne eigenes Pumpen hilft das Spiel in der Holzrampe bis knapp ans Coping (Anfängerhilfe), mit Pumpen geht es darüber hinaus
+  if(L&&c<-.3&&!r.auf){r.auf=1;const h=L.h,E=r.v*r.v/2/this.G,z=h*(1.02+.62*pz)+(b?.05:0);if(b||pz>.2){if(E<z){r.v+=(Math.sqrt(2*this.G*z)-r.v)*(b?.55+.3*pz:.35*pz);s.sq=Math.max(s.sq||0,.22)}}}
+  if(!L||c>0)r.auf=0;
+  // rückwärts: steht er im Hang, rollt er wieder hinunter
+  if(r.v<=0&&L&&c<0){r.v=0;const tl=tiltSm+keyTilt;if(Math.abs(tl)>.45){r.v=.4;O.rot(Math.PI*(1-.12*Math.sign(tl)),s);sfx('kick')}else this.um(s,r)}
+  if(r.v<0)r.v=0;
+  // Ort: entlang der Fläche statt waagrecht
+  const f=r.v*cp*dt,ist=s.d-d0;s.d=d0+f;if(Math.abs(ist)>1e-4)s.x=x0+(s.x-x0)*klem(f/ist,0,1);s.v=r.v;s.v2=r.v;s.brk=1;s.halt=0;
+  let Q=O.v2r(s.x,s.d);
+  if(b){const [aa,u]=b.lok(Q[0],Q[1]),g=b.b/2-.32;if(Math.abs(aa)>g){const z=b.W(Math.sign(aa)*g,u),k=O.r2v(z[0],z[1]);s.x=k[0];s.d=k[1];Q=z;const e=O.th-b.ro;const zu=Math.round(e/Math.PI)*Math.PI-e;O.rot(zu*Math.min(1,dt*7),s);s.vx*=.5}
+   // richtet sich langsam gerade zur Rampe aus, solange er nicht lenkt
+   if(Math.abs(tiltSm+keyTilt)<.2){const e=O.th-b.ro,zu=Math.round(e/Math.PI)*Math.PI-e;O.rot(zu*Math.min(1,dt*1.6),s);s.vx*=1-Math.min(1,dt*3)}}
+  if(L&&c<0){const q2=lipLok(L,Q[0],Q[1])[1];if(q2<.05)this.kante(s,r,L,-c,b)}
+  s.y=surf(s.x,s.d,s.y);s.gv=0;O.px=Q[0];O.pd=Q[1];O.lp=[Q[0],Q[1]];O.ly=s.y},
+ um(s,r){OFFEN.rot(Math.PI,s);yawZero+=180;if(CFG.hand)yaw+=180;s.vx=0;r.v=.12;r.auf=0;s.sw_=!s.sw_},
+ kante(s,r,L,c,b){const O=OFFEN,v=r.v,vy=v*Math.sin(L.phi)*c,tl=tiltSm+keyTilt,p=CFG.hand?-(HAND.jy||0)*13+(CFG.hand===1?HAND.pr||0:0):pressDeg(),top=s.y;r.top=surf(s.x,s.d,s.y);
+  // genau auf die Lippe setzen
+  const P=O.v2r(s.x,s.d),[a,q]=lipLok(L,P[0],P[1]),z=O.r2v(P[0]+L.nx*(.05-q),P[1]+L.nd*(.05-q));s.x=z[0];s.d=z[1];
+  if(c<.62&&v>1.5&&!L.bank){const hx=Math.sin(O.th),hd=Math.cos(O.th);r.gr={sg:Math.sign(hx*L.ux+hd*L.ud)||1,v:v*Math.sqrt(1-c*c)+.4,m:0,L};sfx('kick');return}
+  if(L.dk===0){if(v<1.1){r.st=.22;sfx('kick');return}const w=O.r2v(P[0]-L.nx*(.12+q),P[1]-L.nd*(.12+q));s.x=w[0];s.d=w[1];s.y=surf(s.x,s.d)+.05;s.v=Math.max(1.3,v*Math.cos(L.phi)*c);hebAb('jump',Math.max(1.6,vy*.95));s.sprung='Spine';r.luft=1;r.tr='Transfer';r.v=0;punkte(40,'Spine Transfer');return}
+  if(p>9||L.bank&&v>1.2){const w=O.r2v(P[0]-L.nx*(.32+q),P[1]-L.nd*(.32+q));s.x=w[0];s.d=w[1];s.y=surf(s.x,s.d);if(L.bank&&v>2.4){hebAb('jump',vy);s.v=v*Math.cos(L.phi)}else s.v=Math.max(1.2,v*.7);s.ra=null;sfx('land');return}
+  if(vy>1.5){// Air: hinauf, umdrehen, wieder hinein
+   const T=2*vy/this.G+.15;s.y=r.top;hebAb('jump',vy);s.sprung='Air';s.v=.55;s.vx=0;r.v=0;r.luft=1;r.dreh=Math.PI;r.ds=tl<0?-1:1;r.T=T;yawZero+=0;punkte(20+Math.round(vy*18),(r.ds*CFG.foot>0?'Backside':'Frontside')+' Air');return}
+  r.st=.24+.16*Math.min(1,v);r.v=.05;sfx('kick');if(v>.7&&!(r.sT>s.t)){r.sT=s.t+3;punkte(15,L.holz||L.rohr?'Rock Fakie':'Tail Stall')}},
+ // Grind am Coping: gleitet die Kante entlang, Reibung bremst, am Ende oder beim Einlenken wieder hinein
+ grind(s,dt,r){const O=OFFEN,g=r.gr,L=g.L;g.v-=1.5*dt;g.m+=g.v*dt;const P=O.v2r(s.x,s.d),[a]=lipLok(L,P[0],P[1]),n=a+g.sg*g.v*dt,ende=n<.25||n>L.l-.25||g.v<.7||g.m>.7&&Math.abs(tiltSm+keyTilt)>.7,k=klem(n,.2,L.l-.2),w=[L.ax+L.ux*k+L.nx*.04,L.ad+L.ud*k+L.nd*.04],z=O.r2v(w[0],w[1]);s.x=z[0];s.d=z[1];s.vx=0;s.v=s.v2=g.v;s.y=surf(s.x,s.d,s.y)+.03;O.px=w[0];O.pd=w[1];O.lp=w;O.ly=s.y;s.gv=0;
+  const zi=Math.atan2(L.ux*g.sg,L.ud*g.sg);let e=zi-O.th;e-=Math.round(e/6.2832)*6.2832;O.rot(e*Math.min(1,dt*12),s);
+  if(ende){const m=g.m;r.gr=null;let f=Math.atan2(L.nx+L.ux*g.sg*.45,L.nd+L.ud*g.sg*.45)-O.th;f-=Math.round(f/6.2832)*6.2832;O.rot(f,s);const y=O.r2v(w[0]+L.nx*.14,w[1]+L.nd*.14);s.x=y[0];s.d=y[1];r.v=Math.max(.6,g.v*.6);if(m>.5)punkte(20+Math.round(m*25),'50-50 am Coping');sfx('land')}},
+ kam(){const s=S;return this.an()&&s&&s.ra&&s.ra.b||null}};
+{const u0=upd;upd=function(dt){const s=S,v0=s?(s.ra?s.ra.v:s.v):0,x0=s?s.x:0,d0=s?s.d:0,t0=OFFEN.th;u0(dt);if(S&&S===s&&RAMPE.an()){if(OFFEN.th!==t0&&s.ra&&!s.air){/* der Rahmen hat gedreht: alten Ort umrechnen */}RAMPE.tick(s,dt,v0,s.ra||!s.air?RAMPE.x0(s,x0,d0,t0)[0]:x0,s.ra||!s.air?RAMPE.x0(s,x0,d0,t0)[1]:d0)}}}
+RAMPE.x0=(s,x,d,t)=>RAMPE.w0?OFFEN.r2v(RAMPE.w0[0],RAMPE.w0[1]):[x,d];
+{const u1=upd;upd=function(dt){if(S&&RAMPE.an())RAMPE.w0=OFFEN.v2r(S.x,S.d);u1(dt)}}

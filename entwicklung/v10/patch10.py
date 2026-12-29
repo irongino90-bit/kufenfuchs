@@ -344,6 +344,10 @@ N('mensch.js',[
 N('fortschritt.js',[("maxFlips=()=>[1,1,2,2,3,4][sterne()];","maxFlips=()=>typeof SK!=='undefined'&&SK&&!(typeof WA==='function'&&WA())&&!mondLicht()?0:[1,1,2,2,3,4][sterne()],mondLicht=()=>((typeof S!=='undefined'&&S&&S.E&&S.E.grav)||(typeof WELTEN!=='undefined'&&WELTEN[WE]&&WELTEN[WE].grav)||1)<1;")])
 N('parks.js',[("toast(maxFlips()>3?'Mehr geht nicht'","toast(!maxFlips()?'Front- und Backflips nur mit wenig Schwerkraft':maxFlips()>3?'Mehr geht nicht'")])
 N('spiel.js',[("toast(maxFlips()>3?'Mehr geht nicht'","toast(!maxFlips()?'Front- und Backflips nur mit wenig Schwerkraft':maxFlips()>3?'Mehr geht nicht'")])
+# Runde 73 (Nero 29.12., 15:38): Betonoase nach Luftbild und Video, Miniramp und Spineramp mit eigener Rampen-Physik
+N('optik.js',[("as=mix(as,p.y>2260.?vec3(.62,.43,.08):vec3(.62,.62,.6),l*ab*mi","as=mix(as,p.y>2260.?vec3(.62,.43,.08):vec3(.62,.62,.6),l*ab*step(uP,1.5)*mi")])
+N('r3.js',[("BU.uP.value=OFFEN.an||SK?1:0;","BU.uP.value=OFFEN.an&&OFFEN.W.oase?2:OFFEN.an||SK?1:0;"),("for(const o of OBJ)if(o.t==='baum'&&o.d>=k*CL","for(const o of OBJ)if(o.t==='baum'&&!o.leer&&o.d>=k*CL")])
+N('stadtbild.js',[("  if(WA())return B.fertig();\n","  if(WA()||OFFEN.an&&OFFEN.W.oase)return B.fertig();\n")])
 # Runde 63 (Nero 29.12., 11:57): Knopf Dreh macht auch in der Luft Vierteldrehungen, die stehen bleiben. Erst kurz vor der Landung dreht das Brett von selbst gerade. Wischen und Trick-Plätze geben weiter 360. Knopf Mitte richtet auch das Brett aus
 N('parks.js',[("function handSpin(r){","function handSpin(r,vi){"),
  ("H.zr=0;H.zl=r;H.zt=s.air?Math.round(H.zt/180)*180+r*360:","H.zr=0;H.zl=r;if(s.air&&vi){if(!H.vd){H.vd=1;H.vb=Math.round(H.z/180)*180}H.zt=Math.round(H.zt/90)*90+r*90}else H.zt=s.air?Math.round(H.zt/180)*180+r*360:"),
