@@ -450,3 +450,17 @@ Rückmeldung Nero (11:57 bis 12:01): Kippen und Drehen gehen wieder. Entscheide 
 - Offen: Welt für Welt weiter ausbauen (Laax und die realen Orte zuerst), Leistung auf dem iPhone prüfen.
 
 **Steuerung auf dem Brett:** `AUS` («Ausgleich für den Körper»: normal, stark, aus): Ruhelage auf Nose oder Tail zählt nicht als Druck, der eigene Kippbereich zählt, schräge Lage wird langsam zur Mitte, Bremsen quer ab 40°. Welle: `wellePump`, Druck schiebt hinauf und hinunter. Motocross: vorn Gas, hinten oder quer Bremse. Gleitschirm und Motocross quer zum Fernseher (`QS`, Einstellung `qst`). Test `aus10.js`.
+## Runde 66, 29.12., 14:24 (Stand «Rider»)
+
+**Auftrag Nero (14:07 bis 14:17):** eigener Rider aus einem Selfie, Gesicht eins zu eins, der Rest zum Zusammenstellen; später ausbauen (Boardshop wie in GTA, aktuelle Boards, Anfang mit der Kollektion von Arbor).
+
+**Gebaut:** Knopf «Mein Rider» im Hauptmenü.
+- Gesicht: Selfie oder Foto, 468 Punkte im Raum (MediaPipe Face Landmarker, zur Laufzeit geladen), daraus ein echtes 3D-Gesicht mit dem Foto darauf, dazu Hautton und Haarfarbe. Skibrille aus, oben oder auf; Halstuch an oder aus.
+- Kleider: acht Styles und sechs Farben zum Mischen, für Schnee, Strasse und Wasser.
+- Brett: fünf Snowboard-Formen mit echten Massen, eigene Namen, eigene Grafik. Nur Aussehen.
+- Speicher: Gesichtsausschnitt (320 × 400), Punkte und Farben nur im Speicher des Browsers (`kf10_rider`). Kein Hochladen.
+- Dateien: `rider10.js` (Daten, Auswertung), `r3rider.js` (Figur, Vorschau), Seite am Ende von `menu10.js`. Test `rider10.py`.
+
+**Entscheid Claude, mit Grund:** Grafiken, Logos und Modellnamen von Arbor sind nicht übernommen. Das Spiel liegt öffentlich im Netz, und eine schriftliche Freigabe liegt hier nicht vor. Masse und Bauarten sind Tatsachen und dürfen als Vorlage dienen.
+
+**Offen:** Selfie auf dem iPhone prüfen; Brille des Trägers, Bart und lange Haare; Boardshop als Ort im Spiel; Skateboards und Wakeboards zum Wählen.
