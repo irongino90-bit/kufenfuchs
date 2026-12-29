@@ -73,7 +73,7 @@ export function menschBau(T,fill){
   const schuh=M('#8a5f38'),sohle=M('#e4dccb'),bin=M('#23282f',{roughness:.5,side:T.DoubleSide});
   for(const z of [-.44,.44]){const b=new T.Group();b.position.set(0,.075,z);b.rotation.y=z<0?.26:-.1;brett.add(b);const add=(geo,m,x,y,q,rz)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,q);o.rotation.z=rz||0;o.castShadow=true;b.add(o);return o};
    add(new T.BoxGeometry(.36,.03,.15),bin,.01,.012,0);const fu=add(new T.CapsuleGeometry(.068,.17,6,12),schuh,.035,.105,0,Math.PI/2);fu.scale.set(1,1,1.02);add(new T.BoxGeometry(.29,.03,.12),sohle,.02,.042,0);const sf=add(new T.CapsuleGeometry(.079,.1,6,12),schuh,-.05,.2,0,-.12);
-   const hb=add(new T.CylinderGeometry(.112,.095,.24,12,1,true,Math.PI*1.18,Math.PI*.64),bin,-.05,.17,0,.1);const s1=add(new T.TorusGeometry(.09,.014,6,18),bin,-.012,.175,0,0);s1.rotation.set(Math.PI/2,.55,0);s1.scale.set(1.05,1,1.5);const s2=add(new T.TorusGeometry(.076,.013,6,18),bin,.095,.1,0);s2.rotation.y=Math.PI/2;s2.scale.set(1,1.03,1.4)}}
+   const hb=add(new T.CylinderGeometry(.112,.095,.24,12,1,true,Math.PI*1.18,Math.PI*.64),bin,-.05,.17,0,.1);const s1=add(new T.TorusGeometry(.09,.014,6,18),bin,-.012,.175,0,0);s1.rotation.set(Math.PI/2,.55,0);s1.scale.set(1.05,1,1.5);const s2=add(new T.TorusGeometry(.076,.013,6,18),bin,.095,.1,0);s2.rotation.y=Math.PI/2;s2.scale.set(1,1.03,1.4);(brett.userData.sh=brett.userData.sh||[]).push(b.children.filter(o=>o.material===schuh||o.material===sohle))}}
  // Wakeboard: breiter und kürzer, an beiden Enden gleich hochgezogen, Finnen unten, hohe Bindungsschuhe
  const wake=new T.Group();wake.visible=false;g.add(wake);{
   const LZ=.86,hw=z=>{const a=Math.abs(z);return a<.62?.3-.035*(a/.62)**2:.265*Math.pow(Math.max(0,1-((a-.62)/(LZ-.62))**3),.5)},hy=z=>{const a=Math.abs(z);return .035+.17*a*a+(a>.55?.35*(a-.55)**2:0)},dk=z=>.045*Math.pow(Math.max(0,1-(Math.abs(z)/LZ)**4),.5)+.008;
@@ -169,4 +169,4 @@ export function brettBau(T,fill){
   w+=(R.v2||0)*.016*4;if(!hov)for(const r of skate.userData.rad)r.rotation.x=S.air?r.rotation.x+.4:w;
   if(hov){glut.emissiveIntensity=2.6+.8*Math.sin(uhr*5)+1.6*Math.abs(edge);li.position.y=-.3;schein.uniforms.a.value=S.air?.15:.55+.1*Math.sin(uhr*7)}
   schuhe.forEach((b,i)=>{const z=i?1:-1;b.position.set(-.03,.148+st.hebe+(z<0?st.hebeV:st.hebeH)+(hov?-.012:0),z*.35);b.rotation.set(0,z<0?.32:-.06,-lift*.25-(z<0?st.hebeV:st.hebeH)*1.2)})}
- return{g,setz}}
+ return{g,setz,schuhe}}

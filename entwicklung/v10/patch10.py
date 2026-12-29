@@ -14,7 +14,7 @@ KERN='''// Variante 10: offene Welten. Das Spiel rechnet weiter in seinem eigene
 // echter Ort = (ax,ad) + x*(c,-s) + d*(s,c). OFFEN.re = true heisst: gerade wird in echten Koordinaten gerechnet (Weltbau, Karte)
 const OFFEN={re:false,th:0,c:1,s:0,ax:0,ad:0,nah:[],sicht:[],KR:null,PR:null,PIR:null,
  // im Press oder Butter rutscht er weiter, auch quer gestellt: dann gilt das alte Mindesttempo (Nero 28.12.: der seitliche Nose Press war in den offenen Welten weg, weil er fast stehen blieb)
- vmin(){const s=typeof S!=='undefined'&&S,w=this.W.vmin||1.5;if(s&&(s.halt||s.zuFuss))return 0;return s&&!this.W.mx&&(Math.abs(s.pr||0)>.35||s.bu||(typeof HAND!=='undefined'&&HAND.bu))?Math.max(5.5,w):w},px:0,pd:0,
+ vmin(){const s=typeof S!=='undefined'&&S,w=this.W.vmin||1.5;if(s&&(s.halt||s.zuFuss||s.be))return 0;const fr=s&&!FUSS.roll();return s&&!this.W.mx&&(Math.abs(s.pr||0)>.35||s.bu||(typeof HAND!=='undefined'&&HAND.bu))?Math.max(5.5,w):fr?0:w},px:0,pd:0,
  get an(){return typeof OW!=='undefined'&&typeof WE!=='undefined'&&!!OW[WE]},get W(){return OW[WE]},
  setz(th,ax,ad){this.th=th;this.c=Math.cos(th);this.s=Math.sin(th);this.ax=ax;this.ad=ad},
  v2r(x,d){return[this.ax+x*this.c+d*this.s,this.ad-x*this.s+d*this.c]},
@@ -195,6 +195,11 @@ N('index.html',[(" fang:{l:'Rail fängt',"," phys:{l:'Brettphysik',v:[['echt: Ha
 N('index.html',[(" fang:{l:'Rail fängt',"," flh:{l:'Gleitschirm: Flughilfe',v:[['an',1],['aus',0]]},klap:{l:'Gleitschirm: Klapper',v:[['selten',1],['oft',3],['aus',0]]},fd:{l:'Gleitschirm: schnell doppelt klatschen',v:['Looping','SAT','Helikopter','Wingover','Misty Flip','Tumbling'].map(q=>[q,q])},ft:{l:'Gleitschirm: schnell dreifach klatschen',v:['Tumbling','Helikopter','SAT','Looping','Misty Flip','Wingover'].map(q=>[q,q])},\n fang:{l:'Rail fängt',"),
  ("['Springen',['grav',","['Gleitschirm',['flh','klap','fd','ft']],['Springen',['grav',"),
  ("const DESC={","const DESC={flh:'Zeigt unter der Karte, auf welcher Seite es besser steigt, wo die nächste Thermik steht und ob die Höhe bis zum Landeplatz reicht.',klap:'Am Rand starker Thermik klappt manchmal eine Seite des Schirms ein. Lehn dich dagegen, dann öffnet er schneller.',")])
+# Runde 55: Push-Knopf der Hand-Steuerung gibt es in den offenen Welten nur noch, wenn er langsam genug ist (FUSS in offen.js)
+N('parks.js',[("typeof SB==='function'&&SB()?'block':'none'","typeof SB==='function'&&SB()&&!FUSS.sport()?'block':'none'")])
+N('index.html',[(" fang:{l:'Rail fängt',"," roll:{l:'Von selbst rollen',v:[['nur ohne Push-Knopf',0],['immer',1],['nie',2]]},\n fang:{l:'Rail fängt',"),("'phys','kam',","'phys','roll','kam',"),
+ ("const DESC={","const DESC={roll:'Im Flachen (offene Welten, Skate und Snowboard). Mit Knopf, Tastatur oder Kamera pushst du selbst; auf dem Brett ohne Kamera rollt er von selbst an.',")])
+N('mensch.js',[(" return{g,setz}}"," return{g,setz,schuhe}}"),("s2.rotation.y=Math.PI/2;s2.scale.set(1,1.03,1.4)}}","s2.rotation.y=Math.PI/2;s2.scale.set(1,1.03,1.4);(brett.userData.sh=brett.userData.sh||[]).push(b.children.filter(o=>o.material===schuh||o.material===sohle))}}")])
 # Runde 54: im Foto-Modus schliesst eine zweite, nach hinten gedrehte Bergkette den Kreis (beim Fahren schaut man immer nach vorn)
 N('r3.js',[("P.rgS.visible=false;scene.add(P.rgS);","P.rgS.visible=false;scene.add(P.rgS);P.rgF=[P.rg,P.rgS].map(g=>{const h=new T.Group();for(const m of g.children){const c=m.clone();c.frustumCulled=false;h.add(c)}h.rotation.y=Math.PI;h.visible=false;g.add(h);return h});")])
 N('r3.js',[("f.z+F.r*Math.cos(F.a)*ce);cam.lookAt(f.x,f.y+1,f.z)}","f.z+F.r*Math.cos(F.a)*ce);if(OFFEN.an)cam.position.y=Math.max(cam.position.y,bergY(cam.position.x,-cam.position.z)+.5);cam.lookAt(f.x,f.y+1,f.z)}")])

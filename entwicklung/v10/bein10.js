@@ -1,0 +1,18 @@
+// Pushen, Absteigen, Rennen, Aufspringen: node bein10.js   (Tastatur, Daumenstick, gestellte Kamera; Skate und Snowboard)
+const G=require('./sim10.js');G.yaw(0);const K=G.KB,F=G.FUSS,H=G.HAND,C=G.CFG;let zeile='';
+const zu=()=>{const s=G.S;return 'v '+s.v.toFixed(1)+(s.zuFuss?' FUSS':'')+(s.fuss?' EinFuss':'')+(s.be?' ['+s.be.n+' '+s.be.t.toFixed(1)+']':'')+(s.puN?' Stoss'+s.puN:'')+(s.air?' LUFT':'')+(s.halt?' halt':'')+' | Knopf:'+(F.kannPush()?' Push':'')+(s.zuFuss?' Aufs Brett':F.kannGeh()?' Gehen':'')};
+const lauf=(sek,f)=>{let mx=0,luft=0;for(let i=0;i<sek*60;i++){G.tick();if(f)f(i);if(G.mode==='fall'){G.fallUpd(1/60);zeile='STURZ '+(G.S.fall&&G.S.fall.msg);continue}G.upd(1/60);mx=Math.max(mx,G.S.v);if(G.S.air)luft++}return ' max '+mx.toFixed(1)+(luft?' Luft '+(luft/60).toFixed(2):'')};
+const start=(w,e)=>{G.weltSetzen(w);G.start(e||0);K.t={};let n=0;while(G.S.count>0&&n++<900){G.tick();G.upd(1/60)}};
+const sag=(t,x)=>console.log('  '+t.padEnd(46),zu(),x||'',zeile?'!! '+zeile:'',(zeile='',''));
+for(const [w,e] of [['ostadt',0],['oshred',0],['laax',0]]){const sk=w==='ostadt';console.log('\n== '+w+' Tastatur');K.vorH=0;start(w,e);const s=()=>G.S;
+ K.ab('li');K.auf('li');sag('Start');sag('5 s nichts tun',lauf(5));K.ab('zur');sag('bremsen 4 s',lauf(4));K.auf('zur');sag('0.5 s',lauf(.5));
+ K.ab('foto');K.auf('foto');sag('Push-Knopf, 0.5 s',lauf(.5));sag('Push-Knopf, 3 s später',lauf(3));sag('und 3 s',lauf(3));K.ab('foto');sag('F halten 5 s',lauf(5));K.auf('foto');
+ K.ab('zur');sag('bremsen',lauf(5));K.auf('zur');lauf(.1);K.ab('fuss');K.auf('fuss');sag('B: absteigen, 0.3 s',lauf(.3));sag('2 s später',lauf(2));K.ab('vor');sag('gehen 2 s',lauf(2));K.ab('schnell');sag('rennen 2 s',lauf(2));
+ K.ab('fuss');K.auf('fuss');K.auf('vor');K.auf('schnell');sag('B: aufs Brett 0.2 s',lauf(.2));sag('1 s später',lauf(1));sag('3 s später',lauf(3));
+ if(sk){K.ab('zur');lauf(5);K.auf('zur');lauf(.1);K.ab('fuss');lauf(1);K.ab('vor');K.ab('schnell');lauf(2);K.ab('sprung');K.auf('sprung');sag('rennen, Leertaste (Caveman)',lauf(1.2)+' '+(s().sprung||''));K.auf('vor');K.auf('schnell')}
+ K.aus()}
+C.hand=2;for(const w of ['ostadt','oshred']){console.log('\n== '+w+' Daumenstick');start(w,0);sag('8 s rollen lassen',lauf(8));let n=0;while(!F.kannPush()&&n++<40)lauf(.5);sag('Push taucht auf');while(!F.kannGeh()&&n++<120)lauf(.5);sag('Gehen taucht auf nach '+n/2+' s');F.knopfGeh();sag('absteigen 2 s',lauf(2));H.jy=-.5;sag('Stick halb',lauf(1.5));H.jy=-1;sag('Stick voll',lauf(2));H.jx=.6;const t0=G.OFFEN.th;sag('Stick rechts',lauf(1)+' gedreht '+((G.OFFEN.th-t0)*57.3).toFixed(0));H.jx=H.jy=0;F.knopfGeh();sag('aufs Brett',lauf(.8));sag('2.5 s',lauf(2.5))}
+C.hand=0;C.kam=1;G.KAM.ok=1;G.KAM.da=1;const steh=(dx,arm)=>{const L=[];for(let i=0;i<33;i++)L.push({x:.5,y:.5,visibility:.05});const P=(i,x,y)=>{L[i]={x,y:y+dx,visibility:.9}};P(0,.5,.56);P(11,.4,.5);P(12,.6,.5);P(15,.36,.55+arm);P(16,.64,.55-arm);P(25,.42,.6);P(26,.58,.6);return L};
+for(const w of ['ostadt','oshred']){console.log('\n== '+w+' Kamera');start(w,0);let t=1e5,dx=0,ar=0,be=0;const kam=i=>{if(i%6===0){t+=100;const L=steh(dx,ar?.07*Math.sin(t/1000*2*Math.PI*ar):0);if(be)L[26]={x:.62,y:be>0?.98:.02,visibility:.9};G.kamLes(L,t)}};
+ sag('6 s stehen',lauf(6,kam));let n=0;while(!F.kannPush()&&n++<60)lauf(.5,kam);for(const q of [1,-1]){be=q;lauf(.3,kam);sag('Fuss hinaus '+(q>0?'Zehenseite':'Fersenseite'),' Seite '+G.S.puSd);be=0;lauf(1.2,kam)}
+ sag('danach');n=0;while(!F.kannGeh()&&n++<120)lauf(.5,kam);dx=.3;sag('neben das Brett gestiegen 2.5 s',lauf(2.5,kam));ar=1;sag('Arme schwingen 3 s',lauf(3,kam));ar=2.2;sag('schnell schwingen 3 s',lauf(3,kam));dx=0;sag('zurück aufs Brett 1 s',lauf(1,kam));ar=0;sag('3 s später',lauf(3,kam))}

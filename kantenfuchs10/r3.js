@@ -579,7 +579,7 @@ const TOEFF_AX=new T.Vector3(0,Math.cos(27*Math.PI/180),Math.sin(27*Math.PI/180)
 // pro Bild: Antrieb wählen, Räder drehen, Lenker einschlagen, Whip; dann sitzt der Fahrer mit Händen am Lenker und Füssen auf den Rasten
 function toeffBild(){const mx=OFFEN.an&&!!OFFEN.W.mx;
  if(mx&&!P.moto){P.moto=new T.Group();P.motoK=new T.Group();P.motoK.position.y=.7;P.motoK.rotation.order='YZX';P.motoG=toeffLad();P.motoG.position.y=-.7;P.motoK.add(P.motoG);P.moto.add(P.motoK);foxT.add(P.moto)}
- if(P.moto)P.moto.visible=mx;if(P.mensch&&P.mensch.stiefel)for(const b of P.mensch.stiefel)b.visible=(mx||!!(S&&S.zuFuss))&&P.mensch.g.visible;if(P.mensch&&P.mensch.helmAuf&&!!P.mxHelm!==mx){P.mensch.helmAuf(mx);P.mxHelm=mx}if(!mx||!S)return;
+ if(P.moto)P.moto.visible=mx;if(P.mensch&&P.mensch.stiefel)for(const b of P.mensch.stiefel){if(!BB.an){b.visible=mx&&P.mensch.g.visible;if(mx)b.children[0].material.color.set('#20242a')}}if(P.mensch&&P.mensch.helmAuf&&!!P.mxHelm!==mx){P.mensch.helmAuf(mx);P.mxHelm=mx}if(!mx||!S)return;
  const now=performance.now()/1000,dt=Math.min(.05,Math.max(0,now-(P.motoT||now)));P.motoT=now;
  const U=P.motoG.userData,e=CFG.mxan?1:0,M_=U.v[e]||U.v[1-e];for(let i=0;i<2;i++)if(U.v[i])U.v[i].visible=U.v[i]===M_;U.alt.visible=!M_;
  const m=S.mxT||{w:0,su:0,na:0},v=mode==='play'?(S.v2||0):0,st=klem((S.vx||0)/Math.max(v,5),-1,1)*.45*(S.air?0:1)+m.w*.75;P.motoSt=(P.motoSt||0)+(st-(P.motoSt||0))*Math.min(1,dt*10);
@@ -601,6 +601,68 @@ function sesselAlt(){const g=new T.Group(),dk=M('#2b3036',{roughness:.6,metalnes
 // Gondel: Kabine mit Glas rundum, Gehänge zum Seil. Ursprung am Seil
 function gondelAlt(){const g=new T.Group(),dk=M('#2b3036',{roughness:.6,metalness:.4}),rt=M('#d8321e',{roughness:.5,metalness:.2}),gl=new T.MeshStandardMaterial({color:'#9fc4d8',transparent:true,opacity:.35,roughness:.1,metalness:.3}),ad=(geo,m,x,y,z)=>{const q=new T.Mesh(geo,m);q.position.set(x,y,z);g.add(q)};
  ad(new T.CylinderGeometry(.06,.06,1.5,5),dk,0,-.75,0);ad(new T.BoxGeometry(.6,.14,.4),dk,0,0,0);ad(new T.BoxGeometry(2.1,.12,2.4),rt,0,-1.5,0);ad(new T.BoxGeometry(2.1,.5,2.4),rt,0,-3.45,0);ad(new T.BoxGeometry(2.05,1.5,2.35),gl,0,-2.45,0);for(const sx of [-1,1])for(const sz of [-1,1])ad(new T.BoxGeometry(.08,1.6,.08),dk,sx*1.02,-2.45,sz*1.17);return g}
+// ===== Bewegungen beim Pushen, Ab- und Aufsteigen, Gehen und Rennen (Runde 55, Auftrag Nero 29.12.) =====
+// Gerechnet wird im Rahmen der Fahrtrichtung (foxP): x rechts, y hoch, z nach hinten. Ein Bild der Bewegung B: L, R = Füsse, h = Hüfte, a, b = linke und rechte Hand, phi = Blick des Körpers in Grad (0 = nach vorn, 90 = quer zur Zehenseite wie beim Fahren), n = Vorneigung, fL, fR = Richtung der Füsse, br = Lage des Bretts [x,y,z,Kopfneigung,Drehung,Rolle] oder null = am Boden
+// Vorbilder: Skate-Push (Fuss setzt vorn an, stösst durch, endet gestreckt hinten), Snowboard-Skating (kurze Stösse, nie hinter die hintere Bindung), Anlauf mit dem Brett in der vorderen Hand
+const BB={an:0,z:null,t:0};
+const bm=(a,b,k)=>a+(b-a)*k,bs=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)},b3=(p,q,k)=>[bm(p[0],q[0],k),bm(p[1],q[1],k),bm(p[2],q[2],k)];
+// Weg durch Stützpunkte [zeit,x,y,z]
+const weg3=(P,u)=>{for(let i=1;i<P.length;i++)if(u<=P[i][0]){const A=P[i-1],B=P[i],k=bs(0,1,(u-A[0])/Math.max(1e-5,B[0]-A[0]));return[bm(A[1],B[1],k),bm(A[2],B[2],k),bm(A[3],B[3],k)]}const E=P[P.length-1];return[E[1],E[2],E[3]]};
+function beinStell(S,sk){const s0=1,D=sk?.148:.115,F=sk?-.33:-.44,H=sk?.33:.44; // s0: Seite des hinteren Fusses und der Zehenkante, gerechnet wird regular, goofy spiegelt die Grafik als Ganzes; D Höhe des Decks; F, H Stand vorn und hinten
+ const fahr={v:[0,D,F],m:[0,D,H],h:[-.1*s0,.86,0],hv:[.2*s0,.98,-.52],hh:[.16*s0,.94,.5],phi:80,n:.28,fv:62,fm:95,br:null};
+ const be=S.be;let o;
+ // Gehen und Rennen: Standphase am Boden, Schwungphase in der Luft; beim Rennen kürzerer Bodenkontakt, höheres Knie, mehr Vorneigung
+ const lauf=()=>{const v=S.v||0,k=bs(2.5,4.2,v),A=.1+.24*Math.min(1,v/2)+.1*k,st=bm(.56,.36,k),fu=o=>{let u=(((S.gehPh||0)/6.2832+o)%1+1)%1;if(v<.12)return[0,0];if(u<st)return[-A+2*A*u/st,.07*bs(.72,1,u/st)];const w=(u-st)/(1-st);return[A-2*A*bs(0,1,w),Math.sin(w*Math.PI)*(.09+.24*k)+.07*(1-w)]},a=fu(0),b=fu(.5),hu=Math.abs(Math.sin(S.gehPh||0))*(.03+.05*k)*Math.min(1,v),sw=v<.12?0:a[0]/A;
+  const q={v:[-.11*s0,a[1],a[0]-.03],m:[.11*s0,b[1],b[0]+.03],h:[0,1.0-.05*k+hu,.02-.03*k],phi:0,n:.05+.3*k,fv:0,fm:0};
+  if(sk){ // Skateboard in der vorderen Hand: beim Gehen seitlich am Körper, beim Rennen flach nach vorn gestreckt, bereit zum Hinlegen
+   const g=[-.36*s0,.79,.0],r=[-.2*s0,.98+hu,-.47];const p=b3(g,r,k);q.br=[p[0],p[1]-.02*sw,p[2],bm(.05*sw,.2,k),bm(0,.1*s0,k),bm(-1.5*s0,-.42*s0,k)];q.hv=b3([-.33*s0,.84,.03],[-.31*s0,1.03+hu,-.33],k);q.hh=[bm(.33,.3,k)*s0,bm(.87,1.08,k)+.1*k*Math.max(0,sw),bm(-.24,-.36,k)*sw*(v<.12?0:1)]}
+  else{q.br=[.34*s0,.93+hu*.5,.04,.05*sw,0,1.45*s0];q.hh=[.45*s0,.8+hu*.5,-.02];q.hv=[-.34*s0,bm(.87,1.05,k),.26*sw]}
+  return q};
+ const hock=(z,k,phi)=>{const q=JSON.parse(JSON.stringify(fahr));q.phi=phi||88;q.h=[-.2*s0,bm(.86,.66,k),z*.35];q.n=bm(.28,.95,k);q.hv=b3(fahr.hv,[.1*s0,.3,z-.07],k);q.hh=b3(fahr.hh,[.08*s0,.3,z+.08],k);return q};
+ const misch=(a,b,k)=>{const q={};for(const n of ['v','m','h','hv','hh'])q[n]=b3(a[n],b[n],k);for(const n of ['phi','n','fv','fm'])q[n]=bm(a[n],b[n],k);const g=sk?[0,0,0,0,0,0]:[0,0,0,0,0,0],A=a.br||g,B=b.br||g;q.br=a.br||b.br?A.map((x,i)=>bm(x,B[i],k)):null;return q};
+ if(be&&be.n==='loesen'){const u=be.t/be.D;return hock(.44,bs(0,.3,u)*(1-bs(.65,1,u)))}
+ if(be&&(be.n==='anschn'||be.n==='abschn')){const u=be.n==='anschn'?be.t/be.D:1-be.t/be.D; // 0 = steht neben dem Brett, 1 = angeschnallt
+  if(u<.2)return misch(lauf(),fahr,bs(0,.2,u));const v=bs(.2,.32,u)*(1-bs(.88,1,u)),z=bm(-.44,.44,bs(.55,.63,u)),zi=.03*Math.sin(u*70)*v;const q=hock(z,v);q.hv[1]+=zi;q.hh[1]-=zi;return q}
+ if(be&&be.n==='absprung'){const u=be.t/be.D,q=misch(fahr,lauf(),bs(.1,1,u));q.h[1]+=.08*Math.sin(u*Math.PI);return q}
+ if(be&&be.n==='auf'){const u=be.t/be.D,a=lauf(),q=misch(a,fahr,bs(.25,.85,u)); // Brett fällt flach vor die Füsse, er springt mit beiden Füssen darauf
+  const k=bs(0,.45,u),A=a.br;q.br=[bm(A[0],0,k),bm(A[1],0,k*k),bm(A[2],-.16*(1-bs(.5,1,u)),k),bm(A[3],0,k),bm(A[4],0,k),bm(A[5],0,k)];const j=Math.sin(Math.min(1,Math.max(0,(u-.15)/.7))*Math.PI);q.h[1]+=.2*j-.12*bs(.85,1,u);q.v[1]+=.26*j;q.m[1]+=.3*j;q.hv[1]+=.15*j;q.hh[1]+=.2*j;return q}
+ if(S.zuFuss)return lauf();
+ // Stoss
+ const p=S.puP,sd=(S.puSd||1)*s0,zehe=(S.puSd||1)>0,o2=JSON.parse(JSON.stringify(fahr));
+ o2.fv=sk?22:60;o2.phi=sk?(zehe?18:58):(zehe?42:66);o2.n=.2;o2.h=[.03*sd,sk?1.08:1.04,-.12];o2.hv=[-.38*s0,1.08,-.16];o2.hh=[.38*s0,1.06,.12];o2.m=sk?[0,D,.26]:[0,D,.2];o2.fm=sk?70:80;
+ if(p===undefined)return o2;
+ const x=sk?.27:.33,vorn=[x*sd,.03,sk?-.4:-.16],mitte=[x*sd*.8,sk?.24:.13,sk?.12:.04],erst=!(S.puI>0),letzt=!(S.puN>1||S.puH);
+ const A=erst?[0,D,sk?.26:.2]:mitte,Z=letzt?[0,D+.02,sk?.26:.2]:mitte,e1=sk?.52:.32;
+ o2.m=weg3([[0,...A],[.17,...vorn],[.2,x*sd,0,vorn[2]+.02],[.56,x*sd,sk?.07:.04,e1],[.72,x*sd*.9,sk?.24:.12,e1+(sk?.18:.06)],[1,...Z]],p);
+ if(p>.2&&p<.56)o2.m[2]=bm(vorn[2]+.02,e1,(p-.2)/.36); // am Boden läuft der Fuss gleichmässig nach hinten
+ const c=bs(.05,.2,p)*(1-bs(.6,.92,p)),t=bs(.17,.56,p)-bs(.62,1,p);
+ o2.h=[(.03+.05*c)*sd,o2.h[1]-(sk?.15:.12)*c,-.14+.1*t];o2.n=.2+(sk?.24:.16)*c;o2.fm=bm(o2.fm,zehe?0:30,bs(0,.14,p)*(1-bs(.85,1,p)));
+ o2.hv=[-.38*s0,1.04+.06*t,.1-.42*t];o2.hh=[.4*s0,1.04+.08*(1-t),-.22+.42*t];
+ return o2}
+function beinBild(li){const S_=S,M_=P.mensch,sport=S_&&FUSS.sport(),an=!li&&sport&&M_&&M_.g.visible&&M_.poseMoto&&(mode==='play'||mode==='pause')&&(S_.zuFuss||S_.be||S_.fuss||S_.puP!==undefined)&&(!S_.air||S_.zuFuss)&&!S_.grind;
+ const now=performance.now()/1000,dt=Math.min(.06,Math.max(.001,now-(BB.t||now)));BB.t=now;if(an)BB.nach=.2;else BB.nach=(BB.nach||0)-dt;
+ const geht=an||(BB.an&&BB.nach>0&&sport&&!li&&!S_.air&&!S_.grind&&mode==='play');
+ // alter Push der alten Welten: nur dort
+ if(!geht){if(BB.an){BB.an=0;BB.z=null;M_.g.quaternion.copy(BB.q0);M_.g.position.copy(BB.p0);if(BB.b){BB.b.position.copy(BB.bp);BB.b.quaternion.copy(BB.bq)}for(const l of M_.brett.userData.sh||[])for(const m of l)m.visible=true;for(const b of M_.stiefel)b.visible=false}return}
+ const sk=SK,br=sk?P.rollen&&P.rollen.g:M_.brett;if(!br)return;
+ if(!BB.an){BB.an=1;BB.q0=M_.g.quaternion.clone();BB.p0=M_.g.position.clone();BB.b=br;BB.bp=br.position.clone();BB.bq=br.quaternion.clone();BB.z=null}
+ let z=an?beinStell(S_,sk):beinStell({v:S_.v,puSd:1},sk);if(!an){const s0=1;z.phi=86;z.fm=95;z.fv=62;z.m=[0,sk?.148:.115,sk?.33:.44];z.h=[-.1*s0,.86,0]}
+ // Weich: Hüfte, Hände und Blick ziehen nach, die Füsse fast sofort
+ if(BB.z){const w=1-Math.exp(-dt*13),wf=1-Math.exp(-dt*32),Z=BB.z;for(const n of ['h','hv','hh'])z[n]=b3(Z[n],z[n],w);for(const n of ['v','m'])z[n]=b3(Z[n],z[n],wf);for(const n of ['phi','n','fv','fm'])z[n]=bm(Z[n],z[n],w);if(z.br||Z.br){const g=[0,0,0,0,0,0],a=Z.br||g,b=z.br||g,m=a.map((x,i)=>bm(x,b[i],wf));z.br=!z.br&&m.every(x=>Math.abs(x)<.02)?null:m}}BB.z=z;
+ // Rechenrahmen: Fahrtrichtung, aber gross und gespiegelt wie die Figur (foxG ist 1,25-fach, goofy spiegelt foxT)
+ const Y=new T.Vector3(0,1,0),E1=new T.Vector3(1,1,1),dreh=g=>new T.Quaternion().setFromAxisAngle(Y,Math.PI/2-g*Math.PI/180);
+ foxP.updateMatrixWorld(true);const gr=foxG.scale.x,W=foxP.matrixWorld.clone().multiply(new T.Matrix4().compose(foxG.position,new T.Quaternion(),new T.Vector3(CFG.foot===1?gr:-gr,gr,gr))),wl=p=>new T.Vector3(...p).applyMatrix4(W),
+  lage=(o,pos,q)=>{const m=o.parent.matrixWorld.clone().invert().multiply(W).multiply(new T.Matrix4().compose(new T.Vector3(...pos),q,E1)),sc=new T.Vector3();m.decompose(o.position,o.quaternion,sc);o.updateMatrixWorld(true)};
+ lage(M_.g,[0,0,0],dreh(z.phi));
+ const li_=true,pt=p=>M_.g.worldToLocal(wl(p)),L=z.v,R=z.m,hL=z.hv,hR=z.hh,sz=pt(z.h).sub(new T.Vector3(.09,.3,0));
+ M_.poseMoto({t:S_.t,gL:pt(hL),gR:pt(hR),pL:pt(L),pR:pt(R),sitz:sz,heck:pt([0,1,.7]),steh:1,sup:0,nac:0,whip:0,wind:Math.min(1,(S_.v||0)/14),lz:z.n});
+ const br6=z.br||[0,0,0,0,0,0];lage(br,[br6[0],br6[1]+(z.br?0:0),br6[2]],new T.Quaternion().setFromEuler(new T.Euler(br6[3],br6[4],br6[5],'YXZ')));
+ // Füsse: Turnschuhe beim Skaten, Boots beim Snowboard. Der angeschnallte Boot bleibt in der Bindung
+ const f=[[L,li_?z.fv:z.fm],[R,li_?z.fm:z.fv]];
+ if(sk){for(const b of M_.stiefel)b.visible=false;const sh=P.rollen.schuhe;if(sh)f.forEach(([p,g],i)=>lage(sh[i],[p[0],p[1],p[2]],dreh(g)))}
+ else{const zf=!!S_.zuFuss,be=S_.be,u=be&&(be.n==='anschn'||be.n==='abschn')?(be.n==='anschn'?be.t/be.D:1-be.t/be.D):0,fest=!zf||u>.2,hint=an&&(S_.fuss||S_.puP!==undefined)&&!(be&&be.n==='loesen'&&be.t<be.D*.5),vI=li_?0:1;
+  M_.stiefel.forEach((b,i)=>{const vorn=i===vI;b.visible=vorn?!fest:!fest||hint;const c=b.children[0].material;c.color.set('#8a5f38');if(b.visible)lage(b,[f[i][0][0],f[i][0][1]+.15,f[i][0][2]],dreh(f[i][1]))});
+  (M_.brett.userData.sh||[]).forEach((l,i)=>{for(const m of l)m.visible=i===0?fest:fest&&!hint})}}
 function motoBild(){BU.uP.value=OFFEN.an?1:0;SNA.value=P.nacht>.02?.4+.6*P.nacht:0;SU.uS.value=OFFEN.an&&QL.lv<2&&!window.OHNES?1:0;for(const h of P.rgF||[])h.visible=!!window.FOTOK;lampenNacht();window.QBL=(window.QBL||0)+((S&&S.qb>.25&&!S.air?1:0)-(window.QBL||0))*.12;stadtSerien();{const li=!!(S&&S.lift),go=li&&S.lift.L.len>700;if(li&&!P.sessel){P.sessel=sesselBau();P.sessel.position.set(0,3.15,.15);foxT.add(P.sessel);P.gondel=gondelBau();P.gondel.position.set(0,3.75,0);foxT.add(P.gondel)}if(P.sessel){P.sessel.visible=li&&!go;P.gondel.visible=go}
  // Liftfahrt: Kamera seitlich hinter dem Fahrer, damit das Seil nicht durchs Bild läuft
  if(li){const f=foxP.position;cam.position.set(f.x+5.5,f.y+2.4,f.z+9.5);cam.lookAt(f.x-.5,f.y+1.2,f.z-14)}
@@ -612,16 +674,9 @@ function motoBild(){BU.uP.value=OFFEN.an?1:0;SNA.value=P.nacht>.02?.4+.6*P.nacht
   const pt=(x,y,z)=>P.mensch.g.worldToLocal(foxT.localToWorld(new T.Vector3(x+ox,y+oy,z)));
   P.mensch.poseMoto(go?{t:S.t,gL:pt(-.3,1.2,-.42),gR:pt(.3,1.2,-.42),pL:pt(-.16,-.02,0),pR:pt(.16,-.02,0),sitz:pt(0,.72,.06),heck:pt(0,1,.7),steh:1,sup:0,nac:0,whip:0,wind:.2,lz:.12}:{t:S.t,gL:pt(-.3,1.38,-.16),gR:pt(.3,1.38,-.16),pL:pt(-.16,0,-.28),pR:pt(.16,0,-.28),sitz:pt(0,.86,.2),heck:pt(0,1,.7),steh:0,sup:0,nac:0,whip:0,wind:.3,lz:.1})}
  else if(!li&&P.liftSw!==undefined&&P.mensch){P.liftSw=undefined;P.mensch.g.position.x=0}
- // Zu Fuss: er geht aufrecht nach vorn, Beine und Arme schwingen gegengleich, das Brett ist weg (er trägt es nicht sichtbar)
- {const ge=!li&&S&&S.zuFuss&&P.mensch&&P.mensch.g.visible&&P.mensch.poseMoto;
-  if(ge){if(P.mgr0===undefined)P.mgr0=P.mensch.g.rotation.y;P.mensch.g.rotation.y=P.mgr0;const br=P.rollen&&P.rollen.g.visible?P.rollen.g:P.mensch.brett;if(!P.gehAn){P.gehAn=1;P.brT=[br,br.position.clone(),br.rotation.clone()]}foxT.updateMatrixWorld(true);
-   const pt=(x,y,z)=>P.mensch.g.worldToLocal(foxT.localToWorld(new T.Vector3(x,y,z))),ph=S.gehPh||0,a=Math.min(1,S.v/2)*.3,sw=Math.sin(ph),hb=Math.max(0,Math.cos(ph))*.1*Math.min(1,S.v),hc=Math.max(0,-Math.cos(ph))*.1*Math.min(1,S.v);
-   P.mensch.poseMoto({t:S.t,gL:pt(-.3,.95,a*sw),gR:pt(.46,.74,.02),pL:pt(-.12,hb-.02,-a*sw),pR:pt(.12,hc-.02,a*sw),sitz:pt(0,.84,0),heck:pt(0,1,.7),steh:1,sup:0,nac:0,whip:0,wind:0,lz:.04});
-   // Brett unter dem rechten Arm, hochkant an der Hüfte
-   {const q=br.parent.worldToLocal(foxT.localToWorld(new T.Vector3(.36,.93,.02)));br.position.copy(q);br.rotation.set(.06*sw,br===P.mensch.brett?-P.mensch.g.rotation.y:0,1.45,'YXZ')}}
-  if(!ge&&P.gehAn){P.gehAn=0;if(P.brT){P.brT[0].position.copy(P.brT[1]);P.brT[0].rotation.copy(P.brT[2]);P.brT=null}if(P.mgr0!==undefined)P.mensch.g.rotation.y=P.mgr0}}
+ beinBild(li);
  // Pushen (Nero 28.12.): Snowboard mit gelöstem hinterem Fuss oder Skateboard beim Anschieben. Er schaut nach vorn, ein Fuss bleibt auf dem Brett, der andere stösst am Boden nach hinten ab
- {const pu=!li&&S&&!S.zuFuss&&!S.air&&!S.grind&&(S.fuss||S.puT>0)&&P.mensch&&P.mensch.g.visible&&P.mensch.poseMoto&&!(OFFEN.an&&(OFFEN.W.mx||OFFEN.W.flieg||OFFEN.W.surf));
+ {const pu=!li&&S&&!FUSS.sport()&&!S.zuFuss&&!S.air&&!S.grind&&(S.fuss||S.puT>0)&&P.mensch&&P.mensch.g.visible&&P.mensch.poseMoto&&!(OFFEN.an&&(OFFEN.W.mx||OFFEN.W.flieg||OFFEN.W.surf));
   if(pu){if(P.mgr0===undefined)P.mgr0=P.mensch.g.rotation.y;P.mensch.g.rotation.y=P.mgr0;P.pushAn=1;foxT.updateMatrixWorld(true);
    const pt=(x,y,z)=>P.mensch.g.worldToLocal(foxT.localToWorld(new T.Vector3(x,y,z))),ph=S.fuss?(S.fuP||0)/.8:1-Math.max(0,S.puT||0)/.5,k=Math.sin(Math.min(1,Math.max(0,ph))*Math.PI),z=-.32+.75*Math.min(1,Math.max(0,ph)),h=.02+.16*(1-k)*(ph>.75?1:0),sd=(S.fuss?-1:1)*(CFG.foot===1?1:-1); // Seite des Abstoss-Fusses: Snowboard hinter der Fersenkante, Skateboard vor der Zehenkante (Nero 28.12., 19:22)
    P.mensch.poseMoto({t:S.t,gL:pt(-.34,1.02,-.12-.1*k),gR:pt(.36,1.0,.1+.12*k),pL:pt(-.05*sd,.04,-.18),pR:pt(.32*sd,h-.06,z),sitz:pt(.04,.8-.06*k,.02),heck:pt(0,1,.7),steh:1,sup:0,nac:0,whip:0,wind:.15,lz:.1})}

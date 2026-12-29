@@ -337,3 +337,16 @@ Auftrag Nero (19:24, 19:50): über die ganze Brettphysik gehen, Recherche selber
 - Foto-Modus: die Bergkette ist rundum geschlossen, die Kamera bleibt über dem Boden.
 - Geprüft: alle siebzehn offenen Welten und zwei alte 0 Fehler, Bilder vom Foto-Modus. Nicht auf dem Handy. Alte Welten unverändert.
 - Nicht betroffen: Lampen, Autos und Bänke am Rand der Skate-Welten, dort kommt man nicht hin.
+
+## Runde 55 (29.12.2026, 06:42): Pushen, Absteigen, Gehen, Anlauf
+- Auftrag Nero (06:23): absteigen und laufen können, Knopf taucht erst bei passendem Tempo auf; Pushen schon etwas schneller, Gehen erst fast im Stillstand; gleicher Knopf zurück aufs Brett; Skateboard mit Anlauf und Brett in der führenden Hand; Snowboard hält an und schnallt sich an; Bewegungen beim Fahrer; Kamera erkennt einen Fuss (egal welche Seite) und ganz abgestiegen.
+- Gilt in den offenen Welten für Skate und Snowboard. Code: `FUSS` in `offen.js` (Ablauf, Knöpfe, Kamera), `beinStell` und `beinBild` in `r3zusatz.js` (Bewegungen).
+- Tempogrenzen (Entscheid Claude, einstellbar in `FUSS.vPush` und `FUSS.vGeh`): Push unter 7,5 m/s (Skate) und 5 m/s (Snowboard), Gehen unter 1,4 m/s.
+- Knopf Push: einmal drücken = drei Stösse, halten = weiter pushen. Skateboard vor der Zehenkante, Snowboard hinter der Fersenkante; mit der Kamera die Seite, auf der der Fuss wirklich ist. Snowboard löst zuerst den hinteren Fuss, bei Tempo oder Gefälle klickt er von selbst wieder ein.
+- Knopf Gehen / Aufs Brett: Stick oder ↑ geht, Stick ganz vorn oder Umschalt rennt (Skate 5,9 m/s, in Boots 3,6 m/s). Aufspringen nimmt das Tempo mit; «Sprung» beim Rennen = aufspringen und gleich abspringen (Caveman). Zu Fuss gibt es keinen Sturz, er bleibt vor Hindernissen stehen.
+- Tastatur: F Push, B Gehen und zurück, ↑ halten pusht auch.
+- Kamera: Schultermitte neben der gewohnten Mitte oder niemand im Bild = abgestiegen; Arme schwingen = gehen bis rennen; lehnen = lenken; zurück über das Brett = aufsteigen. Arme schwingen allein löst das Absteigen nicht mehr aus.
+- Entscheid Claude: mit Knopf, Tastatur oder Kamera rollt er im Flachen nicht mehr von selbst an, sonst würde er nie langsam genug und Pushen hätte keinen Sinn. Einstellung «Von selbst rollen». Auf dem Brett ohne Kamera bleibt es wie bisher.
+- Vorbilder für die Bewegungen: Anleitungen von REI, Burton, Snowboard Addiction (Skating mit einem Fuss), SurferToday (Skate-Push), Sikana (Anlauf, Brett in der linken Hand bei regular).
+- Fehler behoben: beim Gehen stand er quer, die Schuhe blieben beim Pushen auf dem Brett, neben Rampen zog es ihn beim Gehen gerade.
+- Geprüft: `bein10.js` (Tastatur, Stick, gestellte Kamerapunkte), `bein10.py` (Bilder, regular und goofy), Knöpfe live im Browser im Handy-Format, alle offenen und vier alte Welten 0 Fehler. Nicht geprüft: echte Kamera, echtes Handy, Brett und Rolle.
