@@ -68,14 +68,16 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
    else if(gd>.07&&s.v<(W.vmin||1.5)+1.6&&!s.halt&&!s.zuFuss&&!(SK&&!W.mx&&Math.abs(tl)<.3)){const gx=(bergY(s.x+1.2,s.d,1)-bergY(s.x-1.2,s.d,1))/2.4;dth+=(gx>0?-1:1)*(Math.abs(gx)>.01||tl===0?1:Math.sign(tl)*(gx>0?-1:1))*3.4*dt}
    // kurz vor einem Kicker oder Rail: genau ausrichten
    let b=null,bd=1e9;for(const p of O.nah){if(p.rel===undefined)continue;const u=p.d-s.d;if(u>-.5&&u<15&&Math.abs(p.x-s.x)<(p.hw||.7)+1.5&&u<bd){bd=u;b=p}}
-   if(b&&!s.zuFuss)dth+=klem(b.rel,-3.2*dt,3.2*dt)}
+   if(b&&!s.zuFuss)dth+=klem(b.rel,-3.2*dt,3.2*dt);
+   // Lenken durch Drehen (Runde 60). Bisher rutschte er mit gedrehtem Brett nur seitlich weg, die Fahrt blieb gerade. Jetzt zieht das Brett die Kurve: je weiter gedreht, desto enger, bis zum Grenzwinkel. Darüber bremst er oder geht in den Butter
+   else if(boden&&!CFG.hand&&CFG.spin&&haveYaw&&!s.bt&&!s.halt&&!s.zuFuss&&!WA()&&FUSS.sport()){const er=offDeg(),a=Math.abs(er),L=BUT.lim();if(a>7&&a<L+12){const f=Math.min(1,(a-7)/(L-12)),w=(SK?1.25:1.05)*Math.pow(f,1.15)*(CFG.kdreh===undefined?1:CFG.kdreh)*klem((L+12-a)/12,0,1);dth-=Math.sign(er)*CFG.dir*w*dt}}}
   {const gas=!(W.mx&&CFG.mxgas)||pressDeg()<-5;if(W.schub&&FUSS.roll()&&s.v<W.schub&&!(O.wend>0)&&gas&&!s.halt&&!s.zuFuss&&!(SK&&!W.mx&&(bergY(s.x,s.d+1.2,1)-bergY(s.x,s.d-1.2,1))/2.4>.1))s.v+=(W.schubA||2.6)*dt;if(!gas)s.v=Math.max(3,s.v-2.2*dt)} // Motocross mit «Gas durch Lehnen»: ohne Lehnen rollt er aus
   if(W.mx&&pressDeg()>9)s.v=Math.max(3,s.v-11*dt)} // Motocross: nach vorn lehnen bremst
  if(s.air&&!s.grind&&s.airT>.12&&s.vy<1.5){for(const o of O.um||[]){if(o.t!=='rail')continue;const p=O.prox.get(o);if(!p||p.rel!==undefined)continue;const ro=o.ro||0,a=P[0]-o.x,b=P[1]-o.d,u=a*Math.sin(ro)+b*Math.cos(ro),q=a*Math.cos(ro)-b*Math.sin(ro),h=s.y-surf(s.x,s.d),rh=o.rh||.6;
    if(u>.3&&u<o.len-2.3&&Math.abs(q)<1&&h<rh+.8&&h>rh-.6){let e=ro-O.th;e-=Math.round(e/Math.PI)*Math.PI;O.rot(e,s);yawZero+=e*57.2958;s.vx=0;break}}} // die Fahrt folgt dem Rail, das Brett bleibt quer: Boardslide
- if(s.qb>.25)dth*=.3;
+ if(s.bt)dth*=.05;else if(s.qb>.25)dth*=.3;
  // Grip (Runde 44, Nero: Grip wie in den besten Games): die Kurve kann nie enger werden, als der Belag an Seitenkraft hält (Haftkreis: Drehrate höchstens mu·g/v). Wer mehr will, rutscht: der Bogen wird weiter und er verliert Tempo
- if(!s.air&&!s.grind&&!s.pipe&&!(O.wend>0)&&dt>0&&!W.mx&&!W.flieg&&!W.surf&&(CFG.grip||1)<50){const pr=klem(praep(s.x,s.d),0,1),mu=(SK?.6+.4*pr:WA()?.7:.8+.5*pr)*(CFG.grip||1),wm=mu*9.81/Math.max(s.v,2.5)*dt;
+ if(!s.air&&!s.grind&&!s.pipe&&!(O.wend>0)&&dt>0&&!W.mx&&!W.flieg&&!W.surf&&(CFG.grip||1)<50){const pr=klem(praep(s.x,s.d),0,1),mu=(SK?.6+.4*pr:WA()?.7:.8+.5*pr)*(CFG.grip||1),nk=klem(1+s.v*s.v*(bergY(s.x,s.d+1.6,1)-2*bergY(s.x,s.d,1)+bergY(s.x,s.d-1.6,1))/2.56/9.81,.4,1.7),wm=mu*(CFG.phys===0?1:nk)*9.81/Math.max(s.v,2.5)*dt; // nk: Anpressdruck. In der Mulde drückt es ihn hinein, die Kante hält mehr; über der Kuppe wird er leicht und rutscht eher (Runde 60)
   if(Math.abs(dth)>wm){const ex=(Math.abs(dth)-wm)/dt;dth=Math.sign(dth)*wm;s.v=Math.max(Math.min(s.v,O.vmin()),s.v-Math.min(4,ex*1.6)*dt);s.rutsch=.2}}
  if(s.rutsch>0)s.rutsch-=dt;
  // Kantenwechsel (Runde 48): von der einen auf die andere Kante braucht es einen Moment, die Drehrate wechselt nicht schlagartig. Snowboard langsamer als Skateboard
@@ -534,6 +536,8 @@ window.welleUpd=function(s,dt){const W=OFFEN.W,Q=W.surf,mid=Q.DC+Q.L*.45,neuF=()
  let yl=q-F.y0;yl-=Math.round(yl/180)*180;const lenk=klem(t+(F.svT>0?0:klem(yl/32,-1,1)*.8),-1,1);
  // quer: Bögen bauen Schwung auf. Mit Schwung liegt er tiefer und schneller in der Flanke, ohne treibt er hoch zum Kamm
  const vm=4.6+2.2*Math.min(F.E,1.1);F.vx+=(lenk*vm-F.vx)*Math.min(1,dt*2.9);s.x+=F.vx*dt;F.E=klem(F.E+(Math.abs(F.vx)/6*.4-.2)*dt,.3,1.2);
+ // Über den Grenzwinkel gedreht (langsam, also kein Shuvit): das Heck bricht aus, er rutscht quer und verliert Höhe. Wieder gerade ziehen gibt den Schwung zurück (Runde 60)
+ if(Math.abs(yl)>BUT.lim()*.9&&F.svT<=0&&Math.abs(F.vx)>1.6&&!F.luft){F.sl=(F.sl||0)+dt;F.slR=Math.sign(yl);F.vx*=1-Math.min(.9,.55*dt);s.d-=1.1*dt;s.rutsch=.12}else if(F.sl>0&&Math.abs(yl)<26){if(F.sl>.3){const pk=Math.round(80+90*Math.min(1.2,F.sl));s.score+=pk;F.tr++;F.E=Math.min(1.2,F.E+.22);F.vx+=Math.sign(F.vx||1)*1.1;toast('Tail Slide +'+pk);sfx('star')}F.sl=0}
  // längs: in der Mitte tief im Tal, zu den Rändern hin trägt ihn der Bogen hoch an die Lippe; vorn und hinten lehnen verschiebt
  const ueq=Q.DC+Q.L*(.72-.6*Math.min(1,Math.abs(s.x)/(Q.B-.6)))-(1-Math.min(F.E,1))*Q.L*.25;s.d+=(p*2.8+(ueq-s.d)*2.4)*dt;
  // Wende: Richtungswechsel nahe am Rand mit Tempo
@@ -677,14 +681,32 @@ function welleTrick(k,r){const s=S;if(!s||!s.sf||mode!=='play'||s.count>0)return
 // Motorton: Benzin tief und rau, Elektro ein leises Surren. Leise gehalten, damit die Erkennung von Klatschen und Rufen nicht gestört wird
 function mxTon(s){if(typeof AC==='undefined'||!AC||typeof SN==='undefined'||!SN)return;let q=SN.mx;const an=!!s&&CFG.snd&&AC.state==='running';if(!q){if(!an)return;const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();f.type='lowpass';g.gain.value=0;o.connect(f);f.connect(g);g.connect(SN.out);o.start();q=SN.mx={o:o,f:f,g:g}}
  const t=AC.currentTime,e=CFG.mxan?1:0,v=s?s.v2||0:0,gas=s&&!(s.air)?1:.75;q.o.type=e?'triangle':'sawtooth';q.f.frequency.setTargetAtTime(e?2200:420+v*14,t,.1);q.o.frequency.setTargetAtTime(e?150+v*26:48+v*4.6*gas+(s&&s.air?18:0),t,.08);q.g.gain.setTargetAtTime(an?(e?.035:.075):0,t,.12)}
-// Quer buttern bei Tempo (Nero 28.12., 13:13): Brett quer, gedrückt und schnell = er rutscht in Fahrtrichtung weiter, bremst nur sanft und lenkt kaum. Über eine Kuppe oder einen Roller poppt er so heraus
-{const u0=upd;upd=function(dt){u0(dt);const s=S;if(!s||mode!=='play')return;if(s.qCd>0)s.qCd-=dt;
- if(s.air||s.grind||WA()||(OFFEN.an&&(OFFEN.W.mx||OFFEN.W.flieg||OFFEN.W.surf))){s.qb=0;s.qv=undefined;return}
- const bu=Math.abs(offDeg())>55&&Math.abs(s.pr||0)>.35&&s.v2>7;s.qb=bu?(s.qb||0)+dt:0;
- const g=(surf(s.x,s.d+.6)-surf(s.x,s.d-.6))/1.2;s.qg=s.qg===undefined?g:s.qg+(g-s.qg)*Math.min(1,dt*6);
- if(s.qb>.25){if(s.qv!==undefined&&s.v<s.qv-1.5*dt)s.v=s.qv-1.5*dt;s.qv=s.v;
-  if(s.qg-g>.12&&!(s.qCd>0)){hebAb('jump',3.4*FR().pop);s.sprung='Butter-Pop';punkte(40,'Butter-Pop');toast('Butter-Pop');sfx('pop');s.qCd=.9;s.qb=0}}
- else s.qv=undefined}}
+// ===== Runde 60: Butter (Nero 29.12., 08:05) =====
+// Bis zum Grenzwinkel ist Drehen ein Lenken. Wer bei Tempo darüber hinausdreht, geht in den Butter: das Tempo läuft in der alten Richtung weiter, er rutscht seitwärts auf Nose oder Tail, statt die Kurve enger zu ziehen.
+// Druck auf Nose oder Tail wählt das Ende und lädt das Brett. Wechsel von Tail auf Nose (oder umgekehrt) lädt nach. Schnell entlasten, Klatschen oder ein Ollie poppt heraus, je mehr geladen, desto höher.
+// Ganz herumdrehen gibt Butter 180, 360 und so weiter. Quer ohne Druck stehen bleiben heisst nach einem Moment bremsen, wie bisher. Beim Skateboard: Powerslide und Revert
+const BUT={lim:()=>CFG.blim||58,
+ name(s,b,v){return SK?(b.dr?(b.n+(v?' Revert '+v:' Slide')):v?'Revert '+v:'Powerslide'):b.n+' Butter'+(v?' '+v:'')},
+ pop(s,b,k){const v=Math.round(Math.abs(psi()-b.y0)/180)*180,n=this.name(s,b,v)+' Pop';if(k)s.vy+=.4+1.5*b.L+.45*Math.min(2,b.wx);else{hebAb('jump',(SK?3.3:3.5)*FR().pop+1.9*b.L+.5*Math.min(2,b.wx));}s.sprung=n;s.btO=n;const p=Math.round(40+60*b.L+v/4+25*b.wx);punkte(p,n);toast(n+' +'+p);sfx('pop');s.bt=null;s.btC=.5}};
+{const u0=upd;upd=function(dt){const s0=S,b0=s0?s0.bt:null;u0(dt);const s=S;if(!s||mode!=='play'||s!==s0)return;if(s.btC>0)s.btC-=dt;
+ const q=psi();if(s.btL===undefined||dt<=0)s.btL=q;s.btW=(s.btW||0)+((q-s.btL)/Math.max(dt,.004)-(s.btW||0))*Math.min(1,dt*14);s.btL=q;s.btM=Math.max(Math.abs(s.btW),(s.btM||0)-260*dt);
+ if(!OFFEN.an||!FUSS.sport()||s.zuFuss||s.lift||s.pipe||s.count>0){s.bt=null;s.qb=0;return}
+ // aus dem Butter in die Luft: Klatschen, Ollie oder eine Kuppe. Das geladene Brett gibt mit
+ if(s.air||s.grind){if(b0&&s.air&&s.bt)BUT.pop(s,b0,1);s.bt=null;s.qb=0;return}
+ const off=Math.abs(offDeg()),pd=pressDeg(),ap=Math.abs(pd),lim=BUT.lim();s.btP=Math.max(ap,(s.btP||0)-34*dt); // Spitze des Drucks der letzten Zehntel
+ let b=s.bt;if(off<lim*.7)s.btX=0;
+ if(!b){if(s.v2>5.5&&off>lim&&!s.btX&&!(s.btC>0)&&(s.btM>75||ap>7||(CFG.hand&&HAND.mx))){b=s.bt={t:0,y0:q-offDeg(),n:ap>4&&pd>0?'Nose':'Tail',sg:ap>4&&pd>0?1:-1,L:.15,wx:0,ru:0,v:s.v,dr:ap>6?1:0};s.bu=null;s.halt=0;sfx(SK?'kick':'land');s.sq=Math.max(s.sq||0,.3)}else{s.qb=0;return}}
+ b.t+=dt;s.bu=null;s.qb=1;s.halt=0;if(s.imp>0)s.imp=0;s.wh=null;
+ if(ap>6){b.dr=1;b.ru=0;const sg=Math.sign(pd);if(sg!==b.sg){b.sg=sg;b.n=sg>0?'Nose':'Tail';if(b.t>.2){b.wx++;b.L=Math.min(1,b.L+.3);toast('Wechsel auf '+b.n);sfx('kick')}}}else b.ru+=dt;
+ b.L=klem(b.L+dt*(ap>6?1.5:-.25),.1,1);s.pr+=(b.sg*(b.dr?.95:.4)-s.pr)*Math.min(1,dt*22);
+ // das Tempo bleibt in der alten Richtung; Schnee nimmt wenig, Rollen quer auf Beton mehr
+ const br=SK?3.4:.8+.9*Math.sin(off*.01745);if(s.v<b.v-br*dt)s.v=b.v-br*dt;b.v=s.v;s.brk=Math.max(s.brk,.97);s.rutsch=.12;
+ // Pop: schnell entlasten
+ if(!b.po&&b.t>.16&&s.btP>8&&ap<s.btP*.4&&s.btPl!==undefined&&(s.btPl-ap)/Math.max(dt,.004)>38&&!(s.btC>0))b.po=b.t;s.btPl=ap;
+ if(b.po){if(ap>6)b.po=0;else if(b.t-b.po>.1){s.btP=0;BUT.pop(s,b,0);return}} // kurz warten: kommt gleich der Druck aufs andere Ende, ist es ein Wechsel und kein Pop
+ // zu Ende gedreht: wieder fahren
+ if(off<22&&Math.abs(s.btW)<65){const v=Math.round(Math.abs(q-b.y0)/180)*180,n=BUT.name(s,b,v);if(v||b.t>.45){const p=Math.round(v?v/3+20:18+30*b.L)+15*b.wx;punkte(p,n);s.trickN=n;s.trickS=Math.round(klem(55+v/12+20*b.L,0,98));s.trickT=2;if(v)toast(n+' +'+p)}s.bt=null;s.btC=.25;return}
+ if(s.v2<3.2||(!CFG.hand&&b.ru>.9&&Math.abs(s.btW)<40&&off>lim*.8)){s.bt=null;s.btX=1;s.qb=0}}}
 // Trick-Plätze (Nero 28.12.2026): auf jedes Klatschen in der Luft (1., 2., 3.) und auf jedes Wischen (hoch, runter, links, rechts, je einfach und doppelt) lässt sich im Menü ein Trick legen.
 // «wie bisher» lässt den Platz, wie er war. Mehrere Platz-Tricks in einem Flug geben bei der Landung einen Kombo-Bonus
 function trickTun(id){const s=S;if(!id||!s||!s.air||mode!=='play'||typeof TV==='undefined'||!TV[id])return false;const n=TV[id][0];
@@ -1024,7 +1046,7 @@ if(typeof document!=='undefined'&&document.getElementById){try{const r=document.
 
 // ===== Runde 45 (Nero 28.12., 19:24): anhalten können. Brett ganz quer zur Fahrt = bremsen mit Bremsweg bis zum Stillstand (Hockey-Stopp), auch am Hang: die Kante hält die Hangkraft. Wieder gerade stellen = losfahren =====
 {const u0=upd;upd=function(dt){u0(dt);const s=S,O=OFFEN;if(!s||mode!=='play'||!O.an){if(s)s.halt=0;return}const W=O.W;
- if(WA()||W.mx||W.flieg||W.surf||s.air||s.grind||s.pipe||s.lift||s.zuFuss||O.wend>0||Math.abs(s.pr||0)>.35||(CFG.hand&&HAND.mx)){s.halt=0;return} // HAND.mx: Daumen am Anschlag stellt das Brett zum Rutschen quer, das ist kein Bremsen
+ if(WA()||W.mx||W.flieg||W.surf||s.air||s.grind||s.pipe||s.lift||s.zuFuss||O.wend>0||s.bt||Math.abs(s.pr||0)>.35||(CFG.hand&&HAND.mx)){s.halt=0;return} // HAND.mx: Daumen am Anschlag stellt das Brett zum Rutschen quer, das ist kein Bremsen
  const ae=Math.abs(offDeg()),f=klem((ae-50)/30,0,1);if(f<=0){s.halt=0;return}
  const g0=-(bergY(s.x,s.d+2.5,1)-bergY(s.x,s.d-2.5,1))/5,pr=klem(praep(s.x,s.d),0,1),reib=SK?5.9:3.4+1.6*(1-pr); // m/s²: Rollen quer auf Asphalt bzw. Kante im Schnee, im Tiefschnee mehr
  s.halt=f>.5?1:0;s.v=Math.max(0,s.v-f*(reib+Math.max(0,11*klem(g0,-.25,.75)))*dt);if(s.v<.25&&s.halt){s.v=0;s.vx=0;if(!s.haltT){s.haltT=1;toast('Steht')}}else s.haltT=0}}
