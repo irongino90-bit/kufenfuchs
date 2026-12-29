@@ -621,6 +621,7 @@ function beinStell(S,sk){const s0=1,D=sk?.148:.115,F=sk?-.33:-.44,H=sk?.33:.44; 
  const hock=(z,k,phi)=>{const q=JSON.parse(JSON.stringify(fahr));q.phi=phi||88;q.h=[-.2*s0,bm(.86,.66,k),z*.35];q.n=bm(.28,.95,k);q.hv=b3(fahr.hv,[.1*s0,.3,z-.07],k);q.hh=b3(fahr.hh,[.08*s0,.3,z+.08],k);return q};
  const misch=(a,b,k)=>{const q={};for(const n of ['v','m','h','hv','hh'])q[n]=b3(a[n],b[n],k);for(const n of ['phi','n','fv','fm'])q[n]=bm(a[n],b[n],k);const g=sk?[0,0,0,0,0,0]:[0,0,0,0,0,0],A=a.br||g,B=b.br||g;q.br=a.br||b.br?A.map((x,i)=>bm(x,B[i],k)):null;return q};
  if(be&&be.n==='loesen'){const u=be.t/be.D;return hock(.44,bs(0,.3,u)*(1-bs(.65,1,u)))}
+ if(be&&be.n==='zu'){const u=be.t/be.D;return hock(.44,bs(0,.3,u)*(1-bs(.72,1,u)))}
  if(be&&(be.n==='anschn'||be.n==='abschn')){const u=be.n==='anschn'?be.t/be.D:1-be.t/be.D; // 0 = steht neben dem Brett, 1 = angeschnallt
   if(u<.2)return misch(lauf(),fahr,bs(0,.2,u));const v=bs(.2,.32,u)*(1-bs(.88,1,u)),z=bm(-.44,.44,bs(.55,.63,u)),zi=.03*Math.sin(u*70)*v;const q=hock(z,v);q.hv[1]+=zi;q.hh[1]-=zi;return q}
  if(be&&be.n==='absprung'){const u=be.t/be.D,q=misch(fahr,lauf(),bs(.1,1,u));q.h[1]+=.08*Math.sin(u*Math.PI);return q}
@@ -660,7 +661,7 @@ function beinBild(li){const S_=S,M_=P.mensch,sport=S_&&FUSS.sport(),an=!li&&spor
  // Füsse: Turnschuhe beim Skaten, Boots beim Snowboard. Der angeschnallte Boot bleibt in der Bindung
  const f=[[L,li_?z.fv:z.fm],[R,li_?z.fm:z.fv]];
  if(sk){for(const b of M_.stiefel)b.visible=false;const sh=P.rollen.schuhe;if(sh)f.forEach(([p,g],i)=>lage(sh[i],[p[0],p[1],p[2]],dreh(g)))}
- else{const zf=!!S_.zuFuss,be=S_.be,u=be&&(be.n==='anschn'||be.n==='abschn')?(be.n==='anschn'?be.t/be.D:1-be.t/be.D):0,fest=!zf||u>.2,hint=an&&(S_.fuss||S_.puP!==undefined)&&!(be&&be.n==='loesen'&&be.t<be.D*.5),vI=li_?0:1;
+ else{const zf=!!S_.zuFuss,be=S_.be,u=be&&(be.n==='anschn'||be.n==='abschn')?(be.n==='anschn'?be.t/be.D:1-be.t/be.D):0,fest=!zf||u>.2,hint=an&&(S_.fuss||S_.puP!==undefined)&&!(be&&(be.n==='loesen'&&be.t<be.D*.5||be.n==='zu'&&be.t>be.D*.15)),vI=li_?0:1;
   M_.stiefel.forEach((b,i)=>{const vorn=i===vI;b.visible=vorn?!fest:!fest||hint;const c=b.children[0].material;c.color.set('#8a5f38');if(b.visible)lage(b,[f[i][0][0],f[i][0][1]+.15,f[i][0][2]],dreh(f[i][1]))});
   (M_.brett.userData.sh||[]).forEach((l,i)=>{for(const m of l)m.visible=i===0?fest:fest&&!hint})}}
 function motoBild(){BU.uP.value=OFFEN.an?1:0;SNA.value=P.nacht>.02?.4+.6*P.nacht:0;SU.uS.value=OFFEN.an&&QL.lv<2&&!window.OHNES?1:0;for(const h of P.rgF||[])h.visible=!!window.FOTOK;lampenNacht();window.QBL=(window.QBL||0)+((S&&S.qb>.25&&!S.air?1:0)-(window.QBL||0))*.12;stadtSerien();{const li=!!(S&&S.lift),go=li&&S.lift.L.len>700;if(li&&!P.sessel){P.sessel=sesselBau();P.sessel.position.set(0,3.15,.15);foxT.add(P.sessel);P.gondel=gondelBau();P.gondel.position.set(0,3.75,0);foxT.add(P.gondel)}if(P.sessel){P.sessel.visible=li&&!go;P.gondel.visible=go}

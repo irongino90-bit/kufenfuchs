@@ -350,3 +350,14 @@ Auftrag Nero (19:24, 19:50): über die ganze Brettphysik gehen, Recherche selber
 - Vorbilder für die Bewegungen: Anleitungen von REI, Burton, Snowboard Addiction (Skating mit einem Fuss), SurferToday (Skate-Push), Sikana (Anlauf, Brett in der linken Hand bei regular).
 - Fehler behoben: beim Gehen stand er quer, die Schuhe blieben beim Pushen auf dem Brett, neben Rampen zog es ihn beim Gehen gerade.
 - Geprüft: `bein10.js` (Tastatur, Stick, gestellte Kamerapunkte), `bein10.py` (Bilder, regular und goofy), Knöpfe live im Browser im Handy-Format, alle offenen und vier alte Welten 0 Fehler. Nicht geprüft: echte Kamera, echtes Handy, Brett und Rolle.
+
+## Runde 56 (29.12.2026, 07:26): Laufrichtung, Kamera neu, Kamerafenster
+- **Nero hat Runde 55 getestet (07:12):** Absteigen über die Kamera klappt, wenn er langsam ist. Problem: die Figur wusste nicht, wohin laufen.
+- **Entscheide Nero (07:12 bis 07:16):** Laufrichtung über Kippen mit dem Fuss auf dem Brett und über die Kamera (auf der Stelle marschieren, Körper drehen), beides ausprobieren; mit einem Bein am Boden lenkt der vordere Fuss durch Kippen; Grab vor allem an der Handbewegung; Pumpen am Auf und Ab der Hüfte; Pushen am Fuss; Snowboard pusht wie Skateboard, Standard hinter dem Brett, mit der Kamera auch davor; danach im halbschnellen Rollen in die hintere Bindung; Skateboard nimmt den Anlauf beim Aufspringen mit; kleines Kamerafenster unten links mit Skelett.
+- **Gehen:** nach dem Absteigen läuft er vier Sekunden gemütlich los. Marschieren gibt das Tempo. Körper drehen lenkt (ab 14 Grad gegenüber dem Losmarschieren), Brett seitlich kippen auch, nach vorn = schneller, nach hinten = stehen (`FUSS.kipp`).
+- **Pushen:** hinteres Bein gegen vorderes: Fuss, sonst Knie und Richtung des Unterschenkels. Dabei kein Press, kein Whip und kein Ollie aus dem Brett (`EINF`, `STILL`). Snowboard-Grenze jetzt 6 statt 5 m/s.
+- **Snowboard:** nach dem Pushen steigt er im Rollen in die Bindung (Bewegung `zu`), von selbst oder mit dem Knopf «Anschnallen».
+- **Grab:** auch eine Hand, die schnell nach aussen fährt und am Bildrand verschwindet, zählt.
+- **Kamerafenster:** `kamFenster()`, Einstellung «Kamerafenster» klein, gross, aus. Unten links; mit Daumenstick oben neben der Karte, weil unten links der Stick ist. Vier Balken, voll = löst aus. Das Bild bleibt im Handy.
+- **Geprüft:** `marsch10.js` (elf gerechnete Haltungen mit Rauschen: Grab, Push beide Seiten, Pumpen, Absteigen erkannt; Stehen und Lehnen lösen nichts aus), `kam10.js`, neun Welten im Browser, 17 offene Welten in der Rechnung ohne Fehler. Nicht mit echter Kamera.
+- PowerPoint «So funktioniert Kufenfuchs» nachgeführt (Folien 8, 9, 10, 12).

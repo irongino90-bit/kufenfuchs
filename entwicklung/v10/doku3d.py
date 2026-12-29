@@ -3,7 +3,7 @@ import subprocess,time,sys,json,shutil,base64
 from playwright.sync_api import sync_playwright
 out,tv=sys.argv[1:3]
 srv=subprocess.Popen(['python3','-m','http.server','8785'],cwd='/home/claude/kufenfuchs',stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.7)
-J=[('aufbau','x',1500,1100)]+[('winkel',p,900,700) for p in ('seit','nose','quer')]+[(a,p,800,800) for a in ('unten','seite') for p in ('ruhe','grab','push','tief','weg')]
+J=[('aufbau','x',1500,1100)]+[('winkel',p,900,700) for p in ('seit','nose','quer')]+[(a,p,800,800) for a in ('unten','seite') for p in ('ruhe','grab','push','tief','weg')]+[('unten',p,800,800) for p in ('pushF','grabv','lehnZ','lehnF','nose','einfuss')]
 P={}
 try:
  with sync_playwright() as p:

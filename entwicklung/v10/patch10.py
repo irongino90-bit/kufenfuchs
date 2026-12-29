@@ -197,9 +197,13 @@ N('index.html',[(" fang:{l:'Rail fängt',"," flh:{l:'Gleitschirm: Flughilfe',v:[
  ("const DESC={","const DESC={flh:'Zeigt unter der Karte, auf welcher Seite es besser steigt, wo die nächste Thermik steht und ob die Höhe bis zum Landeplatz reicht.',klap:'Am Rand starker Thermik klappt manchmal eine Seite des Schirms ein. Lehn dich dagegen, dann öffnet er schneller.',")])
 # Runde 55: Push-Knopf der Hand-Steuerung gibt es in den offenen Welten nur noch, wenn er langsam genug ist (FUSS in offen.js)
 N('parks.js',[("typeof SB==='function'&&SB()?'block':'none'","typeof SB==='function'&&SB()&&!FUSS.sport()?'block':'none'")])
-N('index.html',[(" fang:{l:'Rail fängt',"," roll:{l:'Von selbst rollen',v:[['nur ohne Push-Knopf',0],['immer',1],['nie',2]]},\n fang:{l:'Rail fängt',"),("'phys','kam',","'phys','roll','kam',"),
- ("const DESC={","const DESC={roll:'Im Flachen (offene Welten, Skate und Snowboard). Mit Knopf, Tastatur oder Kamera pushst du selbst; auf dem Brett ohne Kamera rollt er von selbst an.',")])
+N('index.html',[(" fang:{l:'Rail fängt',"," kamb:{l:'Kamerafenster',v:[['klein',1],['gross',2],['aus',0]]},\n roll:{l:'Von selbst rollen',v:[['nur ohne Push-Knopf',0],['immer',1],['nie',2]]},\n fang:{l:'Rail fängt',"),("'phys','kam',","'phys','roll','kam','kamb',"),
+ ("const DESC={","const DESC={kamb:'Zeigt klein im Bild, was die Kamera sieht, mit dem erkannten Skelett. Voller Balken heisst: Bewegung erkannt.',roll:'Im Flachen (offene Welten, Skate und Snowboard). Mit Knopf, Tastatur oder Kamera pushst du selbst; auf dem Brett ohne Kamera rollt er von selbst an.',")])
 N('mensch.js',[(" return{g,setz}}"," return{g,setz,schuhe}}"),("s2.rotation.y=Math.PI/2;s2.scale.set(1,1.03,1.4)}}","s2.rotation.y=Math.PI/2;s2.scale.set(1,1.03,1.4);(brett.userData.sh=brett.userData.sh||[]).push(b.children.filter(o=>o.material===schuh||o.material===sohle))}}")])
+# Runde 56: mit einem Fuss am Boden kein Press und kein Whip
+N('index.html',[("function pressDeg(){\n","function pressDeg(){\n if(EINF())return 0;\n")])
+N('sinn.js',[("function sinnMot(e,t){","function sinnMot(e,t){if(STILL()){SI.roll=SI.dreh=null;SI.frei=0;SI.tm=t;return}")])
+N('spiel.js',[("function whipDeg(){","function whipDeg(){if(EINF())return 0;")])
 # Runde 54: im Foto-Modus schliesst eine zweite, nach hinten gedrehte Bergkette den Kreis (beim Fahren schaut man immer nach vorn)
 N('r3.js',[("P.rgS.visible=false;scene.add(P.rgS);","P.rgS.visible=false;scene.add(P.rgS);P.rgF=[P.rg,P.rgS].map(g=>{const h=new T.Group();for(const m of g.children){const c=m.clone();c.frustumCulled=false;h.add(c)}h.rotation.y=Math.PI;h.visible=false;g.add(h);return h});")])
 N('r3.js',[("f.z+F.r*Math.cos(F.a)*ce);cam.lookAt(f.x,f.y+1,f.z)}","f.z+F.r*Math.cos(F.a)*ce);if(OFFEN.an)cam.position.y=Math.max(cam.position.y,bergY(cam.position.x,-cam.position.z)+.5);cam.lookAt(f.x,f.y+1,f.z)}")])
