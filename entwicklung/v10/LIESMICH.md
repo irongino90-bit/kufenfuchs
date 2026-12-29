@@ -434,3 +434,29 @@ Rückmeldung Nero (11:57 bis 12:01): Kippen und Drehen gehen wieder. Entscheide 
 
 **Tests:** neu `viertel10.js` und `tor10.js` (alle 31 Eingänge, Mini-Pipe in 14 Richtungen). Nichts davon auf dem iPhone geprüft.
 
+## Runde 65, 29.12., 14:12 (Stand «Ausgleich»)
+
+**Auftrag Nero (29.12., 12:55 bis 14:05):** alle Welten auf High-End, nicht nur eine. Flips langsamer. Quer stellen und ganz abbremsen in der Hand (Winkel), am Computer (wie lange gezogen wird) und auf dem Brett. Bügellift mit Brett längs, Brettbewegungen dort imitieren, Gondeln stärker schaukeln. Nach dem Testlauf: Unbeweglichkeit von Anfängern ausgleichen; Gleitschirm und Motocross quer zum Fernseher, Motocross in der Töffhaltung.
+
+**Runde 64 (Commit `acb3003`), Fahren:**
+- Flips: `flipTempo(s)` rechnet das Dreh-Tempo aus der restlichen Flugzeit. Warum: vorher war der Flip immer gleich schnell und der Rest des Flugs gestreckt.
+- Quer = Stopp: `QUER` in offen.js. Handy ab 36° dreht das Brett quer, bei 58° ganz; Pfeiltaste ab 1,15 s, ganz quer nach 1,9 s; Daumen am Anschlag. Test `quer10.js`: überall 0 m/s in 1 bis 3 s, auch in den alten Strecken. Butter nur noch mit Druck oder über die Quere hinaus.
+- Bügellift: `BUEGEL`, Haltung nach DSLV-Lehrplan, hinterer Fuss frei, Kippen rutscht bis 1,2 m zur Seite, lange quer = Bügel verloren. Sessel und Gondel schaukeln rund 1,7-mal stärker, auch vor und zurück.
+
+**Runde 65, Welten (gilt in allen Welten):**
+- `r3welt.js`: Streu rund um den Fahrer (Gras, Schilf, Steine, Laub, Zweige, Schneebrocken, wandert mit), Bausteine `EIGEN` (Menschen in 16 Fassungen, Fangnetz, Gitter, Kegel, Steg, Boot, Sonnenschirm, Felsen, Stadtbaum), eigene Bergkette je Welt (Laax, Piz Kante, Aarau unverändert).
+- `kulisse()` in offen.js: die Strecken-Welten (ausser Grotte und Brandung) haben jetzt Zuschauer, Möbel, Autos, Stege, Netze, Kanonen, Hütten. Nichts steht in Anlauf, Linie oder Landung. Wer hineinfährt, stürzt.
+- Boden der Skate-Welten mit Flecken, Flicken, Rissen und Bodenbildern, Wasserspur mit Schaum statt Band, Bäume in verschiedenen Tönen.
+- Offen: Welt für Welt weiter ausbauen (Laax und die realen Orte zuerst), Leistung auf dem iPhone prüfen.
+
+**Testlauf (7 Sportarten, 13:21 bis 13:44), Auswertung der Messdaten (Filme noch nicht):**
+- Neros Urteil: Snowboard, Skateboard, Wake, Winch alles gut. Welle: Kippen zu schwach, Pumpen und Hinauf/Hinunter gingen nicht. Motocross: Gas und Bremse gingen nicht. Gleitschirm: Bremsen ging nicht.
+- Gemessen: In den meisten Fahrten liegt das Brett 40 bis 78 % der Zeit auf Nose oder Tail auf (8 bis 10°), auch beim Stillstehen. Das Spiel hielt das für Druck. Beim Motocross hiess das Dauerbremse. Beim Drehen auf 90° kommt er oft nur auf rund 50°, und danach bleibt das Brett 35 bis 50° schräg.
+- Entscheid: `AUS` («Ausgleich für den Körper», Einstellung normal, stark, aus). Ruhelage zählt nicht als Druck, der eigene Kippbereich zählt, schräge Lage wird langsam zur Mitte, Bremsen auf dem Brett schon ab 40° statt 50°. Neros Messreihen durchgerechnet: falscher Druck beim Snowboard Freie Fahrt von 73 auf 23 %, Skateboard von 42 auf 19 %.
+- Welle: Pumpen erkannt (Wechsel im Takt), Druck schiebt hinauf und hinunter, Kippen lenkt stärker. Motocross: vorn Gas, hinten oder quer Bremse.
+- Gleitschirm und Motocross stehen neu quer zum Fernseher (`QS`, Einstellung «Stand»): Wiegen lenkt, Zehen vorn, Fersen hinten. Bremsen mit den Händen geht nur mit Kamera.
+- Test: `aus10.js`.
+
+**Entscheide aus dem Grill Me (29.12.):** Ziel ist eine Veröffentlichung; mit Handy in der Hand gleich viel Spass wie auf dem Brett; für LABOR9-Fans, spielbar mit einem Skateboard ohne Rollen; Fantasie-Welten nach Thema ordnen (Park, Street, Downhill) und reduzieren; reale Karten bleiben alle und werden viel besser; Training zeigen und spüren; Warnhinweis plus Halterung, die das Handy schützt; vorerst Browser, App erst wenn nötig; Geldmodell offen.
+
+**Neue Wünsche (29.12., 14 Uhr), noch nicht gebaut:** Fahrdynamik und Steuerung weiter. Eigener Rider: Gesicht aus Selfies, dazu ein Style, später ausbauen. Boardshop zum Umstylen (GTA-Gefühl) mit aktuellen Boards; anfangen mit der aktuellen Artboard Collection (Rechte: laut Nero vorhanden). Weitere Testläufe mit Sprachbefehlen, Klatschbefehlen und Menübedienung, sobald es dafür Lösungen gibt.

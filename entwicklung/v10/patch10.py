@@ -52,7 +52,7 @@ N('spiel.js',[
 ])
 N('r3.js',[
  ("world=scene;","world=new T.Group();scene.add(world);"),
- ("function welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}",open(E+'r3zusatz.js').read()+'\n'+open(E+'r3bahn.js').read()+"\nfunction welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}if(OFFEN.an)return weltO(d,x,t);"),
+ ("function welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}",open(E+'r3zusatz.js').read()+'\n'+open(E+'r3bahn.js').read()+'\n'+open(E+'r3welt.js').read()+"\nfunction welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}if(OFFEN.an)return weltO(d,x,t);"),
  ("if(o.t==='baum'&&o.d>=k*CL&&o.d<(k+1)*CL)L[o.k].push(o);","if(o.t==='baum'&&o.d>=k*CL&&o.d<(k+1)*CL&&(TKX===null||o.x>=TKX*CL&&o.x<(TKX+1)*CL))L[o.k].push(o);"),
  ("if(SK){const t=teile().stueckTeile(k*CL,(k+1)*CL);G.add(t)}","if(SK&&(TKX===null||TKX===0)){const t=teile().stueckTeile(k*CL,(k+1)*CL);G.add(t)}"),
  ("for(let x=-960;x<=960;x+=30)xs.push(x);","if(OFFEN.an){const G=OFFEN.W.grenze,st=Math.max(30,(G[1]-G[0]+400)/64);for(let x=G[0]-200;x<=G[1]+200;x+=st)xs.push(x)}else for(let x=-960;x<=960;x+=30)xs.push(x);"),
@@ -243,6 +243,33 @@ N('optik.js',[("+`\nfloat hoch(vec2 p,vec4 b,float na){float h=0.;","+`\nfloat h
  ("h+=b.z*(uP>.5?.33:1.)*(.028","h+=b.z*fs*(uP>.5?.33:1.)*(.028"),
  ("h+=b.x*(o_n(p*7.)*.09+o_n(p*21.)*.05);","h+=b.x*fg*(o_n(p*7.)*.09+o_n(p*21.)*.05);")])
 N('berg.js',[("return -PIPE.tief*e*(1-Math.pow(t,2.1))}","return -PIPE.tief*e*(1-(PIPE.vt?(1-Math.sqrt(1-.97*t*t))/.8268:Math.pow(t,2.1)))}")]) # vt: Wand wie ein Viertelkreis, oben fast senkrecht
+N('r3.js',[("rn.toneMappingExposure=SK?1:.88;","rn.toneMappingExposure=SK?WA()?1:.9:.86;")])
+# Runde 65: ferne Laubbäume mit unregelmässiger, breiter Krone statt Kugel am Stiel
+N('stadtbild.js',[("for(const k of [[0,4.4,0,1.75],[.7,3.7,.4,1.2],[-.6,3.9,-.5,1.25]]){const s=new T.IcosahedronGeometry(k[3],1);s.translate(k[0],k[1],k[2]);s.deleteAttribute('uv');G.push(s)}const c=new T.CylinderGeometry(.14,.2,3,5)","for(const k of [[.1,4.7,0,1.7,1],[-.75,3.6,.35,1.35,1],[.95,3.5,-.4,1.15,0],[.2,3.1,.95,1.05,0],[-.3,5.7,-.5,.95,0],[.1,3,-1,1,0]]){const s=new T.IcosahedronGeometry(k[3],k[4]),po=s.attributes.position;for(let i=0;i<po.count;i++){const a=po.getX(i),b=po.getY(i),c=po.getZ(i),h=Math.sin(a*7.3+k[0]*9)*Math.cos(b*6.1+k[2]*5)*Math.sin(c*8.7+k[1]),f=1+.3*h;po.setXYZ(i,a*f*1.08,b*f*.88,c*f*1.08)}s.computeVertexNormals();s.translate(k[0],k[1],k[2]);s.deleteAttribute('uv');G.push(s)}const c=new T.CylinderGeometry(.12,.2,3,5)")])
+# Runde 65: Einstellung «Ausgleich»
+N('index.html',[(" kdreh:{l:'Lenken durch Drehen'"," ausg:{l:'Ausgleich für den Körper',v:[['normal',1],['stark',2],['aus',0]]},qst:{l:'Stand bei Gleitschirm und Motocross',v:[['quer zum Fernseher',1],['längs',0]]},kdreh:{l:'Lenken durch Drehen'"),("'phys','roll','kdreh'","'phys','ausg','qst','roll','kdreh'"),("const DESC={kdreh:","const DESC={qst:'Quer: Du schaust geradeaus auf den Bildschirm und wiegst dich nach links und rechts. Zehen ist vorn, Fersen ist hinten. Beim Motocross in der Töffhaltung: Knie gebeugt, Oberkörper vor, Arme wie am Lenker.',ausg:'Das Spiel stellt sich auf dich ein: Liegt das Brett in Ruhe auf der Nose oder dem Tail, zählt das nicht als Druck. Kippst du wenig, lenkt wenig schon voll. Bleibt das Brett nach dem Drehen schräg, wird das die neue Mitte.',kdreh:"),("mxgas:{l:'Motocross: Gas',v:[['von selbst',0],['nach hinten lehnen',1]]}","mxgas:{l:'Motocross: Gas',v:[['von selbst',0],['nach vorn lehnen',1]]}")])
+# Runde 65: Bäume in verschiedenen Tönen, eigene Bergkette je Welt, Wasserspur mit zwei Schaumrändern statt Band, Boden der Skate-Welten mit Bodenbildern, Rissen und Flicken
+N('r3.js',[
+ ("d4.updateMatrix();im.setMatrixAt(i,d4.matrix)});","d4.updateMatrix();im.setMatrixAt(i,d4.matrix);const v=ih(o.i*3+7,5),w=ih(o.i*5+1,9);im.setColorAt(i,SK?TON.setRGB(.8+.5*v,.84+.3*w,.7+.35*v*w):TON.setRGB(.86+.2*v,.88+.18*w,.9+.16*v))});"),
+ ("const NTR=260","const TON=new T.Color();const NTR=260"),
+ ("function weltNeu(){spalten();","function weltNeu(){spalten();bergeNeu();"),
+ ("C[c+3]=j<2||j>3?0:al;","C[c+3]=w&&WA()?(j===0||j===5?0:j===1||j===4?Math.min(1,al*2.6):al*.75):j<2||j>3?0:al;"),
+ ("X=[-q.oo,-q.o,-q.w,q.w,q.o,q.oo];","X=[-q.oo,-q.o,-q.w,q.w,q.o,q.oo];if(SK&&q.c&&WA()){const e=.55+Math.min(2.9,i*.034);X[0]=-q.w*2.6*e;X[5]=-X[0];X[1]=-q.w*1.7*e;X[4]=-X[1];X[2]=-q.w*1.05*e;X[3]=-X[2]}"),
+ ("P.trail.frustumCulled=false;","P.trB.onBeforeCompile=q=>{q.uniforms.t=WU.t;q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\\nvarying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\\nvW=position;');q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\\nvarying vec3 vW;uniform float t;'+RAUSCH).replace('#include <color_fragment>','#include <color_fragment>\\nif(vColor.b>.5){float n=o_f(vW.xz*vec2(2.6,1.7)+vec2(0.,t*.25));diffuseColor.a*=smoothstep(.62,.3,n+(1.-vColor.a)*.16)*(.75+.5*o_n(vW.xz*9.));}')};P.trail.frustumCulled=false;"),
+])
+N('optik.js',[
+ ("uE:{value:0},uP:{value:0}};","uE:{value:0},uP:{value:0},uK:{value:0}};"),
+ ("uniform float uP;","uniform float uP;uniform float uK;"),
+ (" vec3 g1=mix(vec3(.055,.12,.028)",""" if(uE<.5){be*=mix(.72,1.02,smoothstep(.3,.72,o_f(p*.055+21.)))*mix(vec3(1.),vec3(1.03,.985,.93),smoothstep(.4,.7,o_n(p*.05)));be*=1.-.2*smoothstep(.56,.74,o_f(p*.4+40.));float rs=abs(fract(p.x/2.9+.35*o_n(vec2(p.x*.2,p.y*.02)))-.5);be*=1.-.1*(1.-smoothstep(.03,.12,rs))*smoothstep(.35,.6,o_n(vec2(floor(p.x/2.9),p.y*.03)));}
+ {float r=abs(o_f(p*.31+13.)-.5);float cr=(1.-smoothstep(0.,.0045,r))*na*smoothstep(.68,.78,o_n(p*.09+2.));be*=1.-.45*cr;vec2 fl=floor(p/vec2(7.2,10.8)),ff=abs(fract(p/vec2(7.2,10.8))-.5);float h=o_h(fl+5.);be*=1.+(h-.5)*.16*mi;as*=1.-.3*step(.9,h)*step(max(ff.x,ff.y),.36)*mi;}
+ if(uK>.5){vec2 zg=vec2(44.,62.),zi=floor(p/zg+.5),zf=p-zi*zg;float r=o_h(zi+3.7),r2=o_h(zi+9.1),aa=.02+(fwidth(p.x)+fwidth(p.y))*.7,m=0.,m2=0.;
+  if(r>.42){if(r>.8){float l=length(zf);m=smoothstep(aa,-aa,abs(l-9.)-1.1);m2=smoothstep(aa,-aa,l-4.2);}
+   else if(r>.61){float q=abs(fract((zf.x+zf.y)/5.)-.5)*5.;float bx=smoothstep(aa,-aa,max(abs(zf.x)-10.,abs(zf.y)-13.));m=smoothstep(aa,-aa,1.25-q)*bx;m2=smoothstep(aa,-aa,abs(max(abs(zf.x)-10.,abs(zf.y)-13.)+.5)-.22);}
+   else{float a1=length(zf-vec2(-4.,5.))-7.,a2=length(zf-vec2(5.,-4.))-7.;m=smoothstep(aa,-aa,max(a1,-zf.x-zf.y*.4));m2=smoothstep(aa,-aa,max(a2,zf.x-5.));}
+   vec3 k1=r2<.34?vec3(.045,.42,.31):r2<.67?vec3(.72,.2,.045):vec3(.62,.42,.07),k2=r2<.5?vec3(.6,.58,.5):vec3(.03,.075,.15);
+   float ab=(.5+.42*smoothstep(.3,.62,o_f(p*.7+4.)))*(.8+.2*o_n(p*19.))*(1.-smoothstep(120.,330.,d));as=mix(mix(as,k1,m*ab),k2,m2*ab);be=mix(mix(be,k1*(.8+.3*o_f(p*.17)),m*ab),k2,m2*ab);}}
+ vec3 g1=mix(vec3(.055,.12,.028)"""),
+])
 # Runde 64: Flip-Tempo nach Flugzeit; quer gestellt hält er auch in den Strecken-Welten ganz an
 N('spiel.js',[("s.flipP+dt/flipDauer()","s.flipP+dt*(typeof flipTempo==='function'?flipTempo(s):1/flipDauer())"),("1-.68*klem((ae-20)/70,0,1);s.brk","1-Math.min(1,klem((ae-20)/70,0,1)*(OFFEN.an?.68:.68+.45*klem((ae-62)/16,0,1)));s.brk"),("\n }else s.brk=1;","\n }else s.brk=s.brk>.5?1:Math.min(1,s.brk+dt*.5);")])
 # Runde 63 (Nero 29.12., 11:57): Knopf Dreh macht auch in der Luft Vierteldrehungen, die stehen bleiben. Erst kurz vor der Landung dreht das Brett von selbst gerade. Wischen und Trick-Plätze geben weiter 360. Knopf Mitte richtet auch das Brett aus

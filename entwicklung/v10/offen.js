@@ -78,8 +78,8 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
    if(b&&!s.zuFuss)dth+=klem(b.rel,-3.2*dt,3.2*dt);
    // Lenken durch Drehen (Runde 60). Bisher rutschte er mit gedrehtem Brett nur seitlich weg, die Fahrt blieb gerade. Jetzt zieht das Brett die Kurve: je weiter gedreht, desto enger, bis zum Grenzwinkel. Darüber bremst er oder geht in den Butter
    else if(boden&&!CFG.hand&&CFG.spin&&haveYaw&&!s.bt&&!s.halt&&!s.zuFuss&&!WA()&&FUSS.sport()){const er=offDeg(),a=Math.abs(er),L=BUT.lim();if(a>7&&a<L+12){const f=Math.min(1,(a-7)/(L-12)),w=(SK?1.25:1.05)*Math.pow(f,1.15)*(CFG.kdreh===undefined?1:CFG.kdreh)*klem((L+12-a)/12,0,1);dth-=Math.sign(er)*CFG.dir*w*dt}}}
-  {const gas=!(W.mx&&CFG.mxgas)||pressDeg()<-5;if(W.schub&&FUSS.roll()&&s.v<W.schub&&!(O.wend>0)&&gas&&!s.halt&&!s.zuFuss&&!(SK&&!W.mx&&(bergY(s.x,s.d+1.2,1)-bergY(s.x,s.d-1.2,1))/2.4>.1))s.v+=(W.schubA||2.6)*dt;if(!gas)s.v=Math.max(3,s.v-2.2*dt)} // Motocross mit «Gas durch Lehnen»: ohne Lehnen rollt er aus
-  if(W.mx&&pressDeg()>9)s.v=Math.max(3,s.v-11*dt)} // Motocross: nach vorn lehnen bremst
+  {const gas=!W.mx||(!CFG.mxgas||pressDeg()>4)&&!(pressDeg()<-6)&&!(CFG.spin&&haveYaw&&Math.abs(offDeg())>48);if(W.schub&&FUSS.roll()&&s.v<W.schub&&!(O.wend>0)&&gas&&!s.halt&&!s.zuFuss&&!(SK&&!W.mx&&(bergY(s.x,s.d+1.2,1)-bergY(s.x,s.d-1.2,1))/2.4>.1))s.v+=(W.schubA||2.6)*dt;if(!gas)s.v=Math.max(3,s.v-2.2*dt)} // Motocross mit «Gas durch Lehnen»: ohne Lehnen rollt er aus
+  if(W.mx&&(pressDeg()<-6||CFG.spin&&haveYaw&&Math.abs(offDeg())>48))s.v=Math.max(0,s.v-(pressDeg()<-6?9+.5*Math.min(8,-pressDeg()-6):12)*dt)} // Motocross (Testlauf 29.12.: Gas und Bremse gingen nicht, weil das Brett in Ruhe auf der Nose liegt und das als Bremse galt): nach vorn = Gas, Gewicht nach hinten oder quer stellen = bremsen bis zum Stillstand
  if(s.air&&!s.grind&&s.airT>.12&&s.vy<1.5){for(const o of O.um||[]){if(o.t!=='rail')continue;const p=O.prox.get(o);if(!p||p.rel!==undefined)continue;const ro=o.ro||0,a=P[0]-o.x,b=P[1]-o.d,u=a*Math.sin(ro)+b*Math.cos(ro),q=a*Math.cos(ro)-b*Math.sin(ro),h=s.y-surf(s.x,s.d),rh=o.rh||.6;
    if(u>.3&&u<o.len-2.3&&Math.abs(q)<1&&h<rh+.8&&h>rh-.6){let e=ro-O.th;e-=Math.round(e/Math.PI)*Math.PI;O.rot(e,s);yawZero+=e*57.2958;s.vx=0;break}}} // die Fahrt folgt dem Rail, das Brett bleibt quer: Boardslide
  if(s.bt)dth*=.05;else if(s.qb>.25)dth*=.3;
@@ -597,20 +597,22 @@ const surfWelt=(id,o)=>{const DC=38,L=o.L,H=o.H,B=o.B/2,FB=o.frei?o.frei/2:B; //
   wstep:.5,wasserM:(x,d)=>wx(x,d)+.05,Y:(x,d)=>{const ax=Math.abs(x);if(o.insel){const q=Math.hypot((x-o.insel[0])/o.insel[2],(d-o.insel[1])/o.insel[3]);if(q<1)return wx(x,d)-.6+(1.4+.5*vnoise(x/2,d/2))*glatt((1-q)*2.2)}return ax<FB-.4?wx(x,d)-.6:(wx(x,d)-.6)*(1-glatt((ax-FB+.4)/.5))+(o.mauer||1.4)*glatt((ax-FB+.4)/.8)+Math.max(0,ax-FB-3)*(o.hang||.04)},
   boden:(x,d)=>{let g=glatt((Math.abs(x)-FB+.3)/.6);if(o.insel){const q=Math.hypot((x-o.insel[0])/o.insel[2],(d-o.insel[1])/o.insel[3]);if(q<1)g=Math.max(g,glatt((1-q)*3))}return o.boden?o.boden(x,d,g):[g,0,0,1-g]},wasser:(x,d)=>Math.abs(x)<FB?wx(x,d)+.05:-1e9,ufer:d=>FB,
   flug:t=>[4*Math.sin(t*.3),30+8*Math.sin(t*.2)],bau(H2){o.deko(H2,B,DC,FB)}}};
+// Pumpen auf der Welle: Gewicht im Takt vor und zurück oder tief und hoch. Jeder Wechsel gibt Schwung (Testlauf: gemessen schwingt das Brett dabei 6 bis 12 Grad in der Sekunde)
+window.wellePump=function(s,F,dt){const r=AUS.roh&&!CFG.hand?AUS.roh():pressDeg();F.pl=F.pl===undefined?r:F.pl+(r-F.pl)*Math.min(1,dt*1.3);const h=r-F.pl,sg=h>3?1:h<-3?-1:0;F.pt=(F.pt||0)+dt;F.bob=(F.bob||0)*Math.max(0,1-dt*4);if(sg&&sg!==F.ps2){if(F.ps2&&F.pt>.16&&F.pt<1.5&&!F.luft){F.pn=(F.pn||0)+1;F.E=Math.min(1.2,F.E+.15);F.vx*=1.07;F.bob=1;s.sq=Math.max(s.sq||0,.3);if(F.pn%4===0){s.score+=20;toast('Gepumpt +20');sfx('kick')}}else F.pn=0;F.ps2=sg;F.pt=0}if(F.pt>2)F.pn=0};
 window.welleUpd=function(s,dt){const W=OFFEN.W,Q=W.surf,mid=Q.DC+Q.L*.45,neuF=()=>({vx:0,ri:0,ko:0,ps:psi(),y0:psi(),rt:0,sv:0,svT:0,st:0,E:.8,tr:0});
  if(s.count>0){const a=Math.ceil(s.count);s.count-=dt;if(Math.ceil(s.count)!==a)sfx(s.count>0?'star':'boost');s.v2=0;if(!s.sf)s.sf=neuF();s.sf.ps=s.sf.y0=psi();s.x+=(0-s.x)*Math.min(1,dt*4);s.d+=(mid-s.d)*Math.min(1,dt*4);s.y=W.wasser(s.x,s.d);s.air=false;return}
  const F=s.sf||(s.sf=neuF());s.t+=dt;OFFEN.px=s.x;OFFEN.pd=s.d;s.safe=0;tiltLes(dt);
- const t=klem(tiltSm*(CFG.hand?1:CFG.inv)+keyTilt,-1,1),p=klem(pressDeg()/12,-1,1);
+ const t=klem(tiltSm*(CFG.hand?1:CFG.inv*1.45)+keyTilt,-1,1),p=klem(pressDeg()/(CFG.hand?12:8),-1,1);wellePump(s,F,dt);
  // Brett drehen (Nero 28.12.): langsam gedreht ist Lenken, schnell gedreht ist der Trick. Das Brett dreht beim Shuvit wirklich ganz mit, gemessen am Drehsensor
  const q=psi();let dq=q-F.ps;dq-=Math.round(dq/360)*360;F.ps=q;F.rt+=(dq/Math.max(dt,.004)-F.rt)*Math.min(1,dt*20);
  if(Math.abs(F.rt)>300){F.sv+=dq;F.svT=.16}else if(F.svT>0){F.sv+=dq;F.svT-=dt;if(F.svT<=0){const a=Math.abs(F.sv);if(a>=125){const n=a>=285?360:180,j=F.luft>0||F.lz>0,pk=n===360?(j?520:360):(j?270:180);s.score+=pk;F.tr++;toast((j?n+' gesprungen':'Shuvit '+n)+' +'+pk);sfx('star');F.E=Math.min(1.2,F.E+.15)}F.y0+=Math.round(F.sv/180)*180;F.sv=0}}
  let yl=q-F.y0;yl-=Math.round(yl/180)*180;const lenk=klem(t+(F.svT>0?0:klem(yl/32,-1,1)*.8),-1,1);
  // quer: Bögen bauen Schwung auf. Mit Schwung liegt er tiefer und schneller in der Flanke, ohne treibt er hoch zum Kamm
- const vm=4.6+2.2*Math.min(F.E,1.1);F.vx+=(lenk*vm-F.vx)*Math.min(1,dt*2.9);s.x+=F.vx*dt;F.E=klem(F.E+(Math.abs(F.vx)/6*.4-.2)*dt,.3,1.2);
+ const vm=5.2+2.4*Math.min(F.E,1.1),rd=Math.abs(s.x)/Q.B,le=rd>.72&&lenk*s.x>0?lenk*klem((1.02-rd)/.3,0,1):lenk;F.vx+=(le*vm-F.vx)*Math.min(1,dt*3.8);s.x+=F.vx*dt;F.E=klem(F.E+(Math.abs(F.vx)/6*.4-.2)*dt,.3,1.2);
  // Über den Grenzwinkel gedreht (langsam, also kein Shuvit): das Heck bricht aus, er rutscht quer und verliert Höhe. Wieder gerade ziehen gibt den Schwung zurück (Runde 60)
  if(Math.abs(yl)>BUT.lim()*.9&&F.svT<=0&&Math.abs(F.vx)>1.6&&!F.luft){F.sl=(F.sl||0)+dt;F.slR=Math.sign(yl);F.vx*=1-Math.min(.9,.55*dt);s.d-=1.1*dt;s.rutsch=.12}else if(F.sl>0&&Math.abs(yl)<26){if(F.sl>.3){const pk=Math.round(80+90*Math.min(1.2,F.sl));s.score+=pk;F.tr++;F.E=Math.min(1.2,F.E+.22);F.vx+=Math.sign(F.vx||1)*1.1;toast('Tail Slide +'+pk);sfx('star')}F.sl=0}
  // längs: in der Mitte tief im Tal, zu den Rändern hin trägt ihn der Bogen hoch an die Lippe; vorn und hinten lehnen verschiebt
- const ueq=Q.DC+Q.L*(.72-.6*Math.min(1,Math.abs(s.x)/(Q.B-.6)))-(1-Math.min(F.E,1))*Q.L*.25;s.d+=(p*2.8+(ueq-s.d)*2.4)*dt;
+ const ueq=Q.DC+Q.L*(.72-.6*Math.min(1,Math.abs(s.x)/(Q.B-.6)))-(1-Math.min(F.E,1))*Q.L*.25;s.d+=(p*Q.L*1.15+(ueq-s.d)*1.9)*dt;if(Math.abs(p)<.97||!F.luft)s.d=klem(s.d,Q.DC+.12,Q.DC+Q.L+.9);
  // Wende: Richtungswechsel nahe am Rand mit Tempo
  const rv=Math.abs(F.vx)>.4?Math.sign(F.vx):0;if(rv&&F.lr&&rv!==F.lr){if(Math.abs(s.x)>Q.B*.45&&F.vmax>3){const oben=s.d<Q.DC+Q.L*.36,pk=(oben?160:70)+20*Math.min(F.ko,5);F.ko++;F.ri++;F.E=Math.min(1.2,F.E+.3);s.score+=pk;toast((oben?'Snap an der Lippe':'Bottom Turn')+(F.ko>1?' ×'+F.ko:'')+' +'+pk);sfx('star')}else F.ko=0;F.vmax=0}if(rv)F.lr=rv;F.vmax=Math.max(F.vmax||0,Math.abs(F.vx));
  // Sprung: Klatschen oder Ruck. Kurz danach zählt eine schnelle Drehung als gesprungen
@@ -1147,7 +1149,7 @@ if(typeof document!=='undefined'&&document.getElementById){try{const r=document.
 // ===== Runde 45 (Nero 28.12., 19:24): anhalten können. Brett ganz quer zur Fahrt = bremsen mit Bremsweg bis zum Stillstand (Hockey-Stopp), auch am Hang: die Kante hält die Hangkraft. Wieder gerade stellen = losfahren =====
 {const u0=upd;upd=function(dt){u0(dt);const s=S,O=OFFEN;if(!s||mode!=='play'||!O.an){if(s)s.halt=0;return}const W=O.W;
  if(WA()||W.mx||W.flieg||W.surf||s.air||s.grind||s.pipe||s.lift||s.zuFuss||O.wend>0||s.bt||Math.abs(s.pr||0)>.35){s.halt=0;return} // Runde 64: auch der Daumen am Anschlag bremst wieder bis zum Stillstand (Nero 29.12., 12:56)
- const ae=Math.abs(offDeg()),f=klem((ae-50)/30,0,1);if(f<=0){s.halt=0;return}
+ const lo=AUS.an()?40:50,ae=Math.abs(offDeg()),f=klem((ae-lo)/(AUS.an()?22:30),0,1);if(f<=0){s.halt=0;return}
  const g0=-(bergY(s.x,s.d+2.5,1)-bergY(s.x,s.d-2.5,1))/5,pr=klem(praep(s.x,s.d),0,1),reib=SK?5.9:3.4+1.6*(1-pr); // m/s²: Rollen quer auf Asphalt bzw. Kante im Schnee, im Tiefschnee mehr
  s.halt=f>.5?1:0;s.v=Math.max(0,s.v-f*(reib+Math.max(0,11*klem(g0,-.25,.75)))*dt);if(s.v<.25&&s.halt){s.v=0;s.vx=0;if(!s.haltT){s.haltT=1;toast('Steht')}}else s.haltT=0}}
 
@@ -1259,3 +1261,58 @@ const QUER={q:0,kt:0,
   const z=boden?this.ziel(s,dt):0;if(!boden)this.kt=0;
   if(z){if(!this.q){this.b=Math.round(H.zt/180)*180;H.zr=0}this.q=z;H.zl=Math.sign(z);H.mt=0;H.zt=this.b+Math.sign(z)*90*Math.min(1,Math.abs(z))}else if(this.q){this.q=0;if(!s.air&&!s.grind)H.zt=this.b}}};
 {const h0=handTick;handTick=function(s,dt){QUER.tick(dt);return h0(s,dt)}}
+// ===== Runde 65 (Nero 29.12., 12:55): Kulisse der Strecken-Welten. Zuschauer an den Sprüngen, Möbel, Autos und Velos am Rand, Stege und Boote am Ufer, Netze, Kanonen und Hütten am Berg =====
+// Alles liegt neben den Linien; wer hineinfährt, stürzt. Kein Sprung, kein Rail und kein Taler ändert sich
+const KULI={k:null,L:[],b:0};
+function kulisse(){if(OFFEN.an||typeof OBJ==='undefined'||WE==='grotte')return null;const key=WE+'|'+OBJ.length+'|'+BERG.len;if(KULI.k===key)return KULI.L;KULI.k=key;const L=KULI.L=[],r=zufall([...WE].reduce((q,c)=>q*31+c.charCodeAt(0)|0,11)),R=BERG.rand,wa=WA(),sk=SK&&!wa,LEN=BERG.len;
+ const F=OBJ.filter(o=>/^(kick|rail|platt|treppe|bonk|reifen|tramp|tunnel|taler|snack|kris|tor)$/.test(o.t)),Z=[];for(const o of F){const a=Math.floor((o.d-60)/40),b=Math.floor((o.d+(o.len||0)+75)/40);for(let i=a;i<=b;i++)(Z[i+4]=Z[i+4]||[]).push(o)}
+ const FE=OBJ.filter(o=>/^(haus|cont|kran|lampe|mast|baum|fels|stand|auto|huette|station|plakat|pfeiler|bus|katze|stapel|kanone)$/.test(o.t)),ZF=[];for(const o of FE){const i=Math.floor(o.d/40)+4;(ZF[i]=ZF[i]||[]).push(o)}
+ const frei=(x,d,br)=>{const i=Math.floor(d/40)+4;for(const o of Z[i]||[]){if(d<o.d-(o.t==='kick'?45:12)||d>o.d+(o.len||0)+(o.t==='kick'?62:14))continue;const hw=o.hw||(o.b||0)/2||1;if(Math.abs(x-o.x)<hw+br)return false}for(let k=i-1;k<=i+1;k++)for(const o of ZF[k]||[]){const w=o.t==='haus'?(o.b||12)/2+3:o.t==='cont'||o.t==='kran'||o.t==='station'?8:o.t==='fels'||o.t==='huette'||o.t==='bus'?5:1.8;if(Math.abs(o.x-x)<w&&Math.abs(o.d-d)<w)return false}for(const q of L)if(Math.abs(q.x-x)<1.1&&Math.abs(q.d-d)<1.1)return false;return true};
+ const pu=(m,x,d,ro,q)=>L.push(Object.assign({m,x,d,ro:ro||0},q)),wv=wa||sk?0:8;
+ const leute=(x,d,n)=>{for(let i=0;i<n;i++){const X=x+(r()-.5)*2.2,D=d+(i-(n-1)/2)*(.85+.4*r());if(frei(X,D,3))pu('person',X,D,(x>0?1:-1)*(Math.PI/2)+(r()-.5)*.9,{v:Math.floor(r()*8)+wv,s:.94+.12*r()})}};
+ if(wa){const u=(d,s)=>uferX(d,s);if(WE!=='aare'||1){for(let d=40;d<LEN-40;d+=26+r()*46){const s=r()<.5?-1:1,X=u(d,s),k=r(),stadt=WE==='gracht'||WE==='becken';if(WE==='brand')continue;if(stadt||WE==='aare'){leute(s*(X+2.6),d,2+Math.floor(r()*4));continue}
+   if(k<.2){pu('steg',s*(X+2.6),d,Math.PI/2);leute(s*(X+3.5),d+2.4,2)}else if(k<.42){pu('boot',s*(X+2.1+r()),d,r()*6.3,{f:['#ffffff','#e8c35a','#7fb0c8','#d9785a'][Math.floor(r()*4)]})}else if(k<.7&&!/^(eis|fjord|strom)$/.test(WE)){for(let i=0;i<2+r()*2;i++)pu('schirm',s*(X+4.5+r()*4),d+i*4.6,r()*6.3);leute(s*(X+2.8),d+1,2)}else leute(s*(X+2.4),d,2+Math.floor(r()*5))}}
+  if(WE==='eis'||WE==='strom'||WE==='fjord')for(let d=20;d<LEN;d+=24+r()*30){const s=r()<.5?-1:1;pu('brocken',s*(u(d,s)+2+r()*5),d,r()*6,{v:WE==='eis'?0:2,s:.5+r()*1.3})}}
+ else if(sk){const inn=Math.max(12,...F.filter(o=>o.t!=='taler').map(o=>Math.abs(o.x)+(o.hw||1)))+3.5,aus=Math.min(R+14,...OBJ.filter(o=>/^(haus|cont)$/.test(o.t)).map(o=>Math.abs(o.x)-1))-2;
+  for(const s of [-1,1])for(let d=-10;d<LEN+30;d+=6+r()*9){const x=s*(inn+(Math.max(inn+1,aus)-inn)*r()),k=r();if(!frei(x,d,2.6))continue;const wand=s*Math.max(inn+1,aus);
+   if(k<.17)pu('bank',x,d,s*Math.PI/2);else if(k<.3)pu('kuebel',x,d,r()*6);else if(k<.4&&aus>inn+3)pu('velos',wand,d,s*Math.PI/2);else if(k<.53&&aus>inn+4&&frei(wand,d,3))pu('auto',wand-s*.8,d,r()<.5?0:Math.PI,{f:['#8c2f28','#2c4a66','#d8d8d2','#3c4046','#b8892c','#4f6a52'][Math.floor(r()*6)]});else if(k<.58)pu('eimer',x,d,0);else if(k<.66)for(let i=0;i<4;i++)pu('kegel',x,d+i*1.6,r()*6);else if(k<.74)for(let i=0;i<3;i++)pu('gitter',x,d+i*2.3,Math.PI/2);else if(k<.78&&WE!=='kai')pu('schirmtisch',x,d,r()*6);else if(k<.94)leute(x,d,1+Math.floor(r()*4))}
+  // Inseln in der weiten Mitte: Baum im Kübel mit Bänken, Kegelreihe, Säule. Nur wo keine Linie, kein Anlauf und keine Landung ist
+  for(let d=30;d<LEN-30;d+=20+r()*18){const x=(r()*2-1)*(inn-4);if(Math.abs(x)<7||!frei(x,d,5.5))continue;const k=r();if(k<.55){pu('stadtbaum',x,d,r()*6,{v:Math.floor(r()*3),s:.9+.35*r()});if(r()<.6)pu('bank',x+2.1,d,Math.PI/2);if(r()<.5)pu('person',x+2.9,d+1.3,Math.PI/2,{v:Math.floor(r()*8)})}else if(k<.7)pu('saeule',x,d,r()*6);else if(k<.85)for(let i=0;i<5;i++)pu('kegel',x,d+i*1.4,0);else leute(x,d,3)}}
+ else{const pi=d=>typeof praep==='function'?praep(0,d):1;
+  for(let d=60;d<LEN-20;d+=110+r()*90)for(const s of [-1,1]){const x=s*(R-5-r()*6);if(pi(d)>.5&&r()<.6&&frei(x,d,6))pu('schneekanone',x,d,s*Math.PI/2)}
+  for(let d=90;d<LEN;d+=420+r()*260){const s=r()<.5?-1:1,x=s*(R-12);if(pi(d)>.5&&frei(x,d,9))pu('pistenfahrzeug',x,d,r()*.8-.4)}
+  for(const s of [-1,1])for(let d=0;d<LEN;d+=6){if(pi(d)<.6||vnoise(d*.011+s*9+50,3)<.56)continue;const x=s*(R-1.5);if(frei(x,d,4))pu('netz',x,d,Math.PI/2)}
+  for(let i=0;i<8;i++){const s=i%2?1:-1,d=8+i*5,x=s*(26+r()*16);if(frei(x,d,5)){if(i<4){pu('skistaender',x,d,0);leute(x+s*2.5,d+2,3)}else{pu('schirmtisch',x+s*4,d,0);leute(x+s*5.5,d+1,3)}}}
+  for(let i=0;i<Math.min(70,LEN/45);i++){const d=60+r()*(LEN-90),x=(r()*2-1)*(R-6);if(pi(d)<.45&&frei(x,d,8))pu('brocken',x,d,r()*6,{v:i%2,s:.8+1.9*r(),fest:1});}
+  for(let i=0;i<Math.min(12,LEN/300);i++){const s=r()<.5?-1:1,d=120+r()*(LEN-200);pu(r()<.6?'maiensaess':'holzstoss',s*(R+10+r()*22),d,r()*6,{schnee:0})}}
+ // Zuschauer neben den Sprüngen, je nach Grösse des Sprungs
+ let n=0;for(const o of F){if(o.t!=='kick'||n>46||r()<.5)continue;const s=r()<.5?-1:1,x=o.x+s*((o.hw||2)+6.5+r()*2.5),d=o.d+4+r()*16;if(Math.abs(x)>R-3||wa)continue;if(frei(x,d,4.5)&&frei(x,d+3,4.5)){leute(x,d,2+Math.floor(r()*4));n++}}
+ KULI.nr=n;return L}
+// Zusammenstoss mit der Kulisse der Strecken-Welten: wie in den offenen Welten, der ganze Weg seit dem letzten Schritt wird geprüft
+const KFEST={stadtbaum:[.75,.75,5,'In den Baum gefahren'],saeule:[.7,.7,3,'In die Säule gefahren'],person:[.35,.35,1.7,'In die Zuschauer gefahren'],bank:[.9,.35,.7,'In die Bank gefahren'],kuebel:[.6,.6,1,'In den Kübel gefahren'],velos:[1.4,.8,1.1,'In die Velos gefahren'],auto:[.9,2.1,1.4,'Auto erwischt'],gitter:[1.1,.15,1,'Ins Gitter gefahren'],eimer:[.27,.27,.9,'In den Abfalleimer gefahren'],schirmtisch:[1,1,2,'In den Tisch gefahren'],schneekanone:[.8,.8,3,'In die Schneekanone gefahren'],pistenfahrzeug:[2.5,3.5,2.8,'Ins Pistenfahrzeug gefahren'],skistaender:[1.75,.35,1.4,'In die Skiständer gefahren'],netz:[3,.2,1.7,'Ins Fangnetz gefahren'],brocken:[.9,.8,1,'Felsen erwischt']};
+{const u0=upd;upd=function(dt){const x0=S?S.x:0,d0=S?S.d:0;u0(dt);const s=S;if(!s||OFFEN.an||mode!=='play'||s.safe>0||s.grind||s.fall||s.count>0||WA())return;const L=kulisse();if(!L||!L.length)return;
+ if(KULI.zk!==KULI.k){KULI.zk=KULI.k;KULI.Z=[];for(const o of L)if(KFEST[o.m]){const i=Math.floor(o.d/20)+4;(KULI.Z[i]=KULI.Z[i]||[]).push(o)}}
+ const i=Math.floor(s.d/20)+4,n=Math.hypot(s.x-x0,s.d-d0)<4?3:1;for(let k=i-1;k<=i+1;k++)for(const o of KULI.Z[k]||[]){if(Math.abs(o.x-s.x)>6||Math.abs(o.d-s.d)>6)continue;const f=KFEST[o.m],g=o.s||1,c=Math.cos(o.ro),q=Math.sin(o.ro);for(let a=1;a<=n;a++){const u=a/n,X=(n>1?x0+(s.x-x0)*u:s.x)-o.x,ZZ=-((n>1?d0+(s.d-d0)*u:s.d)-o.d);if(Math.abs(X*c-ZZ*q)<f[0]*g&&Math.abs(X*q+ZZ*c)<f[1]*g&&s.y<bergY(o.x,o.d)+f[2]*g){crash(f[3]);if(s.fall)s.fall.kind='splat';return}}}}}
+// ===== Runde 65 (Testlauf Nero 29.12., 13:21 bis 13:44, und 14:04: «muss auch die Unbeweglichkeit von Anfängern ausgleichen»): das Spiel stellt sich auf den Fahrer ein =====
+// Gemessen: 40 bis 78 % der Zeit liegt das Brett auf der Nose oder dem Tail auf (Druck 8 bis 10 Grad), auch beim ruhigen Stehen. Beim Lenken kommt er auf 6 bis 12 statt 14 Grad, beim Querstellen oft nur auf 50 statt 90, und nach dem Drehen bleibt das Brett 35 bis 50 Grad schräg stehen.
+// Druck: liegt das Brett länger als etwa eine Sekunde auf einer Kante, gilt das als Ruhelage. Erst wieder abheben und neu drücken, oder auf die andere Seite wechseln, zählt als Bewegung
+// Kippen: der eigene Bereich zählt. Wer nur 8 Grad kippen kann, lenkt mit 8 Grad voll. Drehen: bleibt das Brett ruhig schräg stehen, wird diese Lage langsam zur neuen Mitte
+// Gleitschirm und Motocross (Nero 29.12., 14:05): das Brett steht quer zum Fernseher, er schaut geradeaus. Wiegen über Nose und Tail = links und rechts, Zehen = nach vorn, Fersen = nach hinten
+const QS=()=>!CFG.hand&&CFG.qst!==0&&OFFEN.an&&!!(OFFEN.W.flieg||OFFEN.W.mx);
+{const st0=start;start=function(){const r=st0.apply(this,arguments);if(QS()&&S&&typeof toast==='function')toast(OFFEN.W.mx?'Brett quer zum Fernseher, Töffhaltung einnehmen':'Brett quer zum Fernseher stellen');return r}}
+const AUS={b:0,bt:0,c:0,k:14,pr:0,yt:0,q:0,roh:null,st:null,an(){return !CFG.hand&&CFG.ausg!==0},m(){return CFG.ausg===2?1:.7},
+ null(){this.b=this.c=this.bt=this.yt=0;this.k=CFG.fine},
+ druck(r){if(!this.an()||!this.b)return r;const b=this.b,g=Math.sign(b),x=r*g,B=Math.abs(b);return x>B?(x-B)*g:x>-2?0:(x+2)*g*1.15},
+ kippen(r){if(!this.an())return r;const f=klem(this.k*.82,CFG.fine*(1-.45*this.m()),CFG.fine);return(r-this.c)*CFG.fine/f},
+ tick(dt){if(!this.an()||!S||mode!=='play'||!this.roh)return;const s=S,p=this.roh(),q=this.st(),halt=s.grind||s.bt||s.zuFuss,frist=Math.abs(s.pr||0)>.35&&!(s.count>0)?2.4:.9;
+  // Ruhelage auf Nose oder Tail
+  if(QS())this.b=0;else if(!halt){this.pr+=(p-this.pr)*Math.min(1,dt*4);const ruhig=Math.abs(p-this.pr)<1.6&&Math.abs(p)>4;this.bt=ruhig?this.bt+dt:0;
+   if(this.bt>frist)this.b+=(klem(p-Math.sign(p)*.4,-12,12)-this.b)*Math.min(1,dt*2.2*this.m());else if(this.b&&p*Math.sign(this.b)<Math.abs(this.b)-2.5)this.b*=Math.max(0,1-dt*2.4)}
+  if(Math.abs(this.b)<.3&&this.bt<=0)this.b=0;
+  // eigener Kippbereich und kleine Schieflage
+  const a=Math.abs(q-this.c);if(a>this.k)this.k+=(Math.min(a,CFG.fine)-this.k)*Math.min(1,dt*3);else this.k+=(Math.max(7,Math.min(this.k,CFG.fine*.5))-this.k)*Math.min(1,dt*.045);if(Math.abs(q)<3.2)this.c+=(q-this.c)*Math.min(1,dt*.35);
+  // nach dem Drehen nicht ganz zurückgekommen
+  if(CFG.spin&&haveYaw){const e=yaw-yawZero,o=e-Math.round(e/180)*180,w=Math.abs(e-this.q)/Math.max(dt,.004);this.q=e;this.yt=Math.abs(o)>7&&Math.abs(o)<48&&w<16&&!s.air&&!s.grind&&!s.halt&&!s.bt?this.yt+dt:0;if(this.yt>1.8){const z=o*Math.min(1,dt*.55*this.m());yawZero+=z;if(typeof headZero==='number')this.q-=z}}}};
+{const ein=()=>{const p0=pressDeg,s0=steerDeg,n0=nullen;AUS.roh=()=>QS()?-s0()*CFG.foot:p0();AUS.st=()=>QS()?p0()*CFG.foot:s0();pressDeg=function(){return EINF()?p0():AUS.druck(AUS.roh())};steerDeg=function(){return AUS.kippen(AUS.st())};nullen=function(){AUS.null();return n0.apply(this,arguments)}};
+ if(typeof calibrate==='function')ein();else window.addEventListener('load',ein);
+ const u0=upd;upd=function(dt){AUS.tick(dt);u0(dt)}}
