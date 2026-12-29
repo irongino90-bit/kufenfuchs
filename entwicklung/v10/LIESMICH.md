@@ -539,3 +539,14 @@ Handysteuerung, Stillstand, Schneespur, Haltung, Wasserrichtung.
 - Neuer Spot: Zeile in `ORTE` mit Länge, Breite, Name, Welten.
 - Test `spots10.py` (Browser, quer und hoch). Nicht auf dem iPhone geprüft.
 
+## Runde 76, 29.12., 17:17 (Stand «Blick»)
+
+**Gebaut (Kamera, Handy auf dem Brett):**
+- Auf dem Brett zählt kein Skelett mehr (`kamBrett`): Von ganz unten setzt die Körpererkennung Schultern auf die Knie und meldet hohe Sicherheit. Falsche Grabs, falsches Absteigen und falsche Armbewegungen fallen damit weg. Spart auch Rechenzeit.
+- Pushen (`beinPush`): das Brett liegt ruhig, und die dunkle Masse der Beine schwingt neben die Mitte. Die Seite ergibt vor der Zehenkante oder hinter der Fersenkante.
+- Arme (`kamArme`): aus den erkannten Händen. Ist keine Hand zu sehen, macht die Figur ihre normale Fahrbewegung.
+- Zu Fuss: Blickrichtung daraus, wie sicher das Gesicht zu sehen ist (zum Brett gedreht: sicher, weggedreht: unsicher), dazu die Seite, auf der man steht. Eine Drehung heisst 90 Grad, Zurückdrehen lenkt nicht.
+- Mit einem Fuss zurück aufs Brett und abstossen heisst gleich pushen.
+- Schwellen: `beinPush` 0,095 quer, Bewegung 0,24, Drehrate unter 6 Grad je Sekunde. Einstellung «Kamera: Empfindlichkeit» verschiebt sie.
+- Nicht auf dem iPhone geprüft.
+
