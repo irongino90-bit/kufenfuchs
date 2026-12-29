@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:transparent"><canvas id="c"></canvas>
+<script type="importmap">{"imports":{"three":"../../kantenfuchs10/three.module.min.js"}}</script>
+<script type="module">
+// Bilder für die Dokumentation: Aufbau, Winkel, Kamerablick von unten. Aufruf über doku3d.py
+import * as T from 'three';import {menschBau} from '../../kantenfuchs10/mensch.js';
+const V=(x,y,z)=>new T.Vector3(x,y,z),cv=document.getElementById('c');
+function neu(w,h){cv.width=w;cv.height=h;const rn=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});rn.setSize(w,h);rn.shadowMap.enabled=true;rn.shadowMap.type=T.PCFSoftShadowMap;rn.toneMapping=T.ACESFilmicToneMapping;rn.toneMappingExposure=1.15;const s=new T.Scene();s.add(new T.HemisphereLight('#ffffff','#8a93a5',1.5));const u=new T.DirectionalLight('#fff4e0',2.6);u.position.set(3,6,4);u.castShadow=true;u.shadow.mapSize.set(2048,2048);Object.assign(u.shadow.camera,{left:-4,right:4,top:4,bottom:-4});u.shadow.bias=-.0004;u.shadow.normalBias=.02;s.add(u);return{rn,s}}
+const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.7},o||{}));
+function brett(){const g=new T.Group(),sh=new T.Shape(),L=.62,B=.17;for(let i=0;i<=80;i++){const a=i/80*Math.PI*2,c=Math.cos(a),q=Math.sin(a),x=Math.sign(c)*Math.pow(Math.abs(c),.45)*B,y=Math.sign(q)*Math.pow(Math.abs(q),.62)*L;i?sh.lineTo(x,y):sh.moveTo(x,y)}
+ const d=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:.022,bevelEnabled:true,bevelSize:.006,bevelThickness:.006,bevelSegments:3}),M('#c99355',{roughness:.5}));d.rotation.x=-Math.PI/2;d.castShadow=d.receiveShadow=true;g.add(d);const gr=new T.Mesh(new T.ShapeGeometry(sh),M('#2a2f38',{roughness:.95}));gr.rotation.x=-Math.PI/2;gr.position.y=.0295;gr.receiveShadow=true;g.add(gr);
+ const p=new T.Group();const ge=new T.Mesh(new T.BoxGeometry(.085,.014,.17),M('#11151c',{roughness:.3,metalness:.4}));ge.castShadow=true;p.add(ge);const bi=new T.Mesh(new T.PlaneGeometry(.076,.158),new T.MeshBasicMaterial({color:'#2fb7a6'}));bi.rotation.x=-Math.PI/2;bi.position.y=.0076;p.add(bi);const li=new T.Mesh(new T.CylinderGeometry(.006,.006,.003,16),new T.MeshBasicMaterial({color:'#ffd23e'}));li.position.set(0,.0085,-.07);p.add(li);p.position.y=.038;g.add(p);g.userData.p=p;return g}
+// Mensch mit bekannten Gelenken (gleiche Rechnung wie poseMoto)
+function fig(s,o,brettAn){const me=menschBau(T,()=>{});s.add(me.g);me.kleid(1);me.brett.visible=false;for(const b of me.stiefel){b.visible=true;b.children[0].material.color.set('#23282f')}me.poseMoto(Object.assign({t:1,steh:1,sup:0,nac:0,whip:0,wind:0,heck:V(0,1,.7)},o,{sitz:o.h.clone().sub(V(.09,.3,0))}));
+ const H=o.h,gv=o.gR.clone().sub(o.gL),tw=Math.atan2(gv.x,gv.z)*.6,q=new T.Quaternion().setFromEuler(new T.Euler(0,tw,-o.lz,'YXZ')),an=(x,y,z)=>V(x,y,z).applyQuaternion(q).add(H);
+ const gel=(a,b,bend,len)=>{const d=b.clone().sub(a),l=Math.min(d.length(),len*.995),u=d.clone().normalize(),h=bend.clone().addScaledVector(u,-bend.dot(u)).normalize();return a.clone().addScaledVector(u,l/2).addScaledVector(h,Math.sqrt(Math.max(0,len*len-l*l))/2)};
+ const J={};for(const [k,z,g_,p] of [['L',-1,o.gL,o.pL],['R',1,o.gR,o.pR]]){const a=an(0,.47,.185*z),b=g_.clone().add(V(-.01,.03,0)),hf=H.clone().add(V(0,-.03,.1*z)),f=p.clone().add(V(-.03,.14,0));J['s'+k]=a;J['h'+k]=b;J['e'+k]=gel(a,b,V(-.25,.4,.9*z),.66);J['b'+k]=hf;J['f'+k]=f;J['k'+k]=gel(hf,f,V(1,.3,.3*z),.9)}J.n=an(.17,.8,0);J.koerper=me.g;return J}
+const SETS={ // x = Zehenseite, z- = Nose (links vorn, regular)
+ ruhe:{gL:V(.18,.98,-.5),gR:V(.12,.95,.5),pL:V(0,.07,-.36),pR:V(0,.07,.36),h:V(-.1,.88,0),lz:.3},
+ grab:{gL:V(.1,1.25,-.62),gR:V(.36,.24,.22),pL:V(0,.07,-.36),pR:V(0,.07,.36),h:V(-.2,.66,.04),lz:.8},
+ push:{gL:V(.16,1.05,-.5),gR:V(.05,1.05,.5),pL:V(0,.07,-.3),pR:V(.52,.0,.42),h:V(.03,.9,-.08),lz:.35},
+ tief:{gL:V(.3,.72,-.5),gR:V(.26,.7,.5),pL:V(0,.07,-.4),pR:V(0,.07,.4),h:V(-.26,.5,0),lz:.8},
+ weg:{gL:V(.95,.86,-.36),gR:V(.95,.86,.36),pL:V(.85,0,-.14),pR:V(.85,0,.14),h:V(.85,1.0,0),lz:.05}};
+window.bild=(art,p,w,h)=>{const {rn,s}=neu(w,h),proj=(v,c)=>{const q=v.clone().project(c);return[(q.x+1)/2*w,(1-q.y)/2*h,q.z]};
+ if(art==='unten'){const J=fig(s,SETS[p]),c=new T.PerspectiveCamera(96,w/h,.02,20);c.position.set(.02,.06,0);c.up.set(1,0,0);c.lookAt(.02,3,0);
+  const L=new T.HemisphereLight('#dfe6f2','#ffffff',2.2);s.add(L);c.updateMatrixWorld(true);rn.render(s,c);const O={};for(const k in J)if(J[k].isVector3)O[k]=proj(J[k],c);return O}
+ if(art==='seite'){const J=fig(s,SETS[p]),b=brett();b.position.y=.045;s.add(b);const bo=new T.Mesh(new T.CircleGeometry(3,48),new T.ShadowMaterial({opacity:.22}));bo.rotation.x=-Math.PI/2;bo.receiveShadow=true;s.add(bo);const c=new T.PerspectiveCamera(26,w/h,.1,50);c.position.set(5.2,1.7,-2.9);c.lookAt(p==='weg'?.4:.12,.86,0);if(p==='weg')c.position.set(5.6,1.8,-3.1);rn.render(s,c);return 1}
+ if(art==='aufbau'){const J=fig(s,SETS.ruhe),b=brett();b.position.y=.045;s.add(b);const r=new T.Mesh(new T.CylinderGeometry(.045,.045,.36,28),M('#d94f2b',{roughness:.5}));r.rotation.z=Math.PI/2;r.position.y=0;r.castShadow=true;s.add(r);
+  const bo=new T.Mesh(new T.PlaneGeometry(9,9),new T.ShadowMaterial({opacity:.22}));bo.rotation.x=-Math.PI/2;bo.position.y=-.045;bo.receiveShadow=true;s.add(bo);
+  const k=new T.Mesh(new T.ConeGeometry(.95,1.75,48,1,true),new T.MeshBasicMaterial({color:'#ffd23e',transparent:true,opacity:.17,side:T.DoubleSide,depthWrite:false}));k.rotation.x=Math.PI;k.position.set(0,.98,0);s.add(k);
+  const tv=new T.Group(),ra=new T.Mesh(new T.BoxGeometry(2.5,1.42,.07),M('#12161d',{roughness:.35}));ra.castShadow=true;tv.add(ra);const sc=new T.Mesh(new T.PlaneGeometry(2.4,1.32),new T.MeshBasicMaterial({color:'#fff',toneMapped:false}));sc.position.z=.04;tv.add(sc);const st=new T.Mesh(new T.BoxGeometry(2.7,.5,.5),M('#d9dee6'));st.position.y=-1.02;st.castShadow=st.receiveShadow=true;tv.add(st);tv.position.set(0,1.22,-3.3);s.add(tv);
+  const c=new T.PerspectiveCamera(33,w/h,.1,50);c.position.set(5.0,2.5,3.9);c.lookAt(.05,.82,-1.45);
+  return new Promise(f=>new T.TextureLoader().load('/tmpbild.png',t=>{t.colorSpace=T.SRGBColorSpace;sc.material.map=t;sc.material.needsUpdate=true;c.updateMatrixWorld(true);rn.render(s,c);f({handy:proj(V(0,.09,0),c),kegel:proj(V(.5,1.3,.5),c),tv:proj(V(0,1.95,-3.2),c),rolle:proj(V(.2,0,0),c)})}))}
+ if(art==='winkel'){const b=brett(),g=new T.Group();g.add(b);s.add(g);b.scale.setScalar(1.5);const A=(pts,f)=>{const cu=new T.CatmullRomCurve3(pts),t=new T.Mesh(new T.TubeGeometry(cu,40,.014,10),new T.MeshBasicMaterial({color:f,toneMapped:false}));s.add(t);for(const [e,ri] of [[1,1],[0,-1]]){const k=new T.Mesh(new T.ConeGeometry(.045,.11,18),t.material);k.position.copy(cu.getPoint(e));k.quaternion.setFromUnitVectors(V(0,1,0),cu.getTangent(e).multiplyScalar(ri));s.add(k)}};
+  const geist=b.clone(true);geist.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.2;o.material.depthWrite=false;o.castShadow=false}});s.add(geist);
+  const bog=(r,a,f)=>Array.from({length:13},(_,i)=>{const w=a+(i/12)*(f-a);return[Math.cos(w)*r,Math.sin(w)*r]}),d=Math.PI/180;
+  if(p==='seit'){g.rotation.z=-20*d;A(bog(.5,-24*d,24*d).map(q=>V(q[0],q[1],.0)),'#e2572b')}
+  if(p==='nose'){g.rotation.x=-15*d;A(bog(1.12,-18*d,18*d).map(q=>V(0,q[1],q[0])),'#e2572b')}
+  if(p==='quer'){g.rotation.y=38*d;A(bog(1.08,55*d,125*d).map(q=>V(q[0],.03,q[1])),'#e2572b')}
+  const c=new T.PerspectiveCamera(27,w/h,.1,50);c.position.set(2.6,2.3,3.9);c.lookAt(0,-.02,0);rn.render(s,c);return 1}};
+window.BEREIT=1;
+</script>
