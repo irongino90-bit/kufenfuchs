@@ -185,16 +185,16 @@ function upd0(dt){const s=S;PIPE=pipeBei(s.d);if(s.flash>0){s.flash-=dt;dt*=.74}
   else{const er=offDeg(),ae=Math.abs(er);s.quer=1-.6*glatt((ae-35)/35); // quer gestellt greift die Kante nicht: er rutscht und driftet
    s.spin0=yaw;s.spinA=0;s.spinMax=0;
    if(ae<60||!s.side)s.side=Math.sign(er)||1;if(ae>8&&!s.bt)s.x-=s.side*Math.sin((ae-8)*.019)*CFG.dir*5.1*(OFFEN.an&&!WA()&&!CFG.hand?.25:1)*dt;
-   const tg=WA()?1-.9*klem((ae-15)/55,0,1):1-.68*klem((ae-20)/70,0,1);s.brk+=(tg-s.brk)*Math.min(1,dt*3);
+   const tg=WA()?1-.9*klem((ae-15)/55,0,1):1-Math.min(1,klem((ae-20)/70,0,1)*(OFFEN.an?.68:.68+.45*klem((ae-62)/16,0,1)));s.brk+=(tg-s.brk)*Math.min(1,dt*3);
    // Slash: im Tempo quer stellen wirft eine Schneewand auf und gibt Punkte
    if(ae>48&&s.v2>10&&!(s.slT>0)){s.slT=3;s.slash=.7;punkte(20,'Slash');s.trickN='Slash';s.trickS=0;s.trickT=1.4}
    if(compOk()){let e=(yaw-yawZero)+(head-headZero);e-=Math.round(e/360)*360;yawZero+=klem(e,-40,40)*Math.min(1,dt*.7)}
    else{if(Math.abs(tilt)<.3&&ae<6)calm+=dt;else calm=0;if(calm>2)yawZero+=er*Math.min(1,dt*.6)}}
- }else s.brk=1;
+ }else s.brk=s.brk>.5?1:Math.min(1,s.brk+dt*.5);
  if(s.slT>0)s.slT-=dt;if(s.slash>0)s.slash-=dt;
  if(s.air&&s.auto&&!s.trickGrab){s.grabT+=dt}else if(s.air&&s.trickGrab)s.grabT+=dt;
  if(s.air&&s.bf)s.bf.t+=dt;
- if(s.air&&s.flips>s.flipP)s.flipP=Math.min(s.flips,s.flipP+dt/flipDauer());
+ if(s.air&&s.flips>s.flipP)s.flipP=Math.min(s.flips,s.flipP+dt*(typeof flipTempo==='function'?flipTempo(s):1/flipDauer()));
  // Nose und Tail Press wie bisher: kurzer Impuls mit Rolle, gehalten ohne Rolle, auf dem Rail rastet er ein
  const wj=CFG.whip&&!CFG.press?whipSpur(s,dt):0;
  {const can=!s.air&&!kk,ac=!s.grind&&Math.abs(offDeg())>45,pd=can?pressDeg():0,sg=Math.sign(pd);let tg=0,held=false;if(s.impCd>0)s.impCd-=dt;if(s.whCd>0)s.whCd-=dt;if(!can||s.grind)s.wh=null;

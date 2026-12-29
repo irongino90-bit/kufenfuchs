@@ -730,10 +730,15 @@ function liftTore(){const W=OW[WE];if(!W||!W.lifte)return;for(const L of W.lifte
   OBJ.push({t:'lifttor',x,d,w:1,ro,s:L.n,sd:Math.sign((L.a[0]-x)*cr-(L.a[1]-d)*sr)||1})}}
 {const l0=landFrei;landFrei=function(){const n=l0.apply(this,arguments);liftTore();return n}}
 // Liftfahrt: der Fahrer hängt am Sessel und fährt in der Lifttrasse hoch, schneller als echt (rund 20 Sekunden je Lift). Oben steigt er aus und fährt weiter
+// Am Bügel (Nero 29.12., 12:58): Brett längs in Fahrtrichtung, Kippen und Drehen wirken wie auf der Piste. Er rutscht in der Spur ein Stück zur Seite, der Bügel zieht ihn zurück. Lange quer gestellt oder zu weit daneben: er verliert den Bügel
+const BUEGEL={tick(s,q,dt){const t=klem(tiltSm*(CFG.hand?1:CFG.inv)+keyTilt,-1,1),o=CFG.spin&&haveYaw?offDeg():0,b=q.bg||(q.bg={x:0,v:0,w:0});b.v+=((t*2.6-Math.sin(o*.01745)*CFG.dir*2.2)-b.x*2.2-b.v*1.6)*dt*1.6;b.x=klem(b.x+b.v*dt,-1.9,1.9);s.edge=(s.edge||0)+(t*.8-(s.edge||0))*Math.min(1,dt*6);s.lean=(s.lean||0)*.1+t*.55;b.w=Math.abs(o)>55||Math.abs(b.x)>1.85?b.w+dt:0;if(b.w>1.6)q.ab=1;return b.x}};
 function liftUpd(s,dt){const O=OFFEN,q=s.lift,L=q.L;const ue=q.ue;q.u=Math.min(ue,q.u+dt*q.v/L.len);s.t+=dt;tiltLes(dt);if(s.toastT>0)s.toastT-=dt;
- const lu=q.u*L.len,A=L.A,sp=A?A.sp*Math.min(1,lu/14,(ue*L.len-lu)/14+.02):0,xr=L.a[0]+(L.b[0]-L.a[0])*q.u+Math.cos(L.ro)*sp,dr=L.a[1]+(L.b[1]-L.a[1])*q.u-Math.sin(L.ro)*sp,v=O.r2v(xr,dr);s.x=v[0];s.d=v[1];O.px=xr;O.pd=dr;O.lp=[xr,dr];
+ const lu=q.u*L.len,A=L.A,sp=A?A.sp*Math.min(1,lu/14,(ue*L.len-lu)/14+.02):0,xr=L.a[0]+(L.b[0]-L.a[0])*q.u+Math.cos(L.ro)*sp,dr=L.a[1]+(L.b[1]-L.a[1])*q.u-Math.sin(L.ro)*sp,sx=L.art==='schlepp'?BUEGEL.tick(s,q,dt):0,XR=xr+Math.cos(L.ro)*sx,DR=dr-Math.sin(L.ro)*sx,v=O.r2v(XR,DR);s.x=v[0];s.d=v[1];O.px=XR;O.pd=DR;O.lp=[XR,DR];
  // Runde 62: er hängt wirklich am Seil. Die Höhe kommt vom Seil der Bahn, beim Schlepplift bleibt das Brett im Schnee
- const yz=!L.seil?surf(s.x,s.d)+6.6+.25*Math.sin(s.t*1.7):L.art==='schlepp'?surf(s.x,s.d):Math.max(surf(s.x,s.d)+.3,L.seil(lu)-A.hg);s.y+=(yz-s.y)*Math.min(1,dt*(L.seil?q.fest?30:7:4));if(Math.abs(yz-s.y)<.25)q.fest=1;s.air=true;s.airT=.4;s.from='lift';s.v=s.v2=q.v;s.vx=0;s.vy=0;s.lean*=.9;s.safe=0;s.flips=0;s.spinA=0;s.trickGrab=null;
+ const zi=L.art==='schlepp',yz=!L.seil?surf(s.x,s.d)+6.6+.25*Math.sin(s.t*1.7):L.art==='schlepp'?surf(s.x,s.d):Math.max(surf(s.x,s.d)+.3,L.seil(lu)-A.hg);s.y+=(yz-s.y)*Math.min(1,dt*(L.seil?q.fest?30:7:4));if(Math.abs(yz-s.y)<.25)q.fest=1;s.air=!zi;s.airT=.4;s.from=zi?'':'lift';s.v=s.v2=q.v;s.vx=0;s.vy=0;s.lean*=.9;s.safe=0;
+ if(zi){q.fest=1;s.y=yz;if(!SK){s.fuss=1;s.be=null;s.puP=undefined;s.puFr=0}} // Bügellift: das Brett bleibt im Schnee, der hintere Fuss ist aus der Bindung
+ s.flips=0;s.spinA=0;s.trickGrab=null;
+ if(q.ab){s.lift=null;s.air=false;s.from='';s.v=s.v2=1;O.liftT=s.t+4;s.y=surf(s.x,s.d);toast('Bügel verloren');sfx('land');offenVor(s,0);return}
  if(q.u>=ue){O.rot(Math.PI,s);s.lift=null;s.air=false;s.from='';s.y=surf(s.x,s.d);s.v=s.v2=4;O.liftT=s.t+6;s.safe=1.5;toast('Oben: '+L.n,1);sfx('star');offenVor(s,0)}}
 {const u1=upd;upd=function(dt){if(OFFEN.an&&S&&S.lift&&mode==='play')return liftUpd(S,dt);return u1(dt)}}
 
@@ -743,7 +748,7 @@ function liftUpd(s,dt){const O=OFFEN,q=s.lift,L=q.L;const ue=q.ue;q.u=Math.min(u
  const w=whipDeg(),t=klem(tiltSm*(CFG.hand?1:CFG.inv)+keyTilt,-1,1);
  if(Math.abs(w)>10&&s.airT>.15)s.lehnT=(s.lehnT||0)+dt;else s.lehnT=0;if(Math.abs(w)<5)s.lehnAus=0;
  if(s.lehnT>.32&&!s.lehnAus&&s.flips<maxFlips()){const dreh=flipDauer(),rest=restZeit(),offen=s.flips-(s.flipP||0);s.lehnAus=1;if(rest>=(offen+1)*dreh*.94){if(!s.flips)s.flipDir=w>0?1:-1;s.flips++;sfx('kick');if(Math.abs(t)>.4)s.kork=(s.kork||0)+Math.sign(t)*180}}
- if(s.kork){const st=Math.sign(s.kork)*Math.min(Math.abs(s.kork),180/flipDauer()*dt);s.spin0-=st;s.spinA+=st;s.kork-=st}}} // der Motor rechnet die Drehung jedes Bild neu aus Brettwinkel minus Startwinkel: darum den Startwinkel schieben
+ if(s.kork){const st=Math.sign(s.kork)*Math.min(Math.abs(s.kork),180*flipTempo(s)*dt);s.spin0-=st;s.spinA+=st;s.kork-=st}}} // der Motor rechnet die Drehung jedes Bild neu aus Brettwinkel minus Startwinkel: darum den Startwinkel schieben
 // Flusswelle: die Knöpfe Sprung, Grab, Dreh, Flip geben die passenden Skate-Tricks (Nero 28.12., 13:22). Sprung = Ollie, Grab = Ollie mit Grab, Dreh = 180, Flip = Pop Shuvit. Vom Wasser aus springt er zuerst ab
 function welleTrick(k,r){const s=S;if(!s||!s.sf||mode!=='play'||s.count>0)return;const F=s.sf;
  if(k==='dreh'){if(typeof HAND!=='undefined'&&CFG.hand){HAND.zr=0;HAND.zl=r||1;HAND.zt=Math.round(HAND.zt/180)*180+(r||1)*180;sfx('kick')}return}
@@ -774,6 +779,8 @@ function mxTon(s){if(typeof AC==='undefined'||!AC||typeof SN==='undefined'||!SN)
 // Druck auf Nose oder Tail wählt das Ende und lädt das Brett. Wechsel von Tail auf Nose (oder umgekehrt) lädt nach. Schnell entlasten, Klatschen oder ein Ollie poppt heraus, je mehr geladen, desto höher.
 // Ganz herumdrehen gibt Butter 180, 360 und so weiter. Quer ohne Druck stehen bleiben heisst nach einem Moment bremsen, wie bisher. Beim Skateboard: Powerslide und Revert
 const BUT={lim:()=>CFG.blim||58,
+ dreh(s,q){if(Math.abs(offDeg())<20)s.btQ=q;return Math.abs(q-(s.btQ===undefined?q:s.btQ))}, // Runde 64: Querstellen allein bremst. In den Butter geht er mit Druck auf Nose oder Tail oder wenn er über die Quere hinaus weiterdreht
+
  name(s,b,v){return SK?(b.dr?(b.n+(v?' Revert '+v:' Slide')):v?'Revert '+v:'Powerslide'):b.n+' Butter'+(v?' '+v:'')},
  pop(s,b,k){const v=Math.round(Math.abs(psi()-b.y0)/180)*180,n=this.name(s,b,v)+' Pop';if(k)s.vy+=.4+1.5*b.L+.45*Math.min(2,b.wx);else{hebAb('jump',(SK?3.3:3.5)*FR().pop+1.9*b.L+.5*Math.min(2,b.wx));}s.sprung=n;s.btO=n;const p=Math.round(40+60*b.L+v/4+25*b.wx);punkte(p,n);toast(n+' +'+p);sfx('pop');s.bt=null;s.btC=.5}};
 {const u0=upd;upd=function(dt){const s0=S,b0=s0?s0.bt:null;u0(dt);const s=S;if(!s||mode!=='play'||s!==s0)return;if(s.btC>0)s.btC-=dt;
@@ -783,7 +790,7 @@ const BUT={lim:()=>CFG.blim||58,
  if(s.air||s.grind){if(b0&&s.air&&s.bt)BUT.pop(s,b0,1);s.bt=null;s.qb=0;return}
  const off=Math.abs(offDeg()),pd=pressDeg(),ap=Math.abs(pd),lim=BUT.lim();s.btP=Math.max(ap,(s.btP||0)-34*dt); // Spitze des Drucks der letzten Zehntel
  let b=s.bt;if(off<lim*.7)s.btX=0;
- if(!b){if(s.v2>5.5&&off>lim&&!s.btX&&!(s.btC>0)&&(s.btM>75||ap>7||(CFG.hand&&HAND.mx))){b=s.bt={t:0,y0:q-offDeg(),n:ap>4&&pd>0?'Nose':'Tail',sg:ap>4&&pd>0?1:-1,L:.15,wx:0,ru:0,v:s.v,dr:ap>6?1:0};s.bu=null;s.halt=0;sfx(SK?'kick':'land');s.sq=Math.max(s.sq||0,.3)}else{s.qb=0;return}}
+ if(!b){if(s.v2>5.5&&off>lim&&!s.btX&&!(s.btC>0)&&(ap>7||BUT.dreh(s,q)>115)){b=s.bt={t:0,y0:q-offDeg(),n:ap>4&&pd>0?'Nose':'Tail',sg:ap>4&&pd>0?1:-1,L:.15,wx:0,ru:0,v:s.v,dr:ap>6?1:0};s.bu=null;s.halt=0;sfx(SK?'kick':'land');s.sq=Math.max(s.sq||0,.3)}else{s.qb=0;return}}
  b.t+=dt;s.bu=null;s.qb=1;s.halt=0;if(s.imp>0)s.imp=0;s.wh=null;
  if(ap>6){b.dr=1;b.ru=0;const sg=Math.sign(pd);if(sg!==b.sg){b.sg=sg;b.n=sg>0?'Nose':'Tail';if(b.t>.2){b.wx++;b.L=Math.min(1,b.L+.3);toast('Wechsel auf '+b.n);sfx('kick')}}}else b.ru+=dt;
  b.L=klem(b.L+dt*(ap>6?1.5:-.25),.1,1);s.pr+=(b.sg*(b.dr?.95:.4)-s.pr)*Math.min(1,dt*22);
@@ -1043,6 +1050,7 @@ const FUSS={DAU:{loesen:.75,zu:1.0,abschn:1.5,anschn:2.1,absprung:.4,auf:.46},
   let z=m?klem(.6+KAM.geh*.75,1.2,ren):!kam?2:s.t-(s.abT||0)<4?1.3:0;if(k[0])z=Math.max(z,1.3);if(k[1]>0)z=Math.max(z,1.3+(ren-1.3)*k[1]);else if(k[1]<-.25)z=0;
   return[z,klem(k[0]*.6+(m?(KAM.gl||0)*.55:0),-1,1),kam&&!(k[1]<-.25)?1.4:0]}, // dritter Wert: so sanft wird er langsamer, damit der Anlauf beim Zurückspringen aufs Brett bleibt
  tick(dt,H){const s=S;if(!s||mode!=='play')return;if(!this.sport()){s.fuss=0;return}if(s.count>0)return;
+  if(s.lift&&s.lift.L.art==='schlepp'){s.zuFuss=0;return}
   if(s.grind||s.pipe||s.lift){s.be=null;s.zuFuss=0;s.fuss=0;s.puN=0;s.puP=undefined;return}
   if(s.be){const b=s.be;if(b.n==='anschn'||b.n==='abschn'){s.v=Math.max(0,s.v-9*dt);s.vx=0;if(s.v<.25){s.v=0;b.t+=dt}}else b.t+=dt;if(b.t>=b.D)this.fertig(b.n)}
   if(s.zuFuss){const e=s.be&&s.be.n!=='absprung'?null:this.ein(dt,H);if(e){const z=e[0],a=z>s.v?(s.v<2?6:3):e[2]||8;if(!s.air){if(s.wv===undefined||s.be)s.wv=s.v;s.wv+=klem(z-s.wv,-a*dt,a*dt);s.v=s.wv;s.vx*=Math.max(0,1-10*dt);if(Math.abs(e[1])>.1&&!(OFFEN.wend>0))OFFEN.rot(e[1]*(s.v>3?1.7:2.6)*dt,s)}}
@@ -1138,7 +1146,7 @@ if(typeof document!=='undefined'&&document.getElementById){try{const r=document.
 
 // ===== Runde 45 (Nero 28.12., 19:24): anhalten können. Brett ganz quer zur Fahrt = bremsen mit Bremsweg bis zum Stillstand (Hockey-Stopp), auch am Hang: die Kante hält die Hangkraft. Wieder gerade stellen = losfahren =====
 {const u0=upd;upd=function(dt){u0(dt);const s=S,O=OFFEN;if(!s||mode!=='play'||!O.an){if(s)s.halt=0;return}const W=O.W;
- if(WA()||W.mx||W.flieg||W.surf||s.air||s.grind||s.pipe||s.lift||s.zuFuss||O.wend>0||s.bt||Math.abs(s.pr||0)>.35||(CFG.hand&&HAND.mx)){s.halt=0;return} // HAND.mx: Daumen am Anschlag stellt das Brett zum Rutschen quer, das ist kein Bremsen
+ if(WA()||W.mx||W.flieg||W.surf||s.air||s.grind||s.pipe||s.lift||s.zuFuss||O.wend>0||s.bt||Math.abs(s.pr||0)>.35){s.halt=0;return} // Runde 64: auch der Daumen am Anschlag bremst wieder bis zum Stillstand (Nero 29.12., 12:56)
  const ae=Math.abs(offDeg()),f=klem((ae-50)/30,0,1);if(f<=0){s.halt=0;return}
  const g0=-(bergY(s.x,s.d+2.5,1)-bergY(s.x,s.d-2.5,1))/5,pr=klem(praep(s.x,s.d),0,1),reib=SK?5.9:3.4+1.6*(1-pr); // m/s²: Rollen quer auf Asphalt bzw. Kante im Schnee, im Tiefschnee mehr
  s.halt=f>.5?1:0;s.v=Math.max(0,s.v-f*(reib+Math.max(0,11*klem(g0,-.25,.75)))*dt);if(s.v<.25&&s.halt){s.v=0;s.vx=0;if(!s.haltT){s.haltT=1;toast('Steht')}}else s.haltT=0}}
@@ -1240,3 +1248,14 @@ const MITTE={t:0,tn:0,
 {const ein=()=>{const c0=calibrate,n0=nullen;calibrate=function(){const l=S&&S.t>.3&&(mode==='play'||mode==='pause');if(l&&CFG.hand)return MITTE.hand();c0();if(l){MITTE.frei();MITTE.t=.7}};nullen=function(){n0();if(!CFG.hand)MITTE.tn=.7}};
  if(typeof calibrate==='function')ein();else window.addEventListener('load',ein); // im Browser kommen die beiden erst nach dieser Datei
  const u0=upd;upd=function(dt){u0(dt);if(S&&mode==='play'&&(MITTE.t>0||MITTE.tn>0))MITTE.tick(dt)}}
+// ===== Runde 64 (Nero 29.12., 12:56): Querstellen und ganz abbremsen, Flips ruhiger =====
+// Flip: er dreht so schnell, wie die Flugzeit es braucht, statt immer gleich schnell und dann gestreckt zu warten. Nie schneller als bisher
+function flipTempo(s){const of=Math.max(.05,(s.flips||0)-(s.flipP||0)),mi=1/flipDauer();if(!(s.flT>s.t)||s.flN!==s.flips){s.flT=s.t+.12;s.flN=s.flips;s.flR=restZeit()}return klem(of/Math.max(.1,s.flR-(s.flT-.12<s.t?s.t-(s.flT-.12):0)-.24),1/2.1,mi)}
+// Quer: Handy weiter als eine enge Kurve drehen (ab 36 Grad beginnt es, bei 58 Grad steht das Brett ganz quer), am Computer die Pfeiltaste gedrückt halten, mit dem Daumen am Anschlag bleiben. Quer heisst bremsen bis zum Stillstand
+const QUER={q:0,kt:0,
+ ziel(s,dt){if(CFG.hand===1&&!KB.an){const w=HAND.w||0,a=Math.abs(w),k=this.q?32:36;return a>k?Math.sign(w)*klem((a-k)/20,.12,1):0}
+  if(KB.an){const T=KB.t,r=(T.re?1:0)-(T.li?1:0);if(!r||T.schnell||T.vor){this.kt=0;return 0}this.kt=Math.sign(this.kt)===r?this.kt+r*dt:r*dt;const z=Math.abs(this.kt);return z>1.15?r*klem((z-1.15)/.75,.08,1):0}return 0},
+ tick(dt){const s=S,H=HAND;if(!CFG.hand||!s||mode!=='play'||s.count>0)return;const boden=!s.air&&!s.grind&&!s.pipe&&!s.lift&&!s.zuFuss&&!H.bu&&!KB.br&&!(OFFEN.an&&(OFFEN.W.flieg||OFFEN.W.surf||OFFEN.W.mx))&&Math.abs(pressDeg())<9;
+  const z=boden?this.ziel(s,dt):0;if(!boden)this.kt=0;
+  if(z){if(!this.q){this.b=Math.round(H.zt/180)*180;H.zr=0}this.q=z;H.zl=Math.sign(z);H.mt=0;H.zt=this.b+Math.sign(z)*90*Math.min(1,Math.abs(z))}else if(this.q){this.q=0;if(!s.air&&!s.grind)H.zt=this.b}}};
+{const h0=handTick;handTick=function(s,dt){QUER.tick(dt);return h0(s,dt)}}
