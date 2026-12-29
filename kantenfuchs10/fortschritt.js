@@ -4,7 +4,7 @@ const STERNTXT=['','','Zweiter Stern: doppelte Flips sind frei','Dritter Stern: 
 const alleFrei=()=>CFG.stern===0;
 const xp=()=>SAVE.xp||0,sterne=()=>{let n=0;for(const q of STUFEN)if(xp()>=q)n++;return alleFrei()?5:n};
 // Was ein Stern bewirkt: höherer Absprung, schnellere Flips, mehr Umdrehungen
-const popStern=()=>1+.025*(sterne()-1),flipDauer=()=>1.05-.07*(sterne()-1),maxFlips=()=>typeof SK!=='undefined'&&SK&&!(typeof WA==='function'&&WA())&&!mondLicht()?0:[1,1,2,2,3,4][sterne()],mondLicht=()=>((typeof S!=='undefined'&&S&&S.E&&S.E.grav)||(typeof WELTEN!=='undefined'&&WELTEN[WE]&&WELTEN[WE].grav)||1)<1;
+const popStern=()=>1+.025*(sterne()-1),flipDauer=()=>1.05-.07*(sterne()-1),maxFlips=()=>typeof SK!=='undefined'&&SK&&!(typeof WA==='function'&&WA())&&!mondLicht()?0:typeof ZUG!=='undefined'&&ZUG.an()?Math.min(ZUG.flips(),[1,1,2,2,3,4][sterne()]):[1,1,2,2,3,4][sterne()],mondLicht=()=>((typeof S!=='undefined'&&S&&S.E&&S.E.grav)||(typeof WELTEN!=='undefined'&&WELTEN[WE]&&WELTEN[WE].grav)||1)<1;
 let XPV={n:0,t:-1e9};
 function xpPlus(p){if(!(p>0))return;const a=STUFEN.filter(q=>xp()>=q).length;SAVE.xp=Math.round(xp()+p);XPV.t=performance.now();const b=STUFEN.filter(q=>xp()>=q).length;
  if(b>a&&!alleFrei()){sichern();toast(STERNTXT[b],true);S.toastT=4;XPV.neu=performance.now();sfx('win');if(typeof sag==='function')sag(['Und das ist Stern Nummer '+b+'! Jetzt wird es wilder.','Er hat Stern '+b+'. Das hat er sich verdient.'],true)}}

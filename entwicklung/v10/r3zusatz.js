@@ -163,6 +163,8 @@ function motoBild(){BU.uP.value=OFFEN.an||SK?1:0;SNA.value=P.nacht>.02?.4+.6*P.n
  // Liftfahrt: Kamera seitlich hinter dem Fahrer, damit das Seil nicht durchs Bild läuft
  if(li){const f=foxP.position,w=art==='bahn'?1.75:zi?.8:1;cam.position.set(f.x+6*w,f.y+2.6*w,f.z+9.5*w);cam.lookAt(f.x-.5,f.y+1.6*w,f.z-14)}
  // Foto-Modus: Kamera frei um den Fahrer
+ // Runde 74: auf der Flusswelle schaut die Kamera von oben über den Kamm, damit man die Flanke mit dem Brett sieht
+ if(!li&&!window.FOTOK&&S&&S.sf&&OFFEN.an&&OFFEN.W.surf&&!(typeof FOTO!=='undefined'&&FOTO.an)){const f=foxP.position,Q=OFFEN.W.surf,cx=P.scx=(P.scx===undefined||Math.abs(P.scx-f.x)>9?f.x:P.scx+(f.x*.72-P.scx)*.07);cam.position.set(cx,Math.max(OFFEN.W.grund(Q.DC)+3.3,f.y+3.1),-Q.DC+3.4);cam.lookAt(cx*.4+f.x*.6,f.y+.35,f.z-1.2)}
  if((!li||zi)&&window.FOTOK){const F=window.FOTOK,f=foxP.position,ce=Math.cos(F.e);cam.position.set(f.x+F.r*Math.sin(F.a)*ce,f.y+1+F.r*Math.sin(F.e),f.z+F.r*Math.cos(F.a)*ce);cam.lookAt(f.x,f.y+1,f.z)}
  // Im Lift (Nero 28.12., 13:08): er sitzt auf dem Sessel oder steht in der Gondel und dreht sich nicht mehr mit dem Brett. Kippen lässt Sessel oder Gondel schaukeln
  if(zi){const Z=P.kabE[art],L=S.lift.L,q=S.lift.bg||{x:0};if(Z.userData.H)Z.userData.H((L.seil(S.lift.u*L.len)-S.y)/1.25,-q.x/1.25)} // am Bügel steht er wie beim Fahren: das Brett längs, Kanten und Drehen wirken

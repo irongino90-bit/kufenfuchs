@@ -520,3 +520,13 @@ Handysteuerung, Stillstand, Schneespur, Haltung, Wasserrichtung.
 - Kompass: Lenken beginnt bei 2,5 statt 7 Grad.
 - Tests `steig10.js` (ohne gesetztes Tempo) und `leer10.js`. Nicht auf iPhone oder Brett geprüft.
 
+## Runde 74, 29.12., 17:01 (Stand «Welle»)
+
+**Gebaut:**
+- Flusswelle neu gerechnet (`welleUpd` in offen.js), mit Kräften statt fester Bahn: Hangabtrieb zieht ins Tal, Wasserwiderstand zum Kamm, die Kante schiebt quer. Unter der steilsten Stelle hält ihn die Welle, darüber wird er weggespült.
+- Geradeaus steht er sicher, verliert aber Schwung und wird ohne Bögen oder Pumpen nach 13 bis 20 Sekunden über die Welle gespült. Quer bremsen spült ihn nach rund 6 Sekunden weg, kurz quer gibt einen Tail Slide und bringt ihn hoch an die Lippe. Gewicht vorn: hinunter, zu viel: Nase taucht ein. Gewicht hinten: hinauf.
+- Manöver mit Frontside und Backside: Bottom Turn, Cutback, Off the Lip, Snap, Tail Slide, Shuvit 180 und 360, 360 Reverse, Ollie, Pop Shuvit, Air, Air Reverse 360. Gischt von der Kante nach Druck und Drehtempo.
+- Kamera auf der Flusswelle höher, über den Kamm.
+- Wakeboard (`ZUG`): Absprunghöhe kommt aus dem Zug am Seil, Balken unten. Flip erst ab genug Zug. Einhaken bei langem Querfahren (1,3 s, vorher Warnung) und bei schrägem Landen. Einstellung «Wakeboard» stellt auf «wie bisher». Gilt nicht fürs Winchsurfen.
+- Tests `surf10.js`, `wake10.js`. Zahlen der Kräfte sind auf Spielgefühl gestellt, nicht gemessen. Nicht auf iPhone oder Brett geprüft.
+

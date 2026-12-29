@@ -608,30 +608,48 @@ const surfWelt=(id,o)=>{const DC=38,L=o.L,H=o.H,B=o.B/2,FB=o.frei?o.frei/2:B; //
   flug:t=>[4*Math.sin(t*.3),30+8*Math.sin(t*.2)],bau(H2){o.deko(H2,B,DC,FB)}}};
 // Pumpen auf der Welle: Gewicht im Takt vor und zurück oder tief und hoch. Jeder Wechsel gibt Schwung (Testlauf: gemessen schwingt das Brett dabei 6 bis 12 Grad in der Sekunde)
 window.wellePump=function(s,F,dt){const r=AUS.roh&&!CFG.hand?AUS.roh():pressDeg();F.pl=F.pl===undefined?r:F.pl+(r-F.pl)*Math.min(1,dt*1.3);const h=r-F.pl,sg=h>3?1:h<-3?-1:0;F.pt=(F.pt||0)+dt;F.bob=(F.bob||0)*Math.max(0,1-dt*4);if(sg&&sg!==F.ps2){if(F.ps2&&F.pt>.16&&F.pt<1.5&&!F.luft){F.pn=(F.pn||0)+1;F.E=Math.min(1.2,F.E+.15);F.vx*=1.07;F.bob=1;s.sq=Math.max(s.sq||0,.3);if(F.pn%4===0){s.score+=20;toast('Gepumpt +20');sfx('kick')}}else F.pn=0;F.ps2=sg;F.pt=0}if(F.pt>2)F.pn=0};
-window.welleUpd=function(s,dt){const W=OFFEN.W,Q=W.surf,mid=Q.DC+Q.L*.45,neuF=()=>({vx:0,ri:0,ko:0,ps:psi(),y0:psi(),rt:0,sv:0,svT:0,st:0,E:.8,tr:0});
- if(s.count>0){const a=Math.ceil(s.count);s.count-=dt;if(Math.ceil(s.count)!==a)sfx(s.count>0?'star':'boost');s.v2=0;if(!s.sf)s.sf=neuF();s.sf.ps=s.sf.y0=psi();s.x+=(0-s.x)*Math.min(1,dt*4);s.d+=(mid-s.d)*Math.min(1,dt*4);s.y=W.wasser(s.x,s.d);s.air=false;return}
+// Fassung zwei (Runde 74, Nero 29.12., 15:41: «dass es wirklich Riversurfen entspricht»). Kräfte statt fester Bahn:
+// Hangabtrieb zieht ihn die Wellenflanke hinunter (flussaufwärts), der Wasserwiderstand zieht ihn hinauf zum Kamm. Wo beide gleich sind, steht er still. Unter der steilsten Stelle fängt ihn die Welle selbst, darüber wird er über den Kamm gespült
+// Schräg gestellt drückt das Wasser gegen die Kante und schiebt ihn quer (wie eine Fähre am Seil). Geradeaus steht er sicher, verliert aber Schwung (F.E), der Widerstand wächst, bis ihn die Welle nicht mehr hält. Bögen und Pumpen geben Schwung
+// Recherche: Gleichgewicht aus Hangabtrieb und Strömung (apluse.de, Patente US 5628584 und 5899633 zu stehenden Wellen), Gewicht vorn = ins Tal, zu viel = Nase taucht ein, Schwung aus grossen Bögen (blue-tomato.com)
+window.welleUpd=function(s,dt){const W=OFFEN.W,Q=W.surf,mid=Q.DC+Q.L*.62,G=9.81,neuF=()=>({vx:0,ud:0,th:0,om:0,ri:0,ko:0,ps:psi(),y0:psi(),rt:0,sv:0,svT:0,st:0,E:.85,tr:0,sp:0});
+ if(s.count>0){const a=Math.ceil(s.count);s.count-=dt;if(Math.ceil(s.count)!==a)sfx(s.count>0?'star':'boost');s.v2=0;if(!s.sf)s.sf=neuF();s.sf.ps=s.sf.y0=psi();s.sf.ud=s.sf.th=s.sf.om=s.sf.sp=0;s.dw=0;s.x+=(0-s.x)*Math.min(1,dt*4);s.d+=(mid-s.d)*Math.min(1,dt*4);s.y=W.wasser(s.x,s.d);s.air=false;return}
  const F=s.sf||(s.sf=neuF());s.t+=dt;OFFEN.px=s.x;OFFEN.pd=s.d;s.safe=0;tiltLes(dt);
  const t=klem(tiltSm*(CFG.hand?1:CFG.inv*1.45)+keyTilt,-1,1),p=klem(pressDeg()/(CFG.hand?12:8),-1,1);wellePump(s,F,dt);
- // Brett drehen (Nero 28.12.): langsam gedreht ist Lenken, schnell gedreht ist der Trick. Das Brett dreht beim Shuvit wirklich ganz mit, gemessen am Drehsensor
+ const FS=r=>r*(CFG.foot===1?1:-1)>0?'Frontside ':'Backside ',ho=()=>klem(1-(s.d-Q.DC)/Q.L,0,1); // regular nach rechts = Gesicht zur Welle
+ // Brett drehen: langsam gedreht ist Lenken, schnell gedreht ist der Trick (Shuvit). Zügig ganz herum mit dem Körper ist ein 360 auf der Fläche
  const q=psi();let dq=q-F.ps;dq-=Math.round(dq/360)*360;F.ps=q;F.rt+=(dq/Math.max(dt,.004)-F.rt)*Math.min(1,dt*20);
- if(Math.abs(F.rt)>300){F.sv+=dq;F.svT=.16}else if(F.svT>0){F.sv+=dq;F.svT-=dt;if(F.svT<=0){const a=Math.abs(F.sv);if(a>=125){const n=a>=285?360:180,j=F.luft>0||F.lz>0,pk=n===360?(j?520:360):(j?270:180);s.score+=pk;F.tr++;toast((j?n+' gesprungen':'Shuvit '+n)+' +'+pk);sfx('star');F.E=Math.min(1.2,F.E+.15)}F.y0+=Math.round(F.sv/180)*180;F.sv=0}}
- let yl=q-F.y0;yl-=Math.round(yl/180)*180;const lenk=klem(t+(F.svT>0?0:klem(yl/32,-1,1)*.8),-1,1);
- // quer: Bögen bauen Schwung auf. Mit Schwung liegt er tiefer und schneller in der Flanke, ohne treibt er hoch zum Kamm
- const vm=5.2+2.4*Math.min(F.E,1.1),rd=Math.abs(s.x)/Q.B,le=rd>.72&&lenk*s.x>0?lenk*klem((1.02-rd)/.3,0,1):lenk;F.vx+=(le*vm-F.vx)*Math.min(1,dt*3.8);s.x+=F.vx*dt;F.E=klem(F.E+(Math.abs(F.vx)/6*.4-.2)*dt,.3,1.2);
- // Über den Grenzwinkel gedreht (langsam, also kein Shuvit): das Heck bricht aus, er rutscht quer und verliert Höhe. Wieder gerade ziehen gibt den Schwung zurück (Runde 60)
- if(Math.abs(yl)>BUT.lim()*.9&&F.svT<=0&&Math.abs(F.vx)>1.6&&!F.luft){F.sl=(F.sl||0)+dt;F.slR=Math.sign(yl);F.vx*=1-Math.min(.9,.55*dt);s.d-=1.1*dt;s.rutsch=.12}else if(F.sl>0&&Math.abs(yl)<26){if(F.sl>.3){const pk=Math.round(80+90*Math.min(1.2,F.sl));s.score+=pk;F.tr++;F.E=Math.min(1.2,F.E+.22);F.vx+=Math.sign(F.vx||1)*1.1;toast('Tail Slide +'+pk);sfx('star')}F.sl=0}
- // längs: in der Mitte tief im Tal, zu den Rändern hin trägt ihn der Bogen hoch an die Lippe; vorn und hinten lehnen verschiebt
- const ueq=Q.DC+Q.L*(.72-.6*Math.min(1,Math.abs(s.x)/(Q.B-.6)))-(1-Math.min(F.E,1))*Q.L*.25;s.d+=(p*Q.L*1.15+(ueq-s.d)*1.9)*dt;if(Math.abs(p)<.97||!F.luft)s.d=klem(s.d,Q.DC+.12,Q.DC+Q.L+.9);
- // Wende: Richtungswechsel nahe am Rand mit Tempo
- const rv=Math.abs(F.vx)>.4?Math.sign(F.vx):0;if(rv&&F.lr&&rv!==F.lr){if(Math.abs(s.x)>Q.B*.45&&F.vmax>3){const oben=s.d<Q.DC+Q.L*.36,pk=(oben?160:70)+20*Math.min(F.ko,5);F.ko++;F.ri++;F.E=Math.min(1.2,F.E+.3);s.score+=pk;toast((oben?'Snap an der Lippe':'Bottom Turn')+(F.ko>1?' ×'+F.ko:'')+' +'+pk);sfx('star')}else F.ko=0;F.vmax=0}if(rv)F.lr=rv;F.vmax=Math.max(F.vmax||0,Math.abs(F.vx));
+ if(Math.abs(F.rt)>300){F.sv+=dq;F.svT=.16;F.lg=0}else if(F.svT>0){F.sv+=dq;F.svT-=dt;if(F.svT<=0){const a=Math.abs(F.sv);if(a>=125){const n=a>=285?360:180,j=F.luft>0||F.lz>0,pk=n===360?(j?520:360):(j?270:180),fs=FS(F.sv);s.score+=pk;F.tr++;F.ko++;toast((j?(n===360?fs+'Air Reverse 360':fs+'Pop Shuvit'):fs+'Shuvit'+(n===360?' 360':''))+' +'+pk);sfx('star');F.E=Math.min(1.15,F.E+.1);F.sp=Math.max(F.sp,.8)}F.y0+=Math.round(F.sv/180)*180;F.sv=0}}
+ else{if(Math.abs(F.rt)>95)F.lg=(F.lg||0)+dq;else if(F.lg)F.lg*=Math.max(0,1-dt*3);if(Math.abs(F.lg||0)>320){const pk=300;s.score+=pk;F.tr++;F.ko++;toast(FS(F.lg)+'360 Reverse +'+pk);sfx('star');F.y0+=Math.sign(F.lg)*360;F.lg=0;F.sp=1}}
+ let yl=q-F.y0;yl-=Math.round(yl/180)*180;const im=F.svT>0||Math.abs(F.lg||0)>70;
+ // Richtung des Bretts zur Strömung: Kippen legt die Kante, Drehen stellt das Brett. An der Mauer nimmt er von selbst etwas zurück
+ const rd=Math.abs(s.x)/Q.B;let zi=klem(t*52+(im?0:klem(yl,-66,66)),-72,72);if(rd>.72&&zi*s.x>0)zi*=klem((1.02-rd)/.3,0,1);
+ const th0=F.th;if(!F.luft)F.th+=klem((zi-F.th)*5.2,-330,330)*dt;const om=(F.th-th0)/Math.max(dt,.004);F.om+=(om-F.om)*Math.min(1,dt*14);
+ const th=F.th*Math.PI/180,sn=Math.sin(th),cs=Math.cos(th),hg=e=>W.grund(e),sl=-(hg(s.d+.12)-hg(s.d-.12))/.24,Wt=Math.sqrt(Math.max(4,20*Q.H+9-2*G*(hg(s.d)-hg(Q.DC+Q.L)))),Wm=Math.sqrt(10*Q.H+9),sm=Math.PI*Q.H/2/Q.L;
+ const quer=glatt((Math.abs(F.th)-50)/20),rx=F.vx,ry=F.ud+Wt,rl=rx*sn+ry*cs,rn=rx*cs-ry*sn;
+ if(!F.luft){// Widerstand längs (gleitet er schlecht, wächst er), Kante quer, quer gestellt bremst die ganze Brettfläche
+  const c=.56*G*sm/(Wm*Wm)*(1+1.15*Math.max(-.15,1-F.E))*(p>0?1-.42*p:1-1.0*p)*(im?1.35:1),kn=(4.2-3.5*quer)*(im?.35:1),dl=c*Wm*rl,br=quer*.42*Math.abs(rn);
+  const ax=-dl*sn-kn*rn*cs-br*rx,ad=G*sl/(1+sl*sl)-dl*cs+kn*rn*sn*.5-br*ry*.55+Math.max(0,p)*.9-F.ud*1.1;
+  F.vx+=ax*dt;F.ud+=ad*dt;F.vx=klem(F.vx,-7,7);F.ud=klem(F.ud,-4,4);
+  // Schwung: geradeaus und beim Bremsen geht er verloren, im Bogen kommt er
+  F.E=klem(F.E+(.13*Math.min(1,Math.abs(F.vx)/3.2)-.05-.2*quer-.05*Math.max(0,-p))*dt,.1,1.15);
+  // Gischt von der Kante: je mehr Druck und je schneller die Drehung, desto mehr
+  const sz=klem(Math.abs(F.om)*Math.abs(rl)/1100,0,1.3)+.25*quer;F.sp=Math.max(F.sp-dt*2.6,sz);F.spR=Math.sign(F.om)||1}
+ s.x+=F.vx*dt;s.d+=F.ud*dt;
+ // Quer gerutscht und wieder gerade gezogen: Tail Slide. Zu lang quer = über die Welle
+ if(quer>.5&&!im&&!F.luft&&Math.abs(F.vx)>1){F.sl=(F.sl||0)+dt;s.rutsch=.12}else if(F.sl>0&&quer<.2){if(F.sl>.3){const pk=Math.round(80+110*Math.min(1.3,F.sl));s.score+=pk;F.tr++;F.ko++;F.E=Math.min(1.15,F.E+.18);toast(FS(F.lr||1)+'Tail Slide +'+pk);sfx('star')}F.sl=0}
+ if(ho()>.8&&F.ud<-.15&&!F.luft&&!(F.wT>s.t)){F.wT=s.t+3;toast(quer>.4?'Brett gerade und nach vorn!':'Gewicht nach vorn!')}
+ // Manöver: gewertet wird der Richtungswechsel, nach Höhe auf der Welle und Wucht
+ F.wu=Math.max((F.wu||0)*Math.exp(-dt*2.2),Math.abs(F.om)/330);const rv=Math.abs(F.vx)>.5?Math.sign(F.vx):0;
+ if(rv&&F.lr&&rv!==F.lr){if(F.vmax>2.2){const h=F.hm||ho(),hart=F.wu>.46,n=h>.6?(hart?'Snap':'Off the Lip'):h>.34?'Cutback':'Bottom Turn',pk=Math.round(((h>.6?130:h>.34?90:60)*(hart?1.5:1)+18*Math.min(F.ko,6))/5)*5;F.ko++;F.ri++;F.koT=s.t+5;F.E=Math.min(1.15,F.E+.12);s.score+=pk;if(hart)F.sp=1.4;if(h>.5)F.ud+=1.1*h;toast((hart&&h<=.6?'Harter ':'')+FS(F.lr)+n+(F.ko>1?' ×'+F.ko:'')+' +'+pk);sfx('star')}else F.ko=0;F.vmax=0;F.hm=0}if(rv)F.lr=rv;F.vmax=Math.max(F.vmax||0,Math.abs(F.vx));F.hm=Math.max((F.hm||0)*Math.exp(-dt*.9),ho());if(F.ko&&F.koT&&s.t>F.koT&&s.t-F.koT<dt*2)F.ko=0;
  // Sprung: Klatschen oder Ruck. Kurz danach zählt eine schnelle Drehung als gesprungen
- if(s.pop&&!F.luft){F.luft=.8;s.pop=0;F.vy=3.6;if(F.pend){const k=F.pend;F.pend=0;welleTrick(k,F.pendR)}}if(F.lz>0)F.lz-=dt;
+ if(s.pop&&!F.luft){F.luft=1.2;s.pop=0;F.vy=2.5+.5*Math.min(1,F.E)+(ho()>.6?1.1:0);F.oh=ho();F.sp=Math.max(F.sp,.7);if(F.pend){const k=F.pend;F.pend=0;welleTrick(k,F.pendR)}}if(F.lz>0)F.lz-=dt;
  if(s.bf){s.bf.t+=dt;if(s.bf.t>=s.bf.D){s.bf=null;if(F.luft>0||F.lz>0){s.score+=260;F.tr++;toast('Pop Shuvit +260');sfx('star')}}}
- if(F.luft){F.luft-=dt;F.h=(F.h||0)+F.vy*dt;F.vy-=9.5*dt;if(F.luft<=0||F.h<=0){F.luft=0;F.h=0;F.lz=.25;const oben=s.d<Q.DC+Q.L*.45,gr=s.trickGrab,pk=(oben?220:90)+(gr?150:0);s.trickGrab=null;s.score+=pk;toast((oben?'Air an der Lippe':'Ollie')+(gr?' mit '+gr:'')+' +'+pk)}}
- s.y=W.wasser(s.x,s.d)+(F.h||0);s.air=F.luft>0;s.airT=s.air?.3:0;s.v=s.v2=4.2+2*F.E;s.vx=F.vx;s.lean+=(klem(F.vx/5,-1,1)*.95-s.lean)*Math.min(1,dt*6);
+ if(F.luft){F.luft-=dt;F.h=(F.h||0)+F.vy*dt;F.vy-=9.5*dt;if(F.luft<=0||F.h<=0){F.luft=0;F.h=0;F.lz=.25;const oben=F.oh>.6,gr=s.trickGrab,pk=(oben?220:90)+(gr?150:0);s.trickGrab=null;s.score+=pk;s.sq=Math.max(s.sq||0,.35);F.sp=Math.max(F.sp,.9);F.ko++;toast((oben?FS(F.lr||1)+'Air':'Ollie')+(gr?' mit '+gr:'')+' +'+pk)}}
+ s.y=W.wasser(s.x,s.d)+(F.h||0);s.air=F.luft>0;s.airT=s.air?.3:0;s.v=s.v2=4.2+2*F.E;s.vx=F.vx*.55;s.dw=F.luft?s.dw||0:F.th-klem(yl,-62,62)*(im?0:1);s.lean+=(klem(zi/52,-1,1)*.95-s.lean)*Math.min(1,dt*7);s.sq=Math.max((s.sq||0)*Math.exp(-dt*5),Math.min(.5,Math.abs(F.om)/600));
  // Abgang: Mauer, hinten über den Kamm, vorn ins flache Wasser
- let ab=null;if(Q.frei){if(Math.abs(s.x)>Q.B+.8)ab='Aus der Welle gefahren'}else if(Math.abs(s.x)>Q.B-.45){s.x=Math.sign(s.x)*(Q.B-.45);if(Math.abs(F.vx)>2.4)ab='An die Mauer';F.vx=0}if(s.d<Q.DC-.2)ab='Hinten rausgespült';if(s.d>Q.DC+Q.L+1.6)ab='Vorn abgetaucht';
- if(ab){toast(ab);sfx('boost');F.st++;F.ko=0;F.vx=0;F.luft=0;F.h=0;F.E=.8;s.falls=(s.falls||0)+1;s.count=1.4}
+ let ab=null;if(Q.frei){if(Math.abs(s.x)>Q.B+.8)ab='Aus der Welle gefahren'}else if(Math.abs(s.x)>Q.B-.45){s.x=Math.sign(s.x)*(Q.B-.45);if(Math.abs(F.vx)>2.4)ab='An die Mauer';F.vx=0}if(s.d<Q.DC-.2)ab='Hinten rausgespült';if(s.d>Q.DC+Q.L*.93&&p>.5&&!F.luft){F.na=(F.na||0)+dt;if(F.na>.55)ab='Nase eingetaucht'}else F.na=0;if(s.d>Q.DC+Q.L+1.6)ab='Vorn abgetaucht';
+ if(ab){toast(ab);sfx('boost');F.st++;F.ko=0;F.vx=F.ud=F.th=0;F.sp=1.4;F.luft=0;F.h=0;F.E=.85;F.sl=F.na=F.lg=0;s.falls=(s.falls||0)+1;s.count=1.4}
  if(s.E.zeitO&&s.t>=s.E.zeitO){toast('Zeit um');return fertig()}};
 {const baeume=(H,B,n,x0)=>{const {O,r}=H;for(let i=0;i<n;i++){const sd=i%2?1:-1;O({t:'baum',x:sd*(B+x0+r()*14),d:5+r()*80,s:.9+r()*.8,k:Math.floor(r()*3)})}},haeuser=(H,B,sd,x0,h)=>{const {O,r}=H;let d=-10;while(d<100){const w=9+r()*7;O({t:'haus',x:sd*(B+x0+w*.4),d:d+w/2,b:w,h:h+r()*5,k:Math.floor(r()*1e4),w:sd,z:2});d+=w+.5+r()*2}};
  // Umgebung nach Karte: Häuser nach echtem Grundriss, Lage und Drehung (laaxosm.js, © OpenStreetMap-Mitwirkende). dOff legt den Kartenpunkt der Welle auf die Mitte der Flanke. Im Spiel fliesst das Wasser gegen d (der Surfer schaut flussaufwärts in Richtung +d), die Karte ist darum um 180 Grad gedreht eingesetzt
@@ -1467,3 +1485,18 @@ const RAMPE={G:8.6,MU:.02,
 {const u0=upd;upd=function(dt){const s=S,v0=s?(s.ra?s.ra.v:s.v):0,x0=s?s.x:0,d0=s?s.d:0,t0=OFFEN.th;u0(dt);if(S&&S===s&&RAMPE.an()){if(OFFEN.th!==t0&&s.ra&&!s.air){/* der Rahmen hat gedreht: alten Ort umrechnen */}RAMPE.tick(s,dt,v0,s.ra||!s.air?RAMPE.x0(s,x0,d0,t0)[0]:x0,s.ra||!s.air?RAMPE.x0(s,x0,d0,t0)[1]:d0)}}}
 RAMPE.x0=(s,x,d,t)=>RAMPE.w0?OFFEN.r2v(RAMPE.w0[0],RAMPE.w0[1]):[x,d];
 {const u1=upd;upd=function(dt){if(S&&RAMPE.an())RAMPE.w0=OFFEN.v2r(S.x,S.d);u1(dt)}}
+// ===== Wakeboard, echter (Runde 74, Nero 29.12., 15:41: «geht ein bisschen zu einfach») =====
+// Recherche: Die Höhe kommt aus dem Seil. Wer die Kante bis zur Rampe immer stärker belastet, baut Zug auf; wer flach anfährt oder erst am Schluss reisst, hat fast keinen (seabreeze.com.au, wakeboardingmag.com, scienceinsights.org)
+// s.zg = Zug am Seil, 0 bis 1. Er bestimmt Absprunghöhe und ob ein Flip überhaupt drinliegt. Dazu: Kante einhaken beim langen Querfahren und beim schrägen Landen. Einstellung «Wakeboard» stellt auf «wie bisher»
+const ZUG={an(){return CFG.wecht!==0&&typeof SPORTVON!=='undefined'&&SPORTVON[WE]==='Wakeboard'&&WA()&&!!S&&!S.aus},
+ flips(){const z=S&&S.zgA||0;return z>.8?2:z>.42?1:0},
+ tick(s,dt){if(!this.an()||mode!=='play'||s.count>0){s.zg=0;return}const e=Math.abs(s.edge||0),de=(e-(s.zgE||0))/Math.max(dt,.004);s.zgE=e;s.zgR=(s.zgR||0)+(de-(s.zgR||0))*Math.min(1,dt*9);if(s.zg===undefined)s.zg=0;
+  if(s.air||s.grind)return;
+  if(e>.22){if(s.zgR>5)s.zg*=Math.max(0,1-1.6*dt);else if(e*1.08>s.zg)s.zg=Math.min(1,s.zg+(.35+.85*e)*dt);else s.zg+=(e*1.08-s.zg)*Math.min(1,dt*.8);s.zgF=0;s.v=Math.max(0,s.v-.5*e*dt)}
+  else{s.zgF=(s.zgF||0)+dt;if(s.zgF>.4)s.zg=Math.max(0,s.zg-dt*1.5)}
+  const q=Math.abs(offDeg()),quer=q>62&&!s.bt&&Math.abs(s.pr||0)<.35&&s.v>9;s.zgQ=quer?(s.zgQ||0)+dt:Math.max(0,(s.zgQ||0)-dt*2);if(s.zgQ>.5&&!(s.zgW>s.t)){s.zgW=s.t+3;toast('Kante! Brett gerade stellen')}if(s.zgQ>1.3){s.zgQ=0;crash('Kante eingehakt')}}};
+{const h0=hebAb;hebAb=function(from,v,keep){const s=S;if(!ZUG.an()||from==='roll'||from==='rail')return h0(from,v,keep);const z=s.zg||0;s.zgA=z;h0(from,v*(from==='jump'?.6+.62*z:.7+.5*z),keep);if(z>.8)toast('Voller Zug')};
+ const l0=land;land=function(k){const s=S;if(ZUG.an()&&!s.pipe){const o=CFG.spin&&haveYaw?Math.abs(offDeg()):0;if(o>50&&Math.abs(s.spinA)>40){s.zg=s.zgA=0;s.air=false;s.vy=0;return crash('Kante eingehakt')}if(o>26)s.v*=.82;s.zg=0}return l0(k)};
+ const u0=upd;upd=function(dt){u0(dt);if(S)ZUG.tick(S,dt)};
+ const bal=()=>{const d0=hud;hud=function(){d0();const s=S;if(!s||mode!=='play'||!ZUG.an()||s.count>0)return;const k=klem(H/390,.85,2),b=110*k,x=W/2-b/2,y=H-20*k,z=s.air?s.zgA||0:s.zg||0;g.save();g.fillStyle='rgba(10,20,36,.5)';g.fillRect(x-3*k,y-3*k,b+6*k,13*k);g.fillStyle=z>.8?'#ffd23e':z>.42?'#8fe388':'#9fc6e8';g.fillRect(x,y,b*z,7*k);g.fillStyle='rgba(255,255,255,.7)';g.fillRect(x+b*.42,y-2*k,1.5*k,11*k);g.fillRect(x+b*.8,y-2*k,1.5*k,11*k);g.font='700 '+11*k+'px system-ui,sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText('Zug am Seil',W/2,y-11*k);g.restore()}};
+ if(typeof hud==='function')bal();else window.addEventListener('load',bal)}
