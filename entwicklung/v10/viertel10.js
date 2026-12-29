@@ -1,0 +1,7 @@
+// Runde 63: Knopf Dreh in der Luft (Vierteldrehung bleibt stehen, vor der Landung gerade) und Einmitten in der Hand und auf dem Brett
+const G=require('./sim10.js'),H=G.HAND,p=()=>{let q=G.psi()%360;return Math.round(q)};
+const F={schnee:'Piz',oshred:'Firnkessel',ostadt:'Freistadt'};
+function neu(w,hand){G.CFG.hand=hand;if(!hand&&G.CFG.spinB!==undefined)delete G.CFG.spinB;G.yaw(0);G.weltSetzen(w);G.start(0);G.S.count=0;for(let i=0;i<90;i++){G.tick();G.tilt(0);G.upd(1/60)}}
+for(const w in F)for(const n of [1,2,3,4]){neu(w,2);const s=G.S;s.y=G.surf(s.x,s.d)+9;s.air=true;s.airT=.6;s.vy=6;s.from='m';let k=0,l=[],m='';for(let i=0;i<60*5&&G.S.air&&G.mode==='play';i++){G.tick();if(i%14===6&&k<n){k++;H.els=0;global.handSpin?0:0;G.handSpin(1,1)}G.upd(1/60);if(i%12===0)l.push(p())}m=G.mode;for(let i=0;i<30;i++){G.tick();G.upd(1/60)}console.log(F[w].padEnd(11),n+'x Dreh',m==='fall'?'STURZ':'gelandet','Winkel in der Luft',l.join(' '),'am Schluss',p(),G.S.trickN||'')}
+for(const g of [70,-90,120,200]){neu('oshred',2);H.zt=H.z=0;for(let i=0;i<20;i++){H.zt=g;G.tick();G.upd(1/60)}const v=p();G.mitte();for(let i=0;i<60;i++){G.tick();G.upd(1/60)}console.log('Mitte in der Hand: vorher',v,'nachher',p())}
+for(const g of [40,85,-120]){neu('oshred',0);G.CFG.spin=1;G.yaw(g);G.upd(1/60);const v=p();G.mitte();G.yaw(g+9);let a=0;for(let i=0;i<50;i++){G.tick();G.upd(1/60)}console.log('Mitte auf dem Brett: vorher',v,'dann noch 9° verrutscht, nachher',p())}

@@ -59,7 +59,7 @@ function formY(x,d){const L=FB[Math.floor(d/FZ)+2];if(!L)return 0;let y=0;
  return y}
 // Tiefe der Gletscherspalten an einer Stelle, für die blaue Farbe
 function spalteAn(x,d){const L=FB[Math.floor(d/FZ)+2];let t=0;if(L)for(const f of L)if(f.t==='spalte'&&d>=f.a&&d<=f.b){const q=Math.abs(x-f.x);if(q<f.hw+f.rd){const u=(d-f.c-5*Math.sin(x*.07+f.c))/3.6;t=Math.max(t,Math.max(0,1-u*u*u*u)*(q<f.hw?1:1-glatt((q-f.hw)/f.rd)))}}return t}
-function pipeY(x,d){let PIPE=null;for(const p of PIPES)if(d>=p.a&&d<=p.b&&Math.abs(x-p.x)<p.R)PIPE=p;if(!PIPE)return 0;const u=Math.abs(x-PIPE.x),e=glatt((d-PIPE.a)/30)*glatt((PIPE.b-d)/30),t=klem((u-PIPE.flach)/(PIPE.R-PIPE.flach),0,1);return -PIPE.tief*e*(1-Math.pow(t,2.1))}
+function pipeY(x,d){let PIPE=null;for(const p of PIPES)if(d>=p.a&&d<=p.b&&Math.abs(x-p.x)<p.R)PIPE=p;if(!PIPE)return 0;const u=Math.abs(x-PIPE.x),e=glatt((d-PIPE.a)/30)*glatt((PIPE.b-d)/30),t=klem((u-PIPE.flach)/(PIPE.R-PIPE.flach),0,1);return -PIPE.tief*e*(1-(PIPE.vt?(1-Math.sqrt(1-.97*t*t))/.8268:Math.pow(t,2.1)))}
 // Schnee ohne Kicker und ohne Pipe-Schnitt (ohne = fürs Bild, dort haben beide ein eigenes, feineres Netz)
 function bergY(x,d,ohne){if(OFFEN.an){if(OFFEN.an&&!OFFEN.re){const X_=OFFEN.ax+x*OFFEN.c+d*OFFEN.s,D_=OFFEN.ad-x*OFFEN.s+d*OFFEN.c;x=X_;d=D_}return OFFEN.W.Y(x,d,ohne)}if(SK)return WA()?wakeY(x,d):stadtY(x,d,ohne);if(WE==='grotte')return grotteY(x,d);
  const g=praep(x,d),ax=Math.abs(x),r=1-g;let y=grundY(d);

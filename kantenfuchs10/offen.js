@@ -34,8 +34,12 @@ function festNah(s,P){const O=OFFEN,W=O.W;if(!O.fe||O.fU!==O.um){O.fU=O.um;const
  return false}
 // nach jedem Rechenschritt: die Fahrtrichtung folgt dem Bogen, Hindernisse ziehen gerade, Rand und Wände drehen ihn um
 function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v2r(s.x,s.d);O.px=P[0];O.pd=P[1];if(s.count>0)return;
- // Lift: wer unten an eine Talstation heranfährt (24 m), steigt ein. Das geht der Wand der Station vor
- if(W.lifte&&!s.air&&!s.grind&&!(O.liftT>s.t))for(const L of W.lifte)if(Math.abs(P[0]-L.a[0])<26&&Math.abs(P[1]-L.a[1])<26&&Math.hypot(P[0]-L.a[0],P[1]-L.a[1])<24){let ue=1-Math.min(.3,18/L.len);for(let k=0;k<12;k++){const ex=L.a[0]+(L.b[0]-L.a[0])*ue,ed=L.a[1]+(L.b[1]-L.a[1])*ue;if(OBJ.every(o=>o.t!=='bergst'||Math.hypot(o.x-ex,o.d-ed)>(o.art==='csg'?50:o.g>=2?34:14)))break;ue-=7/L.len}s.lift={L:L,ue:Math.max(.5,ue),u:Math.hypot(P[0]-L.a[0],P[1]-L.a[1])/L.len,v:L.art==='schlepp'?klem(L.len/18,9,22):klem(L.len/22,16,46)};O.rot(L.ro-O.th,s);s.combo=null;toast('Lift: '+L.n,1);sfx('boost');return}
+ // Lift (Runde 63, Nero 29.12., 12:01): eingestiegen wird nur im Eingang neben der Talstation, langsam und nach einem kurzen Moment. Wer schnell durchfährt oder nur vorbeikommt, bleibt auf dem Brett
+ if(W.lifte&&!s.air&&!s.grind&&!(O.liftT>s.t)){let drin=0;for(const L of W.lifte){const T=L.tor,q=T||{x:L.a[0],d:L.a[1],ro:0},a0=P[0]-q.x,c0=P[1]-q.d;if(Math.abs(a0)>40||Math.abs(c0)>40)continue;const sr=Math.sin(q.ro),cr=Math.cos(q.ro),a=a0*cr-c0*sr,c=a0*sr+c0*cr;
+   if(!T?Math.hypot(a,c)<24:Math.abs(a)<TOR.b&&c>-TOR.l&&c<3){let e=T?q.ro-O.th:0;e-=Math.round(e/6.2832)*6.2832;if(!s.lwL&&(s.v>9||T&&Math.abs(e)>1.2&&s.v>3))continue;drin=1;if(T){s.lwL=1;s.v=Math.max(Math.min(s.v,2),s.v-(c>-7?15:6)*dt);s.vx*=Math.max(0,1-6*dt);if(!s.zuFuss&&Math.abs(e)<1.4)O.rot(klem(e,-1.6*dt,1.6*dt),s)}if(!T||c>-6&&s.v<4){s.lwt=(s.lwt||0)+dt;if(s.lwt-dt<=0)toast('Einsteigen: '+L.n)}
+     if(s.lwt>.9||!T){s.lwt=0;const ue=liftAus(L);s.lift={L:L,ue:ue,u:Math.min(.3,Math.hypot(P[0]-L.a[0],P[1]-L.a[1])*.5/L.len),v:L.art==='schlepp'?klem(L.len/18,9,22):klem(L.len/22,16,46)};O.rot(L.ro-O.th,s);s.combo=null;toast('Lift: '+L.n,1);sfx('boost');return}}
+   else if(T&&s.v<6&&Math.hypot(a,c)<26&&!(s.lhT>s.t)){s.lhT=s.t+25;toast('Eingang: durchs blaue Tor')}}
+  if(!drin)s.lwt=s.lwL=0}else s.lwL=0
  // Gebäude sind fest (Nero 28.12.): Häuser nach Grundriss und Stationen. Wer hineinfährt, stürzt; darüber springen geht, wenn man hoch genug ist
  if(O.um&&!(s.safe>0)&&!W.surf)for(const o of O.um){if(o.t==='zelt'||o.t==='tipi'||o.t==='sandk'){if(Math.hypot(P[0]-o.x,P[1]-o.d)<(o.t==='sandk'?(o.b||3)*.55:(o.r||4)*.9)&&s.y<O.real(()=>bergY(o.x,o.d))+(o.t==='sandk'?.3:2.5)){crash(o.t==='sandk'?'Im Sandkasten hängen geblieben':o.t==='zelt'?'Ins Zelt gefahren':'In die Bühne gefahren');return}continue}if(o.t!=='bau'&&o.t!=='bergst'||o.hohl)continue;const dx=P[0]-o.x,dd=P[1]-o.d;if(Math.abs(dx)>70||Math.abs(dd)>70)continue;const ro=o.ro||0,c=Math.cos(ro),sn=Math.sin(ro),lx=dx*c-dd*sn,ld=dx*sn+dd*c;
   let in_,h;if(o.t==='bau'){in_=Math.abs(lx)<o.tf/2+.3&&Math.abs(ld)<o.b/2+.3;h=o.h}else if(o.art==='csg'){in_=(Math.abs(lx)<9&&ld>-38.5&&ld<5)||Math.hypot(lx,ld-18)<14.6||(lx<-7&&lx>-22.5&&ld>-18.5&&ld<2.5);h=17}else if(o.g>=2){in_=Math.abs(lx)<13.8&&ld>-17.5&&ld<21.5;h=10}else{in_=lx>-5.3&&lx<8.3&&Math.abs(ld)<6.8;h=4.4}
@@ -43,6 +47,9 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
   if(in_&&s.y<O.real(()=>bergY(o.x,o.d))+h){crash(o.t==='bau'?'In die Hauswand':'In die Station gefahren');return}}
  if(O.um&&!W.surf&&!W.flieg){if(festNah(s,P))return}
  if(s.E.zeitO&&s.t>=s.E.zeitO&&!s.air&&!s.grind)return fertig();
+ if(O.PIR&&!s.grind&&!s.pipe)for(const p of O.PIR){if(!p.vt)continue;const n=Math.sign(P[0]-p.x)||1,u=Math.abs(P[0]-p.x);if(P[1]<p.a+9||P[1]>p.b-12){if(s.piD===p)s.piD=null;continue}if(u<p.R-.6){s.piD=p;continue}if(s.piD!==p)continue;
+   // Mini-Pipe (Nero 29.12., 12:00): die Wand endet senkrecht. Er steigt gerade hinauf und kommt wieder in der Pipe herunter, egal wie schräg oder langsam er ankommt
+   if(u>p.R-.35){const c=Math.cos(O.th),sn=Math.sin(O.th),vo=n*(sn*s.v+c*(s.vx||0)),x=p.x+n*(p.R-.5);let e=-2*O.th;e-=Math.round(e/6.2832)*6.2832;if(vo>0){if(!s.air&&vo>2.2){s.y=O.real(()=>bergY(x,P[1]));hebAb('jump',klem(vo*.62,2,6.2));s.sprung=''}s.vx=-(s.vx||0)*.4;O.rot(e,s)}const v=O.r2v(x,P[1]);s.x=v[0];s.d=v[1];O.px=x;O.lp=[x,P[1]]}}
  if(W.ziel&&!s.air&&!s.grind&&W.ziel(P[0],P[1],s))return fertig();
  // Tal erreicht ohne Ende der Fahrt: Punkte gutschreiben, weiter mit dem Lift
  if(W.tal&&!s.talT&&W.tal(P[0],P[1])){s.talT=1;const E=s.E,m=E.med?E.med.filter(q=>s.score>=q).length:0;if(E.med&&m>(SAVE.med[E.id]||0))SAVE.med[E.id]=m;if(s.score>(SAVE.best[E.id]||0))SAVE.best[E.id]=s.score;sichern();toast('Tal erreicht · '+s.score+' Punkte'+(m?' · '+['','Bronze','Silber','Gold'][m]:'')+' · weiter mit dem Lift',1);sfx('win')}else if(W.tal&&s.talT&&!W.tal(P[0],P[1])&&s.t-(s.talZ||0)>20){s.talT=0;s.talZ=s.t}
@@ -244,6 +251,8 @@ function verkehr(X,a,b,n){const L=[];for(const sd of [-1,1])for(let i=0;i<n;i++)
  const fallL=(x,d)=>Math.atan2(roh(x-20,d)-roh(x+20,d),roh(x,d-20)-roh(x,d+20)); // Richtung der Falllinie
  const waldD=(x,d)=>{const h=roh(x,d);if(h>2020||praepL(x,d)>.03)return 0;const sx=(roh(x+8,d)-roh(x-8,d))/16/MS,sd=(roh(x,d+8)-roh(x,d-8))/16/MS;return glatt((2020-h)/160)*(.3+.7*glatt((vnoise(x/95+11,d/120+4)-.4)*4))*(1-glatt((Math.hypot(sx,sd)-.75)*4))};
  WELTEN.laax.zonen=Object.keys(ST).map(k=>({id:'l'+k,name:ST[k][2],a:ST[k][3],sub:{vorab:'Ganz oben am Gletscher',masegn:'Der Kopf über dem Tal',csg:'Mitten im Berg',nagens:'Die Seite gegen Flims',laax:'Talstation',falera:'Übungslifte und Park',flims:'Talstation'}[k]||'',p:P(k)}));
+ // Der Pipelift läuft neben den beiden Pipes (Nero 29.12., 12:00: er ging durch die Pipe). In Laax liegen Pipe und Lift schräg und nebeneinander; im Spiel liegen die Pipes gerade in der Falllinie, also dreht der Lift um seine Bergstation mit. Länge gleich
+ for(const l of OS.lifte)if(/^Pipe/.test(l[0])){const [p,q]=l[1],o=p[1]<q[1]?p:q;l[1]=[[o[0],o[1]+Math.hypot(p[0]-q[0],p[1]-q[1])],o]}
  const TAL=['laax','flims'].map(P); // Falera selbst liegt ausserhalb der Karte. An seinem Platz stand bis Runde 61 ein falscher Name, dort sind die Lifte von Ils Plauns
  const PO=[['Vorab Gletscher',2620,857],['Vorab',1572,1079],['La Siala',712,650],['Cassons',-1217,717],['Mutta Rodunda',78,1276],['Segnes',-667,1359],['Nagens',-412,1677],['Fuorcla da Sagogn',2073,1885],['Startgels',-1097,1940],['Sogn Martin',281,2227],['Fuorcla',1308,2300],['Foppa',-1745,2498],['Plaun',-428,2594],['Lavadinas',2500,2803],['Crap Masegn',1585,2812],['Treis Palas',963,3157],['Crap Sogn Gion',217,3174],['Flims',-2290,3185],['Alp Dado',421,3686],['Laax Murschetg',-1613,3968],['Curnius',-460,3975],['Superpipe',152,3402]]; // aus den Endpunkten der Bahnen (OpenStreetMap)
  // Alle Pisten in Fahrtrichtung (oben zuerst), mit Freeride-Routen: für Stangen, Wegweiser und Plan
@@ -704,6 +713,22 @@ function offenKarteZu(){const W=OFFEN.W,c=$('kc'),G=c.getContext('2d'),br=KARTEN
    // Bühne aus Holz wie ein Tipi, vorn offen, davor das weisse Zelt; Partyzelt, Sandkästen, Buden (Beschreibung Nero; Lage frei gesetzt, noch nicht nach Luftbild)
    O({t:'tipi',x:-46,d:92,r:3.4,ro:200*G});O({t:'zelt',x:-40,d:84,r:5.5});O({t:'zelt',x:-22,d:50,r:4.2});O({t:'sandk',x:-12,d:68,b:3.2});O({t:'sandk',x:-16,d:72,b:2.6});O({t:'bau',x:-54,d:44,b:4,tf:2.6,h:2.5,k:2,ro:15*G,f:'#d9703a',dach:'#6b4a32',blind:1});O({t:'bau',x:-30,d:96,b:4,tf:2.6,h:2.5,k:4,ro:-10*G,f:'#4a8f8a',dach:'#3f352c',blind:1});
    for(let i=0;i<46;i++){const x=-60+r()*80,d=8+r()*104;if(Math.abs(x)<18&&d>60&&d<104||Math.abs(x+20)<9&&Math.abs(d-20)<6)continue;if(r()<.5)O({t:'baum',x:x<-20?-61-r()*2:x,d:x<-20?d:(d<60?d:112+r()*2),s:.45+r()*.5,k:1+Math.floor(r()*2)})}}};}
+// Wo man oben aussteigt: vor der Bergstation, frei von Gebäuden
+function liftAus(L){let ue=1-Math.min(.3,18/L.len);for(let k=0;k<12;k++){const ex=L.a[0]+(L.b[0]-L.a[0])*ue,ed=L.a[1]+(L.b[1]-L.a[1])*ue;if(OBJ.every(o=>o.t!=='bergst'||Math.hypot(o.x-ex,o.d-ed)>(o.art==='csg'?50:o.g>=2?34:14)))break;ue-=7/L.len}return Math.max(.5,ue)}
+// Eingänge der Lifte: ein Tor mit Zaun auf beiden Seiten, neben der Talstation, in Falllinie offen. b halbe Breite, l Länge
+const TOR={b:2.6,l:13};
+function liftTore(){const W=OW[WE];if(!W||!W.lifte)return;for(const L of W.lifte){L.tor=null;if(W.innen&&!W.innen(L.a[0],L.a[1]))continue;let best=null,bw=1e9;
+  const h=(a,b)=>W.Y(a,b,1);
+  for(const rx of [11,14,17,21,25,30])for(let k=0;k<12;k++){const wi=k*Math.PI/6,x=L.a[0]+Math.sin(wi)*rx,d=L.a[1]+Math.cos(wi)*rx;let gx=h(x-5,d)-h(x+5,d),gd=h(x,d-5)-h(x,d+5);const g=Math.hypot(gx,gd)/10,ro=g>.03?Math.atan2(gx,gd):0,sr=Math.sin(ro),cr=Math.cos(ro);if(W.innen&&(!W.innen(x+sr*6,d+cr*6)||!W.innen(x-sr*26,d-cr*26)))continue; // offen zum Hang hin, man kommt in der Falllinie an
+   let w=rx+Math.abs(g-.1)*70;for(let u=-26;u<=8;u+=4){const X=x+sr*u,D=d+cr*u;w+=Math.max(0,Math.abs(h(X+cr*3,D-sr*3)-h(X-cr*3,D+sr*3))/6-.12)*14;for(const p of PIPES)if(Math.abs(X-p.x)<p.R+5&&D>p.a-10&&D<p.b+12)w+=200}
+   w+=Math.max(0,h(x-sr*4,d-cr*4)*2-h(x-sr*26,d-cr*26)-h(x+sr*8,d+cr*8))*2;if(h(x-sr*24,d-cr*24)<h(x,d)-.5)w+=40;
+   for(const o of OBJ){const X=o.x-x,D=o.d-d;if(Math.abs(X)>70||Math.abs(D)>70||o.t==='baum'||o.t==='fels')continue;const a=Math.abs(X*cr-D*sr),c=X*sr+D*cr,r=o.t==='bergst'?(o.art==='csg'?34:o.g>=2?22:9.5):o.t==='bau'?Math.hypot(o.b||6,o.tf||6)/2+1:o.t==='mast'?2:o.t==='leute'||o.t==='huette'?5:o.t==='kick'||o.t==='rail'?3:0;if(r&&a<r+TOR.b&&c>-28-r&&c<7+r)w+=o.t==='bau'||o.t==='bergst'?200:80}
+   for(const q of W.moebel||[]){const X=q.x-x,D=q.d-d;if(Math.abs(X*cr-D*sr)<TOR.b+3&&X*sr+D*cr>-28&&X*sr+D*cr<9)w+=60}
+   for(const l of W.lifte)if(l!==L&&l.tor&&Math.hypot(l.tor.x-x,l.tor.d-d)<18)w+=150;
+   if(w<bw){bw=w;best=[x,d,ro,sr,cr]}}
+  if(!best)continue;const [x,d,ro,sr,cr]=best;L.tor={x,d,ro,w:bw};for(let i=OBJ.length-1;i>=0;i--){const o=OBJ[i];if(o.t!=='baum'&&o.t!=='fels'&&o.t!=='taler')continue;const X=o.x-x,D=o.d-d;if(Math.abs(X*cr-D*sr)<6&&X*sr+D*cr>-34&&X*sr+D*cr<9)OBJ.splice(i,1)}
+  OBJ.push({t:'lifttor',x,d,w:1,ro,s:L.n,sd:Math.sign((L.a[0]-x)*cr-(L.a[1]-d)*sr)||1})}}
+{const l0=landFrei;landFrei=function(){const n=l0.apply(this,arguments);liftTore();return n}}
 // Liftfahrt: der Fahrer hängt am Sessel und fährt in der Lifttrasse hoch, schneller als echt (rund 20 Sekunden je Lift). Oben steigt er aus und fährt weiter
 function liftUpd(s,dt){const O=OFFEN,q=s.lift,L=q.L;const ue=q.ue;q.u=Math.min(ue,q.u+dt*q.v/L.len);s.t+=dt;tiltLes(dt);if(s.toastT>0)s.toastT-=dt;
  const lu=q.u*L.len,A=L.A,sp=A?A.sp*Math.min(1,lu/14,(ue*L.len-lu)/14+.02):0,xr=L.a[0]+(L.b[0]-L.a[0])*q.u+Math.cos(L.ro)*sp,dr=L.a[1]+(L.b[1]-L.a[1])*q.u-Math.sin(L.ro)*sp,v=O.r2v(xr,dr);s.x=v[0];s.d=v[1];O.px=xr;O.pd=dr;O.lp=[xr,dr];
@@ -934,7 +959,7 @@ const KB={an:0,t:{},seit:{},x:0,y:0,lad:0,laT:0,puT:0,seite:1,
   if(mxl&&(n==='grab'||n==='flip'||n==='dreh'||n==='sprung'))return true; // Motocross in der Luft: die Tasten lehnen ihn, siehe tick
   if(n==='sprung'){if(fl||s.air||s.grind||s.zuFuss)clap();else{this.lad=1;this.laT=s.t}}
   else if(n==='grab'){this.stick();handGrab()}else if(n==='flip'){this.stick();handFlip()}
-  else if(n==='dreh'){if(s.air||s.grind||fl)handSpin(dir);else if(OFFEN.an&&!OFFEN.W.mx){HAND.zl=dir;HAND.zt=Math.round(HAND.zt/180)*180+dir*180}}
+  else if(n==='dreh'){if(s.air||s.grind||fl)handSpin(dir,1);else if(OFFEN.an&&!OFFEN.W.mx){HAND.zl=dir;HAND.zt=Math.round(HAND.zt/180)*180+dir*180}}
   else if(typeof n==='number'){if(s.air&&!fl)trickTun(SB()&&n>=8?{8:14,9:15,11:16}[n]:n)}
   else if(n==='fuss')FUSS.knopfGeh();else if(n==='foto'){s.puH=1;FUSS.knopfPush()}
   else if(n==='neu')start(s.ev,s.at);else if(n==='karte'){pause();this.knopf('tokarte2')}else if(n==='hilfe'){pause();if(typeof setFrom!=='undefined')setFrom='pause';show('help')}
@@ -994,7 +1019,7 @@ const FUSS={DAU:{loesen:.75,zu:1.0,abschn:1.5,anschn:2.1,absprung:.4,auf:.46},
   if(s.be)s.be=null;this.gerade();s.puSd=seite||(SK?1:-1);s.puN=n||1;s.puP=0;s.puI=0;s.puFr=0;if(!SK&&!s.fuss){s.fuss=1;this.los('loesen');toast('Hinterer Fuss aus der Bindung');sfx('land')}return true},
  // Snowboard: nach dem Pushen im Rollen mit dem hinteren Fuss wieder in die Bindung (Nero 29.12., 07:14)
  zu(){const s=S;if(!s||!s.fuss||s.be||s.puP!==undefined||s.air)return false;this.los('zu');sfx('kick');return true},
- ab(){const s=S;if(!this.kannGeh())return false;this.gerade();s.zuFuss=1;s.fuss=0;s.fussKam=0;s.puN=0;s.puP=undefined;s.gehPh=0;s.gehT=s.abT=s.t;s.kp=null;s.wv=undefined;s.combo=null;this.los(SK?'absprung':'abschn');toast(SK?'Zu Fuss':'Bindung auf, zu Fuss');sfx('land');return true},
+ ab(){const s=S;if(!this.kannGeh())return false;this.gerade();s.zuFuss=1;s.gb=undefined;s.fuss=0;s.fussKam=0;s.puN=0;s.puP=undefined;s.gehPh=0;s.gehT=s.abT=s.t;s.kp=null;s.wv=undefined;s.combo=null;this.los(SK?'absprung':'abschn');toast(SK?'Zu Fuss':'Bindung auf, zu Fuss');sfx('land');return true},
  // cave = gleich mit dem Aufspringen abspringen
  auf(cave){const s=S;if(!s||!s.zuFuss||s.air&&!SK||s.be&&s.be.n!=='absprung')return false;
   if(s.air){s.zuFuss=0;s.be=null;s.sprung='Caveman';toast('Caveman');sfx('kick');punkte(60,'Caveman');return true} // in der Luft unter die Füsse gelegt
@@ -1006,12 +1031,15 @@ const FUSS={DAU:{loesen:.75,zu:1.0,abschn:1.5,anschn:2.1,absprung:.4,auf:.46},
   else if(n==='anschn'){s.zuFuss=0;s.fuss=0;this.gerade();toast('Angeschnallt');sfx('land')}},
  // Kippen mit einem Fuss auf dem Brett (Nero 29.12., 07:12): seitlich = Richtung, nach vorn = schneller, nach hinten = stehen. Null ist, wie das Brett nach dem Absteigen liegt; bleibt es 2,5 s ruhig, gilt die neue Lage als Null
  kipp(dt){const s=S,a=steerDeg()*CFG.inv,p=pressDeg(),k=s.kp||(s.kp={a,p,t:0,b:null,s:0,v:0});if(Math.abs(a-k.a)>1.3||Math.abs(p-k.p)>1.3){k.t=0}k.t+=dt;k.a+=(a-k.a)*Math.min(1,dt*7);k.p+=(p-k.p)*Math.min(1,dt*7);
-  if(!k.b&&k.t>.45||k.b&&k.t>2.5){k.b=[k.a,k.p];k.t=0}if(!k.b)return[0,0];const f=(x,n)=>Math.abs(x)<n?0:klem((x-Math.sign(x)*n)/8,-1,1);return[f(k.a-k.b[0],2.5),f(k.p-k.b[1],3)]},
+  if(!k.b&&k.t>.45||k.b&&k.t>(k.p-k.b[1]>3?12:2.5)){k.b=[k.a,k.p];k.t=0}if(!k.b)return[0,0];const f=(x,n)=>Math.abs(x)<n?0:klem((x-Math.sign(x)*n)/8,-1,1);return[f(k.a-k.b[0],2.5),f(k.p-k.b[1],3)]},
  // Eingabe beim Gehen: Tempo 0 bis 1 (gehen bis rennen) und Lenken -1 bis 1
  ein(dt,H){const s=S,ren=SK?5.9:3.6;if(KB.an){const T=KB.t;return[T.vor?(T.schnell?ren:2.3):0,(T.re?1:0)-(T.li?1:0)]}
-  if(CFG.hand){const y=-H[1];return[y>.82?ren:y>.15?.8+1.9*(y-.15)/.67:0,klem(H[0]+(CFG.hand===1?tiltSm:0),-1,1)]}
+  if(CFG.hand){const y=-H[1];let z=y>.82?ren:y>.15?.8+1.9*(y-.15)/.67:0;
+   // Runde 63 (Nero 29.12., 11:59): das Handy nach vorn neigen läuft los, je weiter, desto schneller. Null ist die Haltung beim Absteigen, zurück in diese Haltung heisst stehen
+   if(CFG.hand===1){const b=HAND.bw||0;if(s.gb===undefined||HAND.nul>0)s.gb=b;const v=b-s.gb;s.gbL=v>(s.gbL?4.5:8)?1:0;if(s.gbL&&!(y<-.3))z=Math.max(z,klem(1.3+(ren-1.3)*(v-8)/18,1.2,ren))}
+   return[z,klem(H[0]+(CFG.hand===1?tiltSm:0),-1,1)]}
   // Auf dem Brett: marschieren (Kamera) gibt Tempo und Richtung, Kippen mit einem Fuss auch. Nach dem Absteigen läuft er vier Sekunden von selbst gemütlich los; ohne Kamera läuft er immer
-  const k=this.kipp(dt),kam=kamGilt()&&KAM.ok,m=kam&&KAM.da&&KAM.geh;if(kam&&!KAM.da)return[0,0,0]; // niemand im Bild: stehen bleiben (Nero 29.12.: das leere Brett lag da, und er lief Kreise in den Schnee)
+  const k=this.kipp(dt),kam=kamGilt()&&KAM.ok,m=kam&&KAM.da&&KAM.geh;if(kam&&!KAM.da)return k[1]>0?[1.3+(ren-1.3)*k[1],klem(k[0]*.6,-1,1),1.4]:[0,0,0]; // niemand im Bild: stehen bleiben (Nero 29.12.: das leere Brett lag da, und er lief Kreise in den Schnee)
   let z=m?klem(.6+KAM.geh*.75,1.2,ren):!kam?2:s.t-(s.abT||0)<4?1.3:0;if(k[0])z=Math.max(z,1.3);if(k[1]>0)z=Math.max(z,1.3+(ren-1.3)*k[1]);else if(k[1]<-.25)z=0;
   return[z,klem(k[0]*.6+(m?(KAM.gl||0)*.55:0),-1,1),kam&&!(k[1]<-.25)?1.4:0]}, // dritter Wert: so sanft wird er langsamer, damit der Anlauf beim Zurückspringen aufs Brett bleibt
  tick(dt,H){const s=S;if(!s||mode!=='play')return;if(!this.sport()){s.fuss=0;return}if(s.count>0)return;
@@ -1202,3 +1230,13 @@ const LEER={ein:0,an:0,off:0,n:0,t:0,zeit:120,wach(){this.ein=performance.now()}
 {const u0=upd;upd=function(dt){u0(dt);LEER.tick(dt)}}
 {const c0=clap;clap=function(){LEER.wach();return c0.apply(this,arguments)}}
 if(typeof addEventListener==='function')for(const n of ['touchstart','keydown','mousedown'])addEventListener(n,()=>LEER.wach(),{passive:true,capture:true});
+// ===== Einmitten (Nero 29.12., 11:58): danach steht das Brett genau in Fahrtrichtung, im rechten Winkel zum Bildschirm =====
+// In der Hand hat «Mitte» bisher nur die Neigung genullt, das Brett blieb schräg oder quer. Auf dem Brett zählte der Moment des Antippens, wenn die Hand noch am Handy war: jetzt folgt die Mitte noch 0,7 Sekunden, bis das Brett ruhig liegt
+const MITTE={t:0,tn:0,
+ frei(){const s=S;s.bt=null;s.btX=0;s.qb=0;s.halt=0;s.haltT=0;s.side=0},
+ hand(){const s=S,H=HAND;H.nul=8;tiltSm=0;if(!s)return;if(!s.grind){this.frei();H.zr=H.bu=H.mx=H.sh=H.vd=0;const q=(yawZero-yaw)*CFG.dir;H.z=q;H.zt=Math.round(q/180)*180}if(typeof toast==='function')toast('Eingemittet')},
+ tick(dt){const s=S;if(CFG.hand||s.air||s.grind){this.t=this.tn=0;return}if(this.t>0){this.t-=dt;const e=yaw-yawZero;if(Math.abs(e)>30){this.t=0;return}yawZero+=e*Math.min(1,dt*9);headZero=head;calm=0;s.spin0=yaw;s.spinA=0}
+  if(this.tn>0){this.tn-=dt;if(Math.abs(betR-NB)>12||Math.abs(gamR-NG)>12){this.tn=0;return}const f=Math.min(1,dt*9);NB+=(betR-NB)*f;NG+=(gamR-NG)*f}}};
+{const ein=()=>{const c0=calibrate,n0=nullen;calibrate=function(){const l=S&&S.t>.3&&(mode==='play'||mode==='pause');if(l&&CFG.hand)return MITTE.hand();c0();if(l){MITTE.frei();MITTE.t=.7}};nullen=function(){n0();if(!CFG.hand)MITTE.tn=.7}};
+ if(typeof calibrate==='function')ein();else window.addEventListener('load',ein); // im Browser kommen die beiden erst nach dieser Datei
+ const u0=upd;upd=function(dt){u0(dt);if(S&&mode==='play'&&(MITTE.t>0||MITTE.tn>0))MITTE.tick(dt)}}

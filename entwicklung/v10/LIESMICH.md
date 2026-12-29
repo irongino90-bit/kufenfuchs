@@ -419,3 +419,18 @@ Auftrag Nero 08:41 bis 08:45: Fantasie-Berge auf das Niveau von Shredders, Laax 
 - **Hinterkar:** neu und steiler: Gipfelflanke, Wechte, Spines, Couloir, Felsbänder, Canyon, Kissen, vier Sprünge über Hüttendächer.
 
 **Tests:** neu `gerade10.js` (fährt eine Linie ab), `linie_lift.js` (Gebäude im Seil), `plan10.py` (Pistenplan). Nichts davon auf dem iPhone geprüft; die Bilder haben etwa 40 Prozent mehr Dreiecke, das Tempo auf dem Handy ist offen.
+
+## Runde 63, 29.12., 12:14 (Stand «Eingang»)
+
+Rückmeldung Nero (11:57 bis 12:01): Kippen und Drehen gehen wieder. Entscheide und was gebaut ist:
+
+- **Knopf Dreh:** in der Luft eine Vierteldrehung pro Druck, die stehen bleibt (Nero: kein 360 auf einmal). Kurz vor der Landung dreht das Brett von selbst gerade: nach einem Druck zurück, nach drei weiter auf 360. Wischen und die Trick-Plätze geben weiter 360.
+- **Einmitten:** danach steht das Brett genau in Fahrtrichtung, im rechten Winkel zum Bildschirm. In der Hand hat «Mitte» bisher nur die Neigung genullt. Auf dem Brett folgt die Mitte noch 0,7 Sekunden, bis das Brett ruhig liegt.
+- **Gehen:** in der Hand das Handy nach vorn neigen = loslaufen, weiter neigen = schneller. Auf dem Brett geht Kippen nach vorn jetzt auch, wenn die Kamera ihn nicht sieht.
+- **Pipe Lift:** lief quer durch die Pipes. Er dreht um seine Bergstation und läuft jetzt neben der Mini-Pipe, gleich lang. Warum so: Die Pipes liegen im Spiel gerade in der Falllinie, in Wirklichkeit schräg.
+- **Mini-Pipe:** Wand endet fast senkrecht («Vert», so verstanden aus der Spracheingabe), man kommt immer wieder in der Pipe herunter.
+- **Einstieg wählen:** Knopf «Lift wählen» im Menü, in der Pause und auf dem Pistenplan: jeder Lift mit «Unten» oder «Oben».
+- **Lifteingang:** Tor mit Zaun neben jeder Talstation. Eingestiegen wird nur dort, langsam, nach rund einer Sekunde. Wer schnell durchfährt, wird nicht mehr mitgenommen.
+
+**Tests:** neu `viertel10.js` und `tor10.js` (alle 31 Eingänge, Mini-Pipe in 14 Richtungen). Nichts davon auf dem iPhone geprüft.
+
