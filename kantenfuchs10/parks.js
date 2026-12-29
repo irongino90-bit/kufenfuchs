@@ -1085,7 +1085,7 @@ function handTick(s,dt){const H=HAND;if(!CFG.hand)return;haveYaw=true;const R=43
   if(dr){H.vd=0;H.zr=H.zl=dr;H.zt=H.z+dr*90}
   else if(H.zr){const n=s.air?180:90,q=H.z/n;H.zt=(H.zr>0?Math.ceil(q-.14):Math.floor(q+.14))*n;H.zr=0}}
  // Buttern auf der Piste wie auf dem Balanceboard (Wunsch Nero 26.12., 03:15): stark einlenken und dazu nach vorn oder hinten drücken stellt das Brett quer, es rutscht seitwärts. Loslassen stellt es wieder gerade
- {const pr=pressDeg(),t=klem(tiltSm+keyTilt,-1,1);if(!s.air&&!s.grind&&!H.dh&&Math.abs(pr)>9&&Math.abs(t)>.5){if(!H.bu){H.bu=1;H.zb=Math.round(H.zt/180)*180}H.zr=0;H.zl=Math.sign(t);H.zt=H.zb+Math.sign(t)*90*klem((Math.abs(t)-.42)/.4,0,1)}else if(H.bu){H.bu=0;if(!s.air&&!s.grind)H.zt=H.zb}}
+ {const pr=pressDeg(),t=klem(tiltSm+keyTilt,-1,1);if(typeof UEBER==='undefined'&&!s.air&&!s.grind&&!H.dh&&Math.abs(pr)>9&&Math.abs(t)>.5){if(!H.bu){H.bu=1;H.zb=Math.round(H.zt/180)*180}H.zr=0;H.zl=Math.sign(t);H.zt=H.zb+Math.sign(t)*90*klem((Math.abs(t)-.42)/.4,0,1)}else if(H.bu){H.bu=0;if(!s.air&&!s.grind)H.zt=H.zb}}
  // Auf dem Rail: nach vorn oder hinten drücken (Stick oder Neigen) wechselt zwischen Nose Press und Tail Press, auch mitten im Grind (Nero 03:28)
  if(s.grind){const pd=pressDeg(),sg=Math.sign(pd);if(Math.abs(pd)>9&&s.grind.press!==sg){s.grind.press=sg;s.grind.pn=pressName(sg)}}
  {const A=CFG.anschl===undefined?90:CFG.anschl,x=H.jx;if(A&&!s.air&&!s.grind&&!H.bu&&!H.dh&&Math.abs(x)>.95&&Math.abs(H.jy)<.45){H.mt=(H.mt||0)+dt;if(H.mt>.5){if(!H.mx){H.mx=1;H.mb=Math.round(H.zt/180)*180}H.zr=0;H.zl=Math.sign(x);H.zt=klem(H.zt+Math.sign(x)*150*dt,H.mb-A,H.mb+A)}}else{H.mt=0;if(H.mx){H.mx=0;if(!s.air&&!s.grind)H.zt=A<=90?H.mb:Math.round(H.zt/90)*90}}}

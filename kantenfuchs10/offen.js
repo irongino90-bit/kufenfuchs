@@ -54,7 +54,9 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
  // Tal erreicht ohne Ende der Fahrt: Punkte gutschreiben, weiter mit dem Lift
  if(W.tal&&!s.talT&&W.tal(P[0],P[1])){s.talT=1;const E=s.E,m=E.med?E.med.filter(q=>s.score>=q).length:0;if(E.med&&m>(SAVE.med[E.id]||0))SAVE.med[E.id]=m;if(s.score>(SAVE.best[E.id]||0))SAVE.best[E.id]=s.score;sichern();toast('Tal erreicht · '+s.score+' Punkte'+(m?' · '+['','Bronze','Silber','Gold'][m]:'')+' · weiter mit dem Lift',1);sfx('win')}else if(W.tal&&s.talT&&!W.tal(P[0],P[1])&&s.t-(s.talZ||0)>20){s.talT=0;s.talZ=s.t}
  let dth=0;const boden=!s.air&&!s.grind&&!s.pipe,eng=s.grind?s.grind.o:(s.ramp||null);
- if(eng&&eng.rel!==undefined)dth=klem(eng.rel,-5*dt,5*dt);
+ // Kicker führt (Nero 29.12., 15:21: «grundsätzlich Kicker sollte er eigentlich nicht müssen catchen»): ausgeschaltet, als Regler einschaltbar. Ohne Führung fährt er über den Kicker, wie er ihn anfährt, und kann seitlich darüber hinaus
+ if(eng&&eng.rel!==undefined&&(eng.t!=='kick'||CFG.kfang>0))dth=klem(eng.rel*(eng.t==='kick'?Math.min(1,CFG.kfang*2):1),-5*dt,5*dt);
+ else if(eng&&eng.t==='kick'){if(UEBER.an===1)s.vx*=Math.max(0,1-5*dt);else dth=Math.atan2(s.vx,Math.max(s.v2,3))*.8*dt}
  else if(typeof PIPE!=='undefined'&&PIPE&&PIPE.rel!==undefined&&s.d>PIPE.a-12&&s.d<PIPE.b&&Math.abs(s.x-PIPE.x)<PIPE.R+3)dth=klem(PIPE.rel,-3*dt,3*dt); // in der Halfpipe gilt der alte Motor: quer die Wand hoch
  else if(boden){
   // Wand oder Weltrand: zurück auf den letzten guten Ort und umdrehen
@@ -74,8 +76,8 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
    if(SK&&!W.mx&&gd>.1&&s.v<(W.vmin||1.5)+.45&&Math.abs(tl)<.3&&!s.halt&&!s.zuFuss){O.wend=Math.PI;O.ws=O.ws||1;O.rb=1;s.vx=0;sfx('land')}
    else if(gd>.07&&s.v<(W.vmin||1.5)+1.6&&!s.halt&&!s.zuFuss&&!(SK&&!W.mx&&Math.abs(tl)<.3)){const gx=(bergY(s.x+1.2,s.d,1)-bergY(s.x-1.2,s.d,1))/2.4;dth+=(gx>0?-1:1)*(Math.abs(gx)>.01||tl===0?1:Math.sign(tl)*(gx>0?-1:1))*3.4*dt}
    // kurz vor einem Kicker oder Rail: genau ausrichten
-   let b=null,bd=1e9;for(const p of O.nah){if(p.rel===undefined)continue;const u=p.d-s.d;if(u>-.5&&u<15&&Math.abs(p.x-s.x)<(p.hw||.7)+1.5&&u<bd){bd=u;b=p}}
-   if(b&&!s.zuFuss)dth+=klem(b.rel,-3.2*dt,3.2*dt);
+   let b=null,bd=1e9;for(const p of O.nah){if(p.rel===undefined||p.t==='kick'&&!(CFG.kfang>0))continue;const u=p.d-s.d;if(u>-.5&&u<15&&Math.abs(p.x-s.x)<(p.hw||.7)+1.5&&u<bd){bd=u;b=p}}
+   if(b&&!s.zuFuss)dth+=klem(b.rel,-3.2*dt,3.2*dt)*(b.t==='kick'?CFG.kfang:1);
    // Lenken durch Drehen (Runde 60). Bisher rutschte er mit gedrehtem Brett nur seitlich weg, die Fahrt blieb gerade. Jetzt zieht das Brett die Kurve: je weiter gedreht, desto enger, bis zum Grenzwinkel. Darüber bremst er oder geht in den Butter
    else if(boden&&!CFG.hand&&CFG.spin&&haveYaw&&!s.bt&&!s.halt&&!s.zuFuss&&!WA()&&FUSS.sport()){const er=offDeg(),a=Math.abs(er),L=BUT.lim();if(a>7&&a<L+12){const f=Math.min(1,(a-7)/(L-12)),w=(SK?1.25:1.05)*Math.pow(f,1.15)*(CFG.kdreh===undefined?1:CFG.kdreh)*klem((L+12-a)/12,0,1);dth-=Math.sign(er)*CFG.dir*w*dt}}}
   {const gas=!W.mx||(!CFG.mxgas||pressDeg()>4)&&!(pressDeg()<-6)&&!(CFG.spin&&haveYaw&&Math.abs(offDeg())>48);if(W.schub&&FUSS.roll()&&s.v<W.schub&&!(O.wend>0)&&gas&&!s.halt&&!s.zuFuss&&!(SK&&!W.mx&&(bergY(s.x,s.d+1.2,1)-bergY(s.x,s.d-1.2,1))/2.4>.1))s.v+=(W.schubA||2.6)*dt;if(!gas)s.v=Math.max(3,s.v-2.2*dt)} // Motocross mit «Gas durch Lehnen»: ohne Lehnen rollt er aus
@@ -85,12 +87,12 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
  if(s.bt)dth*=.05;else if(s.qb>.25)dth*=.3;
  dth*=KANTE.eng(s);
  // Grip (Runde 44, Nero: Grip wie in den besten Games): die Kurve kann nie enger werden, als der Belag an Seitenkraft hält (Haftkreis: Drehrate höchstens mu·g/v). Wer mehr will, rutscht: der Bogen wird weiter und er verliert Tempo
- if(!s.air&&!s.grind&&!s.pipe&&!(O.wend>0)&&dt>0&&!W.mx&&!W.flieg&&!W.surf&&(CFG.grip||1)<50){const pr=klem(praep(s.x,s.d),0,1),mu=(SK?.6+.4*pr:WA()?.7:.8+.5*pr)*(CFG.grip||1),nk=klem(1+s.v*s.v*(bergY(s.x,s.d+1.6,1)-2*bergY(s.x,s.d,1)+bergY(s.x,s.d-1.6,1))/2.56/9.81,.4,1.7),wm=mu*(CFG.phys===0?1:nk)*9.81/Math.max(s.v,2.5)*dt; // nk: Anpressdruck. In der Mulde drückt es ihn hinein, die Kante hält mehr; über der Kuppe wird er leicht und rutscht eher (Runde 60)
+ if(!s.air&&!s.grind&&!s.pipe&&!(O.wend>0)&&dt>0&&!W.mx&&!W.flieg&&!W.surf&&(CFG.grip||1)<50){const pr=klem(praep(s.x,s.d),0,1),mu=(SK?.6+.4*pr:WA()?.7:.62+.68*pr)*(CFG.grip||1)*(SK||WA()||!CFG.hand?1:1-.2*klem((Math.abs(tiltSm+keyTilt)-.75)/.25,0,1)),nk=klem(1+s.v*s.v*(bergY(s.x,s.d+1.6,1)-2*bergY(s.x,s.d,1)+bergY(s.x,s.d-1.6,1))/2.56/9.81,.4,1.7),wm=mu*(CFG.phys===0?1:nk)*9.81/Math.max(s.v,2.5)*dt; // nk: Anpressdruck. In der Mulde drückt es ihn hinein, die Kante hält mehr; über der Kuppe wird er leicht und rutscht eher (Runde 60)
   if(Math.abs(dth)>wm){const ex=(Math.abs(dth)-wm)/dt;dth=Math.sign(dth)*wm;s.v=Math.max(Math.min(s.v,O.vmin()),s.v-Math.min(4,ex*1.6)*dt);s.rutsch=.2}}
  if(s.rutsch>0)s.rutsch-=dt;
  if(dt>0)KANTE.nach(s,dth/dt,dt);
  // Kantenwechsel (Runde 48): von der einen auf die andere Kante braucht es einen Moment, die Drehrate wechselt nicht schlagartig. Snowboard langsamer als Skateboard
- if(!s.air&&!s.grind&&!s.pipe&&!(O.wend>0)&&dt>0&&!W.mx&&!W.flieg&&!W.surf&&!WA()&&CFG.phys!==0){const w=dth/dt,q=(SK?11:5.5)*dt,o=O.dr===undefined?w:O.dr;O.dr=o+klem(w-o,-q,q);dth=O.dr*dt}else O.dr=undefined; // quer im Butter bei Tempo: er rutscht, statt zu lenken
+ if(!s.air&&!s.grind&&!s.pipe&&!(O.wend>0)&&dt>0&&!W.mx&&!W.flieg&&!W.surf&&!WA()&&CFG.phys!==0){const w=dth/dt,q=(SK?11:3.4+2.4*klem(praep(s.x,s.d),0,1))*dt,o=O.dr===undefined?w:O.dr;O.dr=o+klem(w-o,-q,q);dth=O.dr*dt}else O.dr=undefined; // quer im Butter bei Tempo: er rutscht, statt zu lenken
  if(dth){const frei=boden&&!eng&&!(PIPE&&PIPE.rel!==undefined&&s.d>PIPE.a-12&&s.d<PIPE.b&&Math.abs(s.x-PIPE.x)<PIPE.R+3);O.rot(dth,s);if(frei)s.vx-=s.v2*Math.sin(dth)*.85}
  if(boden&&!(O.wend>0)){const Q=O.v2r(s.x,s.d);if(!W.innen||W.innen(Q[0],Q[1])){O.lp=Q;O.ly=s.y}}else if(!boden)O.ly=undefined}
 // Radar statt Streckenkarte: Fahrtrichtung zeigt nach oben
@@ -743,7 +745,7 @@ function liftUpd(s,dt){const O=OFFEN,q=s.lift,L=q.L;const ue=q.ue;q.u=Math.min(u
  if(zi){q.fest=1;s.y=yz;if(!SK){s.fuss=1;s.be=null;s.puP=undefined;s.puFr=0}} // Bügellift: das Brett bleibt im Schnee, der hintere Fuss ist aus der Bindung
  s.flips=0;s.spinA=0;s.trickGrab=null;
  if(q.ab){s.lift=null;s.air=false;s.from='';s.v=s.v2=1;O.liftT=s.t+4;s.y=surf(s.x,s.d);toast('Bügel verloren');sfx('land');offenVor(s,0);return}
- if(q.u>=ue){O.rot(Math.PI,s);s.lift=null;s.air=false;s.from='';s.y=surf(s.x,s.d);s.v=s.v2=4;O.liftT=s.t+6;s.safe=1.5;toast('Oben: '+L.n,1);sfx('star');offenVor(s,0)}}
+ if(q.u>=ue){O.rot(Math.PI,s);s.lift=null;s.air=false;s.from='';s.y=surf(s.x,s.d);s.v=s.v2=4;O.liftT=s.t+6;s.safe=1.5;AN10.oben(s);toast('Oben: '+L.n,1);sfx('star');offenVor(s,0)}}
 {const u1=upd;upd=function(dt){if(OFFEN.an&&S&&S.lift&&mode==='play')return liftUpd(S,dt);return u1(dt)}}
 
 // Flips durch Lehnen (Nero 28.12.): in der Luft lang nach hinten oder vorn lehnen gibt Back- oder Frontflip, dazu seitlich gekippt gibt den Cork (halbe Drehung dazu). Gilt in allen Welten der Variante 10
@@ -782,7 +784,7 @@ function mxTon(s){if(typeof AC==='undefined'||!AC||typeof SN==='undefined'||!SN)
 // Bis zum Grenzwinkel ist Drehen ein Lenken. Wer bei Tempo darüber hinausdreht, geht in den Butter: das Tempo läuft in der alten Richtung weiter, er rutscht seitwärts auf Nose oder Tail, statt die Kurve enger zu ziehen.
 // Druck auf Nose oder Tail wählt das Ende und lädt das Brett. Wechsel von Tail auf Nose (oder umgekehrt) lädt nach. Schnell entlasten, Klatschen oder ein Ollie poppt heraus, je mehr geladen, desto höher.
 // Ganz herumdrehen gibt Butter 180, 360 und so weiter. Quer ohne Druck stehen bleiben heisst nach einem Moment bremsen, wie bisher. Beim Skateboard: Powerslide und Revert
-const BUT={lim:()=>CFG.blim||58,
+const BUT={lim:()=>CFG.hand&&UEBER.an===1?34:CFG.blim||58,
  dreh(s,q){if(Math.abs(offDeg())<20)s.btQ=q;return Math.abs(q-(s.btQ===undefined?q:s.btQ))}, // Runde 64: Querstellen allein bremst. In den Butter geht er mit Druck auf Nose oder Tail oder wenn er über die Quere hinaus weiterdreht
 
  name(s,b,v){return SK?(b.dr?(b.n+(v?' Revert '+v:' Slide')):v?'Revert '+v:'Powerslide'):b.n+' Butter'+(v?' '+v:'')},
@@ -1097,7 +1099,7 @@ function handWechsel(){const s=S;if(!s||mode!=='play'||KB.an)return;if(s.hdA===u
 const BRET={t:-1e9,g:-1e9,w:0,ph:0};
 function brettMot(e,t){const r=e.rotationRate;if(!r||r.alpha==null)return;const v=Math.hypot(r.alpha||0,r.beta||0,r.gamma||0),dt=Math.min(.05,BRET.z?(t-BRET.z)/1000:.016);BRET.z=t;if(v>5)BRET.t=t;BRET.w=v>5?BRET.w+v*dt:Math.max(0,BRET.w-20*dt);if(v>110)BRET.g=t;
  const s=S;if(!s||mode!=='play'||!s.zuFuss||!s.fussKam||!FUSS.sport())return;const neben=kamGilt()&&KAM.da&&KAM.weg&&KAM.sic>4;if(t-BRET.g<60||!neben&&BRET.w>7){s.zuFuss=0;s.fussKam=0;s.be=null;s.fuss=0;s.wv=undefined;BRET.w=0;KAM.weg=0;KAM.nT=t+1500;toast('Wieder auf dem Brett')}}
-function EINF(){const s=S;return !!CFG.kams&&!!s&&!CFG.hand&&!s.air&&!s.zuFuss&&FUSS.sport()&&kamGilt()&&KAM.ok&&KAM.sic>2&&performance.now()-(KAM.rausT||-1e9)<450&&performance.now()-BRET.g>400}
+function EINF(){return false} // Runde 71: die Kamera nimmt Kippen, Kompass und Ollie nie mehr weg, auch nicht, wenn Absteigen über die Kamera an ist
 // pressDeg (index.html) und whipDeg (spiel.js) fragen EINF ab, eingesetzt von patch10.py
 // sinnMot (sinn.js) fragt STILL ab, eingesetzt von patch10.py
 function STILL(){const s=S;return mode==='play'&&!!s&&FUSS.sport()&&(s.zuFuss||EINF())}
@@ -1113,7 +1115,8 @@ function kamPump(){const s=S;if(!s||mode!=='play'||s.count>0||s.zuFuss)return;if
 function kamPush(seite){const s=S;if(!s||mode!=='play'||s.count>0||s.air||s.grind)return;if(FUSS.sport()){if(s.zuFuss){s.zuFuss=0;s.fussKam=0;s.be=null;s.fuss=SK?0:1;s.wv=undefined;KAM.weg=0;KAM.nT=performance.now()+900}FUSS.push(1,seite);return}if(typeof handPush==='function')handPush();if(!SB()&&s.v<6){s.v+=1.2;s.puT=.5;sfx('boost')}}
 // Ganz vom Brett gestiegen (Kamera): der Körper ist neben der gewohnten Mitte oder nicht mehr im Bild. Wirkt erst fast im Stillstand. Steht er wieder über dem Brett, steigt die Figur auf
 // Nero 29.12., 08:20: Kippen und Kompass waren immer noch weg. Die Kamera gibt nur noch dazu (Grab, Push, Pumpen) und nimmt nie die Brettsteuerung weg. Absteigen über die Kamera ist ein eigener Versuch (CFG.kams), bis die Erkennung mit echten Aufnahmen geprüft ist
-function kamSteig(weg){const s=S;if(!CFG.kams||!s||!FUSS.ok())return;if(weg){if(!s.zuFuss&&performance.now()-BRET.t>700&&!s.be&&FUSS.ab())s.fussKam=1}else if(s.zuFuss&&s.fussKam)FUSS.auf()}
+// Runde 71 (Nero 29.12., 15:30: «absteigen mit der Kamera, dass das geht»): wieder an, mit engeren Bedingungen. Ab steigt er nur, wenn der Fahrer im Spiel steht, das Brett mehr als eine Sekunde ruhig liegt und die Kamera ihn mindestens 0,7 Sekunden lang sicher daneben sieht
+function kamSteig(weg){const s=S,t=performance.now();if(!CFG.kams||!s||!FUSS.ok())return;if(weg){if(!KAM.wS||t-KAM.wL>400)KAM.wS=t;KAM.wL=t;if(!s.zuFuss&&t-KAM.wS>700&&t-BRET.t>1100&&s.v<1.3&&!s.be&&FUSS.ab())s.fussKam=1}else{KAM.wS=0;if(s.zuFuss&&s.fussKam)FUSS.auf()}}
 // Kamera einschalten, sobald eine Fahrt beginnt (braucht einen Fingertipp, darum hier)
 {const st0=start;start=function(){if(CFG.kam&&!CFG.hand&&!KAM.an)kamStart();return st0.apply(this,arguments)}}
 // Gleitschirm: die Bremsen aus der Kamera lenken mit
@@ -1245,11 +1248,13 @@ if(typeof addEventListener==='function')for(const n of ['touchstart','keydown','
 // ===== Einmitten (Nero 29.12., 11:58): danach steht das Brett genau in Fahrtrichtung, im rechten Winkel zum Bildschirm =====
 // In der Hand hat «Mitte» bisher nur die Neigung genullt, das Brett blieb schräg oder quer. Auf dem Brett zählte der Moment des Antippens, wenn die Hand noch am Handy war: jetzt folgt die Mitte noch 0,7 Sekunden, bis das Brett ruhig liegt
 const MITTE={t:0,tn:0,
+ // alles, was vom Drehen übrig sein kann, auf Anfang: das Brett steht danach genau in Fahrtrichtung, also im rechten Winkel zur Kamera, und nicht mehr rückwärts
+ neu(s){const H=HAND;this.frei();s.bu=null;s.wp=s.tp=null;s.pr=0;s.edge=0;s.kl=0;OFFEN.wend=0;OFFEN.rb=0;H.zr=H.bu=H.mx=H.mt=H.sh=H.vd=H.dh=H.sperr=H.sp0=0;UEBER.an=UEBER.p=UEBER.art=0;UEBER.zu=1;QUER.q=QUER.kt=0;if(CFG.hand){H.z=H.zt=0;H.zl=1;yaw=yawZero;s.spin0=yaw;s.spinA=0}else yawZero=yaw},
  frei(){const s=S;s.bt=null;s.btX=0;s.qb=0;s.halt=0;s.haltT=0;s.side=0},
- hand(){const s=S,H=HAND;H.nul=8;tiltSm=0;if(!s)return;if(!s.grind){this.frei();H.zr=H.bu=H.mx=H.sh=H.vd=0;const q=(yawZero-yaw)*CFG.dir;H.z=q;H.zt=Math.round(q/180)*180}HAND.dh=0;UEBER.an=UEBER.p=0;UEBER.zu=1;QUER.q=QUER.kt=0;if(AN10.steht(s))AN10.los(s);if(typeof toast==='function')toast('Eingemittet')},
+ hand(){const s=S,H=HAND;H.nul=8;tiltSm=0;if(!s)return;if(!s.grind&&!s.air){this.neu(s);if(AN10.steht(s)){AN10.tal(s);AN10.los(s)}}if(typeof toast==='function')toast('Eingemittet')},
  tick(dt){const s=S;if(CFG.hand||s.air||s.grind){this.t=this.tn=0;return}if(this.t>0){this.t-=dt;const e=yaw-yawZero;if(Math.abs(e)>30){this.t=0;return}yawZero+=e*Math.min(1,dt*9);headZero=head;calm=0;s.spin0=yaw;s.spinA=0}
   if(this.tn>0){this.tn-=dt;if(Math.abs(betR-NB)>12||Math.abs(gamR-NG)>12){this.tn=0;return}const f=Math.min(1,dt*9);NB+=(betR-NB)*f;NG+=(gamR-NG)*f}}};
-{const ein=()=>{const c0=calibrate,n0=nullen;calibrate=function(){const l=S&&S.t>.3&&(mode==='play'||mode==='pause');if(l&&CFG.hand)return MITTE.hand();c0();if(l){MITTE.frei();MITTE.t=.7}};nullen=function(){n0();if(!CFG.hand)MITTE.tn=.7}};
+{const ein=()=>{const c0=calibrate,n0=nullen;calibrate=function(){const l=S&&S.t>.3&&(mode==='play'||mode==='pause');if(l&&CFG.hand)return MITTE.hand();c0();if(l){MITTE.neu(S);MITTE.t=.7;if(AN10.steht(S)){AN10.tal(S);AN10.los(S)}}};nullen=function(){n0();if(!CFG.hand)MITTE.tn=.7}};
  if(typeof calibrate==='function')ein();else window.addEventListener('load',ein); // im Browser kommen die beiden erst nach dieser Datei
  const u0=upd;upd=function(dt){u0(dt);if(S&&mode==='play'&&(MITTE.t>0||MITTE.tn>0))MITTE.tick(dt)}}
 // ===== Runde 64 (Nero 29.12., 12:56): Querstellen und ganz abbremsen, Flips ruhiger =====
@@ -1257,7 +1262,7 @@ const MITTE={t:0,tn:0,
 function flipTempo(s){const of=Math.max(.05,(s.flips||0)-(s.flipP||0)),mi=1/flipDauer();if(!(s.flT>s.t)||s.flN!==s.flips){s.flT=s.t+.12;s.flN=s.flips;s.flR=restZeit()}return klem(of/Math.max(.1,s.flR-(s.flT-.12<s.t?s.t-(s.flT-.12):0)-.24),1/2.1,mi)}
 // Quer: Handy weiter als eine enge Kurve drehen (ab 36 Grad beginnt es, bei 58 Grad steht das Brett ganz quer), am Computer die Pfeiltaste gedrückt halten, mit dem Daumen am Anschlag bleiben. Quer heisst bremsen bis zum Stillstand
 const QUER={q:0,kt:0,
- ziel(s,dt){if(CFG.hand===1&&!KB.an){const w=HAND.w||0,a=Math.abs(w),k=this.q?32:36;return a>k?Math.sign(w)*klem((a-k)/20,.12,1):0}
+ ziel(s,dt){if(CFG.hand===1&&!KB.an){const w=HAND.w||0,a=Math.abs(w),k=(CFG.bwb||30)+(this.q?1:4);return a>k?Math.sign(w)*klem((a-k)/9,.12,1):0}
   if(KB.an){const T=KB.t,r=(T.re?1:0)-(T.li?1:0);if(!r||T.schnell||T.vor){this.kt=0;return 0}this.kt=Math.sign(this.kt)===r?this.kt+r*dt:r*dt;const z=Math.abs(this.kt);return z>1.15?r*klem((z-1.15)/.75,.08,1):0}return 0},
  tick(dt){const s=S,H=HAND;if(!CFG.hand||!s||mode!=='play'||s.count>0)return;const boden=!s.air&&!s.grind&&!s.pipe&&!s.lift&&!s.zuFuss&&!H.bu&&!KB.br&&!(OFFEN.an&&(OFFEN.W.flieg||OFFEN.W.surf||OFFEN.W.mx))&&Math.abs(pressDeg())<9&&!UEBER.an&&!UEBER.zu;
   const z=boden?this.ziel(s,dt):0;if(!boden)this.kt=0;
@@ -1266,8 +1271,11 @@ const QUER={q:0,kt:0,
 // Ursache: wer quer zum Hang zum Stehen kam, hatte in Fahrtrichtung kein Gefälle mehr. Ohne Tempo gibt es keine Lenkung, also blieb er für immer stehen, und «Mitte» richtete nur das Brett aus, nicht die Fahrt. Jetzt fällt die Nose von selbst in die Falllinie, sobald das Brett nicht mehr quer gehalten wird. «Mitte» im Stand dreht ihn sofort talwärts und rollt an, auch in der Ebene
 const AN10={t:0,r:0,
  geht(s){return !!s&&mode==='play'&&OFFEN.an&&FUSS.sport()&&!s.zuFuss&&!s.air&&!s.grind&&!s.lift&&!s.pipe&&!s.be&&!(s.count>0)&&!s.fall},
- steht(s){return this.geht(s)&&(s.v2||0)<1.6},
+ steht(s){return this.geht(s)&&(s.v2||0)<4.5},
  hang(s){const e=1.5;return[(bergY(s.x+e,s.d,1)-bergY(s.x-e,s.d,1))/(2*e),(bergY(s.x,s.d+e,1)-bergY(s.x,s.d-e,1))/(2*e)]},
+ // Oben am Lift schaute er bisher einfach der Lifttrasse nach zurück, oft quer zum Hang oder bergauf (Nero 15:17: Ausrichtung stimmt nicht mehr, lässt sich nicht einmitten). Jetzt steht er in der Falllinie, gemessen über 16 m, und Handy oder Brett gelten so, wie er sie gerade hält, als Mitte
+ oben(s){this.tal(s,1);MITTE.neu(s);if(CFG.hand)HAND.nul=8;else MITTE.t=MITTE.tn=.7},
+ tal(s,im){const e=8,h=[(bergY(s.x+e,s.d,1)-bergY(s.x-e,s.d,1))/(2*e),(bergY(s.x,s.d+e,1)-bergY(s.x,s.d-e,1))/(2*e)];if(Math.hypot(h[0],h[1])<.04)return;const w=Math.atan2(-h[0],-h[1]);if(im||Math.abs(w)>.9){OFFEN.wend=0;OFFEN.rb=0;OFFEN.rot(w,s);s.vx=0}},
  los(s){this.r=2.2;s.halt=0;s.haltT=0;s.v=Math.max(s.v,2.6)},
  tick(s,dt){if(this.r>0)this.r-=dt;if(!this.geht(s)||s.halt||OFFEN.wend>0||s.bt||Math.abs(offDeg())>42&&!(this.r>0)){this.t=0;return}
   const h=this.hang(s),g=Math.hypot(h[0],h[1]);if(this.r>0){if(s.v<2.6)s.v=Math.min(2.6,s.v+6*dt)}
@@ -1275,27 +1283,55 @@ const AN10={t:0,r:0,
   if(g<.035)return;const e=Math.atan2(-h[0],-h[1]),q=klem(e,-1.9*dt,1.9*dt);if(Math.abs(e)>.12)OFFEN.rot(q,s);else this.r=0;if(Math.abs(e)<1.2&&s.v<2.2)s.v+=Math.min(2.4,9*g)*dt}};
 {const u0=upd;upd=function(dt){u0(dt);if(S&&mode==='play')AN10.tick(S,dt)}}
 // ===== Runde 68 (Nero 29.12., 14:40): Überdrehen beim Kippen. Über dem Maximalwinkel (36 Grad) fängt er an zu drehen =====
-// In der Luft schon ab 30 Grad und sofort, darunter nur Shifty, der sich vor der Landung zurückdreht. Er dreht, solange das Handy über dem Winkel bleibt, und immer auf halbe Drehungen fertig; reicht die Zeit für die nächste halbe nicht mehr, hört er vorher auf. Am Boden: zügig darüber hinaus = Butter, er dreht weiter, bis das Handy zurückkommt. Langsam darüber hinaus = quer stellen und bremsen (Runde 64)
-const UEBER={an:0,zu:0,p:0,W:[],GR:36,LU:30,
- tick(s,dt){const H=HAND,w=H.w||0,a=Math.abs(w),sg=Math.sign(w);this.W.push([s.t,w]);while(this.W.length>1&&s.t-this.W[0][0]>.13)this.W.shift();if(this.W[0][0]>s.t)this.W=[[s.t,w]];
-  const O=OFFEN.an&&(OFFEN.W.flieg||OFFEN.W.surf||OFFEN.W.mx),geht=CFG.hand===1&&!KB.an&&!O&&!s.lift&&!s.zuFuss&&!s.grind&&!s.fall&&!H.dh;
-  if(a<29)this.zu=0;
+// In der Luft schon ab 30 Grad und sofort, darunter nur Shifty, der sich vor der Landung zurückdreht. Er dreht, solange das Handy über dem Winkel bleibt, und immer auf halbe Drehungen fertig; reicht die Zeit für die nächste halbe nicht mehr, hört er vorher auf. Am Boden siehe unten
+const UEBER={an:0,zu:0,p:0,art:0,neu:0,
+ // Runde 71 (Nero 29.12., 15:13): Daumen schräg nach hinten ziehen = Tail-Butter in diese Richtung, schräg nach vorn = Nose-Butter. Dreht, solange der Daumen dort bleibt
+ // Auf dem Kicker rutscht das Brett schon aus starkem Einlenken weg, ohne nach hinten zu ziehen. Über einer Welle, wo er leicht wird, genügt ein schneller Zug zur Seite: Butter, und beim Loslassen schnippt er heraus (Nero 15:15 und 15:16)
+ lw:0,lx:0,lt:0,
+ leicht(s){if(s.air||s.grind||s.v2<5.5)return 0;if(kickAn(s.x,s.d))return 2;const e=2.2,k=(bergY(s.x,s.d+e+1,1)-2*bergY(s.x,s.d+1,1)+bergY(s.x,s.d-e+1,1))/(e*e);if(-k*s.v2*s.v2>3.2)this.lt=s.t;return s.t-this.lt<.22&&s.t>=this.lt?1:0},
+ seite(s,dt){const H=HAND,x=H.jx||0,w=CFG.hand===1?H.w||0:0,L=this.leicht(s),dx=Math.abs(x)-Math.abs(this.lx),dw=Math.abs(w)-Math.abs(this.lw);this.lx+=(x-this.lx)*Math.min(1,dt*9);this.lw+=(w-this.lw)*Math.min(1,dt*9);
+  const halt=this.an===1&&this.art;if(halt)return Math.abs(x)>.45?Math.sign(x)*48:Math.abs(w)>(this.art===2?25:22)?Math.sign(w)*48:0;
+  if(!L||this.an||this.zu)return 0;const nx=L===2?Math.abs(x)>.82:Math.abs(x)>.6&&dx>.25,nw=L===2?Math.abs(w)>30:Math.abs(w)>24&&dw>8;if(!nx&&!nw)return 0;this.neu=L;return nx?Math.sign(x)*48:Math.sign(w)*48},
+ schraeg(){const H=HAND,x=H.jx||0,y=H.jy||0,m=Math.hypot(x,y),f=this.dau&&this.an===1;return m>(f?.5:.7)&&Math.abs(x)>(f?.22:.34)&&Math.abs(y)>(f?.22:.34)?Math.sign(x)*(31+klem((Math.abs(x)-.36)/.24,0,1.6)*15):0},
+ tick(s,dt){const H=HAND,se=KB.an||s.air||s.zuFuss||s.lift||!CFG.hand?0:this.seite(s,dt),sw=KB.an||s.air?0:this.schraeg()||se,kipp=CFG.hand===1?H.w||0:0,w=sw||kipp,a=Math.abs(w),sg=Math.sign(w);if(sw)this.dau=1;else if(this.an!==1)this.dau=0;
+  const O=OFFEN.an&&(OFFEN.W.flieg||OFFEN.W.surf||OFFEN.W.mx),geht=CFG.hand&&!KB.an&&!O&&!s.lift&&!s.zuFuss&&!s.grind&&!s.fall&&!H.dh;
+  // g = Winkel auf der Skala 30 (Butter) bis 45 (Drehen), die beiden Regler legen fest, wie viel Kippen das ist. Wer das Handy dazu nach hinten oder vorn neigt (Tail- oder Nose-Press), kommt früher in den Butter (Nero 15:25)
+  const BW=CFG.bwb||30,BD=Math.max(BW+6,CFG.bwd||45),pz=!sw&&CFG.hand===1?klem((Math.abs(H.pr||0)-4)/7,0,1):0,ak=a*(1+.6*pz),g=sw?a:ak<BW?ak*30/BW:30+(ak-BW)/(BD-BW)*15;
+  if(g<26)this.zu=0;
   if(!geht){this.an=0;this.p=0;return 0}
-  if(s.air){if(a>30)this.zu=1;if(this.an===1){this.an=0;H.zt=(sg>0?Math.ceil(H.z/180-.05):Math.floor(H.z/180+.05))*180}
-   if(s.airT>.05&&a>this.LU&&(!this.an||sg===this.r)||this.an===2&&a>25&&sg===this.r){const n=(sg>0?Math.floor(H.z/180+.34)+1:Math.ceil(H.z/180-.34)-1)*180;
+  if(s.air){if(a>30)this.zu=1;if(H.sperr)return 0;if(this.an===1){this.an=0;this.ab=s.t;H.zt=(this.r>0?Math.ceil(H.z/180-.05):Math.floor(H.z/180+.05))*180}
+   if(s.airT>.05&&a>BD*2/3&&(!this.an||sg===this.r)||this.an===2&&a>25&&sg===this.r){const n=(sg>0?Math.floor(H.z/180+.34)+1:Math.ceil(H.z/180-.34)-1)*180;
      if(!this.an){this.an=2;this.r=sg}
      if((n-H.zt)*sg>1&&Math.abs(n-H.z)/430+.06<restZeit()){H.zt=n;H.zl=sg}H.zr=0;H.sh=0;return 1}
    this.an=0;return 2}
   if(this.an===2){this.an=0;H.zt=Math.round(H.z/180)*180;H.zr=0}
-  // am Boden
-  const v=s.v2||s.v,schnell=(w-this.W[0][1])*sg>7,druck=Math.abs(H.pr||0)>9;
-  if(!this.an&&!this.zu&&!s.halt&&!s.pipe&&a>this.GR&&v>5.5&&(schnell||druck)){this.an=1;this.r=sg;this.z0=Math.round(H.z/180)*180;if(H.bu){H.bu=0}H.mx=0;H.mt=0;QUER.q=0}
-  if(this.an===1){if(a>29&&sg===this.r&&v>4){H.zr=0;H.zl=sg;H.zt=H.z+sg*(210+klem((a-this.GR)/24,0,1)*130)*dt;const n=druck?Math.sign(H.pr):-1;this.p+=(n*8.6-this.p)*Math.min(1,dt*14);if(!OFFEN.an)s.pr+=(n*.95-s.pr)*Math.min(1,dt*20);return 1}
-   this.an=0;this.zu=a>29?1:0;const r=this.r,g=(H.z-this.z0)*r;H.zt=this.z0+r*180*Math.floor(Math.max(0,g)/180+.62)}
+  // am Boden: ab dem Butter-Winkel stellt er das Brett quer auf Tail oder Nose und hält es dort, wie ein Shifty auf dem Schnee. Erst ab dem Dreh-Winkel dreht er weiter: 180, 360 (Nero 15:24). Beide Winkel sind Regler
+  const v=s.v2||s.v,ps=!sw&&CFG.hand===1?klem((Math.abs(H.pr||0)-4)/7,0,1):0,n=sw?sw===se||Math.abs(H.jy)<.2?-1:-Math.sign(H.jy):ps>0?Math.sign(H.pr):-1;
+  if(!this.an&&!this.zu&&!s.pipe&&g>30&&v>5.5){this.an=1;this.art=se&&sw===se?this.neu:0;this.r=sg;this.dr=0;this.z0=QUER.q?QUER.b:Math.round(H.z/180)*180;H.bu=0;H.mx=0;H.mt=0;QUER.q=0}
+  if(this.an===1){if(g>(this.dr?38:26)&&sg===this.r&&v>4){H.zr=0;H.zl=sg;if(g>45)this.dr=1;if(this.art===2)s.vx*=Math.max(0,1-9*dt);
+    if(this.dr)H.zt=H.z+sg*(210+klem((g-45)/20,0,1)*130)*dt;else{const z=this.z0+sg*(40+50*klem((g-30)/13,0,1));H.zt=H.z+klem(z-H.z,-300*dt,300*dt)}
+    this.p+=(n*8.6-this.p)*Math.min(1,dt*14);s.pr+=(n*.95-s.pr)*Math.min(1,dt*20);return 1}
+   if(this.art===1&&s.bt&&s.bt.t>.08&&!(s.btC>0)){s.bt.L=Math.max(s.bt.L,.45);this.ab=s.t;BUT.pop(s,s.bt,0);this.art=0;this.an=0;this.zu=g>26?1:0;H.zt=(this.r>0?Math.ceil(H.z/180-.1):Math.floor(H.z/180+.1))*180;return 0}
+   this.an=0;this.art=0;this.zu=g>26?1:0;H.zt=this.dr?this.z0+this.r*180*Math.floor(Math.max(0,(H.z-this.z0)*this.r)/180+.62):this.z0}
   this.p-=Math.sign(this.p)*Math.min(Math.abs(this.p),30*dt); // langsam entlasten, sonst gälte das Zurückkippen als Pop
   return 0}};
-{const ein=()=>{const d0=pressDeg;pressDeg=function(){const d=d0();return CFG.hand===1&&UEBER.p?(Math.abs(d)>Math.abs(UEBER.p)?d:UEBER.p):d}};if(typeof pressDeg==='function')ein();else window.addEventListener('load',ein)}
-{const h0=handTick;handTick=function(s,dt){const u=UEBER.tick(s,dt);QUER.tick(dt);if(!u)return h0(s,dt);const t=tiltSm;tiltSm=u===2?klem(t,-.77,.77)*klem((restZeit()-.14)/.22,0,1):0;try{return h0(s,dt)}finally{tiltSm=t}}}
+{const ein=()=>{const d0=pressDeg;pressDeg=function(){const d=d0();return CFG.hand&&UEBER.p?(Math.abs(d)>Math.abs(UEBER.p)?d:UEBER.p):d}};if(typeof pressDeg==='function')ein();else window.addEventListener('load',ein)}
+// Ollie nur bewusst (Nero 29.12., 15:14: «löst noch ein bisschen schnell aus … Der Ollie sollte eigentlich bewusst zuerst ausgelöst werden»): in der Hand zählt nur ein kurzes, gerades Antippen des Sticks nach hinten oder ein kurzer Ruck des Handys, während nicht gelenkt wird. Lenken, auch schnelles, löst nichts mehr aus
+const TIPP={
+ tick(s,dt){const H=HAND,f=[1.3,1,.85,.7][CFG.whs===undefined?1:CFG.whs]||1,x=H.jx||0,y=H.jy||0,T=s.tp||(s.tp={r:0,x:9,w:H.w||0,b:H.bw||0,l:H.bw||0,v:0,k:0});if(dt<=0)return 0;
+  T.x=Math.abs(x)>.38?0:T.x+dt;let R=0;
+  // Stick: aus der Mitte gerade nach hinten (oder vorn) und zurück, in höchstens 0,35 Sekunden
+  if(!T.r){if(Math.abs(y)>.3&&T.x>.12&&Math.abs(y)>2.2*Math.abs(x)){T.r=Math.sign(y);T.t=0;T.p=0;T.g=1}}
+  else{T.t+=dt;T.p=Math.max(T.p,y*T.r);if(Math.abs(x)>.42)T.g=0;if(y*T.r<.28){if(T.g&&T.t<.35&&T.p>(T.r>0?.62:.8)*Math.min(1.2,f))R=T.r>0?-(6+8*T.p):6+8*T.p;T.r=0}else if(T.t>.35)T.g=0}
+  // Handy: Ruck nach hinten (oder kräftiger nach vorn) und zurück, ohne gleichzeitiges Lenken
+  if(CFG.hand===1){const b=H.bw||0,w=H.w||0;T.v+=((b-T.l)/dt-T.v)*.5;T.l=b;if(!T.k){if(Math.abs(b-T.b)<4||Math.abs(T.v)<12)T.b+=(b-T.b)*Math.min(1,dt*2.5);const d=b-T.b;T.w+=(w-T.w)*Math.min(1,dt*6);if(Math.abs(d)>5*f&&T.v*d>0&&Math.abs(T.v)>45*f&&Math.abs(w)<22){T.k=Math.sign(d);T.kt=0;T.kp=0;T.kw=T.w;T.kg=1}}
+   else{T.kt+=dt;const d=(b-T.b)*T.k;T.kp=Math.max(T.kp,d);if(Math.abs(w-T.kw)>Math.max(7,.55*T.kp)||Math.abs(w)>26)T.kg=0;if(d<T.kp*.55){if(T.kg&&T.kp>(T.k<0?10:14)*f&&!R)R=T.k*T.kp;T.k=0}else if(T.kt>.5)T.k=0}}
+  return UEBER.an||UEBER.p||H.bu||s.bt?0:R}};
+{const w0=whipSpur;whipSpur=function(s,dt){return CFG.hand&&!KB.an?TIPP.tick(s,dt):w0(s,dt)}}
+// Drehen braucht einen Absprung: rollt er nur über eine Welle ab, während er lenkt, gibt das keinen 180. Erst wer in der Luft neu einlenkt, dreht
+{const h0=handTick;handTick=function(s,dt){const H=HAND;if(s.air&&!s.grind){if(s.airT<.06&&!H.sp0){H.sp0=1;H.sperr=s.from==='roll'&&!s.sprung&&!(s.t-(UEBER.ab===undefined?-9:UEBER.ab)<.25)&&(Math.abs(H.jx||0)>.35||CFG.hand===1&&Math.abs(H.w||0)>14)?1:0}else if(H.sperr&&Math.abs(H.jx||0)<.3&&(CFG.hand!==1||Math.abs(H.w||0)<14))H.sperr=0}else H.sp0=H.sperr=0;
+ if(!H.sperr)return h0(s,dt);const j=H.jx,t=tiltSm;H.jx=0;tiltSm=0;try{return h0(s,dt)}finally{H.jx=j;tiltSm=t}}}
+{const h0=handTick;handTick=function(s,dt){const u=UEBER.tick(s,dt);QUER.tick(dt);if(!u)return h0(s,dt);const t=tiltSm,kt=keyTilt;if(u===1)keyTilt=0;tiltSm=u===2?klem(t,-.77,.77)*klem((restZeit()-.14)/.22,0,1):0;try{return h0(s,dt)}finally{tiltSm=t;keyTilt=kt}}}
 // ===== Runde 65 (Nero 29.12., 12:55): Kulisse der Strecken-Welten. Zuschauer an den Sprüngen, Möbel, Autos und Velos am Rand, Stege und Boote am Ufer, Netze, Kanonen und Hütten am Berg =====
 // Alles liegt neben den Linien; wer hineinfährt, stürzt. Kein Sprung, kein Rail und kein Taler ändert sich
 const KULI={k:null,L:[],b:0};

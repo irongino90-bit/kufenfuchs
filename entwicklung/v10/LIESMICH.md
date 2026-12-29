@@ -483,3 +483,15 @@ Handysteuerung, Stillstand, Schneespur, Haltung, Wasserrichtung.
 - Wasser auf den stehenden Wellen (Bremgarten, Eisbach, Zürich, Wellenhalle) fliesst jetzt dem Surfer entgegen. Auf der Aare stimmte es laut Rechnung schon.
 
 **Offen:** auf dem iPhone nicht geprüft (Winkel, Ruckeln durch die neue Spur). Als Nächstes: Schnee stiebt und Pulvertiefe, weitere Bewegungen (Absprung, Landung), Welten.
+## Runde 71, 29.12., 15:42 (Stand «Bewusst»)
+
+**Gebaut:**
+- `UEBER` zweistufig, Regler «Butter ab Kippwinkel» (30°) und «Weiterdrehen ab Kippwinkel» (45°). Neigen nach hinten oder vorn senkt die Schwelle. Daumen schräg nach hinten = Tail, nach vorn = Nose. Quer bremsen gibt es beim Kippen erst unter etwa 5,5 m/s; der Daumen am Anschlag bremst wie bisher.
+- `TIPP`: Ollie in der Hand nur bei geradem kurzem Antippen oder einem Ruck des Handys ohne gleichzeitiges Lenken. Test `ollie10.js`: 27 von 27 Bewegungen richtig, vorher 12 Fehlauslösungen.
+- Kein ungewollter 180er, wenn er beim Lenken über eine Welle abrollt.
+- Abheben an Wellen: tiefere Schwelle in den offenen Welten. Kicker: Führung aus, Regler «Kicker führt». Test `kante10.js`.
+- Liftausstieg: er schaute der Trasse nach, bis 175 Grad neben der Falllinie. Jetzt in der Falllinie (Test `lift10.js`, 5 Lifte). «Mitte» und «Ausrichten» setzen alles zurück: Brett genau in Fahrtrichtung, unter etwa 16 km/h dreht er dazu talwärts.
+- Absteigen über die Kamera an, nur im Stand, bei ruhigem Brett und sicherer Sicht; die Kamera schaltet Kippen und Kompass nie mehr aus. Test `steig10.js`, nur mit gestellten Werten.
+- Grip im Tiefschnee tiefer (0,62 statt 0,8), Piste gleich (1,3), Kantenwechsel im Tiefschnee träger.
+
+**Offen:** nichts davon auf iPhone oder Brett geprüft.

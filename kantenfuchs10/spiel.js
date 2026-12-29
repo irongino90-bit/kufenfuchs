@@ -240,7 +240,7 @@ function upd0(dt){const s=S;PIPE=pipeBei(s.d);if(s.flash>0){s.flash-=dt;dt*=.74}
  else{ // am Boden: Kicker-Kante, Pipe-Rand, natürliches Abheben
   const u=s.x-PIPE.x;
   if(kk&&s.d>=kk.o.d+KICK[kk.o.kind].dep){const o=kk.o,K=KICK[o.kind];s.y=bergY(s.x,o.d+K.dep)+K.top;if(o.q)s.vx=s.vx*.4+o.q;const pop=s.pop;hebAb(o.kind,(pop?K.vh[0]+(K.vh[1]-K.vh[0])*(s.popG||1):K.vh[0])*FR().pop,true);s.pop=pop;s.nah=null;sfx('kick')}
-  else if(kk){const X=kickX(kk.o,(s.d-kk.o.d)/KICK[kk.o.kind].dep);if(kk.o.sk)s.x+=X-kickX(kk.o,Math.max(0,(s.d-dz-kk.o.d)/KICK[kk.o.kind].dep));s.x=klem(s.x,X-kk.o.hw*.95,X+kk.o.hw*.95);s.y=surf(s.x,s.d)}
+  else if(kk){const X=kickX(kk.o,(s.d-kk.o.d)/KICK[kk.o.kind].dep);if(kk.o.sk&&CFG.kfang>.3)s.x+=X-kickX(kk.o,Math.max(0,(s.d-dz-kk.o.d)/KICK[kk.o.kind].dep));if(CFG.kfang>.3)s.x=klem(s.x,X-kk.o.hw*.95,X+kk.o.hw*.95);s.y=surf(s.x,s.d)}
   else{const k2=kickAn(s.x,s.d);
    if(k2&&k2.h>1.1){s.x=x0+(x0<k2.o.x?-.2:.2);s.vx*=-.2} // Seitenwand
    else if(k2){s.spin0=yaw;s.spinA=0;s.spinMax=0;s.nah=null;}
@@ -250,7 +250,7 @@ function upd0(dt){const s=S;PIPE=pipeBei(s.d);if(s.flash>0){s.flash-=dt;dt*=.74}
     // fällt der Schnee deutlich schneller weg als die Schwerkraft zieht, hebt er ab
     const vyA=s.gv===undefined?0:s.gv,frei=t=>s.y+vyA*t-GRAV/2*t*t-surf(s.x+s.vx*t*.7,s.d+s.v2*t,s.y);
     const pA=plattAn(s.x,s.d,y0);if(pA&&s.d>pA.o.d)(s.daecher=s.daecher||new Set()).add(pA.o.d);const kante=pA&&pA.o.rampe&&s.d<pA.o.d+Math.min(9,pA.o.len*.6); // von der Auffahrt auf die Fläche rollen, nicht abheben
-    if(!imPipe&&!kante&&!(s.pf>6)&&s.v2>6&&g<y0+vyA*dt-GRAV*dt*dt&&(g<y0-.9||frei(.3)>.42&&frei(.55)>.6)){s.y=y0+vyA*dt;const from='roll';const vy=vyA;hebAb(from,0);s.vy=vy}
+    if(!imPipe&&!kante&&!(s.pf>6)&&s.v2>(OFFEN.an?5:6)&&g<y0+vyA*dt-GRAV*dt*dt&&(g<y0-.9||(OFFEN.an?frei(.25)>.16&&frei(.45)>.26:frei(.3)>.42&&frei(.55)>.6))){s.y=y0+vyA*dt;const from='roll';const vy=vyA;hebAb(from,0);s.vy=vy}
     else s.y=g}}
   {const r=dt>0&&!s.air?klem((s.y-y0)/dt,-18,10):0,sl=(grundY(s.d+4)-grundY(s.d-4))/8*s.v2;s.gv=s.gv===undefined||s.t-(s.gvT||-9)>.1?r:s.gv+(r-s.gv)*Math.min(1,dt*7);s.gvT=s.t;s.gv=Math.min(s.gv,sl+(WE==='form'?6.4:4.6))}
   // Ansage: ein Kicker ist gleich da, das Klatschen zählt schon

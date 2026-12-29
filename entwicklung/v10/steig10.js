@@ -1,0 +1,3 @@
+// Runde 71: Absteigen über die Kamera. node steig10.js
+const G=require('./sim10.js'),K=G.KAM,C=G.CFG;function neu(){C.hand=0;C.kam=1;C.kams=1;K.ok=1;K.da=1;K.sic=6;G.weltSetzen('ostadt');G.start(0);const s=G.S;s.count=0;for(let i=0;i<30;i++){G.tick();G.upd(1/60)}return s}
+for(const [n,v,weg,ruhig,soll] of [['steht, daneben, Brett ruhig',0,1,1,1],['fährt',6,1,1,0],['steht, Brett bewegt sich',0,1,0,0],['steht, auf dem Brett',0,0,1,0]]){const s=neu();K.wS=0;for(let i=0;i<180;i++){G.tick();s.v=s.zuFuss?s.v:v;G.BRET.t=ruhig?performance.now()-5000:performance.now();G.steig(weg);G.upd(1/60)}console.log(!!s.zuFuss===!!soll?'ok   ':'FALSCH',n,'zu Fuss:',!!s.zuFuss)}
