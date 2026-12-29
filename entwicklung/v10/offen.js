@@ -1259,10 +1259,31 @@ function flipTempo(s){const of=Math.max(.05,(s.flips||0)-(s.flipP||0)),mi=1/flip
 const QUER={q:0,kt:0,
  ziel(s,dt){if(CFG.hand===1&&!KB.an){const w=HAND.w||0,a=Math.abs(w),k=this.q?32:36;return a>k?Math.sign(w)*klem((a-k)/20,.12,1):0}
   if(KB.an){const T=KB.t,r=(T.re?1:0)-(T.li?1:0);if(!r||T.schnell||T.vor){this.kt=0;return 0}this.kt=Math.sign(this.kt)===r?this.kt+r*dt:r*dt;const z=Math.abs(this.kt);return z>1.15?r*klem((z-1.15)/.75,.08,1):0}return 0},
- tick(dt){const s=S,H=HAND;if(!CFG.hand||!s||mode!=='play'||s.count>0)return;const boden=!s.air&&!s.grind&&!s.pipe&&!s.lift&&!s.zuFuss&&!H.bu&&!KB.br&&!(OFFEN.an&&(OFFEN.W.flieg||OFFEN.W.surf||OFFEN.W.mx))&&Math.abs(pressDeg())<9;
+ tick(dt){const s=S,H=HAND;if(!CFG.hand||!s||mode!=='play'||s.count>0)return;const boden=!s.air&&!s.grind&&!s.pipe&&!s.lift&&!s.zuFuss&&!H.bu&&!KB.br&&!(OFFEN.an&&(OFFEN.W.flieg||OFFEN.W.surf||OFFEN.W.mx))&&Math.abs(pressDeg())<9&&!UEBER.an&&!UEBER.zu;
   const z=boden?this.ziel(s,dt):0;if(!boden)this.kt=0;
   if(z){if(!this.q){this.b=Math.round(H.zt/180)*180;H.zr=0}this.q=z;H.zl=Math.sign(z);H.mt=0;H.zt=this.b+Math.sign(z)*90*Math.min(1,Math.abs(z))}else if(this.q){this.q=0;if(!s.air&&!s.grind)H.zt=this.b}}};
-{const h0=handTick;handTick=function(s,dt){QUER.tick(dt);return h0(s,dt)}}
+// ===== Runde 68 (Nero 29.12., 14:40): Überdrehen beim Kippen. Über dem Maximalwinkel (36 Grad) fängt er an zu drehen =====
+// In der Luft schon ab 30 Grad und sofort, darunter nur Shifty, der sich vor der Landung zurückdreht. Er dreht, solange das Handy über dem Winkel bleibt, und immer auf halbe Drehungen fertig; reicht die Zeit für die nächste halbe nicht mehr, hört er vorher auf. Am Boden: zügig darüber hinaus = Butter, er dreht weiter, bis das Handy zurückkommt. Langsam darüber hinaus = quer stellen und bremsen (Runde 64)
+const UEBER={an:0,zu:0,p:0,W:[],GR:36,LU:30,
+ tick(s,dt){const H=HAND,w=H.w||0,a=Math.abs(w),sg=Math.sign(w);this.W.push([s.t,w]);while(this.W.length>1&&s.t-this.W[0][0]>.13)this.W.shift();if(this.W[0][0]>s.t)this.W=[[s.t,w]];
+  const O=OFFEN.an&&(OFFEN.W.flieg||OFFEN.W.surf||OFFEN.W.mx),geht=CFG.hand===1&&!KB.an&&!O&&!s.lift&&!s.zuFuss&&!s.grind&&!s.fall&&!H.dh;
+  if(a<29)this.zu=0;
+  if(!geht){this.an=0;this.p=0;return 0}
+  if(s.air){if(a>30)this.zu=1;if(this.an===1){this.an=0;H.zt=(sg>0?Math.ceil(H.z/180-.05):Math.floor(H.z/180+.05))*180}
+   if(s.airT>.05&&a>this.LU&&(!this.an||sg===this.r)||this.an===2&&a>25&&sg===this.r){const n=(sg>0?Math.floor(H.z/180+.34)+1:Math.ceil(H.z/180-.34)-1)*180;
+     if(!this.an){this.an=2;this.r=sg}
+     if((n-H.zt)*sg>1&&Math.abs(n-H.z)/430+.06<restZeit()){H.zt=n;H.zl=sg}H.zr=0;H.sh=0;return 1}
+   this.an=0;return 2}
+  if(this.an===2){this.an=0;H.zt=Math.round(H.z/180)*180;H.zr=0}
+  // am Boden
+  const v=s.v2||s.v,schnell=(w-this.W[0][1])*sg>7,druck=Math.abs(H.pr||0)>9;
+  if(!this.an&&!this.zu&&!s.halt&&!s.pipe&&a>this.GR&&v>5.5&&(schnell||druck)){this.an=1;this.r=sg;this.z0=Math.round(H.z/180)*180;if(H.bu){H.bu=0}H.mx=0;H.mt=0;QUER.q=0}
+  if(this.an===1){if(a>29&&sg===this.r&&v>4){H.zr=0;H.zl=sg;H.zt=H.z+sg*(210+klem((a-this.GR)/24,0,1)*130)*dt;const n=druck?Math.sign(H.pr):-1;this.p+=(n*8.6-this.p)*Math.min(1,dt*14);if(!OFFEN.an)s.pr+=(n*.95-s.pr)*Math.min(1,dt*20);return 1}
+   this.an=0;this.zu=a>29?1:0;const r=this.r,g=(H.z-this.z0)*r;H.zt=this.z0+r*180*Math.floor(Math.max(0,g)/180+.62)}
+  this.p-=Math.sign(this.p)*Math.min(Math.abs(this.p),30*dt); // langsam entlasten, sonst gälte das Zurückkippen als Pop
+  return 0}};
+{const ein=()=>{const d0=pressDeg;pressDeg=function(){const d=d0();return CFG.hand===1&&UEBER.p?(Math.abs(d)>Math.abs(UEBER.p)?d:UEBER.p):d}};if(typeof pressDeg==='function')ein();else window.addEventListener('load',ein)}
+{const h0=handTick;handTick=function(s,dt){const u=UEBER.tick(s,dt);QUER.tick(dt);if(!u)return h0(s,dt);const t=tiltSm;tiltSm=u===2?klem(t,-.77,.77)*klem((restZeit()-.14)/.22,0,1):0;try{return h0(s,dt)}finally{tiltSm=t}}}
 // ===== Runde 65 (Nero 29.12., 12:55): Kulisse der Strecken-Welten. Zuschauer an den Sprüngen, Möbel, Autos und Velos am Rand, Stege und Boote am Ufer, Netze, Kanonen und Hütten am Berg =====
 // Alles liegt neben den Linien; wer hineinfährt, stürzt. Kein Sprung, kein Rail und kein Taler ändert sich
 const KULI={k:null,L:[],b:0};
