@@ -1121,3 +1121,21 @@ function bergMoebel(){const W=OW[WE];if(!W||W.flieg||W.surf||W.mx||typeof OBJ===
    if(o.g>=2){const p=v(-22,2);L.push({m:'pistenfahrzeug',x:p[0],d:p[1],ro:-ro+.3,f:n%2?'#c8321f':'#e0a020',s:1});for(let k=0;k<3;k++){const q=v(17+k*.2,14-k*5);L.push({m:'skistaender',x:q[0],d:q[1],ro:-ro+Math.PI/2,f:'#ffffff',s:1})}}
    else{const q=v(-6.5,3);L.push({m:'skistaender',x:q[0],d:q[1],ro:-ro+Math.PI/2,f:'#ffffff',s:1})}}}
  if(n&&WE!=='laax')W.moebel=L}
+
+// ===== Runde 61 (Nero 29.12., 08:26 bis 08:29): Leerlauf =====
+// Liegt das Brett da und niemand fährt: nach 20 Sekunden bleibt er im Flachen stehen. Nach zwei Minuten übt er von selbst: Snowboard anschnallen und Butter an Ort, Skateboard Kickflips und Tre Flips. Am Hang kommt er dabei wieder ins Rutschen.
+// Jede Bewegung des Bretts, jede Berührung, Taste oder jedes Klatschen beendet es sofort. Punkte gibt es dafür keine
+const LEER={ein:0,an:0,off:0,n:0,t:0,zeit:120,wach(){this.ein=performance.now()},
+ stopp(s){if(!this.an)return;this.an=0;yaw-=this.off;this.off=0;if(s){s.pr=0;if(this.pkt!==undefined&&!s.air)s.score=this.pkt}this.pkt=undefined},
+ tick(dt){const s=S;if(!s||mode!=='play'||!OFFEN.an||!FUSS.sport()||s.count>0||s.lift||s.pipe||s.grind){this.stopp(s);if(!s||mode!=='play'||s.count>0)this.wach();return}
+  if(s!==this.s){this.stopp(this.s);this.s=s;this.wach()}const ruhe=(performance.now()-Math.max(this.ein,BRET.t))/1000;if(ruhe<20){this.stopp(s);return}
+  const g=Math.abs(bergY(s.x,s.d+1.5,1)-bergY(s.x,s.d-1.5,1))/3;if(g<.07&&!s.air){s.v=Math.max(0,s.v-5*dt);if(s.v<.1){s.v=0;s.vx=0}}
+  if(ruhe<this.zeit)return;if(!this.an){this.an=1;this.t=1.2;this.n=0;this.off=0;this.pkt=s.score;toast('Er übt schon mal ohne dich')}
+  if(s.zuFuss){if(!s.be)FUSS.auf();return}if(s.be||s.air)return;s.score=this.pkt;this.t-=dt;
+  if(SK){if(this.t<=0){const tre=this.n%3===2;this.n++;hebAb('jump',tre?4.3:3.8);brettFlip(tre?'360 Flip':'Kickflip',tre?.55:.45);sfx('pop');this.t=2.6+(this.n%4)*.5}return}
+  // Snowboard: abwechselnd Nose und Tail, 180, zurück, 360, dazwischen ein kleiner Ollie
+  if(!this.b&&this.t<=0){const P=[[1,180],[-1,-180],[0,0],[-1,360],[1,-180],[1,180],[0,0]][this.n++%7];if(!P[1]){hebAb('jump',3);sfx('pop');this.t=2.2}else this.b={sg:P[0],w:P[1],p:0,D:Math.abs(P[1])/170+.5}}
+  if(this.b){const b=this.b,q=Math.min(1,b.p+dt/b.D),e=x=>x*x*(3-2*x),d=(e(q)-e(b.p))*b.w;b.p=q;yaw+=d;this.off+=d;s.pr=b.sg*.95*Math.min(1,Math.sin(Math.PI*q)*2.2);s.imp=0;if(q>=1){this.b=null;s.pr=0;this.t=1.4+(this.n%3)*.6}}}};
+{const u0=upd;upd=function(dt){u0(dt);LEER.tick(dt)}}
+{const c0=clap;clap=function(){LEER.wach();return c0.apply(this,arguments)}}
+if(typeof addEventListener==='function')for(const n of ['touchstart','keydown','mousedown'])addEventListener(n,()=>LEER.wach(),{passive:true,capture:true});

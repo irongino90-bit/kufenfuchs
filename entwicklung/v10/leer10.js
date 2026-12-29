@@ -1,0 +1,5 @@
+// Leerlauf: node leer10.js
+const G=require('./sim10.js');G.CFG.hand=0;G.yaw(0);
+for(const w of ['ostadt','oshred','laax','ogross']){G.weltSetzen(w);G.start(0);G.mitte();const L=G.LEER,ev=[];let to='',h=0,v20=null,x0,d0,luft=0,flips=[],dreh=0,yy=G.yawv;for(let i=0;i<60*165;i++){G.tick();G.upd(1/60);const s=G.S;if(i===60*60){v20=s.v}if(L.an&&x0===undefined){x0=G.OFFEN.px;d0=G.OFFEN.pd;ev.push('beginnt nach '+(i/60).toFixed(0)+' s')}if(L.an){if(s.air)luft++;if(s.bf&&s.bf!==h){h=s.bf;flips.push(s.bf.n||s.bf.name||'Flip')}dreh+=Math.abs(G.yawv-yy)}yy=G.yawv;if(G.mode!=='play'){ev.push('Modus '+G.mode);break}}
+ const s=G.S,a=L.an,p=s.score;G.brettMot({rotationRate:{alpha:40,beta:0,gamma:0}},G.now());G.tick();G.upd(1/60);
+ console.log(w.padEnd(7),ev.join(', '),'| Tempo nach 60 s',v20&&v20.toFixed(1),'| Weg beim Üben',x0===undefined?'-':Math.hypot(G.OFFEN.px-x0,G.OFFEN.pd-d0).toFixed(1)+' m','| in der Luft',(luft/60).toFixed(1)+' s','| gedreht',dreh.toFixed(0)+'°',flips.join(', '),'| Punkte',p,'| Brett bewegt: übt noch?',L.an,'yaw',G.yawv.toFixed(0))}

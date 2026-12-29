@@ -400,3 +400,8 @@ Auftrag Nero (19:24, 19:50): über die ganze Brettphysik gehen, Recherche selber
 
 **Tests:** `butter10.js`, `kompass10.js`, `menu10.py`, `wache10.py`, `brett10.py`, `hand10.py`. Nichts davon auf dem iPhone geprüft.
 
+## Runde 61, 29.12., 08:50 (Stand «Leerlauf»)
+
+- **Leerlauf (Nero 08:26 bis 08:29):** Liegt das Brett ruhig und niemand tippt, bleibt er nach 20 Sekunden im Flachen stehen. Nach zwei Minuten übt er: Snowboard anschnallen und Butter 180 und 360 an Ort, Skateboard Kickflips und Tre Flips. Am Hang rutscht oder rollt er dabei los. Jede Bewegung, Berührung oder jedes Klatschen beendet es. Test: `leer10.js`.
+- **Testlauf (Nero 08:41):** nicht auf GitHub. Er bleibt nur auf der privaten Seite, heisst jetzt «Variante 10 Testlauf» und lädt direkt hoch: https://claude.ai/artifact/3wJeGTBe7uz5hgt27HGTvg . Fällt die Kamera aus, holt er sie neu, die Aufnahme läuft weiter.
+
