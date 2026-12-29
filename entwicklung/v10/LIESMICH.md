@@ -582,3 +582,13 @@ Handysteuerung, Stillstand, Schneespur, Haltung, Wasserrichtung.
 - Text «ohne Rolle oder Skateboard»: Vew-Do ohne Rolle und Skateboard auf dem Teppich haben dieselbe Steuerung.
 - MediaPipe fest auf 0.10.21 gestellt. Neuere Fassungen schicken Nutzungsdaten an Google.
 - Test `tv10.js` (gerechneter Körper vor gerechneter Kamera). Im Browser mit einem Film der Spielfigur geprüft: Drehen und Zurückdrehen kommt an, der Winkel wird anfangs zu klein gelesen (rund 50 statt 80 Grad). Noch nie mit einem echten Menschen geprüft.
+
+## Runde 80, 30.12., 00:43 (Stand «Rampen»)
+
+**Gebaut:**
+- Rampen-Physik jetzt auch in Freistadt, Nordquartier und Halle 9 (`RSATZ`, `RUNDUM`, `GRAT` in offen.js, Feld `ramp` der Welt): Quarters rundherum mit Coping, Bowl in der Freistadt, Bowl, tiefes Becken, Kanal mit echten Rundungen, Miniramp, Spineramp und Vert (3,2 m) im Nordquartier, höhere Stirnwände in der Halle 9. Vier neue Levels. Zeichnen mit `lippeBau`.
+- Das Gelände unter den Rampen bleibt grob (`OFFEN.grob`), die Rundung ist ein eigenes Netz. `basis` ist der Boden ohne Rampen: Treppen und Ebenen laufen unter den Quarters weiter.
+- «Mitte» (`MITTE.halt`): gilt auch, wenn in der Luft oder auf dem Rail gedrückt, danach steht das Brett in Fahrtrichtung in der gewählten Stellung. Quer bleibt es nur, solange etwas gehalten wird.
+- Knopf Dreh am Boden: kurz = kleiner Powerslide und weiter, zweimal = 180, gehalten = quer bremsen.
+- Zu Fuss: nach einer Sekunde nach vorn von selbst ins Rennen, auch ohne Brett an den Füssen im Schnee schneller (4,8 m/s).
+- Tests `park80.js`, `mitte10.js`.

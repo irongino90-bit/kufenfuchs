@@ -77,7 +77,7 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
    const gd=(bergY(s.x,s.d+1.2,1)-bergY(s.x,s.d-1.2,1))/2.4;
    // Skaten (Nero 28.12., 13:37): bleibt er an einer Rampe stehen und lenkt nicht, rollt er rückwärts wieder hinunter (fakie). Mit Kippen macht er wie bisher den Kickturn
    const tl=tiltSm+keyTilt;
-   if(SK&&!W.mx&&!RAMPE.an()&&gd>.1&&s.v<(W.vmin||1.5)+.45&&Math.abs(tl)<.3&&!s.halt&&!s.zuFuss){O.wend=Math.PI;O.ws=O.ws||1;O.rb=1;s.vx=0;sfx('land')}
+   if(SK&&!W.mx&&!(RAMPE.an()&&(s.ra||W.oase))&&gd>.1&&s.v<(W.vmin||1.5)+.45&&Math.abs(tl)<.3&&!s.halt&&!s.zuFuss){O.wend=Math.PI;O.ws=O.ws||1;O.rb=1;s.vx=0;sfx('land')}
    else if(gd>.07&&s.v<(W.vmin||1.5)+1.6&&!s.halt&&!s.zuFuss&&!(SK&&!W.mx&&Math.abs(tl)<.3)){const gx=(bergY(s.x+1.2,s.d,1)-bergY(s.x-1.2,s.d,1))/2.4;dth+=(gx>0?-1:1)*(Math.abs(gx)>.01||tl===0?1:Math.sign(tl)*(gx>0?-1:1))*3.4*dt}
    // kurz vor einem Kicker oder Rail: genau ausrichten
    let b=null,bd=1e9;for(const p of O.nah){if(p.rel===undefined||p.t==='kick'&&!(CFG.kfang>0))continue;const u=p.d-s.d;if(u>-.5&&u<15&&Math.abs(p.x-s.x)<(p.hw||.7)+1.5&&u<bd){bd=u;b=p}}
@@ -136,14 +136,10 @@ function verkehr(X,a,b,n){const L=[];for(const sd of [-1,1])for(let i=0;i<n;i++)
  const Y=(x,d,ohne)=>{const e=Math.min(x-X0,X1-x,d-D0,D1-d);let y=0;
   // Platz oben mit Treppe, Rampen und Kante
   {const L=uebergang(x);y+=HO*(1-klem((d-(84-L))/L,0,1))}
-  // Rand: Bank, die steiler wird
-  if(e<7)y+=3.2*Math.pow(1-Math.max(e,-3)/7,2);
-  // Bowl
-  {const r=Math.hypot(x+33,d-172);if(r<15)y-=2.3*glatt((15-r)/7)}
+  if(ohne===2)return y; // nur der Boden, für die Rampen am Rand
+  y+=OW.ostadt.ramp.hoch(x,d); // Runde 80: Quarter rundherum, Bowl und Grat als echte Rundungen
   // Pyramide mit flachem Dach
   {const q=Math.max(Math.abs(x-30),Math.abs(d-112));if(q<9)y+=1.25*klem((9-q)/5.5,0,1)}
-  // Hip: zwei Schrägen, die sich im Grat treffen
-  {const a=Math.abs(x+8),b=Math.abs(d-196);if(a<16&&b<5.5)y+=1.5*(1-b/5.5)*klem((16-a)/3,0,1)}
   // Buckel-Linie zum Pumpen
   if(Math.abs(x-44)<5&&d>132&&d<186)y+=.55*(.5-.5*Math.cos((d-132)/9*6.2832))*klem((5-Math.abs(x-44))/1.5,0,1);
   return y+formY(x,d)};
@@ -162,6 +158,7 @@ function verkehr(X,a,b,n){const L=[];for(const sd of [-1,1])for(let i=0;i<n;i++)
    Rl(8,128,16,45,{rh:.55,col:3});Rl(18,170,16,-45,{rh:.55,col:0});Rl(-10,160,14,135,{box:1,rh:.4,col:1});
    Rl(30,190,22,-90,{rh:.7,col:2});Rl(52,96,26,0,{rh:.6,col:1});K('pop',-50,140,0,3);K('pop',-50,128,180,3);
    Rl(-52,186,20,0,{box:1,rh:.45,col:3});K('s',10,204,-90,3);K('s',-26,204,90,3);
+   OW.ostadt.ramp.bau(O);
    // rundherum: Bäume, Lampen, Häuser an den Längsseiten
    OW.ostadt.moebel=strasse(62,-45,265,r);OW.ostadt.verkehr=verkehr(62,-45,265,5);for(const sd of [-1,1]){
     for(let d2=8;d2<216;d2+=26){O({t:'baum',x:sd*(65.5+r()*2),d:d2+r()*6,s:.8+r()*.4,k:Math.floor(r()*3)});O({t:'lampe',x:sd*63.5,d:d2+13})}}
@@ -174,15 +171,10 @@ function verkehr(X,a,b,n){const L=[];for(const sd of [-1,1])for(let i=0;i<n;i++)
  const Y=(x,d,ohne)=>{const e=Math.min(x-X0,X1-x,d-D0,D1-d);let y=0;
   if(x<-6&&d<120){const g=glatt((-6-x)/2),L=x>-76&&x<-54?5:x<-94?11:.8,L2=x>-40&&x<-22?3:.6;y+=g*1.6*(1-R1((d-(58-L))/L))+g*.9*(1-R1((d-(30-L2))/L2))}      // Schulhof: Terrasse, darauf ein Podest
   if(x>6&&d<120){const g=glatt((x-6)/2),L1=x>50&&x<72?4.5:x>100?9:.7,L2=x>30&&x<52?4.5:x>100?9:.7;y+=g*1.3*(1-R1((d-(48-L1))/L1))+g*1.3*(1-R1((d-(84-L2))/L2))}  // Plaza: drei Ebenen
-  if(e<7)y+=3.2*Math.pow(1-Math.max(e,-3)/7,2);                                                                                       // Rand: Bank
-  {const r=Math.min(Math.hypot(x+88,d-190)/14,Math.hypot(x+70,d-204)/11);if(r<1)y-=2.6*glatt((1-r)*2.2)}                               // Nieren-Bowl
-  {const q=Math.max(Math.abs(x+35)/9,Math.abs(d-262)/14);if(q<1)y-=2*glatt((1-q)*3)}                                                    // Pool
+  if(ohne===2)return y;
+  y+=OW.ogross.ramp.hoch(x,d); // Runde 80: Rand, Bowl, Pool, Grat, Kanal, Miniramp, Spineramp und Vert als echte Rundungen
   {const q=Math.max(Math.abs(x+40),Math.abs(d-185));if(q<8)y+=1.2*klem((8-q)/5,0,1)}                                                    // Pyramide
-  {const a=Math.abs(x+95),b=Math.abs(d-262);if(a<14&&b<5)y+=1.5*(1-b/5)*klem((14-a)/3,0,1)}                                             // Hip
   if(Math.abs(x+12)<4&&d>165&&d<225)y+=.55*(.5-.5*Math.cos((d-165)/8*6.2832))*klem((4-Math.abs(x+12))/1.2,0,1);                         // Buckel
-  {const fd=glatt((d-152)/8)*(1-glatt((d-284)/8)),a=Math.abs(x-70);if(fd>0&&a>22)y+=2.6*fd*Math.pow(R1((a-22)/11),1.5)*(1-glatt((a-44)/1.2))}  // Kanal: Böschung, oben Fläche, aussen Kante
-  if(x>-104&&x<-56){const a=Math.abs(d-330);if(a>6)y+=1.8*Math.pow(R1((a-6)/6),2)*(1-glatt((a-15)/.8))}                                 // Miniramp
-  if(x>40&&x<100){const a=Math.abs(d-365);if(a>7)y+=3.4*Math.pow(R1((a-7)/8),2)*(1-glatt((a-18)/.8))}                                   // Vert
   if(Math.abs(x)<6)y+=1.3*klem((16-Math.abs(d-340))/6,0,1)*klem((6-Math.abs(x))/.8,0,1);                                                // Funbox
   return y+formY(x,d)};
  const ZO=(x,d)=>d<112?(x<0?0:1):d<150?2:d<292?(x<12?3:4):5;
@@ -204,14 +196,15 @@ function verkehr(X,a,b,n){const L=[];for(const sd of [-1,1])for(let i=0;i<n;i++)
    K('m',-50,160,0);K('m',-50,235,180);Rl(-22,180,18,0,{rh:.6,col:1});Rl(-60,228,20,90,{box:1,rh:.45,col:2});Rl(-112,232,20,0,{rh:.6,col:0});K('s',-20,240,90,3);Rl(-15,270,16,0,{box:1,rh:.5,col:3});Rl(-70,284,24,90,{rh:.7,col:2});K('pop',-112,165,0,3);Rl(-78,170,14,45,{rh:.55,col:3});
    // Kanal: unten Rails und Kicker, oben auf der Fläche Kanten
    Rl(70,170,20,0,{rh:.6,col:1});Rl(60,205,16,0,{box:1,rh:.45,col:0});K('m',70,225,0,3.4);Rl(80,250,18,0,{rh:.7,col:2});K('s',70,276,180,3);Rl(109,180,24,0,{box:1,rh:.4,col:3});Rl(31,200,22,0,{box:1,rh:.4,col:1});Rl(109,236,20,0,{rh:.55,col:0});
-   // Rampenplatz: Coping an Miniramp und Vert, Funbox mit Rail, dazu Rails und Kanten
-   Rl(-104,317.8,48,90,{rh:.1,col:1});Rl(-104,342.2,48,90,{rh:.1,col:1});Rl(40,349.8,60,90,{rh:.1,col:2});Rl(40,380.2,60,90,{rh:.1,col:2});Rl(0,333,14,0,{rh:.5,col:2});
+   // Rampenplatz: Miniramp, Spineramp und Vert stehen in ramp, dazu Funbox mit Rail, dazu Rails und Kanten
+   Rl(0,333,14,0,{rh:.5,col:2});
    Rl(-30,384,24,90,{rh:.8,col:1});Rl(18,398,18,90,{box:1,rh:.5,col:0});K('s',-10,372,90,3);K('s',26,312,-90,3);Rl(-44,402,18,0,{rh:.6,col:3});Rl(-120,372,22,0,{box:1,rh:.45,col:2});K('pop',112,318,0,3);
+   OW.ogross.ramp.bau(O);
    // rundherum: Häuser an den Längsseiten, Lampen, Bäume, Leute
    OW.ogross.moebel=strasse(132,-45,465,r);OW.ogross.verkehr=verkehr(132,-45,465,8);for(const sd of [-1,1]){
     for(let d2=8;d2<416;d2+=28){O({t:'baum',x:sd*(135.5+r()*2),d:d2+r()*6,s:.8+r()*.4,k:Math.floor(r()*3)});O({t:'lampe',x:sd*133.5,d:d2+14})}}
    for(let x=-126;x<=126;x+=9){O({t:'baum',x:x+r()*3,d:-6-r()*8,s:.8+r()*.5,k:Math.floor(r()*3)});O({t:'baum',x:x+r()*3,d:426+r()*8,s:.8+r()*.5,k:Math.floor(r()*3)})}
-   for(const q of [[0,12,5],[-124,112,4],[124,150,6],[0,296,5],[118,300,4]])O({t:'leute',x:q[0],d:q[1],n:q[2],k:q[2],ro:0})}};}
+   for(const q of [[0,12,5],[-124,112,4],[131.4,150,6],[0,296,5],[131.4,300,4]])O({t:'leute',x:q[0],d:q[1],n:q[2],k:q[2],ro:0})}};}
 
 // ================= Kabelpark (Wakeboard) =================
 // Ein See als Oval, darüber das Seil im Fünfeck (Wunsch Nero: Lift im Kreis, aber als Vieleck). An jeder Seite Kicker und Slider in Seilrichtung
@@ -388,7 +381,7 @@ const MX=()=>OFFEN.an&&!!OFFEN.W.mx;
 // Kompakt wie die Hallen-Level der alten Skate-Spiele, aber eigene Anlage: in der Mitte eine lange Funbox, an den Stirnseiten hohe Wände zum Hin und Her, ein Kanal, Treppe mit Podest
 {const X0=-48,X1=48,D0=0,D1=150;
  const Y=(x,d)=>{const ex=Math.min(x-X0,X1-x),ed=Math.min(d-D0,D1-d);let y=0;
-  if(ed<11)y+=5.2*Math.pow(1-Math.max(ed,-3)/11,2.2);if(ex<5)y+=2.6*Math.pow(1-Math.max(ex,-3)/5,2);
+  y+=OW.ohalle.ramp.hoch(x,d); // Runde 80: Stirnseiten und Längsseiten als echte Quarters
   {const a=Math.abs(x),b=Math.abs(d-75);if(a<5&&b<19)y+=1.3*klem((19-b)/6,0,1)*klem((5-a)/1.2,0,1)}        // Funbox längs
   {const a=Math.abs(x+30),b=Math.abs(d-48);if(b<16)y-=1.7*glatt((7-a)/4)*glatt((16-b)/5)}                  // Kanal
   {const a=Math.abs(x-30);if(a<13&&d>96&&d<126)y+=1.5*klem((d-96)/.9,0,1)*(1-klem((d-118)/7,0,1))*klem((13-a)/1,0,1)} // Podest: vorn Kante, hinten Rampe
@@ -400,7 +393,7 @@ const MX=()=>OFFEN.an&&!!OFFEN.W.mx;
    Rl(-6.5,60,30,0,{box:1,rh:.5,col:0});Rl(6.5,62,26,0,{rh:.7,col:1});Rl(30,86,12,0,{rh:.9,col:2});Rl(24,88,10,0,{rh:.9,col:2});
    Rl(-40,90,24,0,{box:1,rh:.45,col:3});Rl(-22,104,18,90,{rh:.55,col:1});Rl(-22,116,16,45,{rh:.5,col:0});Rl(12,24,16,-45,{box:1,rh:.45,col:2});Rl(-20,22,14,90,{rh:.6,col:3});
    K('m',0,36,0,3.2);K('m',0,114,180,3.2);K('s',-16,44,0);K('s',14,92,180);K('pop',-36,128,0);K('pop',38,22,180);K('s',14,134,-90);
-   OW.ohalle.moebel=hausreihe(62,-25,185,r);for(const sd of [-1,1]){for(let d2=10;d2<150;d2+=28)O({t:'lampe',x:sd*50,d:d2})}}};}
+   OW.ohalle.ramp.bau(O);OW.ohalle.moebel=hausreihe(62,-25,185,r);for(const sd of [-1,1]){for(let d2=10;d2<150;d2+=28)O({t:'lampe',x:sd*50,d:d2})}}};}
 
 // ================= Hinterkar (Snowboard, Freeride-Berg; Runde 62 neu gebaut, Nero 29.12., 08:41) =================
 // Ein steiler Berg ohne Lift, von oben nach unten in Abschnitten, jeder mit eigenem Charakter: Gipfelflanke, Wechte, Schneerippen (Spines), Couloir zwischen Felswänden, Felsband, Canyon als natürliche Pipe, Kissenfelder, Wald mit Baumstämmen und Hütten zum Überspringen.
@@ -734,7 +727,7 @@ OASE.curbs=[[-8.4,88,2.4,-25,.2],[3.6,90,3.2,140,.3],[-4.6,74,4.5,75,.42]];OASE.
 OASE.hoch=(x,d)=>{let y=0;for(const L of OASE.L)if(Math.abs(x-L.ax)<12&&Math.abs(d-L.ad)<12)y=Math.max(y,lipY(L,x,d));for(const b of OASE.B){const [a,u]=b.lok(x,d);if(Math.abs(a)<=b.b/2&&Math.abs(u)<=b.len/2){let z=0;for(const L of b.L)z=Math.max(z,lipY(L,x,d));y=Math.max(y,b.y0+z)}}return y};
 {const X0=-64,X1=26,D0=4,D1=116,platte=(x,d)=>Math.min(x+62,24-x,d-6,114-d);
  const Y=(x,d)=>{let y=0;const e=platte(x,d);if(e<0)y+=.12*glatt(-e/3)+(vnoise(x/3,d/3)-.5)*.12*glatt(-e/2);const h=OASE.hoch(x,d);return y+(OFFEN.grob?(h>0?-.06:0):h)+formY(x,d)};
- OW.obeton={Y:Y,grenze:[X0,X1,D0,D1],saum:60,kacheln:2,vmin:1.6,schub:5.4,dreh:1.9,radar:40,sicht:260,mitte:[-18,60],oase:OASE,
+ OW.obeton={Y:Y,grenze:[X0,X1,D0,D1],saum:60,kacheln:2,vmin:1.6,schub:5.4,dreh:1.9,radar:40,sicht:260,mitte:[-18,60],oase:OASE,ramp:OASE,
   innen:(x,d)=>x>X0+1.2&&x<X1-1.2&&d>D0+1.2&&d<D1-1.2,flug:t=>[-18+30*Math.sin(t*.2),60+40*Math.sin(t*.13)],
   bau(H){const {rail,O,r}=H,G=Math.PI/180,n0=OBJ.length,Rl=(x,d,len,ro,o)=>{const q=rail(x,d,len,Object.assign({rh:.2,dorf:1},o||{}));q.ro=ro*G;return q};
    O({t:'oase',x:0,d:82});for(const b of OASE.B)O({t:'holzrampe',x:b.x,d:b.d,ro:0,B:b});
@@ -753,25 +746,48 @@ OASE.hoch=(x,d)=>{let y=0;for(const L of OASE.L)if(Math.abs(x-L.ax)<12&&Math.abs
 // Frei erfunden. Masse nach üblichen Becken: Niere 13 x 9 m, 1,35 bis 2,5 m tief; runder Kessel 8,8 m, 3 m tief. Wand als Kreisbogen, oben fast senkrecht (82 Grad)
 // Becken: Rand als geschlossener Zug, Abstand zum Rand auf einem Raster vorgerechnet. q = Abstand vom Coping nach innen, n = Richtung nach innen
 const BECKEN=(id,K,tief,gl)=>{const m=[K.reduce((a,k)=>a+k[0],0)/K.length,K.reduce((a,k)=>a+k[1],0)/K.length],f=(x,d)=>{let v=null;for(const k of K){const s=k[2]-Math.hypot(x-k[0],d-k[1]);if(v===null)v=s;else{const h=Math.max(gl-Math.abs(v-s),0)/gl;v=Math.max(v,s)+h*h*gl*.25}}return v},N=200,R=[];
- for(let i=0;i<N;i++){const a=i/N*2*Math.PI,s=Math.sin(a),c=Math.cos(a);let u=0,o=14;for(let k=0;k<30;k++){const z=(u+o)/2;f(m[0]+s*z,m[1]+c*z)>0?u=z:o=z}R.push([m[0]+s*u,m[1]+c*u])}
+ for(let i=0;i<N;i++){const a=i/N*2*Math.PI,s=Math.sin(a),c=Math.cos(a);let u=0,o=22;for(let k=0;k<30;k++){const z=(u+o)/2;f(m[0]+s*z,m[1]+c*z)>0?u=z:o=z}R.push([m[0]+s*u,m[1]+c*u])}
  const xs=R.map(p=>p[0]),ds=R.map(p=>p[1]),g=.15,X=Math.min(...xs)-3.6,D=Math.min(...ds)-3.6,nx=Math.ceil((Math.max(...xs)+3.6-X)/g)+1,nd=Math.ceil((Math.max(...ds)+3.6-D)/g)+1;let F=null;
  const bau=()=>{F=new Float32Array(nx*nd);for(let j=0;j<nd;j++)for(let i=0;i<nx;i++){const x=X+i*g,d=D+j*g;let b=1e9;for(let k=0;k<N;k++){const p=R[k],q=R[(k+1)%N],ex=q[0]-p[0],ed=q[1]-p[1],t=klem(((x-p[0])*ex+(d-p[1])*ed)/(ex*ex+ed*ed),0,1),a=p[0]+ex*t-x,c=p[1]+ed*t-d;b=Math.min(b,a*a+c*c)}F[j*nx+i]=Math.sqrt(b)*(f(x,d)>0?1:-1)}};
- const P={id,m,rand:R,N,tiefe:tief,sd(x,d){if(!F)bau();const u=(x-X)/g,v=(d-D)/g,i=Math.floor(u),j=Math.floor(v);if(i<0||j<0||i>=nx-1||j>=nd-1)return -9;const a=u-i,b=v-j,o=j*nx+i;return(F[o]*(1-a)+F[o+1]*a)*(1-b)+(F[o+nx]*(1-a)+F[o+nx+1]*a)*b},
+ const P={id,m,rand:R,N,tiefe:tief,r:Math.max(...R.map(p=>Math.hypot(p[0]-m[0],p[1]-m[1])))+3.6,sd(x,d){if(!F)bau();const u=(x-X)/g,v=(d-D)/g,i=Math.floor(u),j=Math.floor(v);if(i<0||j<0||i>=nx-1||j>=nd-1)return -9;const a=u-i,b=v-j,o=j*nx+i;return(F[o]*(1-a)+F[o+1]*a)*(1-b)+(F[o+nx]*(1-a)+F[o+nx+1]*a)*b},
   norm(x,d){const e=.2,a=P.sd(x+e,d)-P.sd(x-e,d),b=P.sd(x,d+e)-P.sd(x,d-e),l=Math.hypot(a,b)||1;return[a/l,b/l]},
   form(D,q){const R=D*1.15,t=Math.sqrt(2*R*D-D*D);return q>=t?-D:-D+R-Math.sqrt(R*R-(t-q)*(t-q))},
   y(x,d,kl){let q=P.sd(x,d);if(q<0){if(!kl)return 0;q=.03}return P.form(tief(x,d),kl?Math.max(q,.03):q)},
   // Stück Lippe an dieser Stelle, wie LIP, für die Rampen-Physik
   lip(x,d,q){const n=P.norm(x,d),D=tief(x,d),R=D*1.15,ux=-n[1],ud=n[0];return{ax:x-n[0]*q-ux*50,ad:d-n[1]*q-ud*50,l:100,ux,ud,nx:n[0],nd:n[1],h:D,R,t:Math.sqrt(2*R*D-D*D),phi:Math.acos((R-D)/R),dk:.8,e0:0,e1:0,y0:0,becken:P}}};return P};
 const BAD={B:[],L:[],alle:[],P:[BECKEN('niere',[[-1.8,25,4.7],[1.5,32.4,3.9]],(x,d)=>{const t=klem(((x+1.8)*3.3+(d-25)*7.4)/65.65,0,1);return 2.5-1.15*glatt((t-.15)/.75)},3),BECKEN('kessel',[[13,51,4.4]],()=>3,1)]};
-BAD.hoch=(x,d)=>{let y=0;for(const p of BAD.P)if(Math.abs(x-p.m[0])<13&&Math.abs(d-p.m[1])<13)y=Math.min(y,p.y(x,d));return y};BAD.in=(x,d)=>{for(const p of BAD.P)if(Math.abs(x-p.m[0])<13&&Math.abs(d-p.m[1])<13&&p.sd(x,d)>=0)return p;return null};
+BAD.hoch=(x,d)=>{let y=0;for(const p of BAD.P)if(Math.abs(x-p.m[0])<p.r&&Math.abs(d-p.m[1])<p.r)y=Math.min(y,p.y(x,d));return y};BAD.in=(x,d)=>{for(const p of BAD.P)if(Math.abs(x-p.m[0])<p.r&&Math.abs(d-p.m[1])<p.r&&p.sd(x,d)>=0)return p;return null};
 {const X0=-24,X1=26,D0=4,D1=74,innen=(x,d)=>Math.min(x-X0,X1-x,d-D0,D1-d);
  OW.opool={Y:(x,d)=>{let y=0;const e=innen(x,d);if(e<0)y+=.5*glatt(-e/9)+(vnoise(x/4,d/4)-.5)*.3*glatt(-e/3);if(OFFEN.grob){for(const p of BAD.P)if(p.sd(x,d)>-2.2)return -4}else y+=BAD.hoch(x,d);return y+formY(x,d)},
-  grenze:[X0,X1,D0,D1],saum:60,kacheln:2,vmin:1.6,schub:5.4,dreh:1.9,radar:28,sicht:240,mitte:[0,38],oase:BAD,pool:1,innen:(x,d)=>innen(x,d)>1.2,flug:t=>[14*Math.sin(t*.2),38+22*Math.sin(t*.13)],
+  grenze:[X0,X1,D0,D1],saum:60,kacheln:2,vmin:1.6,schub:5.4,dreh:1.9,radar:28,sicht:240,mitte:[0,38],oase:BAD,ramp:BAD,pool:1,innen:(x,d)=>innen(x,d)>1.2,flug:t=>[14*Math.sin(t*.2),38+22*Math.sin(t*.13)],
   bau(H){const {rail,O,r}=H,G=Math.PI/180,n=(x,d,len,ro,o)=>{const q=rail(x,d,len,Object.assign({rh:.3,dorf:1},o||{}));q.ro=ro*G;return q};
    O({t:'bad',x:0,d:40});n(-14,16,4.5,0,{rh:.42,col:3});n(-13,48,3.2,90,{box:1,rh:.35,col:0});n(6,64,5,90,{rh:.42,col:3});
    O({t:'bau',x:44,d:36,b:64,tf:26,h:15,k:5,f:'#e6d3ae',dach:'#8d4b35'});O({t:'bau',x:-14,d:64,b:9,tf:5,h:3.1,k:2,f:'#f0ece0',dach:'#3f7f86'});
    for(const [x,d,tf,b] of [[-24.4,39,.4,70],[1,3.6,50,.4],[1,74.4,50,.4]])O({t:'bau',x,d,b,tf,h:1.5,k:1,f:'#d9d2c2',dach:'#c9c1ae',blind:1});
    for(const [x,d] of [[-20,10],[-20.5,30],[-20,56],[21,9],[21.5,66],[4,70]])O({t:'baum',x,d,s:1+r()*.4,k:1});for(let i=0;i<46;i++){const x=-60+r()*110,d=-26+r()*130;if(innen(x,d)>-4||x>27&&d>0&&d<72)continue;O({t:'baum',x,d,s:.9+r()*.8,k:1+Math.floor(r()*2)})}}};}
+// ================= Rampen für die übrigen Skate-Parks (Runde 80): dieselbe Rampen-Physik wie in der Betonoase und im Hotelbad =================
+// Ein Satz: B Bahnen (Miniramp, Spine, Vert), L Lippen (Quarters, Grate, Kanal), P Becken, Z was davon gezeichnet wird. basis = Boden ohne Rampen
+const RSATZ=(basis,o)=>{const R=Object.assign({B:[],L:[],P:[],Z:[],basis},o);R.alle=R.L.concat(...R.B.map(b=>b.L));
+ R.in=(x,d)=>{for(const p of R.P)if(Math.abs(x-p.m[0])<p.r&&Math.abs(d-p.m[1])<p.r&&p.sd(x,d)>=0)return p;return null};
+ R.hoch=(x,d)=>{const G=OFFEN.grob;let y=0,zu=0;
+  for(const p of R.P)if(Math.abs(x-p.m[0])<p.r&&Math.abs(d-p.m[1])<p.r){if(G){if(p.sd(x,d)>-2.2)return -p.tiefe(x,d)-1}else{const h=p.y(x,d);if(h<0)return h}}
+  for(const L of R.L){const [a,q]=lipLok(L,x,d);if(q>L.t||a<-L.e0||a>L.l+L.e1)continue;const h=lipAQ(L,a,q);if(h<=0)continue;if(G&&!(L.dkz&&q<-2.4))zu=1;else y=Math.max(y,h)}
+  for(const b of R.B){const [a,u]=b.lok(x,d);if(Math.abs(a)<=b.b/2&&Math.abs(u)<=b.len/2){if(G){zu=1;continue}let z=0;for(const L of b.L)z=Math.max(z,lipY(L,x,d));y=Math.max(y,b.y0+z)}}
+  return y||(zu?-.06:0)};
+ // zeichnen: lange Lippen in Stücken, damit nur die nahen im Bild sind. Schnitte liegen dort, wo der Boden darunter knickt
+ R.bau=O=>{for(const b of R.B)O({t:'holzrampe',x:b.x,d:b.d,ro:0,B:b});for(const p of R.P)O({t:'bad',x:p.m[0],d:p.m[1],P:[p]});
+  for(const L of R.L){const A=-(L.ex0||0),E=L.l+(L.ex1||0),c=[A,...(L.cut||[]).filter(v=>v>A+.05&&v<E-.05).sort((a,b)=>a-b),E];for(let i=1;i<c.length;i++){const n=Math.ceil((c[i]-c[i-1])/42);for(let k=0;k<n;k++){const a=c[i-1]+(c[i]-c[i-1])*k/n,e=c[i-1]+(c[i]-c[i-1])*(k+1)/n,l=LIP(L.ax+L.ux*a,L.ad+L.ud*a,L.ax+L.ux*e,L.ad+L.ud*e,L.h,L.R,{dk:L.dk,dkz:L.dkz,e0:a===A?L.e0:0,e1:e===E?L.e1:0});O({t:'lippe',x:(l.ax+l.bx)/2,d:(l.ad+l.bd)/2,ro:0,L:l,basis,mat:L.mat})}}}};
+ return R};
+// Quarter rundherum: Rechteck der Coping-Linie, hx an den Längsseiten, hd an den Stirnseiten. cut: Knicke im Boden [West, Ost, Nord, Süd] als Koordinaten
+const RUNDUM=(X0,X1,D0,D1,hx,hd,rx,rd,cut)=>{const o={dk:1e9,dkz:4.1},C=cut||[[],[],[],[]];return[LIP(X0,D0,X0,D1,hx,rx,{...o,ex0:4.1,ex1:4.1,cut:C[0].map(v=>v-D0)}),LIP(X1,D1,X1,D0,hx,rx,{...o,ex0:4.1,ex1:4.1,cut:C[1].map(v=>D1-v)}),LIP(X1,D0,X0,D0,hd,rd,{...o,cut:C[2].map(v=>X1-v)}),LIP(X0,D1,X1,D1,hd,rd,{...o,cut:C[3].map(v=>v-X0)})]};
+const GRAT=(xa,xb,d,h,R)=>[LIP(xa,d,xb,d,h,R,{dk:0,e0:2.6,e1:2.6}),LIP(xb,d,xa,d,h,R,{dk:0,e0:2.6,e1:2.6})];
+OW.ostadt.ramp=RSATZ((x,d)=>OW.ostadt.Y(x,d,2),{L:[...RUNDUM(-57.8,57.8,2.2,217.8,2.3,2.3,2.9,2.9,[[83.1,84],[83.1,84],[],[]]),...GRAT(-20,4,196,1.35,2.2)],
+ P:[BECKEN('schale',[[-38,168,7],[-28.5,176.5,6.4]],(x,d)=>2.3-.45*glatt((((x+38)*9.5+(d-168)*8.5)/162.5-.1)/.8),3.2)]});OW.ostadt.pool=1;
+OW.ogross.ramp=RSATZ((x,d)=>OW.ogross.Y(x,d,2),{L:[...RUNDUM(-127.8,127.8,2.2,417.8,2.3,2.3,2.9,2.9,[[29.2,30,57.2,58],[39,48,75,84],[-8,-7.5,-7,-6.5,-6,6,6.5,7,7.5,8],[]]),...GRAT(-106,-84,262,1.35,2.2),
+  LIP(43,160,43,276,2.6,4.2,{dk:17,e0:7,e1:7}),LIP(97,276,97,160,2.6,4.2,{dk:17,e0:7,e1:7})],
+ P:[BECKEN('bohne',[[-86,192,8],[-76,200.5,6.6]],(x,d)=>2.6-1*glatt((((x+86)*10+(d-192)*8.5)/172.25-.1)/.8),3.4),BECKEN('tief',[[-35,257,5],[-34,265.5,4.4]],(x,d)=>2.9-1.3*glatt(((d-257)/8.5-.1)/.8),3)],
+ B:[Object.assign(BAHN('mini2',-80,330,0,20,11.1,1.5,2.4,1.2,0),{}),BAHN('spine2',-46,332,0,6,18,1.65,2.3,1.2,1),Object.assign(BAHN('vert',70,365,0,24,16.6,3.2,3.3,1.8,0),{mat:'holzplatte'})]});OW.ogross.pool=1;
+OW.ohalle.ramp=RSATZ(()=>0,{L:RUNDUM(-45.8,45.8,2.2,147.8,1.9,2.9,2.5,3.3)});
 // Ein einzelner Flip geht im Becken, wenn er hoch genug herausschiesst
 const poolHoch=()=>typeof S!=='undefined'&&S&&OFFEN.an&&OFFEN.W.pool&&S.air&&S.ra&&S.ra.pin&&S.ra.vy0>3.3?1:0;
 // Hoch aus dem Becken: nach hinten drücken und Flip (oder klatschen) = Backflip, nach vorn = Frontflip. Ohne Druck dreht wie immer das Brett
@@ -1133,10 +1149,12 @@ const FUSS={DAU:{loesen:.75,zu:1.0,abschn:1.5,anschn:2.1,absprung:.4,auf:.46},
  // Gehen mit der Kamera: er dreht sich um so viel, wie Nero sich dreht (90 Grad heisst 90 Grad), und dreht nicht weiter, solange er so stehen bleibt. Zurückdrehen zum Bildschirm lenkt nicht
  dreh(dt,s){const w=KAM.da&&KAM.sic>2?KAM.blick||0:(s.drS||0)*(s.drM||0),a=Math.max(0,Math.abs(w)-14)*90/76,g=Math.sign(w);if(a<=0||g!==s.drS){s.drS=g;s.drM=0}if(a>s.drM){s.drZ=(s.drZ||0)+g*(a-s.drM)/57.3;s.drM=a}const r=s.v>3?1.7:2.6,l=klem((s.drZ||0)/.3,-1,1);if(Math.abs(s.drZ||0)<.05)return 0;s.drZ-=l*r*dt;return l},
  // Eingabe beim Gehen: Tempo 0 bis 1 (gehen bis rennen) und Lenken -1 bis 1
- ein(dt,H){const s=S,ren=SK?5.9:3.6;if(KB.an){const T=KB.t;return[T.vor?(T.schnell?ren:2.3):0,(T.re?1:0)-(T.li?1:0)]}
-  if(CFG.hand){const y=-H[1];let z=y>.82?ren:y>.15?.8+1.9*(y-.15)/.67:0;
+ // Runde 80: wer weiter nach vorn drückt, kommt nach einer Sekunde von selbst ins Rennen; ganz leicht gedrückt bleibt er beim Gehen
+ renn(z,ren,dt,vor){const s=S;s.reT=vor?Math.min(3,(s.reT||0)+dt):0;return z+(Math.max(z,ren)-z)*klem((s.reT-.9)/.9,0,1)},
+ ein(dt,H){const s=S,ren=SK?5.9:4.8;if(KB.an){const T=KB.t;return[T.vor?(T.schnell?ren:this.renn(2.3,ren,dt,1)):this.renn(0,ren,dt,0),(T.re?1:0)-(T.li?1:0)]}
+  if(CFG.hand){const y=-H[1];let z=y>.7?ren:y>.15?.8+1.9*(y-.15)/.55:0;
    // Runde 63 (Nero 29.12., 11:59): das Handy nach vorn neigen läuft los, je weiter, desto schneller. Null ist die Haltung beim Absteigen, zurück in diese Haltung heisst stehen
-   if(CFG.hand===1){const b=HAND.bw||0;if(s.gb===undefined||HAND.nul>0)s.gb=b;const v=b-s.gb;s.gbL=v>(s.gbL?4.5:8)?1:0;if(s.gbL&&!(y<-.3))z=Math.max(z,klem(1.3+(ren-1.3)*(v-8)/18,1.2,ren))}
+   if(CFG.hand===1){const b=HAND.bw||0;if(s.gb===undefined||HAND.nul>0)s.gb=b;const v=b-s.gb;s.gbL=v>(s.gbL?4.5:8)?1:0;if(s.gbL&&!(y<-.3))z=Math.max(z,klem(1.3+(ren-1.3)*(v-7)/9,1.2,ren))}z=this.renn(z,ren,dt,z>1.5);
    return[z,klem(H[0]+(CFG.hand===1?tiltSm:0),-1,1)]}
   // Auf dem Brett: marschieren (Kamera) gibt Tempo und Richtung, Kippen mit einem Fuss auch. Nach dem Absteigen läuft er vier Sekunden von selbst gemütlich los; ohne Kamera läuft er immer
   const k=this.kipp(dt),kam=kamGilt()&&KAM.ok,rg=KAM.rgeh&&performance.now()-(KAM.rt||0)<700?KAM.rgeh:0,ge=KAM.da&&KAM.geh?KAM.geh:rg,m=kam&&ge;if(kam&&!KAM.da&&!rg)return k[1]>0?[1.3+(ren-1.3)*k[1],klem(k[0]*.6,-1,1),1.4]:[0,0,0]; // niemand im Bild: stehen bleiben (Nero 29.12.: das leere Brett lag da, und er lief Kreise in den Schnee)
@@ -1344,14 +1362,25 @@ if(typeof addEventListener==='function')for(const n of ['touchstart','keydown','
 // In der Hand hat «Mitte» bisher nur die Neigung genullt, das Brett blieb schräg oder quer. Auf dem Brett zählte der Moment des Antippens, wenn die Hand noch am Handy war: jetzt folgt die Mitte noch 0,7 Sekunden, bis das Brett ruhig liegt
 const MITTE={t:0,tn:0,
  // alles, was vom Drehen übrig sein kann, auf Anfang: das Brett steht danach genau in Fahrtrichtung, also im rechten Winkel zur Kamera, und nicht mehr rückwärts
- neu(s){const H=HAND;this.frei();s.bu=null;s.wp=s.tp=null;s.pr=0;s.edge=0;s.kl=0;OFFEN.wend=0;OFFEN.rb=0;H.zr=H.bu=H.mx=H.mt=H.sh=H.vd=H.dh=H.sperr=H.sp0=0;UEBER.an=UEBER.p=UEBER.art=0;UEBER.zu=1;QUER.q=QUER.kt=0;if(CFG.hand){H.z=H.zt=0;H.zl=1;yaw=yawZero;s.spin0=yaw;s.spinA=0}else yawZero=yaw},
+ neu(s){const H=HAND;if(LEER.an)LEER.stopp(s);this.w=0;H.w=H.deg=H.pr=0;H.sht=H.pt=0;H.gb=0;H.gs=0;this.frei();s.bu=null;s.wp=s.tp=null;s.pr=0;s.edge=0;s.kl=0;OFFEN.wend=0;OFFEN.rb=0;H.zr=H.bu=H.mx=H.mt=H.sh=H.vd=H.dh=H.sperr=H.sp0=0;UEBER.an=UEBER.p=UEBER.art=0;UEBER.zu=1;QUER.q=QUER.kt=0;if(CFG.hand){H.z=H.zt=0;H.zl=1;yaw=yawZero;s.spin0=yaw;s.spinA=0}else yawZero=yaw},
  frei(){const s=S;s.bt=null;s.btX=0;s.qb=0;s.halt=0;s.haltT=0;s.side=0},
- hand(){const s=S,H=HAND;H.nul=8;tiltSm=0;if(!s)return;if(!s.grind&&!s.air){this.neu(s);if(AN10.steht(s)){AN10.tal(s);AN10.los(s)}}if(typeof toast==='function')toast('Eingemittet')},
+ hand(){const s=S,H=HAND;H.nul=8;tiltSm=0;if(!s)return;if(s.grind||s.air)this.w=1;else{this.neu(s);if(AN10.steht(s)){AN10.tal(s);AN10.los(s)}}if(typeof toast==='function')toast('Eingemittet')},
  tick(dt){const s=S;if(CFG.hand||s.air||s.grind){this.t=this.tn=0;return}if(this.t>0){this.t-=dt;const e=yaw-yawZero;if(Math.abs(e)>30){this.t=0;return}yawZero+=e*Math.min(1,dt*9);headZero=head;calm=0;s.spin0=yaw;s.spinA=0}
   if(this.tn>0){this.tn-=dt;if(Math.abs(betR-NB)>12||Math.abs(gamR-NG)>12){this.tn=0;return}const f=Math.min(1,dt*9);NB+=(betR-NB)*f;NG+=(gamR-NG)*f}}};
 {const ein=()=>{const c0=calibrate,n0=nullen;calibrate=function(){const l=S&&S.t>.3&&(mode==='play'||mode==='pause');if(l&&CFG.hand)return MITTE.hand();c0();if(l){MITTE.neu(S);MITTE.t=.7;if(AN10.steht(S)){AN10.tal(S);AN10.los(S)}}};nullen=function(){n0();if(!CFG.hand)MITTE.tn=.7}};
  if(typeof calibrate==='function')ein();else window.addEventListener('load',ein); // im Browser kommen die beiden erst nach dieser Datei
- const u0=upd;upd=function(dt){u0(dt);if(S&&mode==='play'&&(MITTE.t>0||MITTE.tn>0))MITTE.tick(dt)}}
+ const u0=upd;upd=function(dt){u0(dt);if(S&&mode==='play'&&(MITTE.t>0||MITTE.tn>0))MITTE.tick(dt);if(S&&mode==='play'&&CFG.hand)MITTE.halt(S,dt)}}
+// Runde 80 (Nero 30.12., 00:26 bis 00:30): «Mitte» in der Luft oder auf dem Rail gilt, sobald er wieder steht. Und quer bleibt das Brett nur, solange etwas gehalten wird: Knopf Dreh kurz gedrückt ist ein kleiner Powerslide, danach rollt er in seiner Richtung weiter. Vorher blieb es quer stehen und bremste bis zum Stillstand
+MITTE.halt=function(s,dt){const H=HAND;if(s!==this.s){this.s=s;this.w=0;H.gb=0;H.gs=H.gh=0}if(this.w&&!s.air&&!s.grind){this.w=0;this.neu(s);if(AN10.steht(s)){AN10.tal(s);AN10.los(s)}}
+ if(s.air||s.grind||s.pipe||s.lift||s.zuFuss||LEER.an||s.bt||OFFEN.an&&(OFFEN.W.flieg||OFFEN.W.surf||OFFEN.W.mx)){H.gs=H.gh=0;return}
+ const g=Math.round(H.zt/90),frei=!H.zr&&!H.dh&&!H.bu&&!H.mx&&!QUER.q&&!KB.br&&!UEBER.an;
+ if(Math.abs(H.zt-g*90)<1&&g%2===0){H.gb=H.zt;H.gs=0}
+ else if(frei){if(!H.gs)H.gv=s.v;H.gs=(H.gs||0)+dt;if(H.gs>.34){H.zt=Math.abs(H.zt-H.gb)<135?H.gb:Math.round(H.zt/180)*180;H.gs=0;H.gh=.25;if(s.v>2)punkte(15,SK?'Powerslide':'Slide')}}else H.gs=0;
+ // kurz gedrückt kostet der Slide nur wenig Tempo, gehalten bremst er bis zum Stillstand
+ if(H.gs>0||H.gh>0){if(!H.gs)H.gh-=dt;s.v=Math.max(s.v,Math.min(H.gv||0,20)*.86);s.halt=0}
+ // das Brett im Bild und das Brett der Steuerung laufen nicht auseinander (nach Rails und langen schrägen Fahrten blieb sonst ein Rest stehen)
+ if(frei&&H.z===H.zt&&!(H.sh)){const e=yaw-yawZero+H.z*CFG.dir,o=e-Math.round(e/180)*180;if(Math.abs(o)>.01)yaw-=klem(o,-260*dt,260*dt)}};
+
 // ===== Runde 64 (Nero 29.12., 12:56): Querstellen und ganz abbremsen, Flips ruhiger =====
 // Flip: er dreht so schnell, wie die Flugzeit es braucht, statt immer gleich schnell und dann gestreckt zu warten. Nie schneller als bisher
 function flipTempo(s){const of=Math.max(.05,(s.flips||0)-(s.flipP||0)),mi=1/flipDauer();if(!(s.flT>s.t)||s.flN!==s.flips){s.flT=s.t+.12;s.flN=s.flips;s.flR=restZeit()}return klem(of/Math.max(.1,s.flR-(s.flT-.12<s.t?s.t-(s.flT-.12):0)-.24),1/2.1,mi)}
@@ -1572,20 +1601,20 @@ const SCHWUNG={ab(s){const p=BRETT()&&s.klS&&s.klZ<.7?klem(((s.klP||0)-.15)/.7,0
 // Recherche: Pumpen in der Halfpipe folgt dem Pendel mit veränderlicher Länge (Kogelbauer u. a., arXiv 2312.17671: tief in die Rundung hinein, aufrichten beim Hinauf, Reibung rund 0,02). True Skate: Druck halten = pumpen. Darum hier: Energie bleibt erhalten, die Schwerkraft wirkt entlang der Fläche, Pumpen gibt den Schwung
 // Oben am Coping: schnell und gerade = Air und zurück, langsam = Stall und rückwärts hinunter, schräg = Grind am Coping, nach vorn drücken = aufs Deck, am Grat = Transfer auf die andere Seite
 const RAMPE={G:8.6,MU:.02,
- an(){return OFFEN.an&&OFFEN.W.oase&&SK},
- zone(x,d){const O=OFFEN.W.oase;for(const b of O.B){const [a,u]=b.lok(x,d);if(Math.abs(a)<b.b/2&&Math.abs(u)<b.len/2-b.dk+.02)return b}return null},
- lip(x,d,hx,hd){let best=null,bq=9;for(const L of OFFEN.W.oase.alle){const [a,q]=lipLok(L,x,d);if(a<-L.e0*.4||a>L.l+L.e1*.4||q<-.05||q>L.t)continue;const z=q+(L.spine&&(hx*L.nx+hd*L.nd)*q<0?0:0);if(z<bq){bq=z;best=L}}for(const p of OFFEN.W.oase.P||[]){if(Math.abs(x-p.m[0])>13||Math.abs(d-p.m[1])>13)continue;const q=p.sd(x,d);if(q<-.05)continue;const L=p.lip(x,d,q);if(q<=L.t)best=L}return best},
+ an(){return OFFEN.an&&OFFEN.W.ramp&&SK},
+ zone(x,d){const O=OFFEN.W.ramp;for(const b of O.B){const [a,u]=b.lok(x,d);if(Math.abs(a)<b.b/2&&Math.abs(u)<b.len/2-b.dk+.02)return b}return null},
+ lip(x,d,hx,hd){let best=null,bq=9;for(const L of OFFEN.W.ramp.alle){const [a,q]=lipLok(L,x,d);if(a<-L.e0*.4||a>L.l+L.e1*.4||q<-.05||q>L.t)continue;const z=q+(L.spine&&(hx*L.nx+hd*L.nd)*q<0?0:0);if(z<bq){bq=z;best=L}}for(const p of OFFEN.W.ramp.P||[]){if(Math.abs(x-p.m[0])>p.r||Math.abs(d-p.m[1])>p.r)continue;const q=p.sd(x,d);if(q<-.05)continue;const L=p.lip(x,d,q);if(q<=L.t)best=L}return best},
  pump(s,dt){const p=CFG.hand?-(HAND.jy||0)*13+(CFG.hand===1?HAND.pr||0:0):pressDeg(),r=s.ra,sg=p>4?1:p<-4?-1:0;r.vT=p>9?(r.vT||0)+dt:0;r.pz=Math.max(0,(r.pz||0)-dt*(r.L&&r.L.becken||r.B?.3:.45));if(sg&&sg!==r.ps){r.ps=sg;r.pz=Math.min(1,r.pz+.42)}return r.pz},
  tick(s,dt,v0,x0,d0){const O=OFFEN;if(!this.an()||s.zuFuss||s.lift||s.count>0||mode!=='play'||s.fall){s.ra=null;return}
   const P=O.v2r(s.x,s.d),hx=Math.sin(O.th),hd=Math.cos(O.th),b=this.zone(P[0],P[1]);
-  let B=O.W.oase.in&&O.W.oase.in(P[0],P[1]);
+  let B=O.W.ramp.in&&O.W.ramp.in(P[0],P[1]);
   // der alte Schritt hat ihn schon über den Rand geschoben: von vorher aus rechnen, dann entscheidet die Kante
-  if(!B&&O.W.oase.in&&s.ra&&!s.air&&!s.grind&&this.w0&&(B=O.W.oase.in(this.w0[0],this.w0[1])))P[0]=this.w0[0],P[1]=this.w0[1];
+  if(!B&&O.W.ramp.in&&s.ra&&!s.air&&!s.grind&&this.w0&&(B=O.W.ramp.in(this.w0[0],this.w0[1])))P[0]=this.w0[0],P[1]=this.w0[1];
   // Über den Rand ins Becken: Drop-in statt Sturz auf den Boden
-  if(B&&!this.a0&&!s.grind&&this.w0&&!O.W.oase.in(this.w0[0],this.w0[1])&&B.sd(P[0],P[1])<.9){const n=B.norm(P[0],P[1]),q=B.sd(P[0],P[1]),z=O.r2v(P[0]+n[0]*(.05-q),P[1]+n[1]*(.05-q));s.air=false;s.vy=0;s.airT=0;s.x=z[0];s.d=z[1];let e=Math.atan2(n[0],n[1])-O.th;e-=Math.round(e/6.2832)*6.2832;O.rot(e*.7,s);s.vx=0;s.ra={v:Math.max(1,v0*.8),pz:0};s.v=s.ra.v;s.y=surf(s.x,s.d);s.gv=0;const Q=O.v2r(s.x,s.d);O.px=Q[0];O.pd=Q[1];O.lp=[Q[0],Q[1]];O.ly=s.y;if(!(s.diT>s.t)){s.diT=s.t+4;punkte(20,'Drop-in');toast('Drop-in +20')}return}
+  if(B&&!this.a0&&!s.grind&&this.w0&&!O.W.ramp.in(this.w0[0],this.w0[1])&&B.sd(P[0],P[1])<.9){const n=B.norm(P[0],P[1]),q=B.sd(P[0],P[1]),z=O.r2v(P[0]+n[0]*(.05-q),P[1]+n[1]*(.05-q));s.air=false;s.vy=0;s.airT=0;s.x=z[0];s.d=z[1];let e=Math.atan2(n[0],n[1])-O.th;e-=Math.round(e/6.2832)*6.2832;O.rot(e*.7,s);s.vx=0;s.ra={v:Math.max(1,v0*.8),pz:0};s.v=s.ra.v;s.y=surf(s.x,s.d);s.gv=0;const Q=O.v2r(s.x,s.d);O.px=Q[0];O.pd=Q[1];O.lp=[Q[0],Q[1]];O.ly=s.y;if(!(s.diT>s.t)){s.diT=s.t+4;punkte(20,'Drop-in');toast('Drop-in +20')}return}
   if(s.air&&s.ra&&s.ra.pin){const z=O.r2v(s.ra.pin[0],s.ra.pin[1]);s.x=z[0];s.d=z[1];s.vx=0;O.px=s.ra.pin[0];O.pd=s.ra.pin[1];O.lp=s.ra.pin.slice();s.vy=Math.min(s.vy,s.ra.vm)}
   if(s.air||s.grind){if(s.ra&&s.air&&s.ra.dreh){const w=Math.min(s.ra.dreh,dt*Math.PI/Math.max(.35,s.ra.T||.5));s.ra.dreh-=w;O.rot(w*s.ra.ds,s)}return}
-  const L=this.lip(P[0],P[1],hx,hd);if(!L&&!b&&!B){s.ra=null;for(const Z of O.W.oase.alle){const [a,q]=lipLok(Z,P[0],P[1]),c=hx*Z.nx+hd*Z.nd;if(q>0&&q<Z.t+2.2&&a>-1&&a<Z.l+1&&Math.abs(c)>.3&&!s.halt&&!(s.brk<.6)){s.v=Math.max(s.v,v0-.25*dt);break}}return}
+  const L=this.lip(P[0],P[1],hx,hd);if(!L&&!b&&!B){s.ra=null;for(const Z of O.W.ramp.alle){const [a,q]=lipLok(Z,P[0],P[1]),c=hx*Z.nx+hd*Z.nd;if(q>0&&q<Z.t+2.2&&a>-1&&a<Z.l+1&&Math.abs(c)>.3&&!s.halt&&!(s.brk<.6)){s.v=Math.max(s.v,v0-.25*dt);break}}return}
   const r=s.ra||(s.ra={v:v0,ein:1,pz:0}),c=L?hx*L.nx+hd*L.nd:0;r.b=b;r.B=B;r.L=L;
   if(r.gr){this.grind(s,dt,r);return}
   if(r.luft){r.luft=0;r.v=Math.max(r.v,Math.min(7,Math.sqrt(2*this.G*Math.max(0,(r.top||0)-s.y+.02))*.93));if(r.pin){r.v=Math.sqrt(r.vy0*r.vy0*.94+2*this.G*Math.max(0,(r.top||0)-s.y)*.9);r.pin=null}if(r.dreh){O.rot(r.dreh*r.ds,s);r.dreh=0}if(r.tr){toast(r.tr);r.tr=''}}
@@ -1596,6 +1625,8 @@ const RAMPE={G:8.6,MU:.02,
   // Eintritt in die Rundung hinauf: Pumpen. Ohne eigenes Pumpen hilft das Spiel in der Holzrampe bis knapp ans Coping (Anfängerhilfe), mit Pumpen geht es darüber hinaus
   if(L&&c<-.3&&!r.auf){r.auf=1;const h=L.h,E=r.v*r.v/2/this.G,z=h*(1.02+.62*pz)+(b?.05:0);if(b||B||pz>.2){if(E<z){r.v+=(Math.sqrt(2*this.G*z)-r.v)*(b||B?.55+.3*pz:.35*pz);s.sq=Math.max(s.sq||0,.22)}}}
   if(!L||c>0)r.auf=0;
+  // unten im Becken fast stehen geblieben: er stösst sich einmal ab, statt liegen zu bleiben
+  if(B&&!L&&r.v<2.4&&!this.a0)r.v+=1.9*dt;
   // im Becken zieht ihn die Schwerkraft auf der Wand schräg wieder hinunter: so entstehen die Bögen (Carves) durch die Rundung
   if(B&&L&&r.v>.3){const mn=-w/Math.sqrt(L.R*L.R-w*w)*(hd*L.nx-hx*L.nd);O.rot(klem(-this.G*mn/(1+m*m+mn*mn)/Math.max(r.v,1.6),-4.5,4.5)*dt*.8,s)}
   // rückwärts: steht er im Hang, rollt er wieder hinunter
@@ -1610,7 +1641,7 @@ const RAMPE={G:8.6,MU:.02,
   if(L&&c<0){const q2=lipLok(L,Q[0],Q[1])[1];if(q2<(L.becken?.015:.05))this.kante(s,r,L,-c,b)}
   s.y=surf(s.x,s.d,s.y);s.gv=0;O.px=Q[0];O.pd=Q[1];O.lp=[Q[0],Q[1]];O.ly=s.y},
  um(s,r){OFFEN.rot(Math.PI,s);yawZero+=180;if(CFG.hand)yaw+=180;s.vx=0;r.v=.12;r.auf=0;s.sw_=!s.sw_},
- kante(s,r,L,c,b){const O=OFFEN,v=r.v,vy=Math.min(v*Math.sin(L.phi)*c,L.becken?Math.sqrt(1.9*this.G*L.h):99),tl=tiltSm+keyTilt,p=CFG.hand?-(HAND.jy||0)*13+(CFG.hand===1?HAND.pr||0:0):pressDeg(),top=s.y;r.top=surf(s.x,s.d,s.y);
+ kante(s,r,L,c,b){const O=OFFEN,v=r.v,vy=Math.min(v*Math.sin(L.phi)*c,L.becken?Math.sqrt(1.9*this.G*L.h):6.2),tl=tiltSm+keyTilt,p=CFG.hand?-(HAND.jy||0)*13+(CFG.hand===1?HAND.pr||0:0):pressDeg(),top=s.y;r.top=surf(s.x,s.d,s.y);
   // genau auf die Lippe setzen
   const P=O.v2r(s.x,s.d),[a,q]=lipLok(L,P[0],P[1]),ra=L.becken?.015:.05,z=O.r2v(P[0]+L.nx*(ra-q),P[1]+L.nd*(ra-q));s.x=z[0];s.d=z[1];
   if(c<.62&&v>1.5&&!L.bank){const hx=Math.sin(O.th),hd=Math.cos(O.th);r.gr={sg:Math.sign(hx*L.ux+hd*L.ud)||1,v:v*Math.sqrt(1-c*c)+.4,m:0,L};sfx('kick');return}
