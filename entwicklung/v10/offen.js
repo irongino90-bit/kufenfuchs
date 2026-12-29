@@ -83,7 +83,7 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
  if(dth){const frei=boden&&!eng&&!(PIPE&&PIPE.rel!==undefined&&s.d>PIPE.a-12&&s.d<PIPE.b&&Math.abs(s.x-PIPE.x)<PIPE.R+3);O.rot(dth,s);if(frei)s.vx-=s.v2*Math.sin(dth)*.85}
  if(boden&&!(O.wend>0)){const Q=O.v2r(s.x,s.d);if(!W.innen||W.innen(Q[0],Q[1])){O.lp=Q;O.ly=s.y}}else if(!boden)O.ly=undefined}
 // Radar statt Streckenkarte: Fahrtrichtung zeigt nach oben
-function offenRadar(k){const s=S,O=OFFEN,W=O.W,rz=CFG.hand?112:150,w=rz*k,h=rz*k,x0=Math.max(18*k,window.RANDL||0),y0=8*k,R=W.radar||70,m=w/2/R,cx=x0+w/2,cy=y0+h*.62,G=g;
+function offenRadar(k){const s=S,O=OFFEN,W=O.W,rz=CFG.hand?112:150,w=rz*k,h=rz*k,x0=Math.max(18*k,window.RANDL||0),y0=8*k,R=W.radar||70,m=w/2/R,cx=x0+w/2,cy=y0+h*.62,G=g;window.RADAR=[x0,y0,w,performance.now()];
  G.save();G.beginPath();if(G.roundRect)G.roundRect(x0,y0,w,h,10*k);else G.rect(x0,y0,w,h);G.fillStyle='rgba(200,212,228,.5)';G.fill();G.clip();
  if(W.grenze){const q=W.grenze,E=[[q[0],q[2]],[q[1],q[2]],[q[1],q[3]],[q[0],q[3]]].map(p=>O.r2v(p[0],p[1]));G.strokeStyle='rgba(20,40,60,.55)';G.lineWidth=2*k;G.beginPath();E.forEach((p,i)=>{const X=cx+(p[0]-s.x)*m,Y=cy-(p[1]-s.d)*m;if(i)G.lineTo(X,Y);else G.moveTo(X,Y)});G.closePath();G.stroke()}
  for(const o of O.sicht){const v=O.r2v(o.x,o.d),X=cx+(v[0]-s.x)*m,Y=cy-(v[1]-s.d)*m;if(X<x0-20||X>x0+w+20||Y<y0-20||Y>y0+h+20)continue;const a=(o.ro||0)-O.th;
@@ -722,19 +722,25 @@ function landFrei(){if(typeof OBJ==='undefined')return 0;const weg=new Set(),K=O
 const KAM={an:0,ok:0,t:0,txt:'',lenk:0,brems:0};
 function kamText(q){KAM.txt=q;if(typeof document==='undefined')return;let e=document.getElementById('kamtxt');if(!e){e=document.createElement('div');e.id='kamtxt';e.style.cssText='position:fixed;left:50%;bottom:6px;transform:translateX(-50%);font:600 12px system-ui;color:#fff;background:rgba(0,0,0,.45);padding:3px 9px;border-radius:9px;z-index:60;pointer-events:none';document.body.appendChild(e)}e.textContent=q;e.style.display=q&&(CFG.kam===2||!KAM.ok)?'block':'none'}
 // Kamerafenster (Nero 29.12., 07:15): kleines Bild mit dem, was die Kamera sieht, dazu das erkannte Skelett, die gerade zählende Strecke in Orange und vier Balken (voll = löst aus). Das Bild bleibt im Handy, es wird nur auf diese Fläche gezeichnet. Gespiegelt wie ein Spiegel
-function kamFenster(L){if(typeof document==='undefined'||!document.body)return;const K=KAM,g=CFG.kamb===undefined?1:CFG.kamb;let c=document.getElementById('kamfen');if(!g||!CFG.kam||!K.v||mode!=='play'){if(c)c.style.display='none';return}
- if(!c){c=document.createElement('canvas');c.id='kamfen';c.style.cssText='position:fixed;z-index:4;border-radius:12px;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.35)';document.body.appendChild(c)}
- const vw=K.v.videoWidth||K.v.width||480,vh=K.v.videoHeight||K.v.height||360,B=g===2?300:190,H=Math.min(g===2?260:170,Math.round(B*vh/vw)),W=Math.round(H*vw/vh),F=g===2?54:46,q=2;if(c.width!==W*q||c.height!==(H+F)*q){c.width=W*q;c.height=(H+F)*q}
- const hand=CFG.hand>0;Object.assign(c.style,{display:'block',width:W+'px',height:H+F+'px',left:hand?'calc(176px + env(safe-area-inset-left))':'calc(12px + env(safe-area-inset-left))',top:hand?'10px':'auto',bottom:hand?'auto':'30px'});
- const x=c.getContext('2d');x.setTransform(q,0,0,q,0,0);x.fillStyle='#0b1822';x.fillRect(0,0,W,H+F);x.save();x.beginPath();x.rect(0,0,W,H);x.clip();x.translate(W,0);x.scale(-1,1);try{x.drawImage(K.v,0,0,W,H)}catch(e){}x.fillStyle='rgba(8,18,32,.3)';x.fillRect(0,0,W,H);
- const t=performance.now(),k=W/190,P=i=>[L[i].x*W,L[i].y*H],vi=i=>L[i]&&(L[i].visibility===undefined?1:L[i].visibility),lin=(a,b,f,w)=>{x.strokeStyle=f;x.lineWidth=w*k;x.lineCap='round';x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()};
+function kamFenster(L){if(typeof document==='undefined'||!document.body)return;const K=KAM,g=CFG.kamb===undefined?1:CFG.kamb;let c=document.getElementById('kamfen');if(!g||!kamGilt()||!K.v||mode!=='play'){if(c)c.style.display='none';return}
+ // Nero 29.12., 07:36: gleich gross wie die Karte, direkt rechts daneben, ein- und ausklappbar (antippen oder Taste T)
+ if(!c){c=document.createElement('canvas');c.id='kamfen';c.style.cssText='position:fixed;z-index:6;border-radius:10px;cursor:pointer;touch-action:none;opacity:.92';for(const n of ['pointerdown','touchstart'])c.addEventListener(n,e=>{e.stopPropagation();if(n==='pointerdown'){e.preventDefault();kamKlapp()}},{passive:n==='touchstart'});document.body.appendChild(c)}
+ const cv=document.getElementById('c'),ra=cv&&cv.clientWidth?cv.clientWidth/cv.width:1/(window.devicePixelRatio||1),Q=window.RADAR&&performance.now()-window.RADAR[3]<600?window.RADAR:null,zu=K.zu===undefined?(K.zu=(()=>{try{return localStorage.getItem('kf10_kamzu')==='1'?1:0}catch(e){return 0}})()):K.zu;
+ const kw=Q?Q[2]*ra:CFG.hand?112:150,W=zu?38:g===2?Math.min(260,innerHeight*.6):kw,H=zu?30:W,F=zu?0:Math.max(27,W*.2),q=2;if(c.width!==Math.round(W*q)||c.height!==Math.round(H*q)){c.width=Math.round(W*q);c.height=Math.round(H*q)}
+ Object.assign(c.style,{display:'block',width:W+'px',height:H+'px',left:(Q?(Q[0]+Q[2])*ra+8:18)+'px',top:(Q?Q[1]*ra:8)+'px'});
+ const x=c.getContext('2d');x.setTransform(q,0,0,q,0,0);
+ if(zu){x.clearRect(0,0,W,H);x.fillStyle='rgba(11,24,34,.72)';x.fillRect(0,0,W,H);x.fillStyle=L?'#fff':'#8fa0ad';x.fillRect(8,10,15,11);x.beginPath();x.moveTo(24,14);x.lineTo(30,10);x.lineTo(30,21);x.lineTo(24,17);x.fill();if(K.was&&performance.now()-K.wT<700){x.fillStyle='#ff5a2b';x.beginPath();x.arc(31,7,4,0,7);x.fill()}return}
+ const vw=K.v.videoWidth||K.v.width||480,vh=K.v.videoHeight||K.v.height||360,ms=Math.max(W/vw,H/vh),bw=vw*ms,bh=vh*ms,ox=(W-bw)/2,oy=(H-bh)/2;
+ x.fillStyle='#0b1822';x.fillRect(0,0,W,H);x.save();x.translate(W,0);x.scale(-1,1);try{x.drawImage(K.v,ox,oy,bw,bh)}catch(e){}x.fillStyle='rgba(8,18,32,.3)';x.fillRect(0,0,W,H);
+ const t=performance.now(),k=W/190,P=i=>[ox+L[i].x*bw,oy+L[i].y*bh],vi=i=>L[i]&&(L[i].visibility===undefined?1:L[i].visibility),lin=(a,b,f,w)=>{x.strokeStyle=f;x.lineWidth=w*k;x.lineCap='round';x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()};
  if(L){for(const [a,b] of [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]])if(vi(a)>.06&&vi(b)>.06){x.globalAlpha=Math.min(vi(a),vi(b))>.25?.95:.35;lin(P(a),P(b),'#fff',1.6)}x.globalAlpha=1;
-  const M=(a,b)=>[(L[a].x+L[b].x)/2*W,(L[a].y+L[b].y)/2*H],sm=M(11,12),hm=M(23,24),vl=CFG.foot===1,jetzt=K.was&&t-K.wT<700?K.was:'';
+  const M=(a,b)=>[ox+(L[a].x+L[b].x)/2*bw,oy+(L[a].y+L[b].y)/2*bh],sm=M(11,12),hm=M(23,24),vl=CFG.foot===1,jetzt=K.was&&t-K.wT<700?K.was:'';
   if(K.grab||/^Grab/.test(jetzt)){const h=K.grab===1||K.grab===5||K.grab===7?(vl?16:15):(vl?15:16);lin(sm,P(h),'#ff5a2b',4)}if(K.raus)lin(hm,P(vi(vl?28:27)>.06?(vl?28:27):vl?26:25),'#ff5a2b',4);if(K.tief)lin(P(23),P(24),'#ff5a2b',5);
-  if(K.weg&&K.cx!==undefined){const m=[K.cx*W,K.cy*H];lin([m[0]-6,m[1]],[m[0]+6,m[1]],'#fff',2);lin([m[0],m[1]-6],[m[0],m[1]+6],'#fff',2);lin(m,sm,'#ff5a2b',2.5);if(K.bx!==undefined)lin(sm,[sm[0]+K.bx*26*k,sm[1]+K.by*26*k],'#2fe0c4',4)}
+  if(K.weg&&K.cx!==undefined){const m=[ox+K.cx*bw,oy+K.cy*bh];lin([m[0]-6,m[1]],[m[0]+6,m[1]],'#fff',2);lin([m[0],m[1]-6],[m[0],m[1]+6],'#fff',2);lin(m,sm,'#ff5a2b',2.5);if(K.bx!==undefined)lin(sm,[sm[0]+K.bx*26*k,sm[1]+K.by*26*k],'#2fe0c4',4)}
   for(const i of [0,11,12,13,14,15,16,23,24,25,26,27,28])if(vi(i)>.06){x.globalAlpha=vi(i)>.25?1:.4;x.fillStyle=i===13||i===14||i>26?'#2fb7a6':'#ffc72e';const a=P(i);x.beginPath();x.arc(a[0],a[1],2.8*k,0,7);x.fill()}x.globalAlpha=1}
- x.restore();x.font='700 '+(g===2?14:11)+'px system-ui,sans-serif';x.textBaseline='middle';x.fillStyle='#fff';x.textAlign='left';const w=!L?'niemand im Bild':K.was&&t-K.wT<1300?K.was:K.weg?'neben dem Brett':'auf dem Brett';x.fillText(w,7,H+9,W-14);
- const E=CFG.kame||1,D=[['Hand',L?Math.max(...(K.hr||[1,1]))-1:0,.55],['Fuss',L?K.lq||0:0,1],['Hüfte',L?(K.hue||1)-1:0,.25],['Weg',L?K.ab||0:0,.8*E]],b=(W-14-18)/4;x.font='600 '+(g===2?11:9)+'px system-ui,sans-serif';D.forEach(([n,v,m],i)=>{const X=7+i*(b+6),p=Math.max(0,Math.min(1,v/m));x.fillStyle='rgba(255,255,255,.2)';x.fillRect(X,H+19,b,6);x.fillStyle=p>=1?'#ff5a2b':'#ffc72e';x.fillRect(X,H+19,b*p,6);x.fillStyle='#c9d6df';x.fillText(n,X,H+F-11,b)})}
+ x.restore();x.fillStyle='rgba(11,24,34,.78)';x.fillRect(0,H-F,W,F);const fs=Math.max(8,W*.066);x.textBaseline='middle';x.textAlign='left';x.fillStyle='#fff';x.font='700 '+(fs+1)+'px system-ui,sans-serif';const w=!L?'niemand im Bild':K.was&&t-K.wT<1300?K.was:'';if(w){x.fillStyle='rgba(11,24,34,.78)';x.fillRect(0,0,W,fs+9);x.fillStyle='#fff';x.fillText(w,6,fs*.5+5,W-12)}
+ const E=CFG.kame||1,D=[['Hand',L?Math.max(...(K.hr||[1,1]))-1:0,.55],['Fuss',L?K.lq||0:0,1],['Hüfte',L?(K.hue||1)-1:0,.25],['Weg',L?K.ab||0:0,.8*E]],b=(W-12-12)/4;x.font='600 '+fs+'px system-ui,sans-serif';D.forEach(([n,v,m],i)=>{const X=6+i*(b+4),p=Math.max(0,Math.min(1,v/m));x.fillStyle='rgba(255,255,255,.22)';x.fillRect(X,H-F+5,b,5);x.fillStyle=p>=1?'#ff5a2b':'#ffc72e';x.fillRect(X,H-F+5,b*p,5);x.fillStyle='#dbe5ec';x.fillText(n,X,H-F*.32,b)})}
+function kamKlapp(){KAM.zu=KAM.zu?0:1;try{localStorage.setItem('kf10_kamzu',KAM.zu?'1':'0')}catch(e){}if(KAM.v)kamFenster(KAM.L||null)}
 async function kamStart(){if(KAM.an||typeof navigator==='undefined'||!navigator.mediaDevices)return;KAM.an=1;kamText('Kamera startet …');
  try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:480},height:{ideal:360}},audio:false});
   const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.srcObject=st;v.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none';document.body.appendChild(v);await v.play();KAM.v=v;
@@ -742,7 +748,7 @@ async function kamStart(){if(KAM.an||typeof navigator==='undefined'||!navigator.
   KAM.pl=await m.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task',delegate:'GPU'},runningMode:'VIDEO',numPoses:1});
   KAM.ok=1;kamText('Kamera bereit')}
  catch(e){KAM.an=0;KAM.fehler=String(e&&e.message||e);kamText('Kamera geht nicht: '+KAM.fehler)}}
-function kamTick(){if(!KAM.ok||!KAM.v||KAM.v.readyState<2)return;const t=performance.now();if(t-KAM.t<90)return;KAM.t=t;let r;try{r=KAM.pl.detectForVideo(KAM.v,t)}catch(e){return}const L=r&&r.landmarks&&r.landmarks[0];if(!L){if(KAM.da)KAM.lT=t;if(KAM.lT&&t-KAM.lT>900&&KAM.cx!==undefined){KAM.weg=KAM.wegV=1;KAM.geh=0;KAM.gl=0;KAM.b0=undefined;kamSteig(1)}KAM.da=0;KAM.lenk=0;KAM.brems=0;kamFenster(null);if(CFG.kam===2)kamText('Kamera: niemand im Bild');return}KAM.da=1;kamLes(L,t);kamFenster(L);if(CFG.kam===2)kamText((KAM.was&&t-KAM.wT<1500?KAM.was.toUpperCase()+' · ':'')+(KAM.dbg||''))}
+function kamTick(){if(!KAM.ok||!KAM.v||KAM.v.readyState<2)return;const t=performance.now();if(t-KAM.t<90)return;KAM.t=t;let r;try{r=KAM.pl.detectForVideo(KAM.v,t)}catch(e){return}const L=r&&r.landmarks&&r.landmarks[0];if(!L){if(KAM.da)KAM.lT=t;if(KAM.lT&&t-KAM.lT>900&&KAM.cx!==undefined){KAM.geh=0;KAM.gl=0;KAM.b0=undefined}KAM.sic=0;KAM.raus=0;KAM.rn=0;KAM.da=0;KAM.lenk=0;KAM.brems=0;KAM.L=null;kamFenster(null);if(CFG.kam===2)kamText('Kamera: niemand im Bild');return}KAM.da=1;KAM.L=L;kamLes(L,t);kamFenster(L);if(CFG.kam===2)kamText((KAM.was&&t-KAM.wT<1500?KAM.was.toUpperCase()+' · ':'')+(KAM.dbg||''))}
 // Aus den 33 Körperpunkten (x, y von 0 bis 1) die Bewegungen lesen. Zweite Fassung (Nero 28.12., 19:22: die Kamera erkennt ihn, aber es passiert nichts): Das Handy liegt auf dem Brett und sieht von unten. Die Füsse sind dabei meist nicht im Bild, darum braucht es sie nicht mehr. Massstab ist die Schulterbreite im Bild, verglichen wird mit der eigenen Ruhehaltung (lernt langsam mit)
 // Brettachse = Schulterlinie (er steht quer auf dem Brett). Zehenseite = dort, wohin die Nase zeigt
 function kamLes(L,t){const K=KAM,D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),ok=i=>L[i]&&(L[i].visibility===undefined?1:L[i].visibility)>.25,mid=(a,b)=>({x:(L[a].x+L[b].x)/2,y:(L[a].y+L[b].y)/2});
@@ -751,6 +757,8 @@ function kamLes(L,t){const K=KAM,D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),ok=i=>L[i]
  const ux=(L[11].x-L[12].x)/sw*(vl?1:-1),uy=(L[11].y-L[12].y)/sw*(vl?1:-1); // Einheitsvektor zur Nose (vordere Schulter)
  const nz=ok(0)?Math.sign((L[0].x-sm.x)*-uy+(L[0].y-sm.y)*ux)||1:1; // Vorzeichen der Zehenseite quer zur Brettachse
  const nah=sw/lern('sw',sw);let was='';
+ // Sicher heisst: die Schultern springen seit fünf Bildern nicht und sind gut zu sehen. Nur dann darf die Kamera absteigen oder pushen
+ {const v=i=>L[i].visibility===undefined?1:L[i].visibility,d=K.smX===undefined?9:Math.hypot(sm.x-K.smX,sm.y-K.smY)/sw;K.smX=sm.x;K.smY=sm.y;K.sic=d<.9&&sw>.05&&Math.min(v(11),v(12))>.45?Math.min(9,(K.sic||0)+1):0}
  // Ganz abgestiegen: die Schultermitte steht neben der gelernten Mitte (in Schulterbreiten). Auf dem Brett lernt sie Mitte und Brettachse langsam mit, zu Fuss bleiben beide stehen
  {const zf=S&&S.zuFuss;if(K.cx===undefined){K.cx=sm.x;K.cy=sm.y;K.tx=-uy*nz;K.ty=ux*nz}const wb=K.sw||sw;K.ab=Math.hypot(sm.x-K.cx,sm.y-K.cy)/wb;if(!zf&&K.ab<.35){K.cx+=(sm.x-K.cx)*.03;K.cy+=(sm.y-K.cy)*.03;K.tx+=(-uy*nz-K.tx)*.05;K.ty+=(ux*nz-K.ty)*.05}
   const neb=K.ab>.8*E;if(neb){K.nT=K.nT||t;if(t-K.nT>350)K.weg=1;K.zT=0}else if(K.ab<.42){K.zT=K.zT||t;if(t-K.zT>450)K.weg=0;K.nT=0}else K.nT=K.zT=0;
@@ -759,7 +767,7 @@ function kamLes(L,t){const K=KAM,D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),ok=i=>L[i]
   let bx=-(L[11].y-L[12].y)/sw,by=(L[11].x-L[12].x)/sw;const vs=ok(0)&&Math.abs((L[0].x-sm.x)*bx+(L[0].y-sm.y)*by)>.12*sw?Math.sign((L[0].x-sm.x)*bx+(L[0].y-sm.y)*by):K.bx!==undefined?Math.sign(bx*K.bx+by*K.by)||1:1;bx*=vs;by*=vs;K.bx=bx;K.by=by;
   {const re=vl?1:-1,w=Math.atan2((bx*K.tx+by*K.ty)*re,bx*(K.fx||0)+by*(K.fy||0))*57.3;let d=w-(K.bw===undefined?w:K.bw);d-=Math.round(d/360)*360;K.bw=(K.bw===undefined?w:K.bw)+d*.35;
    if(!zf||!K.geh){if(!K.steh)K.steh=t;if(!zf||t-K.steh>2000)K.b0=undefined;K.gl=0}else{K.steh=0;if(K.b0===undefined)K.b0=K.bw;let e=K.bw-K.b0;e-=Math.round(e/360)*360;K.dreh=e;K.gl=Math.abs(e)<14?0:klem((e-Math.sign(e)*14)/45,-1,1)}}
-  if(K.weg!==K.wegV){if(K.wegV!==undefined||K.weg)was=K.weg?'Neben dem Brett':'Auf dem Brett';K.wegV=K.weg}if(K.weg!==undefined)kamSteig(K.weg)}
+  if(K.weg!==K.wegV){if(K.wegV!==undefined||K.weg)was=K.weg?'Neben dem Brett':'Auf dem Brett';K.wegV=K.weg}if(K.weg!==undefined&&(!K.weg||K.sic>4))kamSteig(K.weg)}
  // Grab: eine Hand geht deutlich weiter hinaus als in Ruhe (zum Brett hinunter heisst von unten gesehen: nach aussen). Richtung sagt den Grab: zur Nose, zum Tail, sonst Zehen- oder Fersenseite
  // Nero 29.12., 07:12: vor allem die Handbewegung zählt. Beim Greifen kommt die Hand so nah an die Kamera, dass sie am Bildrand verschwindet: darum gelten auch geschätzte Punkte ausserhalb des Bildes, und eine Hand, die schnell nach aussen fährt und dann weg ist, gilt als gegriffen
  let grab=0,hr=[0,0],gb=0;K.hd=K.hd||{};for(const [i,li] of [[15,1],[16,0]]){const q=K.hd[i],vi=L[i]?(L[i].visibility===undefined?1:L[i].visibility):0;let dx,dy,r;const nahG=q&&t-q.t<450;
@@ -783,7 +791,7 @@ function kamLes(L,t){const K=KAM,D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),ok=i=>L[i]
   if(iv&&ih){const v=q(L[ih])-q(L[iv]);fd=K.raus?v-(K.fd||0):ler('fd',v);fo=1}
   if(fo){sei=fd>.8*E?1:fd<-.8*E?-1:0;lq=Math.abs(fd)/.8}else{sei=kd<-1.1*E||sd<-34*E&&kd<-.3?-1:sd>38*E||kd>1.1*E?1:0;lq=Math.max(Math.abs(kd)/1.1,Math.abs(sd)/38)}
   if(lp&&!sei&&!fo){const b=lern('lr',lr);if(lr>b*1.4*E&&!tief){sei=((lp.x-hm.x)*-uy+(lp.y-hm.y)*ux)*nz>0?1:-1;lq=Math.max(lq,lr/b/1.4)}}
-  if(K.weg)sei=0;K.rn=sei?(K.rn||0)+1:0;const raus=K.rn>=2;if(raus&&!K.raus&&t-(K.pT||0)>350){K.pT=t;K.pSeite=sei>0?'vor':'hinter';if(!grab)was='Push '+(sei>0?'vor der Zehenkante':'hinter der Fersenkante');kamPush(sei)}if(raus)K.rausT=t;K.raus=raus||(sei&&K.raus)?1:0}
+  if(K.weg||K.sic<3)sei=0;K.rn=sei?(K.rn||0)+1:0;const raus=K.rn>=2;if(raus&&!K.raus&&t-(K.pT||0)>350){K.pT=t;K.pSeite=sei>0?'vor':'hinter';if(!grab)was='Push '+(sei>0?'vor der Zehenkante':'hinter der Fersenkante');kamPush(sei)}if(raus)K.rausT=t;K.raus=raus||(sei&&K.raus)?1:0}
  // Gleitschirm: Hände zur Hüfte hinunter = Bremse. Einseitig lenkt, beidseitig bremst
  if(ok(23)&&ok(24)){const rumpf=Math.max(.02,D(sm,hm)),bl=ok(15)?klem(1.25-D(L[15],L[23])/rumpf,0,1):0,br=ok(16)?klem(1.25-D(L[16],L[24])/rumpf,0,1):0;K.lenk=klem(br-bl,-1,1);K.brems=Math.min(bl,br);if(!was&&K.brems>.5&&OFFEN.an&&OFFEN.W.flieg)was='Bremse'}else{K.lenk=0;K.brems=0}
  // Haltung übernehmen (Nero 19:23): wo die Hände von unten gesehen gegenüber der eigenen Schulter stehen, dorthin gehen auch die Hände der Figur. Die Höhe sieht die Kamera von unten nicht: je weiter aussen, desto höher (gestreckter Arm), nahe am Körper hängt der Arm
@@ -804,13 +812,14 @@ function kamGrab(id){const s=S;if(!s||mode!=='play')return;if(OFFEN.an&&(OFFEN.W
 // ===== Tastatur (Nero 28.12., 23:08): Spielen am Computer. Die erste Spieltaste schaltet um, bewegt sich danach ein Handy-Sensor oder berührt jemand den Bildschirm, geht es zurück =====
 // Pfeile oder WASD fahren, rechte Hand oder linke Hand macht Tricks: jede Trick-Taste gibt es auf beiden Seiten
 const KB={an:0,t:{},seit:{},x:0,y:0,lad:0,laT:0,puT:0,seite:1,
- BEL:{ArrowLeft:'li',KeyA:'li',ArrowRight:'re',KeyD:'re',ArrowUp:'vor',KeyW:'vor',ArrowDown:'zur',KeyS:'zur',Space:'sprung',ShiftLeft:'schnell',ShiftRight:'schnell',KeyE:'grab',KeyJ:'grab',KeyQ:'flip',KeyK:'flip',KeyR:'dreh',KeyL:'dreh',KeyC:'nose',KeyU:'nose',KeyX:'tail',KeyI:'tail',KeyB:'fuss',KeyN:'neu',KeyM:'karte',KeyH:'hilfe',KeyF:'foto',KeyV:'foto',KeyP:'pause',Escape:'pause',Digit1:1,Digit2:2,Digit3:3,Digit4:4,Digit5:5,Digit6:6,Digit7:7,Digit8:8,Digit9:9,Digit0:11},
+ BEL:{ArrowLeft:'li',KeyA:'li',ArrowRight:'re',KeyD:'re',ArrowUp:'vor',KeyW:'vor',ArrowDown:'zur',KeyS:'zur',Space:'sprung',ShiftLeft:'schnell',ShiftRight:'schnell',KeyE:'grab',KeyJ:'grab',KeyQ:'flip',KeyK:'flip',KeyR:'dreh',KeyL:'dreh',KeyC:'nose',KeyU:'nose',KeyX:'tail',KeyI:'tail',KeyB:'fuss',KeyN:'neu',KeyM:'karte',KeyH:'hilfe',KeyT:'kamfen',KeyF:'foto',KeyV:'foto',KeyP:'pause',Escape:'pause',Digit1:1,Digit2:2,Digit3:3,Digit4:4,Digit5:5,Digit6:6,Digit7:7,Digit8:8,Digit9:9,Digit0:11},
  ein(){if(this.an)return;this.an=1;this.vorH=CFG.hand;CFG.hand=2;const s=S;if(CFG.spinB===undefined){CFG.spinB=CFG.spin;CFG.pressB=CFG.press;CFG.whipB=CFG.whip}CFG.spin=1;CFG.press=0;CFG.whip=0;HAND.nul=8;HAND.z=HAND.zt=HAND.zr=0;HAND.jx=HAND.jy=0;yaw=yawZero;haveYaw=true;if(s){s.spin0=yaw;s.spinA=0}this.tipp()},
  aus(){if(!this.an)return;this.an=0;this.t={};keyTilt=0;HAND.jx=HAND.jy=0;CFG.hand=typeof IDX!=='undefined'&&typeof OPT!=='undefined'&&OPT.hand&&IDX.hand!==undefined?OPT.hand.v[IDX.hand][1]:this.vorH||0;if(!CFG.hand&&CFG.spinB!==undefined){CFG.spin=CFG.spinB;CFG.press=CFG.pressB;CFG.whip=CFG.whipB;delete CFG.spinB;delete CFG.pressB;delete CFG.whipB}},
  tipp(){if(typeof document==='undefined'||!document.body||this.gez)return;this.gez=1;const d=document.createElement('div');d.id='kbtipp';const st=document.createElement('style');st.textContent='.ov button:focus-visible,.ov select:focus-visible,.ov input:focus-visible{outline:3px solid #ffd23e;outline-offset:3px}';document.head.appendChild(st);d.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;width:max-content;max-width:94vw;font:600 12px system-ui;color:#fff;background:rgba(8,18,32,.6);padding:6px 12px;border-radius:12px;text-align:center;line-height:1.55;pointer-events:none';d.innerHTML='Pfeile oder WASD: fahren, bremsen · Leertaste halten und loslassen: Sprung<br>In der Luft: E Grab · Q Flip · R Dreh · 1 bis 0 einzelne Tricks · H zeigt alle Tasten';document.body.appendChild(d);setTimeout(()=>d.remove(),9000)},
  // Taste gedrückt (n = Bedeutung). Gibt zurück, ob sie verbraucht ist
  ab(n){const T=this.t,s=S;if(n==='pause'){if(mode==='play')pause();else if(typeof FOTO!=='undefined'&&FOTO.an)FOTO.zu();else if(mode==='pause')this.knopf('resume');return true}
   if(mode!=='play'&&mode!=='fall')return this.menue(n);
+  if(n==='kamfen'){if(kamGilt())kamKlapp();return true}
   this.ein();T[n]=1;if(!s)return true;this.seit[n]=s.t;const fl=OFFEN.an&&(OFFEN.W.flieg||OFFEN.W.surf),dir=T.li&&!T.re?-1:1,mxl=OFFEN.an&&OFFEN.W.mx&&s.air;
   if(mxl&&(n==='grab'||n==='flip'||n==='dreh'||n==='sprung'))return true; // Motocross in der Luft: die Tasten lehnen ihn, siehe tick
   if(n==='sprung'){if(fl||s.air||s.grind||s.zuFuss)clap();else{this.lad=1;this.laT=s.t}}
@@ -863,7 +872,7 @@ const FUSS={DAU:{loesen:.75,zu:1.0,abschn:1.5,anschn:2.1,absprung:.4,auf:.46},
  kannPush(){const s=S;return this.ok()&&!s.air&&!s.zuFuss&&(!s.be||s.be.n==='zu')&&s.v<this.vPush()},
  kannGeh(){const s=S;return this.ok()&&!s.air&&!s.zuFuss&&!s.be&&s.v<this.vGeh()},
  // rollt er von selbst an? Wer einen Knopf, die Tastatur oder die Kamera zum Pushen hat, muss selber pushen. Auf dem Brett ohne Kamera bleibt es wie bisher
- roll(){if(!this.sport()||CFG.roll===1)return true;if(CFG.roll===2)return false;return !(CFG.hand||KB.an||(CFG.kam&&KAM.ok))},
+ roll(){if(!this.sport()||CFG.roll===1)return true;if(CFG.roll===2)return false;return !(CFG.hand||KB.an||(kamGilt()&&KAM.ok))},
  los(n){S.be={n:n,t:0,D:this.DAU[n]}},
  gerade(){const s=S;s.halt=0;s.haltT=0;if(CFG.hand){HAND.zr=0;HAND.bu=0;HAND.mx=0;HAND.zt=Math.round(HAND.zt/180)*180}},
  // n Stösse, seite 1 oder -1. Ohne Angabe: Snowboard hinter der Fersenkante, Skateboard vor der Zehenkante
@@ -888,7 +897,7 @@ const FUSS={DAU:{loesen:.75,zu:1.0,abschn:1.5,anschn:2.1,absprung:.4,auf:.46},
  ein(dt,H){const s=S,ren=SK?5.9:3.6;if(KB.an){const T=KB.t;return[T.vor?(T.schnell?ren:2.3):0,(T.re?1:0)-(T.li?1:0)]}
   if(CFG.hand){const y=-H[1];return[y>.82?ren:y>.15?.8+1.9*(y-.15)/.67:0,klem(H[0]+(CFG.hand===1?tiltSm:0),-1,1)]}
   // Auf dem Brett: marschieren (Kamera) gibt Tempo und Richtung, Kippen mit einem Fuss auch. Nach dem Absteigen läuft er vier Sekunden von selbst gemütlich los; ohne Kamera läuft er immer
-  const k=this.kipp(dt),kam=CFG.kam&&KAM.ok,m=kam&&KAM.da&&KAM.geh;let z=m?klem(.6+KAM.geh*.75,1.2,ren):!kam?2:s.t-(s.abT||0)<4?1.3:0;if(k[0])z=Math.max(z,1.3);if(k[1]>0)z=Math.max(z,1.3+(ren-1.3)*k[1]);else if(k[1]<-.25)z=0;
+  const k=this.kipp(dt),kam=kamGilt()&&KAM.ok,m=kam&&KAM.da&&KAM.geh;let z=m?klem(.6+KAM.geh*.75,1.2,ren):!kam?2:s.t-(s.abT||0)<4?1.3:0;if(k[0])z=Math.max(z,1.3);if(k[1]>0)z=Math.max(z,1.3+(ren-1.3)*k[1]);else if(k[1]<-.25)z=0;
   return[z,klem(k[0]*.6+(m?(KAM.gl||0)*.55:0),-1,1),kam&&!(k[1]<-.25)?1.4:0]}, // dritter Wert: so sanft wird er langsamer, damit der Anlauf beim Zurückspringen aufs Brett bleibt
  tick(dt,H){const s=S;if(!s||mode!=='play')return;if(!this.sport()){s.fuss=0;return}if(s.count>0)return;
   if(s.grind||s.pipe||s.lift){s.be=null;s.zuFuss=0;s.fuss=0;s.puN=0;s.puP=undefined;return}
@@ -903,9 +912,9 @@ const FUSS={DAU:{loesen:.75,zu:1.0,abschn:1.5,anschn:2.1,absprung:.4,auf:.46},
   if(s.puP!==undefined&&!(s.be&&s.be.n==='loesen')){const D=SK?.78:.66,p0=s.puP;s.puP+=dt/D;const a=.18,b=SK?.58:.55;if(s.puP>a&&p0<b){const k=(Math.min(s.puP,b)-Math.max(p0,a))/(b-a);s.v+=k*Math.max(0,SK?3.1*(1-s.v/12.5):2.6*(1-s.v/9.8))}if(p0<=a&&s.puP>a)sfx('boost');
    if(s.puP>=1){s.puN--;if(s.puH&&s.v<this.vMax())s.puN=Math.max(1,s.puN);if(s.puN>0&&s.v<this.vMax()){s.puP-=1;s.puI++}else{s.puN=0;s.puP=undefined;s.puE=s.t}}}
   // Snowboard: rollt er wieder, klickt der hintere Fuss von selbst ein; bleibt er langsam, steht der Fuss frei auf dem Brett
-  if(s.fuss&&s.puP===undefined&&!s.be){const gd=(bergY(s.x,s.d+2,1)-bergY(s.x,s.d-2,1))/4;s.puFr=(s.puFr||0)+dt;const draus=CFG.kam&&KAM.ok&&KAM.raus;if(!draus&&(s.v>6.6||(gd<-.09&&s.v>2.6)||(s.puFr>1.6&&s.v>2.2)))this.zu()}
+  if(s.fuss&&s.puP===undefined&&!s.be){const gd=(bergY(s.x,s.d+2,1)-bergY(s.x,s.d-2,1))/4;s.puFr=(s.puFr||0)+dt;const draus=kamGilt()&&KAM.ok&&KAM.raus;if(!draus&&(s.v>6.6||(gd<-.09&&s.v>2.6)||(s.puFr>1.6&&s.v>2.2)))this.zu()}
   // Auf dem Brett ohne Kamera wie bisher: im Flachen löst er den Fuss selbst und pusht
-  if(!SK&&this.roll()&&!CFG.kam&&!s.be&&s.puP===undefined&&!s.halt){const gd=(bergY(s.x,s.d+2,1)-bergY(s.x,s.d-2,1))/4;s.fuT=s.v<4.4&&Math.abs(gd)<.07?(s.fuT||0)+dt:0;if(s.fuT>1.2){s.fuT=0;this.push(3)}}},
+  if(!SK&&this.roll()&&!kamGilt()&&!s.be&&s.puP===undefined&&!s.halt){const gd=(bergY(s.x,s.d+2,1)-bergY(s.x,s.d-2,1))/4;s.fuT=s.v<4.4&&Math.abs(gd)<.07?(s.fuT||0)+dt:0;if(s.fuT>1.2){s.fuT=0;this.push(3)}}},
  knopf(){if(typeof document==='undefined'||!document.getElementById)return;const r=document.getElementById('recal');if(!r||!r.parentNode||document.getElementById('fussb'))return;const b=document.createElement('button');b.className='sec';b.id='fussb';b.textContent='Absteigen oder aufsteigen';b.onclick=()=>{const s=S;if(!s)return;mode='play';show('');last=performance.now();if(s.zuFuss)FUSS.auf();else{s.v=Math.min(s.v,1);if(!FUSS.ab())toast('Hier kann er nicht absteigen')}};r.parentNode.insertBefore(b,r);
   {const h=document.getElementById('help'),e=h&&h.querySelector('.grp');if(e){const g=document.createElement('div');g.className='grp';g.innerHTML='<h3>Pushen und Gehen (offene Welten)</h3><p><b>Push:</b> Der Knopf taucht auf, sobald du langsam genug bist. Einmal drücken gibt drei Stösse, halten pusht weiter. Beim Snowboard löst er dafür den hinteren Fuss.</p><p><b>Gehen:</b> Fast im Stillstand kommt der Knopf dazu. Er steigt ab und nimmt das Brett in die Hand. Stick ganz nach vorn heisst rennen.</p><p><b>Aufs Brett:</b> der gleiche Knopf. Mit dem Skateboard springst du aus dem Lauf auf, mit «Sprung» gleich in den Trick. Mit dem Snowboard hältst du an und schnallst dich an.</p><p><b>Mit der Kamera:</b> Ein Fuss neben das Brett heisst pushen, egal auf welcher Seite; mit dem anderen Fuss lenkst du durch Kippen. Ganz absteigen heisst gehen: auf der Stelle marschieren, je schneller, desto mehr rennt er. Dreh dich beim Marschieren dorthin, wohin er laufen soll, oder stell einen Fuss aufs Brett und kipp es. Wieder aufs Brett stehen heisst aufsteigen.</p>';e.after(g)}}
   // Knöpfe im Bild: tauchen erst auf, wenn er langsam genug ist
@@ -913,16 +922,27 @@ const FUSS={DAU:{loesen:.75,zu:1.0,abschn:1.5,anschn:2.1,absprung:.4,auf:.46},
   const U=document.createElement('div');U.id='beinui';const G=document.createElement('button'),Q=document.createElement('button');U.append(G,Q);document.body.appendChild(U);
   const ab=(b,f,g)=>{b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();f()});if(g)for(const k of ['pointerup','pointercancel','pointerleave'])b.addEventListener(k,g);b.addEventListener('touchstart',e=>{e.stopPropagation()},{passive:true});b.addEventListener('contextmenu',e=>e.preventDefault())};
   ab(Q,()=>{if(S)S.puH=1;FUSS.knopfPush()},()=>{if(S)S.puH=0});ab(G,()=>FUSS.knopfGeh());let alt='';
-  setInterval(()=>{if(mode!=='play'||!CFG.kam){const q=document.getElementById('kamfen');if(q)q.style.display='none'}const s=S,an=!!s&&mode==='play'&&(CFG.hand>0||KB.an)&&FUSS.sport()&&!(typeof FOTO!=='undefined'&&FOTO.an),tb=KB.an?1:0,pu=an&&(FUSS.kannPush()||s.puN>0&&!s.zuFuss),ge=an&&(s.zuFuss?!(s.be&&s.be.n!=='absprung')&&(SK||!s.air):FUSS.kannGeh()||s.fuss&&!s.be&&s.puP===undefined&&!s.air);
+  setInterval(()=>{if(mode!=='play'||!kamGilt()){const q=document.getElementById('kamfen');if(q)q.style.display='none'}const s=S,an=!!s&&mode==='play'&&(CFG.hand>0||KB.an)&&FUSS.sport()&&!(typeof FOTO!=='undefined'&&FOTO.an),tb=KB.an?1:0,pu=an&&(FUSS.kannPush()||s.puN>0&&!s.zuFuss),ge=an&&(s.zuFuss?!(s.be&&s.be.n!=='absprung')&&(SK||!s.air):FUSS.kannGeh()||s.fuss&&!s.be&&s.puP===undefined&&!s.air);
    const tx=s&&s.zuFuss?(SK?'Aufs Brett':'Anschnallen'):s&&s.fuss&&s.v>=FUSS.vGeh()?'Anschnallen':'Gehen',k=tb+tx;if(k!==alt){alt=k;U.className=tb?'tb':'hd';G.innerHTML=(tb?'<kbd>B</kbd>':'')+tx;Q.innerHTML=(tb?'<kbd>F</kbd>':'')+'Push';G.style.fontSize=!tb&&tx.length>9?'12px':''}
    G.classList.toggle('da',!!ge);Q.classList.toggle('da',!!pu)},90)}};
 try{FUSS.knopf()}catch(e){console.error(e)}
 // Beim Gehen und während er auf- oder absteigt gehen Stick und Neigen an die Beine, nicht ans Brett
-{const u0=upd;upd=function(dt){const s=S;let H=[HAND.jx||0,HAND.jy||0],kt=keyTilt;if(s&&s.puCd>0&&!SB())s.puCd-=dt;if(typeof kamTick==='function'&&CFG.kam)kamTick();
+// Die Kamera gilt nur auf dem Brett. In der Hand sieht sie den Spieler ganz anders und stieg für ihn ab, danach lenkte Kippen nur noch die Beine (Nero 29.12., 07:36: «die Bewegungssteuerung ist rausgefallen»)
+function kamGilt(){return !!CFG.kam&&(!CFG.hand||KB.an&&!KB.vorH)}
+// Spielweise unterwegs gewechselt: Mittellage neu nehmen, sonst zählt noch die Haltung von vorher
+function handWechsel(){const s=S;if(!s||mode!=='play'||KB.an)return;if(s.hdA===undefined){s.hdA=CFG.hand;return}if(s.hdA===CFG.hand)return;s.hdA=CFG.hand;
+ if(CFG.hand){if(CFG.spinB===undefined){CFG.spinB=CFG.spin;CFG.pressB=CFG.press;CFG.whipB=CFG.whip}CFG.spin=1;CFG.press=0;CFG.whip=1;HAND.nul=8;HAND.z=HAND.zt=HAND.zr=0;HAND.jx=HAND.jy=0;yaw=yawZero;haveYaw=true;tiltSm=0;if(s.zuFuss&&s.fussKam)FUSS.auf()}
+ else{if(CFG.spinB!==undefined){CFG.spin=CFG.spinB;CFG.press=CFG.pressB;CFG.whip=CFG.whipB;delete CFG.spinB}HAND.jx=HAND.jy=0;tiltSm=0}s.spin0=yaw;s.spinA=0}
+{const u0=upd;upd=function(dt){const s=S;let H=[HAND.jx||0,HAND.jy||0],kt=keyTilt;if(s&&s.puCd>0&&!SB())s.puCd-=dt;handWechsel();if(typeof kamTick==='function'&&kamGilt()){if(!KAM.an&&!KAM.fehler)kamStart();kamTick()}
   if(s&&s.zuFuss&&FUSS.sport()){HAND.jx=HAND.jy=0;keyTilt=0;const wb=bet,wg=gam;if(!CFG.hand)bet=gam=0;u0(dt);if(!CFG.hand){bet=wb;gam=wg}if(!KB.an){HAND.jx=H[0];HAND.jy=H[1];keyTilt=kt}s.halt=0;s.pr=0}else u0(dt);
   if(S===s)FUSS.tick(dt,H);if(s&&s.puT>0)s.puT-=dt}}
 // Mit einem Fuss am Boden drückt der andere das Brett von selbst nach vorn: das ist kein Press und kein Ollie. Seitlich kippen lenkt weiter (Nero 29.12., 07:13). Zu Fuss zählen auch Schläge und Drehungen des liegenden Bretts nicht
-function EINF(){const s=S;return !!s&&!CFG.hand&&!s.air&&!s.zuFuss&&FUSS.sport()&&(s.fuss||s.puN>0||(CFG.kam&&KAM.ok&&performance.now()-(KAM.rausT||-1e9)<500))}
+// Das Brett hat immer Vorrang vor der Kamera (Nero 29.12., 07:46: Kompass, Ollie und Kippen waren weg, weil die Kamera ihn auf dem Brett verlor und das als «abgestiegen» galt)
+// BRET.t: letzte Bewegung des Bretts, BRET.g: letzte kräftige Bewegung. Absteigen darf die Kamera nur, wenn das Brett ruhig liegt; bewegt es sich kräftig oder sieht ihn die Kamera nicht sicher daneben, steht er sofort wieder drauf
+const BRET={t:-1e9,g:-1e9,w:0,ph:0};
+function brettMot(e,t){const r=e.rotationRate;if(!r||r.alpha==null)return;const v=Math.hypot(r.alpha||0,r.beta||0,r.gamma||0),dt=Math.min(.05,BRET.z?(t-BRET.z)/1000:.016);BRET.z=t;if(v>5)BRET.t=t;BRET.w=v>5?BRET.w+v*dt:Math.max(0,BRET.w-20*dt);if(v>110)BRET.g=t;
+ const s=S;if(!s||mode!=='play'||!s.zuFuss||!s.fussKam||!FUSS.sport())return;const neben=kamGilt()&&KAM.da&&KAM.weg&&KAM.sic>4;if(t-BRET.g<60||!neben&&BRET.w>7){s.zuFuss=0;s.fussKam=0;s.be=null;s.fuss=0;s.wv=undefined;BRET.w=0;KAM.weg=0;KAM.nT=t+1500;toast('Wieder auf dem Brett')}}
+function EINF(){const s=S;return !!s&&!CFG.hand&&!s.air&&!s.zuFuss&&FUSS.sport()&&kamGilt()&&KAM.ok&&KAM.sic>2&&performance.now()-(KAM.rausT||-1e9)<450&&performance.now()-BRET.g>400}
 // pressDeg (index.html) und whipDeg (spiel.js) fragen EINF ab, eingesetzt von patch10.py
 // sinnMot (sinn.js) fragt STILL ab, eingesetzt von patch10.py
 function STILL(){const s=S;return mode==='play'&&!!s&&FUSS.sport()&&(s.zuFuss||EINF())}
@@ -937,11 +957,11 @@ function kamPump(){const s=S;if(!s||mode!=='play'||s.count>0||s.zuFuss)return;if
 // Push aus der Kamera, seite wie gesehen: 1 vor der Zehenkante, -1 hinter der Fersenkante. Beides gilt, auf beiden Brettern
 function kamPush(seite){const s=S;if(!s||mode!=='play'||s.count>0||s.air||s.grind)return;if(FUSS.sport()){FUSS.push(1,seite);return}if(typeof handPush==='function')handPush();if(!SB()&&s.v<6){s.v+=1.2;s.puT=.5;sfx('boost')}}
 // Ganz vom Brett gestiegen (Kamera): der Körper ist neben der gewohnten Mitte oder nicht mehr im Bild. Wirkt erst fast im Stillstand. Steht er wieder über dem Brett, steigt die Figur auf
-function kamSteig(weg){const s=S;if(!s||!FUSS.ok())return;if(weg){if(!s.zuFuss&&!s.be&&FUSS.ab())s.fussKam=1}else if(s.zuFuss&&s.fussKam)FUSS.auf()}
+function kamSteig(weg){const s=S;if(!s||!FUSS.ok())return;if(weg){if(!s.zuFuss&&performance.now()-BRET.t>700&&!s.be&&FUSS.ab())s.fussKam=1}else if(s.zuFuss&&s.fussKam)FUSS.auf()}
 // Kamera einschalten, sobald eine Fahrt beginnt (braucht einen Fingertipp, darum hier)
-{const st0=start;start=function(){if(CFG.kam&&!KAM.an)kamStart();return st0.apply(this,arguments)}}
+{const st0=start;start=function(){if(CFG.kam&&!CFG.hand&&!KAM.an)kamStart();return st0.apply(this,arguments)}}
 // Gleitschirm: die Bremsen aus der Kamera lenken mit
-{const t0=tiltLes;tiltLes=function(dt){t0(dt);if(CFG.kam&&KAM.da&&OFFEN.an&&OFFEN.W.flieg)tiltSm=klem(tiltSm+KAM.lenk*.8*Math.min(1,dt*6),-1,1)}}
+{const t0=tiltLes;tiltLes=function(dt){t0(dt);if(kamGilt()&&KAM.da&&OFFEN.an&&OFFEN.W.flieg)tiltSm=klem(tiltSm+KAM.lenk*.8*Math.min(1,dt*6),-1,1)}}
 
 // ===== Runde 44 (Nero 28.12., 19:04 «Weiter»): Tageschallenge und Foto-Modus =====
 // Tageschallenge: jeden Tag eine Aufgabe, für alle gleich (aus dem Datum gerechnet). Geschafft wird gespeichert, Tage in Folge zählen als Serie

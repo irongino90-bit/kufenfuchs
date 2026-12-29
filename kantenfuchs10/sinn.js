@@ -4,7 +4,7 @@
 const SI={k:0,yr:0,ty:0,tm:0,roll:null,dreh:null,frei:0,pit:0,pt:-1e9,bod:0,letzt:-1e9,log:[]};
 const SI_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1);
 function sinnOri(dA,t){if(SI.ty){const d=(t-SI.ty)/1000;if(d>.004&&d<.2)SI.yr=dA/d}SI.ty=t}
-function sinnMot(e,t){if(STILL()){SI.roll=SI.dreh=null;SI.frei=0;SI.tm=t;return}const r=e.rotationRate;if(!r||r.alpha==null)return;const dt=Math.min(.05,SI.tm?(t-SI.tm)/1000:.016);SI.tm=t;
+function sinnMot(e,t){brettMot(e,t);if(STILL()){SI.roll=SI.dreh=null;SI.frei=0;SI.tm=t;return}const r=e.rotationRate;if(!r||r.alpha==null)return;const dt=Math.min(.05,SI.tm?(t-SI.tm)/1000:.016);SI.tm=t;
  // Handys benennen die Achsen verschieden: welche Zahl zur Drehung in der Ebene passt, lernt das Spiel beim Fahren
  if(Math.abs(SI.yr)>45&&t-SI.ty<70){const a=Math.abs(r.alpha),g=Math.abs(r.gamma);SI.k=Math.max(-20,Math.min(20,SI.k+(a>g*1.7?1:g>a*1.7?-1:0)))}
  const z0=SI.k>5?true:SI.k<-5?false:!SI_IOS,gier=z0?r.alpha:r.gamma,x=z0?r.beta:r.alpha,y=z0?r.gamma:r.beta,roll=CFG.axis?y:x,nick=CFG.axis?x:y;
