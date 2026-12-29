@@ -38,7 +38,7 @@ function riderVorschau(cv){const r=new T.WebGLRenderer({canvas:cv,alpha:true,ant
  const M_=menschBau(T,q=>q);sc.add(M_.g);let v=-1,an=1,w=0,nah=0,kl=-1;const V=(x,y,z)=>new T.Vector3(x,y,z);
  const bild=t=>{if(!an)return;requestAnimationFrame(bild);const W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;const px=Math.min(2,window.devicePixelRatio||1);if(cv.width!==Math.round(W*px)||cv.height!==Math.round(H*px)){r.setPixelRatio(px);r.setSize(W,H,false)}
   const k=api2.kleid;if(k!==kl){kl=k;M_.kleid(k);M_.brett.visible=k===0;M_.wake.visible=k===2;v=-1}if(v!==RIDER.v){v=RIDER.v;riderAn(M_)}
-  const s=t/1000,h=Math.sin(s*1.6)*.012;M_.poseMoto({t:s,gL:V(.2,.86+h,-.5),gR:V(.16,.84+h,.5),pL:V(0,.1,-.44),pR:V(0,.1,.44),sitz:V(-.12,.56+h,0),heck:V(0,1,.7),steh:1,sup:0,nac:0,whip:0,wind:0,lz:.13});for(const q of M_.stiefel)q.visible=false;
+  const s=t/1000,h=Math.sin(s*1.6)*.012;M_.poseMoto({t:s,gL:V(.2,.86+h,-.42),gR:V(.16,.84+h,.42),pL:V(0,.1,-.34),pR:V(0,.1,.34),sitz:V(-.12,.56+h,0),heck:V(0,1,.7),steh:1,sup:0,nac:0,whip:0,wind:0,lz:.13});for(const q of M_.stiefel)q.visible=false;
   nah+=((api2.nah?1:0)-nah)*.12;const y=.82+(1.5-.82)*nah,R=(5.4-3.9*nah)*(W<H?1.15:1),e=api2.dreh+.18*Math.sin(s*.5)*(1-nah);c.aspect=W/H;c.position.set(Math.cos(e)*R,y+.25*(1-nah)+.02,Math.sin(e)*R);c.lookAt(.05*nah,y,0);c.updateProjectionMatrix();r.render(sc,c)};
  const api2={kleid:0,nah:0,dreh:-.35,zu(){an=0;M_.g.traverse(m=>{if(m.isMesh)m.geometry.dispose()});r.dispose();if(r.forceContextLoss)r.forceContextLoss()},M_};requestAnimationFrame(bild);return api2}
 window.riderVorschau=riderVorschau;

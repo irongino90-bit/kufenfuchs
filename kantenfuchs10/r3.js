@@ -608,7 +608,7 @@ const BB={an:0,z:null,t:0};
 const bm=(a,b,k)=>a+(b-a)*k,bs=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)},b3=(p,q,k)=>[bm(p[0],q[0],k),bm(p[1],q[1],k),bm(p[2],q[2],k)];
 // Weg durch Stützpunkte [zeit,x,y,z]
 const weg3=(P,u)=>{for(let i=1;i<P.length;i++)if(u<=P[i][0]){const A=P[i-1],B=P[i],k=bs(0,1,(u-A[0])/Math.max(1e-5,B[0]-A[0]));return[bm(A[1],B[1],k),bm(A[2],B[2],k),bm(A[3],B[3],k)]}const E=P[P.length-1];return[E[1],E[2],E[3]]};
-function beinStell(S,sk){const s0=1,D=sk?.148:.115,F=sk?-.33:-.44,H=sk?.33:.44; // s0: Seite des hinteren Fusses und der Zehenkante, gerechnet wird regular, goofy spiegelt die Grafik als Ganzes; D Höhe des Decks; F, H Stand vorn und hinten
+function beinStell(S,sk){const s0=1,D=sk?.148:.115,F=sk?-.27:-.34,H=sk?.31:.34; // s0: Seite des hinteren Fusses und der Zehenkante, gerechnet wird regular, goofy spiegelt die Grafik als Ganzes; D Höhe des Decks; F, H Stand vorn und hinten
  const fahr={v:[0,D,F],m:[0,D,H],h:[-.1*s0,.86,0],hv:[.2*s0,.98,-.52],hh:[.16*s0,.94,.5],phi:80,n:.28,fv:62,fm:95,br:null};
  const be=S.be;let o;
  // Gehen und Rennen: Standphase am Boden, Schwungphase in der Luft; beim Rennen kürzerer Bodenkontakt, höheres Knie, mehr Vorneigung
@@ -620,10 +620,10 @@ function beinStell(S,sk){const s0=1,D=sk?.148:.115,F=sk?-.33:-.44,H=sk?.33:.44; 
   return q};
  const hock=(z,k,phi)=>{const q=JSON.parse(JSON.stringify(fahr));q.phi=phi||88;q.h=[-.2*s0,bm(.86,.66,k),z*.35];q.n=bm(.28,.95,k);q.hv=b3(fahr.hv,[.1*s0,.3,z-.07],k);q.hh=b3(fahr.hh,[.08*s0,.3,z+.08],k);return q};
  const misch=(a,b,k)=>{const q={};for(const n of ['v','m','h','hv','hh'])q[n]=b3(a[n],b[n],k);for(const n of ['phi','n','fv','fm'])q[n]=bm(a[n],b[n],k);const g=sk?[0,0,0,0,0,0]:[0,0,0,0,0,0],A=a.br||g,B=b.br||g;q.br=a.br||b.br?A.map((x,i)=>bm(x,B[i],k)):null;return q};
- if(be&&be.n==='loesen'){const u=be.t/be.D;return hock(.44,bs(0,.3,u)*(1-bs(.65,1,u)))}
- if(be&&be.n==='zu'){const u=be.t/be.D;return hock(.44,bs(0,.3,u)*(1-bs(.72,1,u)))}
+ if(be&&be.n==='loesen'){const u=be.t/be.D;return hock(.34,bs(0,.3,u)*(1-bs(.65,1,u)))}
+ if(be&&be.n==='zu'){const u=be.t/be.D;return hock(.34,bs(0,.3,u)*(1-bs(.72,1,u)))}
  if(be&&(be.n==='anschn'||be.n==='abschn')){const u=be.n==='anschn'?be.t/be.D:1-be.t/be.D; // 0 = steht neben dem Brett, 1 = angeschnallt
-  if(u<.2)return misch(lauf(),fahr,bs(0,.2,u));const v=bs(.2,.32,u)*(1-bs(.88,1,u)),z=bm(-.44,.44,bs(.55,.63,u)),zi=.03*Math.sin(u*70)*v;const q=hock(z,v);q.hv[1]+=zi;q.hh[1]-=zi;return q}
+  if(u<.2)return misch(lauf(),fahr,bs(0,.2,u));const v=bs(.2,.32,u)*(1-bs(.88,1,u)),z=bm(-.34,.34,bs(.55,.63,u)),zi=.03*Math.sin(u*70)*v;const q=hock(z,v);q.hv[1]+=zi;q.hh[1]-=zi;return q}
  if(be&&be.n==='absprung'){const u=be.t/be.D,q=misch(fahr,lauf(),bs(.1,1,u));q.h[1]+=.08*Math.sin(u*Math.PI);return q}
  if(be&&be.n==='auf'){const u=be.t/be.D,a=lauf(),q=misch(a,fahr,bs(.25,.85,u)); // Brett fällt flach vor die Füsse, er springt mit beiden Füssen darauf
   const k=bs(0,.45,u),A=a.br;q.br=[bm(A[0],0,k),bm(A[1],0,k*k),bm(A[2],-.16*(1-bs(.5,1,u)),k),bm(A[3],0,k),bm(A[4],0,k),bm(A[5],0,k)];const j=Math.sin(Math.min(1,Math.max(0,(u-.15)/.7))*Math.PI);q.h[1]+=.2*j-.12*bs(.85,1,u);q.v[1]+=.26*j;q.m[1]+=.3*j;q.hv[1]+=.15*j;q.hh[1]+=.2*j;return q}
@@ -649,7 +649,7 @@ function beinBild(li){const S_=S,M_=P.mensch,sport=S_&&FUSS.sport(),an=!li&&spor
  if(!geht){if(BB.an){BB.an=0;BB.z=null;M_.g.quaternion.copy(BB.q0);M_.g.position.copy(BB.p0);if(BB.b){BB.b.position.copy(BB.bp);BB.b.quaternion.copy(BB.bq)}for(const l of M_.brett.userData.sh||[])for(const m of l)m.visible=true;for(const b of M_.stiefel)b.visible=false}return}
  const sk=SK,br=sk?P.rollen&&P.rollen.g:M_.brett;if(!br)return;
  if(!BB.an){BB.an=1;BB.q0=M_.g.quaternion.clone();BB.p0=M_.g.position.clone();BB.b=br;BB.bp=br.position.clone();BB.bq=br.quaternion.clone();BB.z=null}
- let z=an?beinStell(S_,sk):beinStell({v:S_.v,puSd:1},sk);if(!an){const s0=1;z.phi=86;z.fm=95;z.fv=62;z.m=[0,sk?.148:.115,sk?.33:.44];z.h=[-.1*s0,.86,0]}
+ let z=an?beinStell(S_,sk):beinStell({v:S_.v,puSd:1},sk);if(!an){const s0=1;z.phi=86;z.fm=95;z.fv=62;z.m=[0,sk?.148:.115,sk?.31:.34];z.h=[-.1*s0,.86,0]}
  // Weich: Hüfte, Hände und Blick ziehen nach, die Füsse fast sofort
  if(BB.z){const w=1-Math.exp(-dt*13),wf=1-Math.exp(-dt*32),Z=BB.z;for(const n of ['h','hv','hh'])z[n]=b3(Z[n],z[n],w);for(const n of ['v','m'])z[n]=b3(Z[n],z[n],wf);for(const n of ['phi','n','fv','fm'])z[n]=bm(Z[n],z[n],w);if(z.br||Z.br){const g=[0,0,0,0,0,0],a=Z.br||g,b=z.br||g,m=a.map((x,i)=>bm(x,b[i],wf));z.br=!z.br&&m.every(x=>Math.abs(x)<.02)?null:m}}BB.z=z;
  // Rechenrahmen: Fahrtrichtung, aber gross und gespiegelt wie die Figur (foxG ist 1,25-fach, goofy spiegelt foxT)
@@ -968,7 +968,7 @@ function riderVorschau(cv){const r=new T.WebGLRenderer({canvas:cv,alpha:true,ant
  const M_=menschBau(T,q=>q);sc.add(M_.g);let v=-1,an=1,w=0,nah=0,kl=-1;const V=(x,y,z)=>new T.Vector3(x,y,z);
  const bild=t=>{if(!an)return;requestAnimationFrame(bild);const W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;const px=Math.min(2,window.devicePixelRatio||1);if(cv.width!==Math.round(W*px)||cv.height!==Math.round(H*px)){r.setPixelRatio(px);r.setSize(W,H,false)}
   const k=api2.kleid;if(k!==kl){kl=k;M_.kleid(k);M_.brett.visible=k===0;M_.wake.visible=k===2;v=-1}if(v!==RIDER.v){v=RIDER.v;riderAn(M_)}
-  const s=t/1000,h=Math.sin(s*1.6)*.012;M_.poseMoto({t:s,gL:V(.2,.86+h,-.5),gR:V(.16,.84+h,.5),pL:V(0,.1,-.44),pR:V(0,.1,.44),sitz:V(-.12,.56+h,0),heck:V(0,1,.7),steh:1,sup:0,nac:0,whip:0,wind:0,lz:.13});for(const q of M_.stiefel)q.visible=false;
+  const s=t/1000,h=Math.sin(s*1.6)*.012;M_.poseMoto({t:s,gL:V(.2,.86+h,-.42),gR:V(.16,.84+h,.42),pL:V(0,.1,-.34),pR:V(0,.1,.34),sitz:V(-.12,.56+h,0),heck:V(0,1,.7),steh:1,sup:0,nac:0,whip:0,wind:0,lz:.13});for(const q of M_.stiefel)q.visible=false;
   nah+=((api2.nah?1:0)-nah)*.12;const y=.82+(1.5-.82)*nah,R=(5.4-3.9*nah)*(W<H?1.15:1),e=api2.dreh+.18*Math.sin(s*.5)*(1-nah);c.aspect=W/H;c.position.set(Math.cos(e)*R,y+.25*(1-nah)+.02,Math.sin(e)*R);c.lookAt(.05*nah,y,0);c.updateProjectionMatrix();r.render(sc,c)};
  const api2={kleid:0,nah:0,dreh:-.35,zu(){an=0;M_.g.traverse(m=>{if(m.isMesh)m.geometry.dispose()});r.dispose();if(r.forceContextLoss)r.forceContextLoss()},M_};requestAnimationFrame(bild);return api2}
 window.riderVorschau=riderVorschau;

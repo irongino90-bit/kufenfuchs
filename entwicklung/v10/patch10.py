@@ -256,6 +256,16 @@ N('mensch.js',[
  ("muetze.color.set(k?'#c98a1e':'#a33a2a')};kleid(0);","muetze.color.set(k?'#c98a1e':'#a33a2a');if(g.userData.nachKleid)g.userData.nachKleid(k)};kleid(0);"),
  ("griff,kleid}}","griff,kleid,stil:{stilF,kleid:()=>an_,haut,haar,muetze,glas,beckM,hood:()=>ruecken.children[0],f:{JA,JB,JC,HO,HO2,PA,PB,PC,HJ,HJ2,NA,WV,WV2,WS,HA}}}}"),
 ])
+# Runde 67 (Nero 29.12., 14:32 «zu breit … auf allen Boardsportarten einen natürlichen Stand»): Standbreite wie beim echten Fahren, rund 32 % der Körpergrösse; Knie zeigen über die Füsse statt nach aussen. Welle: vorderer Fuss vor der Mitte, hinterer über den Finnen
+N('mensch.js',[
+ ("for(const z of [-.44,.44]){const b=new T.Group();b.position.set(0,.075,z);b.rotation.y=z<0?.26:-.1;","for(const z of [-.34,.34]){const b=new T.Group();b.position.set(0,.075,z);b.rotation.y=z<0?.26:-.12;"),
+ ("for(const z of [-.44,.44]){const b=new T.Group();b.name='bindung';b.position.set(0,","for(const z of [-.35,.35]){const b=new T.Group();b.name='bindung';b.position.set(0,"),
+ ("for(const z of [-.44,.44]){const b=new T.Group();b.name='bindung';b.position.set(.01,","for(const z of [-.24,.38]){const b=new T.Group();b.name='bindung';b.position.set(.01,"),
+ (" function pose(o){"," // Standbreite je Sport [vorn, hinten]\n const STAND_=st=>st.brett?[.27,.31]:an_===2?(surf.visible?[.24,.38]:[.35,.35]):[.34,.34];\n function pose(o){"),
+ ("(st.brett?.35:.44)*z),m=gelenk(a,b,V(1,.12,.42*z),.9)","STAND_(st)[z<0?0:1]*z),m=gelenk(a,b,V(1,.12,.24*z),.9)"),
+ ("-prs*.3);q.setFromEuler(E.set(sd,tw,lean,'YXZ'));","-prs*.3+(f?0:(STAND_(st)[1]-STAND_(st)[0])/2));q.setFromEuler(E.set(sd,tw,lean,'YXZ'));"),
+ ("(hov?-.012:0),z*.35)","(hov?-.012:0),z<0?-.27:.31)"),
+])
 # Runde 65: Bäume in verschiedenen Tönen, eigene Bergkette je Welt, Wasserspur mit zwei Schaumrändern statt Band, Boden der Skate-Welten mit Bodenbildern, Rissen und Flicken
 N('r3.js',[
  ("d4.updateMatrix();im.setMatrixAt(i,d4.matrix)});","d4.updateMatrix();im.setMatrixAt(i,d4.matrix);const v=ih(o.i*3+7,5),w=ih(o.i*5+1,9);im.setColorAt(i,SK?TON.setRGB(.8+.5*v,.84+.3*w,.7+.35*v*w):TON.setRGB(.86+.2*v,.88+.18*w,.9+.16*v))});"),
