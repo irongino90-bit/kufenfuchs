@@ -195,6 +195,23 @@ N('index.html',[(" fang:{l:'Rail fängt',"," phys:{l:'Brettphysik',v:[['echt: Ha
 N('index.html',[(" fang:{l:'Rail fängt',"," flh:{l:'Gleitschirm: Flughilfe',v:[['an',1],['aus',0]]},klap:{l:'Gleitschirm: Klapper',v:[['selten',1],['oft',3],['aus',0]]},fd:{l:'Gleitschirm: schnell doppelt klatschen',v:['Looping','SAT','Helikopter','Wingover','Misty Flip','Tumbling'].map(q=>[q,q])},ft:{l:'Gleitschirm: schnell dreifach klatschen',v:['Tumbling','Helikopter','SAT','Looping','Misty Flip','Wingover'].map(q=>[q,q])},\n fang:{l:'Rail fängt',"),
  ("['Springen',['grav',","['Gleitschirm',['flh','klap','fd','ft']],['Springen',['grav',"),
  ("const DESC={","const DESC={flh:'Zeigt unter der Karte, auf welcher Seite es besser steigt, wo die nächste Thermik steht und ob die Höhe bis zum Landeplatz reicht.',klap:'Am Rand starker Thermik klappt manchmal eine Seite des Schirms ein. Lehn dich dagegen, dann öffnet er schneller.',")])
+# Runde 53: Schneeoberfläche in den offenen Welten (uS), Licht der Strassenlampen
+N('r3.js',[("SU={uGl:{value:snowGl},uN:{value:0}};","SU={uGl:{value:snowGl},uN:{value:0},uS:{value:0}};"),
+ ("uniform vec3 uGl;uniform float uN;","uniform vec3 uGl;uniform float uN;uniform float uS;"),
+ ("float pw(vec2 p){return vn(p*vec2(.55,.32))*.62+vn(p*vec2(1.7,.9)+7.)*.26;}`)","""float pw(vec2 p){return vn(p*vec2(.55,.32))*.62+vn(p*vec2(1.7,.9)+7.)*.26;}
+// Runde 53. spur: zwei Skispuren je Bahn von w Metern, als Schlangenlinie. riff: vom Wind gefräste Rippen im Tiefschnee
+float spur(vec2 p,float w,float s){float k=floor(p.x/w),r=h21(vec2(k,s)),a=(p.x/w-k-.5)*w-sin(p.y*(.16+.2*r)+r*40.)*w*.27;float an=smoothstep(.35,.6,vn(vec2(k*3.7+s,p.y*.013+r*9.)));float b=fwidth(p.x)+fwidth(p.y)*.3+.02;return an*(1.-smoothstep(.05,.05+b,abs(abs(a)-.16)));}
+float riff(vec2 p){vec2 q=vec2(p.x*.42+p.y*.16,p.y*1.15-p.x*.3);q.y+=vn(q*vec2(.8,.35))*2.4;float a=abs(fract(q.y*.5+vn(q*.6)*.7)-.5)*2.;return a*a*vn(p*.21+5.);}`)"""),
+ ("float sR=smoothstep(.74,.6,vSt","""if(uS>.5){float na=1.-smoothstep(25.,95.,sD),fe=1.-smoothstep(120.,420.,sD);vec3 c=diffuseColor.rgb;
+ float gw=vn(vSn*.021)*.6+vn(vSn*.057+3.)*.4;c*=mix(vec3(.87,.915,.985),vec3(.985,.98,.965),smoothstep(.3,.7,gw));
+ {float b=vSn.x/5.2,k=floor(b),f=fract(b);c*=1.-sG*fe*(.035*mod(k,2.)+.13*(1.-smoothstep(.01,.03+fwidth(vSn.x)*.3,min(f,1.-f)))*(1.-smoothstep(.2,.9,fwidth(vSn.x))));}
+ if(na>.01)c*=1.-na*(.2*sG*max(spur(vSn,3.1,1.),spur(vSn.xy+vec2(1.3,0.),4.7,2.))+.24*(1.-sG)*spur(vSn,17.,3.));
+ if(na>.01&&sG<.95)c*=mix(vec3(1.),vec3(.8,.87,.97),(1.-sG)*na*.55*smoothstep(.45,.9,riff(vSn)));diffuseColor.rgb=c;}
+float sR=smoothstep(.74,.6,vSt"""),
+ ("normal=normalize(normal+ax*gx+az*gz);}`)","""if(uS>.5){float nk=1.-smoothstep(18.,60.,sD);if(nk>.02){float e3=.05;
+ if(sG<.95){float r0=riff(vSn);gx-=(riff(vSn+vec2(e3,0.))-r0)/e3*.17*nk*(1.-sG);gz-=(riff(vSn+vec2(0.,e3))-r0)/e3*.17*nk*(1.-sG);}
+ float t0=max(spur(vSn,3.1,1.),spur(vSn+vec2(1.3,0.),4.7,2.))*sG+spur(vSn,17.,3.)*(1.-sG)*1.6,t1=max(spur(vSn+vec2(.04,0.),3.1,1.),spur(vSn+vec2(1.34,0.),4.7,2.))*sG+spur(vSn+vec2(.04,0.),17.,3.)*(1.-sG)*1.6;gx+=clamp((t1-t0)*.5,-.4,.4)*nk;gx+=cos(vSn.x*15.)*.16*fa*sG;}}
+normal=normalize(normal+ax*gx+az*gz);}`)""")])
 # Runde 52: Tastatur. Die alten Tasten (nur Pfeile, Leertaste, P) übernimmt KB in offen.js
 N('index.html',[("addEventListener('keydown',e=>{if(e.key==='ArrowLeft')keyTilt=-1;else if(e.key==='ArrowRight')keyTilt=1;else if(e.key===' ')clap();else if(e.key==='Escape'||e.key==='p')pause()});",""),
  ("addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')keyTilt=0});",""),
@@ -207,6 +224,10 @@ N('optik.js',[("vec2 c=p/vec2(.42,.26);c.x+=step(1.,mod(c.y,2.))*.5;vec2 cf=","v
  ("pf*=1.-.55*fu*na;","pf*=1.-(uP>.5?.34:.55)*fu*na;if(uP>.5){pf=mix(pf,pf*vec3(.82,.84,.9),smoothstep(.52,.66,o_f(p*.09+3.))*.7);vec2 pl=abs(fract(p/6.)-.5);float ba=smoothstep(.462,.47,max(pl.x,pl.y));pf=mix(pf,vec3(.47,.46,.44)*(.85+.25*o_n(p*3.)),ba*.8*mi);}"),
  ("{vec2 c=p/vec2(.42,.26);c.x+=step(1.,mod(c.y,2.))*.5;vec2 f=abs(fract(c)-.5);h+=b.z*(.028*(1.-smoothstep(.36,.5,max(f.x,f.y)))+.01*o_h(floor(c)));}","{vec2 c=p/(uP>.5?vec2(.24,.15):vec2(.42,.26));c.x+=step(1.,mod(c.y,2.))*.5;vec2 f=abs(fract(c)-.5);h+=b.z*(uP>.5?.33:1.)*(.028*(1.-smoothstep(.36,.5,max(f.x,f.y)))+.01*o_h(floor(c)));}"),
  ("uE:{value:0}};","uE:{value:0},uP:{value:0}};"),("uniform float uE;","uniform float uE;uniform float uP;")])
+# Relief von Pflaster und Gras nur dort, wo ein Bildpunkt kleiner ist als der Stein; sonst flimmern gepunktete Linien
+N('optik.js',[("+`\nfloat hoch(vec2 p,vec4 b,float na){float h=0.;","+`\nfloat hoch(vec2 p,vec4 b,float na){float h=0.,fw=fwidth(vQ.x)+fwidth(vQ.y),fs=uP>.5?1.-smoothstep(.02,.07,fw):1.,fg=uP>.5?1.-smoothstep(.02,.09,fw):1.;"),
+ ("h+=b.z*(uP>.5?.33:1.)*(.028","h+=b.z*fs*(uP>.5?.33:1.)*(.028"),
+ ("h+=b.x*(o_n(p*7.)*.09+o_n(p*21.)*.05);","h+=b.x*fg*(o_n(p*7.)*.09+o_n(p*21.)*.05);")])
 shutil.copy(E+'offen.js',P+'offen.js');shutil.copy(E+'toeff.glb',P+'toeff.glb');shutil.copy(E+'toeff-e.glb',P+'toeff-e.glb');
 for n in ('csg','gondel','sessel'):shutil.copy(E+n+'.glb',P+n+'.glb')
 shutil.copy(E+'laaxdem.js',P+'laaxdem.js');shutil.copy(E+'laaxosm.js',P+'laaxosm.js')

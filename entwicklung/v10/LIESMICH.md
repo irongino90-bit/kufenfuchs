@@ -318,3 +318,14 @@ Auftrag Nero (19:24, 19:50): über die ganze Brettphysik gehen, Recherche selber
 - Dabei gefundene alte Fehler behoben: nach einem Weltwechsel startete er manchmal verdreht und gebremst (`O.ly` blieb stehen); auf der stehenden Welle löste Klatschen und der Knopf Sprung nicht aus; aus der Pause führte die Anleitung ins Hauptmenü.
 - Code: `KB` in `offen.js`. Tests: `taste10.js` (ohne Browser), `taste10.py` (echte Tastendrücke).
 - Geprüft: Skate, Snowboard, Wakeboard, Welle, Motocross, Gleitschirm und die alten Welten per Rechnung, Freistadt, Laax, Firnkessel und Kiesgrube im Browser; acht Welten 0 Fehler. Nicht von Hand gespielt, das Gefühl muss Nero beurteilen.
+
+## Runde 53 (29.12.2026, 05:20): Schnee, Strassenlampen, Station und Bahnen
+- Auftrag Nero (05:06): «weiter». Abgearbeitet sind die offenen Grafikpunkte, die ohne ihn gehen.
+- Schnee in den offenen Welten: Windrippen und einzelne Skispuren im Tiefschnee, auf der Piste deutlichere Rillen, Bahnen des Pistenfahrzeugs und Spuren, dazu kühle und warme Flächen statt gleichmässigem Weiss (`uS` im Schnee-Shader, Eingriff in `patch10.py`). Kostet im Rechner rund 5 Prozent; ab Grafik-Stufe 2 der Automatik ist es aus.
+- Strassenlampen am Abend und in der Nacht: Lichtkegel und Lichtkreis am Boden (`lampenNacht()` in `r3zusatz.js`), in allen offenen Welten mit Lampen.
+- Crap Sogn Gion, Gondel und Sessel haben Oberflächen (Putz, Lack, Stahl, Polster); die Fenster der Station leuchten nachts (`stoffModell()`).
+- Fehler behoben: gepunktete dunkle Linien im Pflaster und Gras der offenen Skate-Welten (Relief feiner als die Bildpunkte). Tasten-Hinweis kleiner.
+- Die alten Welten bleiben unverändert, alles hängt an Schaltern der offenen Welten.
+- Gesehen, noch offen: im Foto-Modus fehlt beim Blick zurück ein Teil der Bergkette, und Fernland steht im Vordergrund. Beim Fahren sieht man das nicht.
+- Geprüft: Bilder Tag und Nacht in Freistadt, Laax, Firnkessel, Nordquartier, Stadtwelle; fünf Welten 0 Fehler. Nicht auf dem Handy.
+- `ort10.py` nimmt als viertes Argument die Tageszeit.

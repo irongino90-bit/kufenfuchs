@@ -37,11 +37,11 @@ export function stadtMat(){const m=new T.MeshStandardMaterial({color:'#ffffff',r
  m.onBeforeCompile=q=>{Object.assign(q.uniforms,BU);
   q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aB;varying vec4 vB;varying vec2 vQ;varying float vSt;').replace('#include <begin_vertex>','#include <begin_vertex>\nvB=aB;vQ=uv;vSt=normal.y;');
   q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vB;varying vec2 vQ;varying float vSt;uniform float uN;uniform float uE;uniform float uP;float o_r=0.;vec3 o_g=vec3(0.);'+RAUSCH+`
-float hoch(vec2 p,vec4 b,float na){float h=0.;
+float hoch(vec2 p,vec4 b,float na){float h=0.,fw=fwidth(vQ.x)+fwidth(vQ.y),fs=uP>.5?1.-smoothstep(.02,.07,fw):1.,fg=uP>.5?1.-smoothstep(.02,.09,fw):1.;
  h+=b.y*(o_n(p*24.)*.0035+o_n(p*57.)*.0016);
- {vec2 c=p/(uP>.5?vec2(.24,.15):vec2(.42,.26));c.x+=step(1.,mod(c.y,2.))*.5;vec2 f=abs(fract(c)-.5);h+=b.z*(uP>.5?.33:1.)*(.028*(1.-smoothstep(.36,.5,max(f.x,f.y)))+.01*o_h(floor(c)));}
+ {vec2 c=p/(uP>.5?vec2(.24,.15):vec2(.42,.26));c.x+=step(1.,mod(c.y,2.))*.5;vec2 f=abs(fract(c)-.5);h+=b.z*fs*(uP>.5?.33:1.)*(.028*(1.-smoothstep(.36,.5,max(f.x,f.y)))+.01*o_h(floor(c)));}
  {vec2 f=abs(fract(p/3.6)-.5);h+=b.w*(-.005*smoothstep(.492,.498,max(f.x,f.y))+o_n(p*17.)*.0016);}
- h+=b.x*(o_n(p*7.)*.09+o_n(p*21.)*.05);return h;}`)
+ h+=b.x*fg*(o_n(p*7.)*.09+o_n(p*21.)*.05);return h;}`)
    .replace('#include <color_fragment>',`#include <color_fragment>
 {vec2 p=vQ;float d=length(vViewPosition),na=1.-smoothstep(9.,42.,d),mi=1.-smoothstep(90.,260.,d);vec4 b=vB/max(.001,vB.x+vB.y+vB.z+vB.w);float gr=o_f(p*.33);b=mix(b,vec4(b.x>.5+.5*(gr-.5)?1.:0.,b.y,b.z,b.w),.6);b/=max(.001,b.x+b.y+b.z+b.w);
  float steil=1.-smoothstep(.72,.86,vSt);b=mix(b,vec4(0.,0.,0.,1.),steil*step(b.x,.5));
