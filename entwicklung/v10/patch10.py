@@ -290,6 +290,9 @@ N('optik.js',[
 ])
 # Runde 64: Flip-Tempo nach Flugzeit; quer gestellt hält er auch in den Strecken-Welten ganz an
 N('spiel.js',[("s.flipP+dt/flipDauer()","s.flipP+dt*(typeof flipTempo==='function'?flipTempo(s):1/flipDauer())"),("1-.68*klem((ae-20)/70,0,1);s.brk","1-Math.min(1,klem((ae-20)/70,0,1)*(OFFEN.an?.68:.68+.45*klem((ae-62)/16,0,1)));s.brk"),("\n }else s.brk=1;","\n }else s.brk=s.brk>.5?1:Math.min(1,s.brk+dt*.5);")])
+# Runde 69: ein verlorenes Loslassen (Menü auf, Anruf, Wischen vom Rand) liess Stick und Lenkung bis zum Neuladen hängen
+N('parks.js',[("  an(J,0);an(Z,1)}","  an(J,0);an(Z,1);const weg=()=>{if(id!==null)los({pointerId:id})};window.addEventListener('pointerdown',e=>{if(e.isPrimary)weg()},true);window.addEventListener('blur',weg);window.addEventListener('touchend',e=>{if(!e.touches.length)weg();if(!e.touches.length)HAND.dh=0},true);window.addEventListener('touchcancel',e=>{if(!e.touches.length){weg();HAND.dh=0}},true);document.addEventListener('visibilitychange',()=>{weg();HAND.dh=0})}"),
+ ("if(id!==null)return;id=e.pointerId;x0=e.clientX","if(id!==null&&!e.isPrimary)return;clearTimeout(tm);id=e.pointerId;x0=e.clientX")])
 # Runde 63 (Nero 29.12., 11:57): Knopf Dreh macht auch in der Luft Vierteldrehungen, die stehen bleiben. Erst kurz vor der Landung dreht das Brett von selbst gerade. Wischen und Trick-Plätze geben weiter 360. Knopf Mitte richtet auch das Brett aus
 N('parks.js',[("function handSpin(r){","function handSpin(r,vi){"),
  ("H.zr=0;H.zl=r;H.zt=s.air?Math.round(H.zt/180)*180+r*360:","H.zr=0;H.zl=r;if(s.air&&vi){if(!H.vd){H.vd=1;H.vb=Math.round(H.z/180)*180}H.zt=Math.round(H.zt/90)*90+r*90}else H.zt=s.air?Math.round(H.zt/180)*180+r*360:"),

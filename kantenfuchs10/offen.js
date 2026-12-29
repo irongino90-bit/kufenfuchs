@@ -1246,7 +1246,7 @@ if(typeof addEventListener==='function')for(const n of ['touchstart','keydown','
 // In der Hand hat «Mitte» bisher nur die Neigung genullt, das Brett blieb schräg oder quer. Auf dem Brett zählte der Moment des Antippens, wenn die Hand noch am Handy war: jetzt folgt die Mitte noch 0,7 Sekunden, bis das Brett ruhig liegt
 const MITTE={t:0,tn:0,
  frei(){const s=S;s.bt=null;s.btX=0;s.qb=0;s.halt=0;s.haltT=0;s.side=0},
- hand(){const s=S,H=HAND;H.nul=8;tiltSm=0;if(!s)return;if(!s.grind){this.frei();H.zr=H.bu=H.mx=H.sh=H.vd=0;const q=(yawZero-yaw)*CFG.dir;H.z=q;H.zt=Math.round(q/180)*180}if(typeof toast==='function')toast('Eingemittet')},
+ hand(){const s=S,H=HAND;H.nul=8;tiltSm=0;if(!s)return;if(!s.grind){this.frei();H.zr=H.bu=H.mx=H.sh=H.vd=0;const q=(yawZero-yaw)*CFG.dir;H.z=q;H.zt=Math.round(q/180)*180}HAND.dh=0;UEBER.an=UEBER.p=0;UEBER.zu=1;QUER.q=QUER.kt=0;if(AN10.steht(s))AN10.los(s);if(typeof toast==='function')toast('Eingemittet')},
  tick(dt){const s=S;if(CFG.hand||s.air||s.grind){this.t=this.tn=0;return}if(this.t>0){this.t-=dt;const e=yaw-yawZero;if(Math.abs(e)>30){this.t=0;return}yawZero+=e*Math.min(1,dt*9);headZero=head;calm=0;s.spin0=yaw;s.spinA=0}
   if(this.tn>0){this.tn-=dt;if(Math.abs(betR-NB)>12||Math.abs(gamR-NG)>12){this.tn=0;return}const f=Math.min(1,dt*9);NB+=(betR-NB)*f;NG+=(gamR-NG)*f}}};
 {const ein=()=>{const c0=calibrate,n0=nullen;calibrate=function(){const l=S&&S.t>.3&&(mode==='play'||mode==='pause');if(l&&CFG.hand)return MITTE.hand();c0();if(l){MITTE.frei();MITTE.t=.7}};nullen=function(){n0();if(!CFG.hand)MITTE.tn=.7}};
@@ -1262,6 +1262,18 @@ const QUER={q:0,kt:0,
  tick(dt){const s=S,H=HAND;if(!CFG.hand||!s||mode!=='play'||s.count>0)return;const boden=!s.air&&!s.grind&&!s.pipe&&!s.lift&&!s.zuFuss&&!H.bu&&!KB.br&&!(OFFEN.an&&(OFFEN.W.flieg||OFFEN.W.surf||OFFEN.W.mx))&&Math.abs(pressDeg())<9&&!UEBER.an&&!UEBER.zu;
   const z=boden?this.ziel(s,dt):0;if(!boden)this.kt=0;
   if(z){if(!this.q){this.b=Math.round(H.zt/180)*180;H.zr=0}this.q=z;H.zl=Math.sign(z);H.mt=0;H.zt=this.b+Math.sign(z)*90*Math.min(1,Math.abs(z))}else if(this.q){this.q=0;if(!s.air&&!s.grind)H.zt=this.b}}};
+// ===== Runde 69 (Nero 29.12., 14:43): «lässt er sich nicht mehr einmitten und nicht mehr abfahren» =====
+// Ursache: wer quer zum Hang zum Stehen kam, hatte in Fahrtrichtung kein Gefälle mehr. Ohne Tempo gibt es keine Lenkung, also blieb er für immer stehen, und «Mitte» richtete nur das Brett aus, nicht die Fahrt. Jetzt fällt die Nose von selbst in die Falllinie, sobald das Brett nicht mehr quer gehalten wird. «Mitte» im Stand dreht ihn sofort talwärts und rollt an, auch in der Ebene
+const AN10={t:0,r:0,
+ geht(s){return !!s&&mode==='play'&&OFFEN.an&&FUSS.sport()&&!s.zuFuss&&!s.air&&!s.grind&&!s.lift&&!s.pipe&&!s.be&&!(s.count>0)&&!s.fall},
+ steht(s){return this.geht(s)&&(s.v2||0)<1.6},
+ hang(s){const e=1.5;return[(bergY(s.x+e,s.d,1)-bergY(s.x-e,s.d,1))/(2*e),(bergY(s.x,s.d+e,1)-bergY(s.x,s.d-e,1))/(2*e)]},
+ los(s){this.r=2.2;s.halt=0;s.haltT=0;s.v=Math.max(s.v,2.6)},
+ tick(s,dt){if(this.r>0)this.r-=dt;if(!this.geht(s)||s.halt||OFFEN.wend>0||s.bt||Math.abs(offDeg())>42&&!(this.r>0)){this.t=0;return}
+  const h=this.hang(s),g=Math.hypot(h[0],h[1]);if(this.r>0){if(s.v<2.6)s.v=Math.min(2.6,s.v+6*dt)}
+  else{this.t=(s.v2||0)<.9?this.t+dt:(s.v2||0)>2.6?0:this.t;if(this.t<.35)return}
+  if(g<.035)return;const e=Math.atan2(-h[0],-h[1]),q=klem(e,-1.9*dt,1.9*dt);if(Math.abs(e)>.12)OFFEN.rot(q,s);else this.r=0;if(Math.abs(e)<1.2&&s.v<2.2)s.v+=Math.min(2.4,9*g)*dt}};
+{const u0=upd;upd=function(dt){u0(dt);if(S&&mode==='play')AN10.tick(S,dt)}}
 // ===== Runde 68 (Nero 29.12., 14:40): Überdrehen beim Kippen. Über dem Maximalwinkel (36 Grad) fängt er an zu drehen =====
 // In der Luft schon ab 30 Grad und sofort, darunter nur Shifty, der sich vor der Landung zurückdreht. Er dreht, solange das Handy über dem Winkel bleibt, und immer auf halbe Drehungen fertig; reicht die Zeit für die nächste halbe nicht mehr, hört er vorher auf. Am Boden: zügig darüber hinaus = Butter, er dreht weiter, bis das Handy zurückkommt. Langsam darüber hinaus = quer stellen und bremsen (Runde 64)
 const UEBER={an:0,zu:0,p:0,W:[],GR:36,LU:30,
