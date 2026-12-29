@@ -329,3 +329,11 @@ Auftrag Nero (19:24, 19:50): über die ganze Brettphysik gehen, Recherche selber
 - Gesehen, noch offen: im Foto-Modus fehlt beim Blick zurück ein Teil der Bergkette, und Fernland steht im Vordergrund. Beim Fahren sieht man das nicht.
 - Geprüft: Bilder Tag und Nacht in Freistadt, Laax, Firnkessel, Nordquartier, Stadtwelle; fünf Welten 0 Fehler. Nicht auf dem Handy.
 - `ort10.py` nimmt als viertes Argument die Tageszeit.
+
+## Runde 54 (29.12.2026, 06:16): Kollisionen überall, Foto-Modus
+- Auftrag Nero (06:12): «weiter». Abgearbeitet: «Kollisionen überall prüfen» (von ihm am 28.12., 13:39) und der offene Fehler im Foto-Modus.
+- Neuer Test `koll10.js`: fährt aus acht Richtungen auf jedes feste Ding zu. Vorher konnte man durch Liftmasten, Zuschauer, Skiständer und zum Teil durch Pistenfahrzeuge fahren. Jetzt sind sie fest (`festNah()` in `offen.js`); geprüft wird der ganze Weg seit dem letzten Schritt, damit bei Tempo niemand durchrutscht. Entscheid Claude: auch Zuschauer geben einen Sturz, wie Häuser und Bäume.
+- Kicker und Rails mit einem Liftmast im Anlauf oder in der Landung sind weg (Laax, Firnkessel; Test `frei10.js`).
+- Foto-Modus: die Bergkette ist rundum geschlossen, die Kamera bleibt über dem Boden.
+- Geprüft: alle siebzehn offenen Welten und zwei alte 0 Fehler, Bilder vom Foto-Modus. Nicht auf dem Handy. Alte Welten unverändert.
+- Nicht betroffen: Lampen, Autos und Bänke am Rand der Skate-Welten, dort kommt man nicht hin.

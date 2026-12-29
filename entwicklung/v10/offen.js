@@ -9,7 +9,7 @@ OFFEN.rot=function(dth,s){const P=this.v2r(s.x,s.d),th=this.th+dth,c=Math.cos(th
  // Spur im Schnee und auf dem Wasser mitdrehen, damit sie in der Welt liegen bleibt
  if(typeof R3!=='undefined'&&R3.spur){const T=R3.spur(),cc=Math.cos(dth),ss=Math.sin(dth);if(T)for(const q of T){const a=q.x-s.x,b=q.d-s.d;q.x=s.x+a*cc-b*ss;q.d=s.d+a*ss+b*cc;const c0=q.cs===undefined?1:q.cs,s0=q.sn||0;q.cs=c0*cc+s0*ss;q.sn=s0*cc-c0*ss}}};
 OFFEN.sichtBau=function(x,d){const t=typeof performance!=='undefined'?performance.now():0;if(this.sicht.length&&this.sT!==undefined&&t-this.sT<400&&Math.hypot(x-this.sX,d-this.sD)<25)return this.sicht;this.sT=t;this.sX=x;this.sD=d;const R=this.W.sicht||330,L=[];for(const o of OBJ)if(o.t!=='baum'&&Math.abs(o.x-x)<R+(o.len||0)&&Math.abs(o.d-d)<R+(o.len||0))L.push(o);return this.sicht=L};
-function offenStart(s){const O=OFFEN,W=O.W;O.liftT=0;O.wrT=0;O.KR=KICKS;O.PR=PLATT;O.PIR=PIPES;O.FERN={x:0,a:-9e5,b:-9e5+1,R:1,flach:.5,tief:1};O.um=null;O.prox=new Map();O.sT=undefined;s.offen=1;s.ende=1e12;O.px=s.x;O.pd=s.d;O.lp=[s.x,s.d];O.wend=0;O.rb=0;O.ly=undefined;
+function offenStart(s){const O=OFFEN,W=O.W;O.liftT=0;O.wrT=0;O.KR=KICKS;O.PR=PLATT;O.PIR=PIPES;O.FERN={x:0,a:-9e5,b:-9e5+1,R:1,flach:.5,tief:1};O.um=null;O.prox=new Map();O.sT=undefined;s.offen=1;s.ende=1e12;O.px=s.x;O.pd=s.d;O.lp=[s.x,s.d];O.wend=0;O.rb=0;O.ly=undefined;O.fe=null;O.fP=null;
  if(W.start){W.start(s);O.px=s.x;O.pd=s.d;O.lp=[s.x,s.d]}const th=(s.E.th||0)*Math.PI/180;if(th)O.rot(th,s);s.y=surf(s.x,s.d);offenVor(s,0)}
 // vor jedem Rechenschritt: Stellvertreter für alles in der Nähe
 function offenVor(s,dt){const O=OFFEN,P=O.v2r(s.x,s.d);O.px=P[0];O.pd=P[1];
@@ -24,6 +24,14 @@ function offenVor(s,dt){const O=OFFEN,P=O.v2r(s.x,s.d);O.px=P[0];O.pd=P[1];
  // Halfpipes: nur wenn man ungefähr längs hineinfährt
  {const Q=[];for(const o of O.PIR){if(o.a<0)continue;let rel=-O.th;rel-=Math.round(rel/6.2832)*6.2832;let fl;if(Math.abs(rel)<=OTOL)fl=0;else if(Math.PI-Math.abs(rel)<=OTOL)fl=1;else continue;const v=O.r2v(o.x,fl?o.b:o.a);if(Math.abs(v[1]-s.d)>600)continue;let p=O.prox.get(o);if(!p){p=Object.create(o);O.prox.set(o,p)}p.x=v[0];p.a=v[1];p.b=v[1]+(o.b-o.a);p.rel=fl?rel-Math.sign(rel||1)*Math.PI:rel;Q.push(p)}if(!Q.length)Q.push(O.FERN);PIPES=Q}
  KICKS=K;PLATT=PL;O.nah=N}
+// Masten, Zuschauer, Skiständer und Pistenfahrzeuge sind auch fest (Runde 54). Rechtecke am Boden [halbe Breite, halbe Tiefe, Höhe, Meldung]; geprüft wird der ganze Weg seit dem letzten Schritt, damit niemand bei Tempo durchrutscht
+const FESTM={pistenfahrzeug:[2.5,3.5,2.8,'Ins Pistenfahrzeug gefahren'],skistaender:[1.75,.35,1.4,'In die Skiständer gefahren'],lieferwagen:[1,2.6,2.2,'In den Lieferwagen gefahren'],auto:[.9,2.1,1.4,'Auto erwischt']};
+function festNah(s,P){const O=OFFEN,W=O.W;if(!O.fe||O.fU!==O.um){O.fU=O.um;const L=O.fe=[];for(const o of O.um){if(o.t==='mast')L.push([o.x,o.d,0,.55,.55,9,'In den Mast gefahren']);else if(o.t==='leute'&&!((o.hy||0)>.8))L.push([o.x,o.d,-(o.ro||0),.45,((o.n||1)-1)/2*(o.ab||.75)+.35,1.7,'In die Zuschauer gefahren'])}
+  for(const o of W.moebel||[]){const f=FESTM[o.m];if(f&&Math.abs(o.x-P[0])<60&&Math.abs(o.d-P[1])<60)L.push([o.x,o.d,o.ro||0,f[0],f[1],f[2],f[3]])}}
+ const V=O.fP;O.fP=[P[0],P[1]];if(s.safe>0||s.lift||s.grind||mode!=='play')return false;const n=V&&Math.hypot(P[0]-V[0],P[1]-V[1])<4?4:1;
+ for(const f of O.fe){if(Math.abs(P[0]-f[0])>9||Math.abs(P[1]-f[1])>9)continue;const c=Math.cos(f[2]),q=Math.sin(f[2]);for(let i=1;i<=n;i++){const u=i/n,X=(n>1?V[0]+(P[0]-V[0])*u:P[0])-f[0],Z=-((n>1?V[1]+(P[1]-V[1])*u:P[1])-f[1]);
+  if(Math.abs(X*c-Z*q)<f[3]&&Math.abs(X*q+Z*c)<f[4]&&s.y<O.real(()=>bergY(f[0],f[1]))+f[5]){crash(f[6]);if(s.fall)s.fall.kind='splat';return true}}}
+ return false}
 // nach jedem Rechenschritt: die Fahrtrichtung folgt dem Bogen, Hindernisse ziehen gerade, Rand und Wände drehen ihn um
 function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v2r(s.x,s.d);O.px=P[0];O.pd=P[1];if(s.count>0)return;
  // Lift: wer unten an eine Talstation heranfährt (24 m), steigt ein. Das geht der Wand der Station vor
@@ -33,6 +41,7 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
   let in_,h;if(o.t==='bau'){in_=Math.abs(lx)<o.tf/2+.3&&Math.abs(ld)<o.b/2+.3;h=o.h}else if(o.art==='csg'){in_=(Math.abs(lx)<9&&ld>-38.5&&ld<5)||Math.hypot(lx,ld-18)<14.6||(lx<-7&&lx>-22.5&&ld>-18.5&&ld<2.5);h=17}else if(o.g>=2){in_=Math.abs(lx)<13.8&&ld>-17.5&&ld<21.5;h=10}else{in_=lx>-5.3&&lx<8.3&&Math.abs(ld)<6.8;h=4.4}
   if(in_&&o.wallride){if(!(O.wrT>s.t)){O.wrT=s.t+.7;O.rot(Math.PI,s)}continue}
   if(in_&&s.y<O.real(()=>bergY(o.x,o.d))+h){crash(o.t==='bau'?'In die Hauswand':'In die Station gefahren');return}}
+ if(O.um&&!W.surf&&!W.flieg){if(festNah(s,P))return}
  if(s.E.zeitO&&s.t>=s.E.zeitO&&!s.air&&!s.grind)return fertig();
  if(W.ziel&&!s.air&&!s.grind&&W.ziel(P[0],P[1],s))return fertig();
  // Tal erreicht ohne Ende der Fahrt: Punkte gutschreiben, weiter mit dem Lift
@@ -704,6 +713,8 @@ function landFrei(){if(typeof OBJ==='undefined')return 0;const weg=new Set(),K=O
    const ol=o.t==='kick'?KICK[o.kind].dep:(o.len||0),r2=o.ro||0;for(let t=0;t<=ol;t+=.5){const a=o.x+t*Math.sin(r2)-k.x,b=o.d+t*Math.cos(r2)-k.d,u=a*Math.sin(ro)+b*Math.cos(ro),q=a*Math.cos(ro)-b*Math.sin(ro);if(u>L+.3&&u<L+14&&Math.abs(q)<hw){weg.add(frueher?k:o);break}}if(weg.has(k))break}}
  // Kicker und Rails, die in oder dicht an einer Station stehen oder in sie hinein führen (Runde 50)
  {const B=OBJ.filter(o=>o.t==='bergst'&&o.art!=='csg');for(const o of OBJ){if(weg.has(o)||(o.t!=='rail'&&o.t!=='kick'))continue;const ro=o.ro||0;for(const b of B){const R=b.art==='vorab'?24:b.g>=2?22:11;if([-5,2,9,16].some(t=>Math.hypot(o.x+Math.sin(ro)*t-b.x,o.d+Math.cos(ro)*t-b.d)<R)){weg.add(o);break}}}}
+ // Kicker und Rails mit einem Liftmast im Anlauf oder in der Landung (Runde 54, Masten sind jetzt fest)
+ if(!WA()){const B=OBJ.filter(o=>o.t==='mast');if(B.length)for(const o of OBJ){if(weg.has(o)||(o.t!=='rail'&&o.t!=='kick'))continue;const ro=o.ro||0,c=Math.cos(ro),sn=Math.sin(ro),L=o.t==='kick'?KICK[o.kind].dep+16:(o.len||0)+5,hw=(o.t==='kick'?(o.hw||KICK[o.kind].hw||1.5):.6)+.8;if(B.some(b=>{const x=b.x-o.x,d=b.d-o.d,u=x*sn+d*c;return u>-10&&u<L&&Math.abs(x*c-d*sn)<hw}))weg.add(o)}}
  if(!weg.size)return 0;for(let i=OBJ.length-1;i>=0;i--)if(weg.has(OBJ[i]))OBJ.splice(i,1);if(typeof KICKS!=='undefined')for(let i=KICKS.length-1;i>=0;i--)if(weg.has(KICKS[i]))KICKS.splice(i,1);return weg.size}
 
 // Snowboard im Flachen (GTA-Modus, erste Stufe): steht er im Flachen fast still, nimmt er den hinteren Fuss aus der Bindung und pusht. Wird er schnell genug oder geht es bergab, steigt er wieder ein

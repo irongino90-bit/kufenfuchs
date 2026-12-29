@@ -195,6 +195,9 @@ N('index.html',[(" fang:{l:'Rail fängt',"," phys:{l:'Brettphysik',v:[['echt: Ha
 N('index.html',[(" fang:{l:'Rail fängt',"," flh:{l:'Gleitschirm: Flughilfe',v:[['an',1],['aus',0]]},klap:{l:'Gleitschirm: Klapper',v:[['selten',1],['oft',3],['aus',0]]},fd:{l:'Gleitschirm: schnell doppelt klatschen',v:['Looping','SAT','Helikopter','Wingover','Misty Flip','Tumbling'].map(q=>[q,q])},ft:{l:'Gleitschirm: schnell dreifach klatschen',v:['Tumbling','Helikopter','SAT','Looping','Misty Flip','Wingover'].map(q=>[q,q])},\n fang:{l:'Rail fängt',"),
  ("['Springen',['grav',","['Gleitschirm',['flh','klap','fd','ft']],['Springen',['grav',"),
  ("const DESC={","const DESC={flh:'Zeigt unter der Karte, auf welcher Seite es besser steigt, wo die nächste Thermik steht und ob die Höhe bis zum Landeplatz reicht.',klap:'Am Rand starker Thermik klappt manchmal eine Seite des Schirms ein. Lehn dich dagegen, dann öffnet er schneller.',")])
+# Runde 54: im Foto-Modus schliesst eine zweite, nach hinten gedrehte Bergkette den Kreis (beim Fahren schaut man immer nach vorn)
+N('r3.js',[("P.rgS.visible=false;scene.add(P.rgS);","P.rgS.visible=false;scene.add(P.rgS);P.rgF=[P.rg,P.rgS].map(g=>{const h=new T.Group();for(const m of g.children){const c=m.clone();c.frustumCulled=false;h.add(c)}h.rotation.y=Math.PI;h.visible=false;g.add(h);return h});")])
+N('r3.js',[("f.z+F.r*Math.cos(F.a)*ce);cam.lookAt(f.x,f.y+1,f.z)}","f.z+F.r*Math.cos(F.a)*ce);if(OFFEN.an)cam.position.y=Math.max(cam.position.y,bergY(cam.position.x,-cam.position.z)+.5);cam.lookAt(f.x,f.y+1,f.z)}")])
 # Runde 53: Schneeoberfläche in den offenen Welten (uS), Licht der Strassenlampen
 N('r3.js',[("SU={uGl:{value:snowGl},uN:{value:0}};","SU={uGl:{value:snowGl},uN:{value:0},uS:{value:0}};"),
  ("uniform vec3 uGl;uniform float uN;","uniform vec3 uGl;uniform float uN;uniform float uS;"),
