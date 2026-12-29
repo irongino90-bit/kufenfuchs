@@ -571,3 +571,14 @@ Handysteuerung, Stillstand, Schneespur, Haltung, Wasserrichtung.
 - Fenster leuchten nachts. Pistenfahrzeuge und Skiständer auf den Plätzen.
 - Beide Häuser sind fest nach Grundriss (`LHAUS`, `lhausH` in offen.js). Test `haus10.js`.
 - Pisten, Lifte und Gelände sind unverändert. Das frühere Modell csg.glb wird nicht mehr gezeichnet. Nicht auf dem iPhone geprüft.
+
+## Runde 79, 29.12., 20:29 (Stand «Kamera»)
+
+**Gebaut:**
+- Zweite Art zu spielen (erste Fassung): Einstellung «Handy steht» auf «vor dem Fernseher und filmt mich» (`CFG.tv`, `TVK` in offen.js). Das Handy steht beim Fernseher, auf dem Brett liegt nichts. Die Kamera ersetzt nur die Sensoren: Kippen, Nose und Tail, Kompass. Alles Weitere rechnet das Spiel wie vom Brett.
+- Kippen: Schwerpunkt gegen die Füsse. Nose und Tail: Höhenunterschied der Knöchel, kurzes Anheben der Nose löst den Ollie aus. Kompass: wie weit Füsse, Hüften und Schultern im Bild auseinander stehen; die Tiefe aus dem Modell ist seitlich bis 40 Grad ungenau und entscheidet nur, welche Seite vorn ist. Dazu echter Hüpfer, Hocke, Hand am Brett, Push, Fuss-Schnippen in der Luft, Arme für die Figur.
+- Ruhehaltung lernt es beim Countdown und bei «Ausrichten», die Standbreite beim Drehen.
+- Regler «Kleine Korrekturen verzeihen» (`CFG.verz`), gilt auch auf dem Brett. Normal ändert auf dem Brett nichts.
+- Text «ohne Rolle oder Skateboard»: Vew-Do ohne Rolle und Skateboard auf dem Teppich haben dieselbe Steuerung.
+- MediaPipe fest auf 0.10.21 gestellt. Neuere Fassungen schicken Nutzungsdaten an Google.
+- Test `tv10.js` (gerechneter Körper vor gerechneter Kamera). Im Browser mit einem Film der Spielfigur geprüft: Drehen und Zurückdrehen kommt an, der Winkel wird anfangs zu klein gelesen (rund 50 statt 80 Grad). Noch nie mit einem echten Menschen geprüft.

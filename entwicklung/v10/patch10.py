@@ -354,6 +354,13 @@ N('index.html',[("kfang:{l:'Kicker führt'","wecht:{l:'Wakeboard',v:[['echt: Zug
 N('parks.js',[("const d=klem(H.zt+(H.sh||0)-H.z,-R,R)","const dz=H.zt+(H.sh||0)-H.z,Rs=R*SCHWUNG.f(s,dz),d=klem(dz,-Rs,Rs)")])
 N('parks.js',[("if(SB()||WE==='aare'||WE==='oinsel'){const rz=restZeit()","if(SB()&&poolFlip())return;if(SB()||WE==='aare'||WE==='oinsel'){const rz=restZeit()")])
 N('spiel.js',[("if(SB()&&!s.trickGrab){const rz=restZeit()","if(SB()&&!s.trickGrab&&poolFlip())return;\n if(SB()&&!s.trickGrab){const rz=restZeit()")])
+# Runde 79: Kamera vor dem Fernseher
+N('index.html',[(" kam:{l:'Kamera-Erkennung',"," tv:{l:'Handy steht',v:[['auf dem Brett',0],['vor dem Fernseher und filmt mich',1]]},verz:{l:'Kleine Korrekturen verzeihen',v:[['normal',1],['wenig, sehr direkt',.4],['viel',1.8],['sehr viel',2.6]]},\n kam:{l:'Kamera-Erkennung',"),
+ ("const DESC={","const DESC={tv:'Vor dem Fernseher: Das Handy steht beim Fernseher und sieht dich ganz, auch die Füsse. Auf dem Brett liegt nichts. Kippen, Drehen, Ollie, Grab und Arme liest die Kamera. Geht mit und ohne Rolle, mit einem Skateboard auf dem Teppich oder ganz ohne Brett. Das Bild bleibt auf dem Handy. Körperpunkte: MediaPipe (Google).',verz:'Wie stark kleine Ausgleichsbewegungen weggelassen werden. Mehr heisst ruhiger, weniger heisst direkter. Normal ändert auf dem Brett nichts.',"),
+ ("['Steuerung',['phys',","['Steuerung',['tv','verz','phys',"),
+ ("['ohne Rolle: Nose und Tail Press',1]","['ohne Rolle oder Skateboard: Nose und Tail Press',1]"),
+ ("function compOk(){return !CFG.hand&&","function compOk(){return !CFG.hand&&!CFG.tv&&")])
+N('mensch.js',[("typeof CFG!=='undefined'&&CFG.kam&&kamArm(","typeof CFG!=='undefined'&&(CFG.kam||CFG.tv&&!CFG.hand)&&kamArm(")])
 # Runde 77: in der Rampe und im Becken kein ungewolltes Abheben von der Wand
 N('spiel.js',[("if(!can||s.grind||!haveYaw)s.bu=null","if(!can||s.grind||s.ra||!haveYaw)s.bu=null"),("if(s.prT>.4)punkte(","if(s.prT>.4&&!s.ra)punkte("),("if(!imPipe&&!kante&&!(s.pf>6)","if(!imPipe&&!kante&&!(s.ra&&s.ra.L)&&!(s.pf>6)")])
 # Runde 63 (Nero 29.12., 11:57): Knopf Dreh macht auch in der Luft Vierteldrehungen, die stehen bleiben. Erst kurz vor der Landung dreht das Brett von selbst gerade. Wischen und Trick-Plätze geben weiter 360. Knopf Mitte richtet auch das Brett aus

@@ -902,7 +902,7 @@ function landFrei(){if(typeof OBJ==='undefined')return 0;const weg=new Set(),K=O
 const KAM={an:0,ok:0,t:0,txt:'',lenk:0,brems:0};
 function kamText(q){KAM.txt=q;if(typeof document==='undefined')return;let e=document.getElementById('kamtxt');if(!e){e=document.createElement('div');e.id='kamtxt';e.style.cssText='position:fixed;left:50%;bottom:6px;transform:translateX(-50%);font:600 12px system-ui;color:#fff;background:rgba(0,0,0,.45);padding:3px 9px;border-radius:9px;z-index:60;pointer-events:none';document.body.appendChild(e)}e.textContent=q;e.style.display=q&&(CFG.kam===2||!KAM.ok)?'block':'none'}
 // Kamerafenster (Nero 29.12., 07:15): kleines Bild mit dem, was die Kamera sieht, dazu das erkannte Skelett, die gerade zählende Strecke in Orange und vier Balken (voll = löst aus). Das Bild bleibt im Handy, es wird nur auf diese Fläche gezeichnet. Gespiegelt wie ein Spiegel
-function kamFenster(L){if(typeof document==='undefined'||!document.body)return;const K=KAM,g=CFG.kamb===undefined?1:CFG.kamb;let c=document.getElementById('kamfen');if(!g||!kamGilt()||!K.v||mode!=='play'){if(c)c.style.display='none';return}
+function kamFenster(L){if(typeof document==='undefined'||!document.body)return;const K=KAM,g=CFG.kamb===undefined?1:CFG.kamb;let c=document.getElementById('kamfen');if(!g||!kamGilt()&&!TVK.an()||!K.v||mode!=='play'){if(c)c.style.display='none';return}
  // Nero 29.12., 07:36: gleich gross wie die Karte, direkt rechts daneben, ein- und ausklappbar (antippen oder Taste T)
  if(!c){c=document.createElement('canvas');c.id='kamfen';c.style.cssText='position:fixed;z-index:6;border-radius:10px;cursor:pointer;touch-action:none;opacity:.92';for(const n of ['pointerdown','touchstart'])c.addEventListener(n,e=>{e.stopPropagation();if(n==='pointerdown'){e.preventDefault();kamKlapp()}},{passive:n==='touchstart'});document.body.appendChild(c)}
  const cv=document.getElementById('c'),ra=cv&&cv.clientWidth?cv.clientWidth/cv.width:1/(window.devicePixelRatio||1),Q=window.RADAR&&performance.now()-window.RADAR[3]<600?window.RADAR:null,zu=K.zu===undefined?(K.zu=(()=>{try{return localStorage.getItem('kf10_kamzu')==='1'?1:0}catch(e){return 0}})()):K.zu;
@@ -919,17 +919,20 @@ function kamFenster(L){if(typeof document==='undefined'||!document.body)return;c
   if(K.weg&&K.cx!==undefined){const m=[ox+K.cx*bw,oy+K.cy*bh];lin([m[0]-6,m[1]],[m[0]+6,m[1]],'#fff',2);lin([m[0],m[1]-6],[m[0],m[1]+6],'#fff',2);lin(m,sm,'#ff5a2b',2.5);if(K.bx!==undefined)lin(sm,[sm[0]+K.bx*26*k,sm[1]+K.by*26*k],'#2fe0c4',4)}
   for(const i of [0,11,12,13,14,15,16,23,24,25,26,27,28])if(vi(i)>.06){x.globalAlpha=vi(i)>.25?1:.4;x.fillStyle=i===13||i===14||i>26?'#2fb7a6':'#ffc72e';const a=P(i);x.beginPath();x.arc(a[0],a[1],2.8*k,0,7);x.fill()}x.globalAlpha=1}
  if(K.hp){x.fillStyle='#ff5a2b';for(const p of K.hp){x.beginPath();x.arc(ox+p.x*bw,oy+p.y*bh,2.2*k,0,7);x.fill()}}
- x.restore();x.fillStyle='rgba(11,24,34,.78)';x.fillRect(0,H-F,W,F);const fs=Math.max(8,W*.066);x.textBaseline='middle';x.textAlign='left';x.fillStyle='#fff';x.font='700 '+(fs+1)+'px system-ui,sans-serif';const w=K.schwarz?'Kamera belegt':!L?'niemand im Bild':K.was&&t-K.wT<1300?K.was:'';if(w){x.fillStyle='rgba(11,24,34,.78)';x.fillRect(0,0,W,fs+9);x.fillStyle='#fff';x.fillText(w,6,fs*.5+5,W-12)}
- const E=CFG.kame||1,D=[['Hand',Math.max(L?Math.max(...(K.hr||[1,1]))-1:0,(K.hg||0)*.55),.55],['Fuss',L?K.lq||0:0,1],['Hüfte',L?(K.hue||1)-1:0,.25],['Weg',L?K.ab||0:0,1.1*E]],b=(W-12-12)/4;x.font='600 '+fs+'px system-ui,sans-serif';D.forEach(([n,v,m],i)=>{const X=6+i*(b+4),p=Math.max(0,Math.min(1,v/m));x.fillStyle='rgba(255,255,255,.22)';x.fillRect(X,H-F+5,b,5);x.fillStyle=p>=1?'#ff5a2b':'#ffc72e';x.fillRect(X,H-F+5,b*p,5);x.fillStyle='#dbe5ec';x.fillText(n,X,H-F*.32,b)})}
+ x.restore();x.fillStyle='rgba(11,24,34,.78)';x.fillRect(0,H-F,W,F);const fs=Math.max(8,W*.066);x.textBaseline='middle';x.textAlign='left';x.fillStyle='#fff';x.font='700 '+(fs+1)+'px system-ui,sans-serif';const w=K.schwarz?'Kamera belegt':!L?'niemand im Bild':TVK.an()&&TVK.dbg?'Füsse nicht im Bild':K.was&&t-K.wT<1300?K.was:'';if(w){x.fillStyle='rgba(11,24,34,.78)';x.fillRect(0,0,W,fs+9);x.fillStyle='#fff';x.fillText(w,6,fs*.5+5,W-12)}
+ const E=CFG.kame||1,D=[['Hand',Math.max(L?Math.max(...(K.hr||[1,1]))-1:0,(K.hg||0)*.55),.55],['Fuss',L?K.lq||0:0,1],['Hüfte',L?(K.hue||1)-1:0,.25],['Weg',L?K.ab||0:0,1.1*E]],b=(W-12-12)/4;if(TVK.an())D.splice(0,4,...TVK.balken());x.font='600 '+fs+'px system-ui,sans-serif';D.forEach(([n,v,m],i)=>{const X=6+i*(b+4),p=Math.max(0,Math.min(1,v/m));x.fillStyle='rgba(255,255,255,.22)';x.fillRect(X,H-F+5,b,5);x.fillStyle=p>=1?'#ff5a2b':'#ffc72e';x.fillRect(X,H-F+5,b*p,5);x.fillStyle='#dbe5ec';x.fillText(n,X,H-F*.32,b)})}
 function kamKlapp(){KAM.zu=KAM.zu?0:1;try{localStorage.setItem('kf10_kamzu',KAM.zu?'1':'0')}catch(e){}if(KAM.v)kamFenster(KAM.L||null)}
+// Modell laden, auch schon vor der Kamera möglich. Version fest: 0.10.21 schickt keine Nutzungsdaten, neuere schon
+async function kamModell(){if(KAM.pl)return;
+  const eig=typeof window!=='undefined'&&window.MPFAD||'',B=eig||'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21',m=await import(B+(eig?'/vision_bundle.js':'/vision_bundle.mjs')),fs=await m.FilesetResolver.forVisionTasks(B+'/wasm');
+  // Von unten sieht die Kamera Gesäss, hinteres Bein, vordere Hand und eine Schulter: dafür das genauere Modell und eine tiefere Schwelle (Nero 29.12., 07:48)
+  const M='https://storage.googleapis.com/mediapipe-models/',po=n=>m.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:eig?eig+'/pose.task':M+'pose_landmarker/pose_landmarker_'+n+'/float16/latest/pose_landmarker_'+n+'.task',delegate:'GPU'},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.3,minPosePresenceConfidence:.35,minTrackingConfidence:.35});
+  try{KAM.pl=await po('full')}catch(e){KAM.pl=await po('lite')}
+  if(!CFG.tv&&!eig&&!KAM.hl)m.HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:M+'hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task',delegate:'GPU'},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.35,minHandPresenceConfidence:.35,minTrackingConfidence:.35}).then(h=>{KAM.hl=h}).catch(()=>{});}
 async function kamStart(){if(KAM.an||typeof navigator==='undefined'||!navigator.mediaDevices)return;KAM.an=1;kamText('Kamera startet …');
  try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:480},height:{ideal:360}},audio:false});
   const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.srcObject=st;v.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none';document.body.appendChild(v);await v.play();KAM.v=v;
-  const B='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest',m=await import(B+'/vision_bundle.mjs'),fs=await m.FilesetResolver.forVisionTasks(B+'/wasm');
-  // Von unten sieht die Kamera Gesäss, hinteres Bein, vordere Hand und eine Schulter: dafür das genauere Modell und eine tiefere Schwelle (Nero 29.12., 07:48)
-  const M='https://storage.googleapis.com/mediapipe-models/',po=n=>m.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:M+'pose_landmarker/pose_landmarker_'+n+'/float16/latest/pose_landmarker_'+n+'.task',delegate:'GPU'},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.3,minPosePresenceConfidence:.35,minTrackingConfidence:.35});
-  try{KAM.pl=await po('full')}catch(e){KAM.pl=await po('lite')}
-  m.HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:M+'hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task',delegate:'GPU'},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.35,minHandPresenceConfidence:.35,minTrackingConfidence:.35}).then(h=>{KAM.hl=h}).catch(()=>{});
+  await kamModell();
   KAM.ok=1;kamText('Kamera bereit')}
  catch(e){KAM.an=0;KAM.fehler=String(e&&e.message||e);kamText('Kamera geht nicht: '+KAM.fehler)}}
 // Das Körpermodell erwartet den Kopf oben. Von unten liegt er irgendwo: das Bild wird gedreht, bis der Körper gefunden ist, und bleibt dann so
@@ -967,7 +970,7 @@ function kamArme(H,t){const K=KAM,V=K.v||{},q=(V.videoWidth||V.width||3)/(V.vide
  for(const z of [0,1]){const n=N[z];if(!n){if(K.arm[z]&&t-(K.arm[z].t||0)>500)K.arm[z]=null;continue}const al=klem(n[0]*1.15-(z?-.16:.16),-.5,.5),qu=klem(n[1]*1.25,-.5,.5),r=Math.min(.55,Math.hypot(al,qu)),m=[al,qu,Math.sqrt(.58*.58-r*r)*.55],o=K.arm[z];K.arm[z]=o?[0,1,2].map(i=>o[i]+(m[i]-o[i])*.5):m;K.arm[z].t=t}}
 function kamRuck(t,nur){const K=KAM,v=K.v;try{const c=K.kc||(K.kc=document.createElement('canvas'));c.width=18;c.height=24;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,18,24);const d=x.getImageData(0,0,18,24).data,b=new Float32Array(432);for(let i=0;i<432;i++)b[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;if(nur){KAM.rv=b;KAM.rt=t;KAM.ruck=KAM.rgeh=0}else ruckEin(b,t)}catch(e){}}
 function ruckEin(b,t){const K=KAM;if(K.rv){const m=ruckMass(K.rv,b,18,24,K.Tf||kamT()),dt=Math.min(.4,(t-(K.rt||t))/1000);K.ruck=(K.ruck||0)+(m-(K.ruck||0))*(1-Math.exp(-dt/.5));K.rgeh=K.ruck>(K.rgeh?.03:.045)?klem(1.2+(K.ruck-.03)*22,1.2,4):0}else K.ruck=K.rgeh=0;K.rv=b;K.rt=t}
-function kamTick(){if(KAM.ok)kamWache(performance.now());if(KAM.schwarz){kamFenster(null);return}if(!KAM.ok||!KAM.v||KAM.v.readyState<2)return;const t=performance.now();if(t-KAM.t<(KAM.takt||90))return;KAM.t=t;const aufB=kamAufB();kamRuck(t,aufB);if(aufB){kamBrett(t);const d=performance.now()-t;KAM.ms=KAM.ms?KAM.ms+(d-KAM.ms)*.1:d;KAM.takt=KAM.ms>70?400:KAM.ms>45?220:KAM.ms>28?130:90;if(KAM.ms>60&&KAM.hl)KAM.hl=null;return}
+function kamTick(){if(KAM.ok)kamWache(performance.now());if(KAM.schwarz){kamFenster(null);return}if(!KAM.ok||!KAM.v||KAM.v.readyState<2)return;if(TVK.an())return TVK.tick();const t=performance.now();if(t-KAM.t<(KAM.takt||90))return;KAM.t=t;const aufB=kamAufB();kamRuck(t,aufB);if(aufB){kamBrett(t);const d=performance.now()-t;KAM.ms=KAM.ms?KAM.ms+(d-KAM.ms)*.1:d;KAM.takt=KAM.ms>70?400:KAM.ms>45?220:KAM.ms>28?130:90;if(KAM.ms>60&&KAM.hl)KAM.hl=null;return}
  // zu Fuss mit einem Fuss wieder auf dem Brett: der andere stösst ab, das ist gleich Pushen
  if(S&&S.zuFuss&&S.fussKam&&KAM.rv&&!BRET.leer(t)&&BRET.rT-(KAM.fT||0)>0){const p=beinPush(KAM.rv,t);if(p){KAM.was='Push vom Laufen';KAM.wT=t;kamPush(p);return}}else KAM.bb=null;let L;try{L=kamPose(t);KAM.hz=(KAM.hz||0)+1;if(KAM.hl&&KAM.hz%2&&S&&!S.zuFuss&&(S.air||!L||(KAM.sic||0)<3))kamHand(t);else if(!(KAM.hz%2))KAM.hp=null}catch(e){return}
  {const d=performance.now()-t;KAM.ms=KAM.ms?KAM.ms+(d-KAM.ms)*.1:d;KAM.takt=KAM.ms>70?400:KAM.ms>45?220:KAM.ms>28?130:90;if(KAM.ms>60&&KAM.hl){KAM.hl=null}} // langsames Handy: seltener schauen, damit das Spiel flüssig bleibt
@@ -1089,7 +1092,7 @@ if(typeof addEventListener==='function'&&typeof document!=='undefined'&&document
  // Kommen keine Sensordaten (Freigabe verpasst oder abgelehnt), sagt es das Spiel und ein Tipp fragt noch einmal. Vorher blieb die Steuerung einfach tot
  if(document.body){let oT=0,bT=0;addEventListener('deviceorientation',e=>{if(e.beta!==null)oT=performance.now()});const sb=document.createElement('button');sb.id='sensb';sb.textContent='Keine Bewegungsdaten. Hier tippen und erlauben';sb.style.cssText='position:fixed;left:50%;top:38%;transform:translateX(-50%);z-index:40;display:none;font:700 17px system-ui,sans-serif;padding:14px 20px;border:0;border-radius:14px;background:#e8642c;color:#fff;min-height:52px;max-width:80vw';document.body.appendChild(sb);
  const frag=()=>{for(const D of [window.DeviceOrientationEvent,window.DeviceMotionEvent])if(D&&D.requestPermission)D.requestPermission().then(r=>{if(r!=='granted')sb.textContent='Abgelehnt. Safari ganz schliessen, neu öffnen und «Erlauben» wählen'}).catch(()=>{});removeEventListener('deviceorientation',onOri);removeEventListener('devicemotion',onMot);addEventListener('deviceorientation',onOri);addEventListener('devicemotion',onMot)};sb.addEventListener('click',e=>{e.stopPropagation();frag()});for(const n of ['touchstart','pointerdown'])sb.addEventListener(n,e=>e.stopPropagation(),{passive:true});
- const tast=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;setInterval(()=>{const n=performance.now(),sp=mode==='play'&&!CFG.hand&&!KB.an&&tast;if(!sp)bT=n;sb.style.display=sp&&n-bT>2500&&n-oT>2500?'block':'none'},300)}
+ const tast=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;setInterval(()=>{const n=performance.now(),sp=mode==='play'&&!CFG.hand&&!CFG.tv&&!KB.an&&tast;if(!sp)bT=n;sb.style.display=sp&&n-bT>2500&&n-oT>2500?'block':'none'},300)}
  try{KB.hilfe()}catch(e){}}
 {const u0=upd;upd=function(dt){KB.tick(dt);u0(dt)}}
 {const st0=start;start=function(){const r=st0.apply(this,arguments);if(typeof matchMedia==='function'&&!CFG.hand&&matchMedia('(pointer:fine)').matches)KB.tipp();if(KB.an){CFG.whip=0;KB.br=0;KB.lad=0;KB.x=KB.y=0}return r}}
@@ -1163,7 +1166,7 @@ const FUSS={DAU:{loesen:.75,zu:1.0,abschn:1.5,anschn:2.1,absprung:.4,auf:.46},
   const U=document.createElement('div');U.id='beinui';const G=document.createElement('button'),Q=document.createElement('button');U.append(G,Q);document.body.appendChild(U);
   const ab=(b,f,g)=>{b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();f()});if(g)for(const k of ['pointerup','pointercancel','pointerleave'])b.addEventListener(k,g);b.addEventListener('touchstart',e=>{e.stopPropagation()},{passive:true});b.addEventListener('contextmenu',e=>e.preventDefault())};
   ab(Q,()=>{if(S)S.puH=1;FUSS.knopfPush()},()=>{if(S)S.puH=0});ab(G,()=>FUSS.knopfGeh());let alt='';
-  setInterval(()=>{if(mode!=='play'||!kamGilt()){const q=document.getElementById('kamfen');if(q)q.style.display='none'}const s=S,an=!!s&&mode==='play'&&(CFG.hand>0||KB.an||s.zuFuss||s.v<(kamGilt()?6:3.4))&&FUSS.sport()&&!(typeof FOTO!=='undefined'&&FOTO.an),tb=KB.an?1:0,pu=an&&(FUSS.kannPush()||s.puN>0&&!s.zuFuss),ge=an&&(s.zuFuss?!(s.be&&s.be.n!=='absprung')&&(SK||!s.air):FUSS.kannGeh()||FUSS.brett()&&FUSS.ok()&&!s.air&&!s.be||s.fuss&&!s.be&&s.puP===undefined&&!s.air);
+  setInterval(()=>{if(mode!=='play'||!kamGilt()&&!TVK.an()){const q=document.getElementById('kamfen');if(q)q.style.display='none'}const s=S,an=!!s&&mode==='play'&&(CFG.hand>0||KB.an||s.zuFuss||s.v<(kamGilt()?6:3.4))&&FUSS.sport()&&!(typeof FOTO!=='undefined'&&FOTO.an),tb=KB.an?1:0,pu=an&&(FUSS.kannPush()||s.puN>0&&!s.zuFuss),ge=an&&(s.zuFuss?!(s.be&&s.be.n!=='absprung')&&(SK||!s.air):FUSS.kannGeh()||FUSS.brett()&&FUSS.ok()&&!s.air&&!s.be||s.fuss&&!s.be&&s.puP===undefined&&!s.air);
    const tx=s&&s.zuFuss?(SK?'Aufs Brett':'Anschnallen'):s&&s.fuss&&s.v>=FUSS.vGeh()?'Anschnallen':'Gehen',k=tb+tx;if(k!==alt){alt=k;U.className=tb?'tb':'hd';G.innerHTML=(tb?'<kbd>B</kbd>':'')+tx;Q.innerHTML=(tb?'<kbd>F</kbd>':'')+'Push';G.style.fontSize=!tb&&tx.length>9?'12px':''}
    G.classList.toggle('da',!!ge);Q.classList.toggle('da',!!pu)},90)}};
 try{FUSS.knopf()}catch(e){console.error(e)}
@@ -1174,7 +1177,7 @@ function kamGilt(){return !!CFG.kam&&(!CFG.hand||KB.an&&!KB.vorH)}
 function handWechsel(){const s=S;if(!s||mode!=='play'||KB.an)return;if(s.hdA===undefined){s.hdA=CFG.hand;return}if(s.hdA===CFG.hand)return;s.hdA=CFG.hand;
  if(CFG.hand){if(CFG.spinB===undefined){CFG.spinB=CFG.spin;CFG.pressB=CFG.press;CFG.whipB=CFG.whip}CFG.spin=1;CFG.press=0;CFG.whip=1;HAND.nul=8;HAND.z=HAND.zt=HAND.zr=0;HAND.jx=HAND.jy=0;yaw=yawZero;haveYaw=true;tiltSm=0;if(s.zuFuss&&s.fussKam)FUSS.auf()}
  else{if(CFG.spinB!==undefined){CFG.spin=CFG.spinB;CFG.press=CFG.pressB;CFG.whip=CFG.whipB;delete CFG.spinB}HAND.jx=HAND.jy=0;tiltSm=0}s.spin0=yaw;s.spinA=0}
-{const u0=upd;upd=function(dt){const s=S;let H=[HAND.jx||0,HAND.jy||0],kt=keyTilt;if(s&&s.puCd>0&&!SB())s.puCd-=dt;if(s&&FUSS.brett()&&CFG.kams&&kamGilt()&&!s.zuFuss&&!s.air&&!s.be&&!(s.count>0)&&FUSS.ok()&&BRET.leer(performance.now())){s.absT=s.t+.5;s.absK=1}if(s&&s.absT>s.t&&!s.zuFuss)s.halt=1;handWechsel();if(typeof kamTick==='function'&&kamGilt()){if(!KAM.an&&!KAM.fehler)kamStart();kamTick()}
+{const u0=upd;upd=function(dt){const s=S;let H=[HAND.jx||0,HAND.jy||0],kt=keyTilt;if(s&&s.puCd>0&&!SB())s.puCd-=dt;if(s&&FUSS.brett()&&CFG.kams&&kamGilt()&&!s.zuFuss&&!s.air&&!s.be&&!(s.count>0)&&FUSS.ok()&&BRET.leer(performance.now())){s.absT=s.t+.5;s.absK=1}if(s&&s.absT>s.t&&!s.zuFuss)s.halt=1;handWechsel();if(typeof kamTick==='function'&&(kamGilt()||TVK.an())){if(!KAM.an&&!KAM.fehler)kamStart();kamTick()}
   if(s&&s.zuFuss&&FUSS.sport()){HAND.jx=HAND.jy=0;keyTilt=0;const wb=bet,wg=gam;if(!CFG.hand)bet=gam=0;u0(dt);if(!CFG.hand){bet=wb;gam=wg}if(!KB.an){HAND.jx=H[0];HAND.jy=H[1];keyTilt=kt}s.halt=0;s.pr=0}else u0(dt);
   if(S===s&&s&&s.absT>s.t&&!s.zuFuss&&!s.air&&!s.grind&&!s.lift&&FUSS.ok()){s.v=Math.max(0,s.v-(6+s.v*.6)*dt);s.vx*=Math.max(0,1-6*dt);if(s.v<1.2){s.bt=null;s.be=null;if(FUSS.ab()){s.fussKam=s.absK?1:0;s.absT=0;s.absK=0}}}
   if(S===s)FUSS.tick(dt,H);if(s&&s.puT>0)s.puT-=dt}}
@@ -1463,6 +1466,81 @@ const KFEST={stadtbaum:[.75,.75,5,'In den Baum gefahren'],saeule:[.7,.7,3,'In di
 // Gleitschirm und Motocross (Nero 29.12., 14:05): das Brett steht quer zum Fernseher, er schaut geradeaus. Wiegen über Nose und Tail = links und rechts, Zehen = nach vorn, Fersen = nach hinten
 const QS=()=>!CFG.hand&&CFG.qst!==0&&OFFEN.an&&!!(OFFEN.W.flieg||OFFEN.W.mx);
 {const st0=start;start=function(){const r=st0.apply(this,arguments);if(QS()&&S&&typeof toast==='function')toast(OFFEN.W.mx?'Brett quer zum Fernseher, Töffhaltung einnehmen':'Brett quer zum Fernseher stellen');return r}}
+// ===== Kamera vor dem Fernseher (Runde 79, Nero 29.12., 19:41): das Handy steht beim Fernseher und filmt den ganzen Körper, auf dem Brett liegt nichts =====
+// Grundsatz: Die Kamera ersetzt nur die Sensoren. Aus dem Skelett entstehen dieselben Werte wie vom Brett (Kippen, Nose und Tail, Kompass), alles Weitere rechnet das Spiel wie bisher. Gleiche Steuerung für Vew-Do mit und ohne Rolle, Skateboard auf dem Teppich oder ganz ohne Brett
+// Bild nicht gespiegelt: seine rechte Seite ist im Bild links. Weltpunkte in Metern: x nach rechts im Bild, y nach unten, z von der Kamera weg
+const TVK={k:0,p:0,yz:null,ys:0,n0:0,lt:0,da:0,H:0,an(){return !!CFG.tv&&!CFG.hand&&!KB.an},
+ z(){return CFG.verz===undefined?1:CFG.verz},
+ // Ruhehaltung neu lernen: beim Countdown und beim Ausrichten
+ null(n){this.n0=n||10;this.b=null;this.yl=undefined;this.yr=0},
+ weich(x,z){const a=Math.abs(x);return z<=0?x:Math.sign(x)*(a<z?a*a/(2*z):a-z/2)},
+ // L = Bildpunkte (x schon mit dem Seitenverhältnis gerechnet), W = Weltpunkte, t in Millisekunden
+ mess(L,W,t){const V=i=>L[i]?(L[i].visibility===undefined?1:L[i].visibility):0,M=(P,a,b)=>({x:(P[a].x+P[b].x)/2,y:(P[a].y+P[b].y)/2,z:((P[a].z||0)+(P[b].z||0))/2}),dt=klem((t-(this.lt||t-33))/1000,.005,.2);this.lt=t;
+  if(Math.min(V(11),V(12))<.3){this.da=0;this.dbg='Oberkörper nicht im Bild';return null}
+  const fu=Math.min(V(27),V(28))>.28,sh=M(L,11,12),hu=M(L,23,24),kn=M(L,27,28),vl=CFG.foot===1;this.fuss=fu;
+  if(fu){const h=kn.y-sh.y;if(h>.05)this.H=this.H?this.H+(h-this.H)*(h>this.H?.12:.004):h}const H=this.H||Math.max(.12,(hu.y-sh.y)*2.6);
+  // Ausreisser: Rumpf plötzlich viel länger oder kürzer. Zwei Bilder lang nicht glauben
+  {const ru=Math.hypot(sh.x-hu.x,sh.y-hu.y),a=this.ru||ru;if((ru>a*1.5||ru<a*.55)&&(this.rn=(this.rn||0)+1)<4)return null;this.rn=0;this.ru=a+(ru-a)*.1}
+  const B=this.b||(this.b={n:0,k:0,e:0,f:0,hy:0,ay:0,ax:0,r:0}),mx=(sh.x+hu.x)/2,my=(sh.y+hu.y)/2;
+  // Kippen: Schwerpunkt gegen die Füsse, in Grad. Seine rechte Seite = Bild links = rechts lenken
+  const kr=fu?-Math.atan2(mx-kn.x,Math.max(.05,kn.y-my))*57.3:-(mx-(B.mx===undefined?B.mx=mx:B.mx))/H*70;
+  // Richtung des Bretts, von oben gesehen, + = gegen den Uhrzeiger wie der Kompass des Handys. 0 = Gesicht zur Kamera, −90 = linke Schulter zum Fernseher
+  // Die Tiefe ist in einem einzelnen Kamerabild ungenau (seitlich gestanden bis 40 Grad daneben). Genau ist, wie weit die Füsse, Hüften und Schultern im Bild auseinander stehen: daraus der Winkel. Die Tiefe entscheidet nur, welche Seite vorn ist
+  const A=this.br||(this.br=[.42,.2,.32]);let c=0,g=0,z=0;[[27,28,fu?1:0],[23,24,.2],[11,12,.14]].forEach(([a,b,w],q)=>{w*=Math.min(1,.2+(V(a)+V(b))/2);if(!w)return;const x=(L[a].x-L[b].x)/H;if(Math.abs(x)>A[q])A[q]+=(Math.abs(x)-A[q])*.3;c+=w*(x-(B.dx?B.dx[q]*B.sn*Math.sin((this.ph||0)/57.3):0))/A[q];z+=w*klem((W[a].z-W[b].z)/.2,-1,1);g+=w});
+  const C=klem(c/g,-1,1),ac=Math.acos(C)*57.3;if(this.ph===undefined){this.ph=(z/g>.15||Math.abs(z/g)<=.15&&!vl?1:-1)*ac;this.om=0}
+  // Steht er mit dem Gesicht zur Kamera (Füsse gleich tief), ist die Breite im Bild seine wahre Standbreite
+  if(Math.abs(z/g)<.22&&Math.abs(C)>.55&&Math.abs(C)<.97&&Math.abs(this.om)<40)this.br=A.map(v=>v*(1-(1-Math.abs(C))*Math.min(1,dt*1.5)));
+  {const vor=this.ph+klem(this.om*.1,-45,45),nah=a=>a+360*Math.round((vor-a)/360),p1=nah(ac),p2=nah(-ac),zz=z/g>0?p1:p2;let zi=Math.abs(p1-vor)<Math.abs(p2-vor)?p1:p2;this.zs=zi!==zz&&Math.abs(z/g)>.35&&Math.abs(p1-p2)>50&&Math.abs(p1-p2)<310?(this.zs||0)+dt:0;this.cm=Math.max((this.cm||0)*(1-dt*.8),Math.abs(C));
+   // Er hat sich durch die Mitte gedreht, der Winkel ist aber umgekehrt: Seite wechseln und merken, wie breit er wirklich steht
+   if(this.zs>.22){this.zs=0;if(this.cm>.55&&this.cm<.97)this.br=A.map(v=>v*this.cm);this.ph=zi=zz;this.om=0;this.cm=0}
+   const d=klem(zi-this.ph,-Math.max(8,950*dt),Math.max(8,950*dt)),q=d*Math.min(1,dt*(Math.abs(d)>20?20:11));this.ph+=q;this.om+=(q/dt-this.om)*Math.min(1,dt*10)}
+  // Nose und Tail: das vordere Brettende geht hoch oder hinunter. Der Unterschied der Knöchelhöhen aus der Perspektive wird abgezogen und dreht mit
+  const er=fu?((L[27].y-L[28].y)*(vl?1:-1))/H:0;let e=0,k=0;
+  const lernt=this.n0>0||S&&S.count>0||B.n<8;if(lernt){B.n++;const q=1/Math.min(B.n,14);B.k+=(kr-B.k)*q;B.e+=(er-B.e)*q;if(fu&&B.n>2){const D=[[27,28],[23,24],[11,12]].map(([a,b])=>(L[a].x-L[b].x)/H),sg=this.ph>0?1:-1;if(Math.abs(D[0])/A[0]<.6){B.dx=B.dx?B.dx.map((v,i)=>v+(D[i]-v)*q):D;B.sn=sg;this.ph=sg*90;this.om=0}}B.f=this.ph;B.hy+=(hu.y-B.hy)*q;B.ay+=(kn.y-B.ay)*q;B.ax+=(kn.x-B.ax)*q;B.mx=B.mx===undefined?mx:B.mx+(mx-B.mx)*q;B.sy=B.sy===undefined?sh.y:B.sy+(sh.y-B.sy)*q;if(this.n0>0)this.n0--;this.yz=this.ph}
+  const w=(this.ph-B.f)/57.3;k=kr-B.k;e=er-B.e*Math.cos(w);
+  // Tempo der Änderung: grosse, schnelle Bewegungen kommen sofort durch, kleine Korrekturen werden weich
+  const zf=this.z(),gl=(a,b,f)=>a+(b-a)*(1-Math.exp(-dt*f*(1+Math.min(3,Math.abs(b-a)/6))/(1+.5*zf)));this.kr=gl(this.kr||0,k,13);this.pr=gl(this.pr||0,klem(e*215,-26,26),15);
+  this.k=this.weich(this.kr,3*zf)*1.35;this.p=this.weich(this.pr,3.4*zf)*(1-klem((Math.abs(this.om)-80)/140,0,1)); // beim Drehen stimmt der Höhenunterschied der Füsse nicht
+  // Kompass: kleine Abweichungen zählen wenig, der Rest eins zu eins. Steht er länger schräg, wird das langsam zur neuen Mitte (macht AUS)
+  {const o=this.ph-this.yz,r=Math.round(o/180)*180,a=o-r;this.ys=r+(Math.abs(a)<60?this.weich(a,11*zf):a)}
+  // Körper: Hocke, Sprung, Greifen, Pushen
+  const ho=klem((hu.y-B.hy-(kn.y-B.ay))/H,-.3,.6),heb=(B.ay-kn.y)/H,vh=((this.hyV===undefined?hu.y:this.hyV)-hu.y)/H/dt;this.hyV=hu.y;this.vh=(this.vh||0)+(vh-(this.vh||0))*.5;this.ho=(this.ho||0)+(ho-(this.ho||0))*.5;this.heb=heb;
+  const ev=[];
+  if(!lernt){
+   // echter Hüpfer: beide Füsse gehen hoch und die Hüfte steigt schnell
+   const f1=fu?Math.min(B.ay-L[27].y+(er*(vl?1:-1)*H)/2,B.ay-L[28].y-(er*(vl?1:-1)*H)/2)/H:0;if(fu&&f1>.045&&this.vh>.35&&t-(this.jt||-1e9)>650){this.jt=t;ev.push('hopp')}
+   if(this.ho>.13&&!this.tief){this.tief=1;this.tT=t;ev.push('tief')}else if(this.ho<.07)this.tief=0;
+   // Hand am Brett: Handgelenk nah am Knöchel oder tiefer als das Schienbein
+   let gr=0;for(const i of [15,16]){if(V(i)<.3)continue;const dv=Math.hypot(L[i].x-L[27].x,L[i].y-L[27].y)/H,dh=Math.hypot(L[i].x-L[28].x,L[i].y-L[28].y)/H,tu=(kn.y-L[i].y)/H;if(fu&&(Math.min(dv,dh)<.2||tu<.17)){const vh_=(i===15)===vl,vx=[W[27].x-W[28].x,W[27].z-W[28].z].map(q=>q*(vl?1:-1)),l=Math.hypot(...vx)||1,mw=M(W,27,28),dx=W[i].x-mw.x,dz=W[i].z-mw.z,la=(dx*vx[0]+dz*vx[1])/l,qu=(-dx*vx[1]+dz*vx[0])/l*(vl?1:-1);gr=la>l*.5+.17?6:la<-l*.5-.17?7:qu>0?(vh_?2:1):(vh_?3:5)}}
+   this.gn=gr?(this.gn||0)+1:0;if(this.gn===2&&t-(this.gT||-1e9)>500){this.gT=t;ev.push(['grab',gr])}
+   // Pushen: ein Fuss schwingt weit neben das Brett, der andere bleibt
+   if(fu){const v=W[27],h=W[28],br=Math.hypot(v.x-h.x,v.z-h.z);B.br=B.br||br;const hi=vl?28:27,vo=vl?27:28,q=Math.abs(L[hi].x-L[vo].x)/H,q0=B.q0===undefined?B.q0=q:B.q0,ruh=Math.abs(w)<.6;const w1=q-q0>.2&&ruh&&f1<.03;this.pu=w1?(this.pu||0)+1:0;if(this.pu===2&&t-(this.pT||-1e9)>650){this.pT=t;ev.push(['push',(L[hi].x<L[vo].x)===vl?1:-1])}
+    // Fuss-Flick in der Luft (Skateboard): der vordere Fuss schnippt zur Seite. Fersenseite = Kickflip, Zehenseite = Heelflip, hinterer Fuss = Shove-it
+    const fx=[(L[vo].x-kn.x)/H,(L[hi].x-kn.x)/H];if(this.fx){const a=(fx[0]-this.fx[0])/dt;this.fv=(this.fv||0)*.4+a*.6;if(Math.abs(this.fv)>1.5&&t-(this.fT||-1e9)>500){this.fT=t;const zeh=(this.fv<0)===vl;ev.push(['flick',zeh?'Heelflip':'Kickflip'])}}this.fx=fx}
+  }
+  // Arme für die Figur: Handgelenk gegen die eigene Schulter, längs (vorn +), quer (Zehenseite +), tiefer als die Schulter
+  {const x=(W[27].x-W[28].x+W[11].x-W[12].x)*(vl?1:-1),z=(W[27].z-W[28].z+W[11].z-W[12].z)*(vl?1:-1),l=Math.hypot(x,z)||1,A=[null,null];for(const [i,sch,z_] of [[vl?15:16,vl?11:12,0],[vl?16:15,vl?12:11,1]])if(V(i)>.35){const dx=W[i].x-W[sch].x,dz=W[i].z-W[sch].z,la=(dx*x+dz*z)/l,qu=(-dx*z+dz*x)/l*(vl?1:-1);A[z_]=[klem(la,-.55,.55),klem(qu,-.55,.55),klem(W[i].y-W[sch].y,-.5,.56)]}this.arm=A}
+  this.da=1;this.dbg=fu?'':'Füsse nicht im Bild: Handy tiefer stellen oder weiter weg gehen';return ev},
+ // Ereignisse ins Spiel: dieselben Wege wie vom Brett
+ tu(ev,t){const s=S,K=KAM;if(!ev||!s||mode!=='play'||s.count>0)return;const sag=q=>{K.was=q;K.wT=t};for(const e of ev){const n=e[0]&&e.length===2&&typeof e!=='string'?e[0]:e;
+   if(n==='hopp'){if(s.sf){s.pop=1;sag('Sprung')}else if(!s.air&&!s.zuFuss){if(s.grind||kickAn(s.x,s.d)){if(typeof clap==='function')clap()}else{hebAb('jump',4.6*FR().pop);s.sprung='Echter Ollie';s.echt=true;sfx('pop')}sag('Ollie')}}
+   else if(n==='tief'){if(!s.air){kamPump();sag('Tief')}}
+   else if(n==='grab'){if(s.air||s.sf||s.fl){kamGrab(e[1]);sag('Grab '+TV[e[1]][0])}}
+   else if(n==='push'){if(!s.air&&!s.sf&&!s.fl&&FUSS.sport()&&s.v<FUSS.vPush()){kamPush(e[1]);sag('Push')}}
+   else if(n==='flick'&&SB()&&s.air&&s.airT>.08&&!s.bf&&restZeit()>.5){brettFlip(e[1]);sag(e[1])}}},
+ // Haltung an die Figur: Arme, Hocke
+ figur(t){const K=KAM;K.da=1;K.arm=K.arm||[null,null];for(const z of [0,1]){const n=this.arm&&this.arm[z];if(!n){if(K.arm[z]&&t-(K.arm[z].t||0)>500)K.arm[z]=null;continue}const o=K.arm[z];K.arm[z]=o?[0,1,2].map(i=>o[i]+(n[i]-o[i])*.6):n.slice();K.arm[z].t=t}},
+ tick(){const K=KAM,V=K.v,t=performance.now();if(t-K.t<(this.takt||33))return;if(V.currentTime===this.vt)return;this.vt=V.currentTime;K.t=t;let a;try{a=K.pl.detectForVideo(V,t)}catch(e){return}const l=a&&a.landmarks&&a.landmarks[0],w=a&&a.worldLandmarks&&a.worldLandmarks[0];{const d=performance.now()-t;K.ms=K.ms?K.ms+(d-K.ms)*.1:d;this.takt=K.ms>55?120:K.ms>34?80:K.ms>22?50:33}
+  if(!l||!w){this.da=0;K.L=null;this.wegT=this.wegT||t;if(t-this.wegT>700){this.k*=.8;this.p*=.8}kamFenster(null);return}this.wegT=0;const q=(V.videoWidth||V.width||4)/(V.videoHeight||V.height||3);K.L=l;K.sic=0;K.weg=0;K.hp=null;const ev=this.mess(l.map(p=>({x:p.x*q,y:p.y,z:p.z,visibility:p.visibility})),w,t);this.roh=[l,w];if(this.da){this.figur(t);this.tu(ev,t)}kamFenster(l)},
+ balken(){return[['Kippen',Math.abs(this.k||0),12],['Nose/Tail',Math.abs(this.p||0),12],['Drehen',Math.abs((this.ys||0)-Math.round((this.ys||0)/180)*180),60],['Hocke',Math.max(0,this.ho||0),.13]]}};
+{const ein=()=>{const p0=pressDeg,s0=steerDeg,c0=calibrate,n0=nullen;pressDeg=function(){return TVK.an()?(TVK.da?TVK.p:0):p0()};steerDeg=function(){const v=(CFG.verz===undefined?1:CFG.verz)-1;return TVK.an()?(TVK.da?TVK.k*CFG.inv:0):v>0?TVK.weich(s0(),v*6):s0()};
+  calibrate=function(){if(TVK.an())TVK.null(10);return c0.apply(this,arguments)};nullen=function(){if(TVK.an()){TVK.null(10);tiltSm=0;return}return n0.apply(this,arguments)}};if(typeof calibrate==='function')ein();else window.addEventListener('load',ein);
+ const l0=BRET.leer;BRET.leer=function(t){return TVK.an()?false:l0.call(this,t)};
+ const k0=kamGilt;kamGilt=function(){return TVK.an()?false:k0()};const si=()=>{const m0=sinnMot;sinnMot=function(e,t){if(!TVK.an())m0(e,t)}};if(typeof sinnMot==='function')si();else window.addEventListener('load',si)}
+{const st0=start;start=function(){if(CFG.tv&&!CFG.hand&&!KAM.an)kamStart();TVK.null(12);return st0.apply(this,arguments)}}
+// Kompass aus dem Bild: die Änderung geht auf denselben Wert wie sonst vom Handy. Hocke geht in die Figur
+TVK.dreh=function(dt){if(!this.an()||this.yz===null||!this.b)return;haveYaw=true;const s=S,z=this.ys,d=this.yl===undefined||this.n0>0||!s||s.count>0?0:z-this.yl;this.yl=z;this.yr=(this.yr||0)+d;const g=this.yr*Math.min(1,dt*18);this.yr-=g;yaw+=g;if(s&&!s.air&&this.ho>.05&&this.da)s.sq=Math.max(s.sq||0,Math.min(.6,this.ho*2.2))};
+{const u0=upd;upd=function(dt){TVK.dreh(dt);u0(dt);const s=S;if(!s||mode!=='play'||!TVK.an()||!KAM.ok)return;TVK.hT=TVK.da&&!TVK.dbg?0:(TVK.hT||0)+dt;if(TVK.hT>2.5){TVK.hT=-5;toast(TVK.da?'Füsse nicht im Bild: Handy tiefer oder weiter weg':'Ich sehe dich nicht')}}}
 const AUS={b:0,bt:0,c:0,k:14,pr:0,yt:0,q:0,roh:null,st:null,an(){return !CFG.hand&&CFG.ausg!==0},m(){return CFG.ausg===2?1:.7},
  null(){this.b=this.c=this.bt=this.yt=0;this.k=CFG.fine},
  druck(r){if(!this.an()||!this.b)return r;const b=this.b,g=Math.sign(b),x=r*g,B=Math.abs(b);return x>B?(x-B)*g:x>-2?0:(x+2)*g*1.15},
