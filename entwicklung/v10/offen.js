@@ -83,10 +83,12 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
  if(s.air&&!s.grind&&s.airT>.12&&s.vy<1.5){for(const o of O.um||[]){if(o.t!=='rail')continue;const p=O.prox.get(o);if(!p||p.rel!==undefined)continue;const ro=o.ro||0,a=P[0]-o.x,b=P[1]-o.d,u=a*Math.sin(ro)+b*Math.cos(ro),q=a*Math.cos(ro)-b*Math.sin(ro),h=s.y-surf(s.x,s.d),rh=o.rh||.6;
    if(u>.3&&u<o.len-2.3&&Math.abs(q)<1&&h<rh+.8&&h>rh-.6){let e=ro-O.th;e-=Math.round(e/Math.PI)*Math.PI;O.rot(e,s);yawZero+=e*57.2958;s.vx=0;break}}} // die Fahrt folgt dem Rail, das Brett bleibt quer: Boardslide
  if(s.bt)dth*=.05;else if(s.qb>.25)dth*=.3;
+ dth*=KANTE.eng(s);
  // Grip (Runde 44, Nero: Grip wie in den besten Games): die Kurve kann nie enger werden, als der Belag an Seitenkraft hält (Haftkreis: Drehrate höchstens mu·g/v). Wer mehr will, rutscht: der Bogen wird weiter und er verliert Tempo
  if(!s.air&&!s.grind&&!s.pipe&&!(O.wend>0)&&dt>0&&!W.mx&&!W.flieg&&!W.surf&&(CFG.grip||1)<50){const pr=klem(praep(s.x,s.d),0,1),mu=(SK?.6+.4*pr:WA()?.7:.8+.5*pr)*(CFG.grip||1),nk=klem(1+s.v*s.v*(bergY(s.x,s.d+1.6,1)-2*bergY(s.x,s.d,1)+bergY(s.x,s.d-1.6,1))/2.56/9.81,.4,1.7),wm=mu*(CFG.phys===0?1:nk)*9.81/Math.max(s.v,2.5)*dt; // nk: Anpressdruck. In der Mulde drückt es ihn hinein, die Kante hält mehr; über der Kuppe wird er leicht und rutscht eher (Runde 60)
   if(Math.abs(dth)>wm){const ex=(Math.abs(dth)-wm)/dt;dth=Math.sign(dth)*wm;s.v=Math.max(Math.min(s.v,O.vmin()),s.v-Math.min(4,ex*1.6)*dt);s.rutsch=.2}}
  if(s.rutsch>0)s.rutsch-=dt;
+ if(dt>0)KANTE.nach(s,dth/dt,dt);
  // Kantenwechsel (Runde 48): von der einen auf die andere Kante braucht es einen Moment, die Drehrate wechselt nicht schlagartig. Snowboard langsamer als Skateboard
  if(!s.air&&!s.grind&&!s.pipe&&!(O.wend>0)&&dt>0&&!W.mx&&!W.flieg&&!W.surf&&!WA()&&CFG.phys!==0){const w=dth/dt,q=(SK?11:5.5)*dt,o=O.dr===undefined?w:O.dr;O.dr=o+klem(w-o,-q,q);dth=O.dr*dt}else O.dr=undefined; // quer im Butter bei Tempo: er rutscht, statt zu lenken
  if(dth){const frei=boden&&!eng&&!(PIPE&&PIPE.rel!==undefined&&s.d>PIPE.a-12&&s.d<PIPE.b&&Math.abs(s.x-PIPE.x)<PIPE.R+3);O.rot(dth,s);if(frei)s.vx-=s.v2*Math.sin(dth)*.85}
@@ -1316,3 +1318,10 @@ const AUS={b:0,bt:0,c:0,k:14,pr:0,yt:0,q:0,roh:null,st:null,an(){return !CFG.han
 {const ein=()=>{const p0=pressDeg,s0=steerDeg,n0=nullen;AUS.roh=()=>QS()?-s0()*CFG.foot:p0();AUS.st=()=>QS()?p0()*CFG.foot:s0();pressDeg=function(){return EINF()?p0():AUS.druck(AUS.roh())};steerDeg=function(){return AUS.kippen(AUS.st())};nullen=function(){AUS.null();return n0.apply(this,arguments)}};
  if(typeof calibrate==='function')ein();else window.addEventListener('load',ein);
  const u0=upd;upd=function(dt){AUS.tick(dt);u0(dt)}}
+// ===== Runde 67 (Nero 29.12.: «mit der Fahrdynamik weitermachen»): Kantendruck =====
+// Im Bogen baut sich Druck auf: je länger er sauber auf der Kante steht, desto mehr biegt sich das Brett durch und desto enger zieht der Bogen zu. Löst er die Kante zügig in den nächsten Bogen, gibt das gebogene Brett die Kraft zurück: es entlastet, er wird leicht und nimmt Tempo mit. Wer über den Grip hinaus lenkt, rutscht, baut keinen Druck auf und bekommt nichts zurück
+const KANTE={eng(s){return BRETT()&&s.kl>0&&!(s.rutsch>0)?.94+.2*s.kl:1},
+ nach(s,w,dt){if(!BRETT()||s.air||s.grind||s.pipe||s.bt||s.halt||s.zuFuss||s.fuss){s.kl=0;s.klS=0;s.klT=0;return}
+  const g=Math.abs(w)*s.v2/9.81,sg=g>.12?Math.sign(w):0,sauber=!(s.rutsch>0),ziel=sauber?klem((g-.12)/.62,0,1):.2,k=s.kl||0;
+  if(sg&&s.klS&&sg!==s.klS){const p=s.klP||0;if(p>.4&&s.klZ<.55){const V=(typeof V0==='number'?V0:16)*(CFG.diff||1)*1.2,m=(SK?.55:.8)*(p-.25)*klem((V-s.v)/5,0,1);s.v+=m;s.sq=Math.max(s.sq||0,.12+.16*p);s.klN=(s.klN||0)+1;if(s.klN%4===0)punkte(10,'Kante auf Kante')}else s.klN=0;s.kl=0;s.klP=0;s.klS=sg;s.klZ=0;return}
+  if(sg)s.klS=sg;s.kl=k+(ziel-k)*Math.min(1,dt*(ziel>k?2.1:4.5));if(s.kl>=(s.klP||0)){s.klP=s.kl;s.klZ=0}else{s.klZ=(s.klZ||0)+dt;if(s.klZ>.7){s.klP=s.kl;s.klN=0}}}};

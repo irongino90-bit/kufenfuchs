@@ -464,3 +464,11 @@ Rückmeldung Nero (11:57 bis 12:01): Kippen und Drehen gehen wieder. Entscheide 
 **Entscheid Claude, mit Grund:** Grafiken, Logos und Modellnamen von Arbor sind nicht übernommen. Das Spiel liegt öffentlich im Netz, und eine schriftliche Freigabe liegt hier nicht vor. Masse und Bauarten sind Tatsachen und dürfen als Vorlage dienen.
 
 **Offen:** Selfie auf dem iPhone prüfen; Brille des Trägers, Bart und lange Haare; Boardshop als Ort im Spiel; Skateboards und Wakeboards zum Wählen.
+## Runde 67, 29.12., 14:37 (Stand «Kante»)
+
+**Auftrag Nero (14:32):** Stand auf dem Snowboard ist zu breit; auf allen Boardsportarten natürlich stehen («eher zweitrangig»). Vorher: Fahrdynamik weitermachen.
+
+**Gebaut:**
+- Stand: Snowboard von 88 auf 68 Hundertstel der Modell-Einheit, Wakeboard 70, Skateboard 58 (vorher 70), Welle 62 mit dem hinteren Fuss über den Finnen. Knie zeigen über die Füsse. Bild: `stand10.py`.
+- Kantendruck (`KANTE` in offen.js, Snowboard und Skateboard in den offenen Welten): im sauberen Bogen baut sich Druck auf, der Bogen zieht enger zu. Wer zügig in den nächsten Bogen wechselt, bekommt Tempo zurück. Wer rutscht, bekommt nichts. Gemessen mit `dyn10.js`: Firnkessel, enge Schwünge, nach 7 s 11,3 statt 10,1 m/s; Laax in der Fläche kaum anders; beim Skaten bisher kaum messbar.
+
