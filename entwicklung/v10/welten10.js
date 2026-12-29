@@ -59,6 +59,13 @@ PARKS.ofoil={name:'Foilbucht',sport:'Foilsurfen',unter:'Foilbucht. Das Brett fli
 WELTEN.ofoil={len:520,rand:185,ufer:180,oben:0,zonen:[{id:'ofo',name:'Foilbucht',a:0,b:1e9,sub:'Dünung in der Bucht'}],gef:[[-80,0],[9300,0]],pipes:[{x:0,a:-900,b:-880,R:1,flach:.5,tief:1}]};
 PARKS.ofoil.ev=[{id:'ofrei',name:'Freie Fahrt',sub:'Ohne Uhr und ohne Ziel. Aufhören über die Pause.',a:120,x:-60,th:0},{id:'ojam',name:'Session: 3 Minuten',sub:'Drei Minuten, alles zählt.',a:120,x:-60,th:0,zeitO:180,med:[1500,4000,8000]}];PARKS.ofoil.sp=[];
 
+// Hotelbad: zwei leere Becken (Runde 77)
+PARKS.opool={name:'Hotelbad',sport:'Skateboard',unter:'Hotelbad. Ein stillgelegtes Hotel mit zwei leeren Schwimmbecken: die Niere und der tiefe Kessel. Hier geht auch einmal ein Flip.',licht:SOMMER};
+SKW.opool=(x,d)=>{const e=Math.min(x+24,26-x,d-4,74-d),i=glatt(e/1.5+.5),g=glatt((7.5-Math.hypot((x+16)/1.1,(d-34)/2.2))/2);return[1-i*(1-g),0,i*(1-g),0]};
+WELTEN.opool={len:78,rand:30,oben:384,zonen:[{id:'opo',name:'Hotelbad',a:0,b:1e9,sub:'Niere und Kessel'}],gef:[[-80,0],[9300,0]],pipes:[{x:0,a:-900,b:-880,R:1,flach:.5,tief:1}]};
+TUNNEL.opool=[];
+PARKS.opool.ev=[{id:'opfrei',name:'Freie Fahrt',sub:'Ohne Uhr und ohne Ziel. Über den Rand rollen ist der Drop-in.',a:12,x:-1,th:0},{id:'opniere',name:'Niere',sub:'Du stehst im Becken. Pumpen: im Takt vor und zurück drücken.',a:25,x:-1.8,th:90},{id:'opkessel',name:'Kessel: hoch hinaus',sub:'Drei Meter tief. Mit Schwung über den Rand, hier liegt ein Flip drin.',a:51,x:13,th:0},{id:'opj',name:'Session: 2 Minuten',sub:'Zwei Minuten, beide Becken, alles zählt.',a:12,x:-1,th:0,zeitO:120,med:[800,2000,4000]}];PARKS.opool.sp=[];
+
 // Betonoase Aarau: echter DIY-Park auf dem Terrain Sud (Runde 17, 28.12.2026)
 PARKS.obeton={name:'Betonoase Aarau',sport:'Skateboard',unter:'Betonoase Aarau. Der selbst gebaute Park auf dem Terrain Sud im Massstab 1:1, nach Luftbild und Video: Quarters und Grat aus Beton, Blechbank, Stahlrampen, dazu die Miniramp bei den Gleisen und die grosse Spineramp.',licht:SOMMER};
 SKW.obeton=(x,d)=>{const e=Math.min(x+62,24-x,d-6,114-d),i=glatt(e/1.5+.5),be=(Math.abs((x-1)*.8+(d-82)*.6)<5.5&&Math.abs((x-1)*.6-(d-82)*.8)<5)||(x>-6.5&&x<3.5&&d>88+(-x)*.9-3&&d<97)||(Math.abs(x-3.6)<1.7&&d>69&&d<75.5)||(x<-20&&x>-46&&d>88&&d<110)?1:0;return[1-i,i*(1-be),0,i*be]};

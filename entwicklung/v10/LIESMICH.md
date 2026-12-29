@@ -550,3 +550,14 @@ Handysteuerung, Stillstand, Schneespur, Haltung, Wasserrichtung.
 - Schwellen: `beinPush` 0,095 quer, Bewegung 0,24, Drehrate unter 6 Grad je Sekunde. Einstellung «Kamera: Empfindlichkeit» verschiebt sie.
 - Nicht auf dem iPhone geprüft.
 
+
+## Runde 77, 29.12., 19:24 (Stand «Pool»)
+
+**Gebaut:**
+- Neue Skate-Welt Hotelbad (`opool`, frei erfunden): zwei leere Becken, die Niere (1,35 bis 2,5 m tief) und der Kessel (3 m). Daten `BECKEN` und `BAD` in offen.js, Netze `badBau` in r3zusatz.js. Vier Levels: Freie Fahrt, Niere, Kessel, Session.
+- Rampen-Physik jetzt auch für runde Becken: Abstand zum Rand auf einem Raster, daraus an jeder Stelle ein Stück Lippe. Schräg angefahren zieht ihn die Wand in den Bogen. Über den Rand rollen gibt den Drop-in. Pumpen im Takt führt nach rund 4 bis 17 Sekunden über den Rand, die Höhe ist begrenzt.
+- Einzelne Front- und Backflips beim Skaten nur hoch aus dem Becken (`poolHoch`, `poolFlip`): nach hinten oder vorn drücken und Flip oder klatschen. Ohne Druck dreht das Brett.
+- In Rampe und Becken kein ungewolltes Abheben von der Wand und kein Butter oder Manual beim Pumpen mehr.
+- Schwung aus dem Bogen (`SCHWUNG`): Wer aus einem belasteten Bogen abspringt und in dieselbe Richtung dreht, dreht in der Hand bis zu 40 Prozent schneller. Auf dem Brett dreht der Körper, dort gibt es nur die Punkte «Aus dem Bogen». Ohne Eingabe dreht nichts.
+- Trickliste (`tricks10.js`): Knopf «Tricks» im Hauptmenü und in der Pause. Je Sport alle Tricks mit Bild, Auslösung nach eingestellter Spielweise und Zahl der Landungen (Speicher `kf10_tricks`).
+- Tests `pool10.js`, `trickliste10.js`. Nicht auf iPhone oder Brett geprüft.

@@ -79,7 +79,7 @@ W=open(E+'welten10.js').read()
 N('parks.js',[
  ("for(const w of ['kar','arena','welle'])TUNNEL[w]=[];",W+"\nfor(const w of ['kar','arena','welle'])TUNNEL[w]=[];"),
  ("\n // ===== Arena: Slopestyle-Kurs =====","\n else if(typeof OW!=='undefined'&&OW[WE]){OW[WE].bau(H);if(typeof bergMoebel==='function')bergMoebel();if(typeof landFrei==='function'&&!OW[WE].mx)landFrei()}\n // ===== Arena: Slopestyle-Kurs ====="),
- ("Skateboard:['stadt',","Skateboard:['ogross','ostadt','obeton','ohalle','stadt',"),("Winchsurfen:['aare'","Winchsurfen:['oinsel','aare'"),("Winchsurfen:['oinsel','aare']","Winchsurfen:['oinsel','aare'],Motocross:['omx','omx2'],Gleitschirm:['oflug'],Flusssurfen:['osurf1','osurf2','osurf3','osurf4'],Foilsurfen:['ofoil']"),("Wakeboard:['wake',","Wakeboard:['osee','wake',"),("Snowboard:['schnee',","Snowboard:['laax','okar','schnee',"),("Snowboard:['laax','okar',","Snowboard:['laax','oshred','okar',"),
+ ("Skateboard:['stadt',","Skateboard:['ogross','ostadt','obeton','opool','ohalle','stadt',"),("Winchsurfen:['aare'","Winchsurfen:['oinsel','aare'"),("Winchsurfen:['oinsel','aare']","Winchsurfen:['oinsel','aare'],Motocross:['omx','omx2'],Gleitschirm:['oflug'],Flusssurfen:['osurf1','osurf2','osurf3','osurf4'],Foilsurfen:['ofoil']"),("Wakeboard:['wake',","Wakeboard:['osee','wake',"),("Snowboard:['schnee',","Snowboard:['laax','okar','schnee',"),("Snowboard:['laax','okar',","Snowboard:['laax','oshred','okar',"),
 ])
 # Runde 14 (28.12.): Schwerkraft einstellbar (Standard etwas mehr, kürzere Flüge; Mond-Welten bleiben), Punkteliste am Rand und im Endbild
 N('spiel.js',[("GRAV=6.6*(E0.grav||WELTEN[WE].grav||1);","GRAV=6.6*(E0.grav||WELTEN[WE].grav||1)*((E0.grav||WELTEN[WE].grav||1)<1?1:(CFG.grav||1));"),
@@ -341,9 +341,9 @@ N('mensch.js',[
  ("const c=f?.25:cl(fe-.05*eT-.02*eH+spr('mc',.1+","const lad=BR?(S.kl||0)*(ka>.2?1:.3):0,dri=BR?(S.df||0):0; // lad = Druck auf der Kante, dri = Drift\n  const c=f?.25:cl(fe-.05*eT-.02*eH+.1*lad+.07*dri-(BR?.055*Math.min(1,Math.abs(vo)*1.6)+.04*(1-ka):0)+spr('mc',.1+"),
  ("-.16+.3*eT-.26*eH-c*1.0","-.16+.3*eT-.26*eH-.1*dri-c*1.0"),
 ])
-N('fortschritt.js',[("maxFlips=()=>[1,1,2,2,3,4][sterne()];","maxFlips=()=>typeof SK!=='undefined'&&SK&&!(typeof WA==='function'&&WA())&&!mondLicht()?0:typeof ZUG!=='undefined'&&ZUG.an()?Math.min(ZUG.flips(),[1,1,2,2,3,4][sterne()]):[1,1,2,2,3,4][sterne()],mondLicht=()=>((typeof S!=='undefined'&&S&&S.E&&S.E.grav)||(typeof WELTEN!=='undefined'&&WELTEN[WE]&&WELTEN[WE].grav)||1)<1;")])
-N('parks.js',[("toast(maxFlips()>3?'Mehr geht nicht'","toast(!maxFlips()?(ZUG.an()?'Zu wenig Zug am Seil für einen Flip':'Front- und Backflips nur mit wenig Schwerkraft'):maxFlips()>3?'Mehr geht nicht'")])
-N('spiel.js',[("toast(maxFlips()>3?'Mehr geht nicht'","toast(!maxFlips()?(ZUG.an()?'Zu wenig Zug am Seil für einen Flip':'Front- und Backflips nur mit wenig Schwerkraft'):maxFlips()>3?'Mehr geht nicht'")])
+N('fortschritt.js',[("maxFlips=()=>[1,1,2,2,3,4][sterne()];","maxFlips=()=>typeof SK!=='undefined'&&SK&&!(typeof WA==='function'&&WA())&&!mondLicht()?(typeof poolHoch==='function'?poolHoch():0):typeof ZUG!=='undefined'&&ZUG.an()?Math.min(ZUG.flips(),[1,1,2,2,3,4][sterne()]):[1,1,2,2,3,4][sterne()],mondLicht=()=>((typeof S!=='undefined'&&S&&S.E&&S.E.grav)||(typeof WELTEN!=='undefined'&&WELTEN[WE]&&WELTEN[WE].grav)||1)<1;")])
+N('parks.js',[("toast(maxFlips()>3?'Mehr geht nicht'","toast(!maxFlips()?(ZUG.an()?'Zu wenig Zug am Seil für einen Flip':'Front- und Backflips nur hoch aus dem Pool oder mit wenig Schwerkraft'):maxFlips()>3?'Mehr geht nicht'")])
+N('spiel.js',[("toast(maxFlips()>3?'Mehr geht nicht'","toast(!maxFlips()?(ZUG.an()?'Zu wenig Zug am Seil für einen Flip':'Front- und Backflips nur hoch aus dem Pool oder mit wenig Schwerkraft'):maxFlips()>3?'Mehr geht nicht'")])
 # Runde 73 (Nero 29.12., 15:38): Betonoase nach Luftbild und Video, Miniramp und Spineramp mit eigener Rampen-Physik
 N('optik.js',[("as=mix(as,p.y>2260.?vec3(.62,.43,.08):vec3(.62,.62,.6),l*ab*mi","as=mix(as,p.y>2260.?vec3(.62,.43,.08):vec3(.62,.62,.6),l*ab*step(uP,1.5)*mi")])
 N('r3.js',[("BU.uP.value=OFFEN.an||SK?1:0;","BU.uP.value=OFFEN.an&&OFFEN.W.oase?2:OFFEN.an||SK?1:0;"),("for(const o of OBJ)if(o.t==='baum'&&o.d>=k*CL","for(const o of OBJ)if(o.t==='baum'&&!o.leer&&o.d>=k*CL")])
@@ -351,6 +351,11 @@ N('stadtbild.js',[("  if(WA())return B.fertig();\n","  if(WA()||OFFEN.an&&OFFEN.
 # Runde 74 (Nero 29.12., 15:41): Flusswelle mit Kräften, Gischt von der Kante; Wakeboard mit Zug am Seil
 N('r3.js',[(" if(last.wasAir&&!S.air&&!f){"," if(OFFEN.an&&OFFEN.W.surf&&S.sf&&S.sf.sp>.12&&!S.air&&!f&&QL.lv<4){const F=S.sf,w=Math.min(1.4,F.sp),r=Math.random,h=F.th*.01745;last.gi=(last.gi||0)+w*w*190*dtR;while(last.gi>1){last.gi--;const a=(r()-.5)*.7,v=(2.2+3.4*r())*w,sd=-(F.spR||1);spray(fx-Math.sin(h)*.7+(r()-.5)*.3,R.y+.06,R.d-Math.cos(h)*.7,sd*Math.cos(h+a)*v*.75-Math.sin(h)*v*.5,(1.3+2.6*r())*w,-1.2-v*.55,.2+.34*r(),.4+.5*r())}} if(last.wasAir&&!S.air&&!f){")])
 N('index.html',[("kfang:{l:'Kicker führt'","wecht:{l:'Wakeboard',v:[['echt: Zug am Seil',1],['wie bisher',0]]},kfang:{l:'Kicker führt'"),("'kfang','grav','oemp'","'kfang','wecht','grav','oemp'"),("const DESC={bwb:","const DESC={wecht:'Echt: Die Höhe kommt aus dem Seil. Leg die Kante früh und immer stärker, dann füllt sich der Balken. Für einen Flip brauchst du genug Zug. Lange quer oder schief landen heisst einhaken.',bwb:")])
+N('parks.js',[("const d=klem(H.zt+(H.sh||0)-H.z,-R,R)","const dz=H.zt+(H.sh||0)-H.z,Rs=R*SCHWUNG.f(s,dz),d=klem(dz,-Rs,Rs)")])
+N('parks.js',[("if(SB()||WE==='aare'||WE==='oinsel'){const rz=restZeit()","if(SB()&&poolFlip())return;if(SB()||WE==='aare'||WE==='oinsel'){const rz=restZeit()")])
+N('spiel.js',[("if(SB()&&!s.trickGrab){const rz=restZeit()","if(SB()&&!s.trickGrab&&poolFlip())return;\n if(SB()&&!s.trickGrab){const rz=restZeit()")])
+# Runde 77: in der Rampe und im Becken kein ungewolltes Abheben von der Wand
+N('spiel.js',[("if(!can||s.grind||!haveYaw)s.bu=null","if(!can||s.grind||s.ra||!haveYaw)s.bu=null"),("if(s.prT>.4)punkte(","if(s.prT>.4&&!s.ra)punkte("),("if(!imPipe&&!kante&&!(s.pf>6)","if(!imPipe&&!kante&&!(s.ra&&s.ra.L)&&!(s.pf>6)")])
 # Runde 63 (Nero 29.12., 11:57): Knopf Dreh macht auch in der Luft Vierteldrehungen, die stehen bleiben. Erst kurz vor der Landung dreht das Brett von selbst gerade. Wischen und Trick-Plätze geben weiter 360. Knopf Mitte richtet auch das Brett aus
 N('parks.js',[("function handSpin(r){","function handSpin(r,vi){"),
  ("H.zr=0;H.zl=r;H.zt=s.air?Math.round(H.zt/180)*180+r*360:","H.zr=0;H.zl=r;if(s.air&&vi){if(!H.vd){H.vd=1;H.vb=Math.round(H.z/180)*180}H.zt=Math.round(H.zt/90)*90+r*90}else H.zt=s.air?Math.round(H.zt/180)*180+r*360:"),
@@ -366,8 +371,8 @@ import re
 m=re.search(r'window\.STAND="[^"]*"',s);s=s.replace(m.group(0),'window.STAND="V10 · '+STAND+'"')
 assert s.count("'parks.js',")==1;s=s.replace("'parks.js',","'parks.js','laaxdem.js','laaxosm.js','bahn10.js','offen.js','rider10.js',")
 s=s.replace('Kantenfuchs 9.1','Kantenfuchs 10')
-shutil.copy(E+'menu10.js',P+'menu10.js');shutil.copy(E+'chkarte.js',P+'chkarte.js');shutil.copy(E+'spots10.js',P+'spots10.js');shutil.copy(E+'rider10.js',P+'rider10.js')
+shutil.copy(E+'menu10.js',P+'menu10.js');shutil.copy(E+'chkarte.js',P+'chkarte.js');shutil.copy(E+'spots10.js',P+'spots10.js');shutil.copy(E+'tricks10.js',P+'tricks10.js');shutil.copy(E+'rider10.js',P+'rider10.js')
 z="<script>document.write('<script type=\"module\"";assert s.count(z)==1;s=s.replace(z,"<script>document.write('<script src=\"menu10.js?v='+encodeURIComponent(STAND)+'\"><\\/script>')</script>\n"+z)
-assert s.count(z)==1;s=s.replace(z,"".join("<script>document.write('<script src=\"%s?v='+encodeURIComponent(STAND)+'\"><\\/script>')</script>\n"%n for n in ('chkarte.js','spots10.js'))+z)
+assert s.count(z)==1;s=s.replace(z,"".join("<script>document.write('<script src=\"%s?v='+encodeURIComponent(STAND)+'\"><\\/script>')</script>\n"%n for n in ('chkarte.js','spots10.js','tricks10.js'))+z)
 open(P+'index.html','w').write(s)
 print('V10 gebaut:',STAND)

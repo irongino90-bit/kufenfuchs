@@ -109,10 +109,11 @@ function clap(){
  if(s.claps===1&&s.airT<.5&&s.from!=='jump'&&s.from!=='rail'&&s.from!=='roll'&&s.from!=='pipe'&&!s.pop){s.pop=true;const K=KICK[s.from];if(K)s.vy+=K.vh[1]-K.vh[0];s.claps=0;s.popP=false;sfx('boost');return}
  if(typeof trickPlatz==='function'&&trickPlatz('k',s.claps))return;
  // Skate: zuerst dreht das Brett unter den Füssen, erst danach kommt der Griff
+ if(SB()&&!s.trickGrab&&poolFlip())return;
  if(SB()&&!s.trickGrab){const rz=restZeit();if(!s.bf&&rz>.55){brettFlip();return}if(s.bf&&s.bf.t<s.bf.D&&s.bf.m<3&&rz>s.bf.D-s.bf.t+.5){s.bf.m++;s.bf.D+=.42;sfx('kick');return}if(s.bf&&s.bf.t<s.bf.D||rz<.35)return}
  if(!s.trickGrab){grabStart();return}
  // jedes weitere Klatschen ist ein Flip, aber nur, wenn die Höhe noch reicht
- if(s.flips>=maxFlips()){toast(!maxFlips()?(ZUG.an()?'Zu wenig Zug am Seil für einen Flip':'Front- und Backflips nur mit wenig Schwerkraft'):maxFlips()>3?'Mehr geht nicht':'Mehr Flips mit dem nächsten Stern');return}
+ if(s.flips>=maxFlips()){toast(!maxFlips()?(ZUG.an()?'Zu wenig Zug am Seil für einen Flip':'Front- und Backflips nur hoch aus dem Pool oder mit wenig Schwerkraft'):maxFlips()>3?'Mehr geht nicht':'Mehr Flips mit dem nächsten Stern');return}
  const dreh=flipDauer(),rest=restZeit(),offen=s.flips-(s.flipP||0);if(rest<(offen+1)*dreh*.94){toast('Zu wenig Höhe für den Flip');return}
  if(!s.flips)s.flipDir=pressDeg()*(Math.cos(psi()*Math.PI/180)<0?-1:1)>7?1:-1;s.flips++;sfx('kick')}
 // Kippen gegen die Fahrtrichtung in Grad, egal welches Brettende vorne ist: minus = nach hinten, weg vom Fernseher
@@ -209,9 +210,9 @@ function upd0(dt){const s=S;PIPE=pipeBei(s.d);if(s.flash>0){s.flash-=dt;dt*=.74}
    else if(q<-7)tg=sg;else{s.wh=null;s.impCd=.6;s.whCd=.4}}
   else if(s.imp>0){s.imp-=dt;tg=s.impK}else if(Math.abs(pd)>(ac?14:10)&&!(s.impCd>0)){s.imp=.75;s.impK=sg;s.impCd=1.5}
   s.pr+=(tg-s.pr)*Math.min(1,dt*9);
-  if(held&&Math.abs(s.pr)>.45){s.prT=(s.prT||0)+dt;s.prN=pressName(s.pr)}else if(s.prT>0&&Math.abs(s.pr)<.25){if(s.prT>.4)punkte(Math.min(120,10+Math.round(s.prT*25)),s.prN);s.prT=0}
+  if(held&&Math.abs(s.pr)>.45){s.prT=(s.prT||0)+dt;s.prN=pressName(s.pr)}else if(s.prT>0&&Math.abs(s.pr)<.25){if(s.prT>.4&&!s.ra)punkte(Math.min(120,10+Math.round(s.prT*25)),s.prN);s.prT=0}
   // Butter: während des Press das Brett auf dem Schnee drehen
-  if(!can||s.grind||!haveYaw)s.bu=null;else if(Math.abs(s.pr)>.4&&!s.bu)s.bu={y:yaw,t:1.9,n:s.pr>0?'Nose':'Tail'};
+  if(!can||s.grind||s.ra||!haveYaw)s.bu=null;else if(Math.abs(s.pr)>.4&&!s.bu)s.bu={y:yaw,t:1.9,n:s.pr>0?'Nose':'Tail'};
   if(s.bu){s.bu.t-=dt;const w=Math.abs(yaw-s.bu.y),v=Math.round(w/180)*180;if(w>50)s.brk=Math.max(s.brk,.85);if(v>=180&&Math.abs(offDeg())<25){const n=s.bu.n+' Butter '+v,st=Math.round(klem(60+v/12,0,98));punkte(v/3,n);s.log.push({T:0,butter:v,stil:st,p:v/3,n:n,from:'schnee'});s.trickN=n;s.trickS=st;s.trickT=2.4;s.stilB=Math.max(s.stilB,st);s.bu=null}else if(s.bu.t<0)s.bu=null}}
  // Tempo: Gefälle, Schnee, Carven, Pumpen, Flow
  // Schwung: das Gefälle unter dem Brett beschleunigt, der Schnee bremst mit dem Quadrat des Tempos. Nichts wird direkt gesetzt: Wellen, Landehänge und Absätze geben von selbst Tempo, flache Stellen und Gegenhänge nehmen es
@@ -250,7 +251,7 @@ function upd0(dt){const s=S;PIPE=pipeBei(s.d);if(s.flash>0){s.flash-=dt;dt*=.74}
     // fällt der Schnee deutlich schneller weg als die Schwerkraft zieht, hebt er ab
     const vyA=s.gv===undefined?0:s.gv,frei=t=>s.y+vyA*t-GRAV/2*t*t-surf(s.x+s.vx*t*.7,s.d+s.v2*t,s.y);
     const pA=plattAn(s.x,s.d,y0);if(pA&&s.d>pA.o.d)(s.daecher=s.daecher||new Set()).add(pA.o.d);const kante=pA&&pA.o.rampe&&s.d<pA.o.d+Math.min(9,pA.o.len*.6); // von der Auffahrt auf die Fläche rollen, nicht abheben
-    if(!imPipe&&!kante&&!(s.pf>6)&&s.v2>(OFFEN.an?5:6)&&g<y0+vyA*dt-GRAV*dt*dt&&(g<y0-.9||(OFFEN.an?frei(.25)>.16&&frei(.45)>.26:frei(.3)>.42&&frei(.55)>.6))){s.y=y0+vyA*dt;const from='roll';const vy=vyA;hebAb(from,0);s.vy=vy}
+    if(!imPipe&&!kante&&!(s.ra&&s.ra.L)&&!(s.pf>6)&&s.v2>(OFFEN.an?5:6)&&g<y0+vyA*dt-GRAV*dt*dt&&(g<y0-.9||(OFFEN.an?frei(.25)>.16&&frei(.45)>.26:frei(.3)>.42&&frei(.55)>.6))){s.y=y0+vyA*dt;const from='roll';const vy=vyA;hebAb(from,0);s.vy=vy}
     else s.y=g}}
   {const r=dt>0&&!s.air?klem((s.y-y0)/dt,-18,10):0,sl=(grundY(s.d+4)-grundY(s.d-4))/8*s.v2;s.gv=s.gv===undefined||s.t-(s.gvT||-9)>.1?r:s.gv+(r-s.gv)*Math.min(1,dt*7);s.gvT=s.t;s.gv=Math.min(s.gv,sl+(WE==='form'?6.4:4.6))}
   // Ansage: ein Kicker ist gleich da, das Klatschen zählt schon
