@@ -381,3 +381,22 @@ Auftrag Nero (19:24, 19:50): über die ganze Brettphysik gehen, Recherche selber
 
 **Tests:** `brett10.py` (Kamera verliert ihn), `hand10.py` (Handmodus, Fenster), `dreh10.py` (Bilddrehung, Welten), `marsch10.js`, `kam10.js`. Bild: `visuals/v10-kamerafenster-karte.png`
 
+## Runde 59 und 60, 29.12., 08:45 (Stand «Regler», Commit `0c359f9`)
+
+**Auslöser (Nero, 08:02 bis 08:15):** Kippen und Kompass fehlten auf dem Brett immer noch, Kamera im Testlauf schwarz («niemand im Bild»). Das leere Brett lag da, und der Snowboarder lief Kreise in den Schnee.
+
+**Entscheide und warum**
+- Die Kamera nimmt nie mehr Kippen, Kompass oder Ollie weg, sie gibt nur dazu. Absteigen über die Kamera ist ein Versuch und ausgeschaltet (Einstellungen, Kamera). Warum: Ohne Rolle liegt das Brett ruhig, ein falsch erkannter Körper hiess dann «abgestiegen».
+- Bei eingeschalteter Kamera rollt er im Flachen wieder von selbst an.
+- Schwarzes Kamerabild (andere App nutzt Kamera oder Mikrofon): Das Spiel merkt es, holt die Kamera neu und zeigt «Kamera belegt».
+- Kommen keine Bewegungsdaten, steht ein oranger Knopf im Bild.
+- **Fund:** Drehen des Bretts änderte in den offenen Welten die Fahrtrichtung noch nie, er rutschte nur seitlich. Jetzt lenkt Drehen bis zum Grenzwinkel (58 Grad, einstellbar).
+- **Butter (Nero 08:05):** Bei Tempo über den Grenzwinkel gedreht rutscht er in der alten Richtung weiter. Druck wählt Nose oder Tail und lädt das Brett, schnell entlasten poppt, Wechsel Tail auf Nose lädt nach, ganz herum gibt 180 oder 360. Quer ohne Druck heisst weiterhin bremsen. Skateboard: Powerslide und Revert, Welle: Tail Slide.
+- Anpressdruck: In Mulden hält die Kante mehr, über Kuppen weniger.
+- **Menü (Nero 08:08):** Zurück ganz oben, Reiter und Wischen, stufenlose Regler, Pfeile bei Sport und Welt, Erklärbilder, die den Wert zeigen. Quelle `entwicklung/v10/menu10.js`.
+- **Testlauf:** Film zeigt links Nero, rechts das Spiel, unten die Übung. Am Schluss «Vergleich ansehen», auch halb so schnell.
+
+**Ideen Nero, ganz am Schluss bauen:** Nach etwa zwei Minuten Leerlauf schnallt sich der Snowboarder an und übt Butter-Tricks an Ort, der Skater Kickflips und Tre Flips; am Hang rutscht er dabei los.
+
+**Tests:** `butter10.js`, `kompass10.js`, `menu10.py`, `wache10.py`, `brett10.py`, `hand10.py`. Nichts davon auf dem iPhone geprüft.
+
