@@ -507,3 +507,16 @@ Handysteuerung, Stillstand, Schneespur, Haltung, Wasserrichtung.
 
 **Offen:** nichts davon auf iPhone oder Brett geprüft; ob die Schneewolke dort ruckelt, zeigt der Test.
 
+## Runde 73, 29.12., 16:39 (Stand «Oase»)
+
+**Gebaut:**
+- Betonoase Aarau (`obeton`) neu nach Luftbild (swisstopo) und Video: elf eigene Betonteile statt der Standardteile, zwei Fichten, Container, Hütte, rissiger Asphalt mit Betonflecken. Daten in `OASE` (offen.js), Netze in `oaseBau` (r3zusatz.js). Das Gelände bleibt unter den Teilen flach (`OFFEN.grob`).
+- Miniramp 5 x 7 m und Spineramp 6 x 18 m als eigene Levels. Belegt sind die Grundmasse; Höhen (0,95 und 1,65 m), Radien, Lage auf dem Platz und Rückseiten sind geschätzt.
+- Rampen-Physik `RAMPE`: Kreisbogen, Energie bleibt erhalten, Reibung 0,02, Pumpen im Takt vor und zurück. Am Coping: Air und zurück, Stall, Grind, aufs Deck (nach vorn drücken), Transfer über den Grat. Ohne eigenes Pumpen hilft das Spiel bis knapp unters Coping. Tests `rampe10.js`, `park10b.js`. Gilt vorerst nur in `obeton`.
+- Absteigen auf dem Brett: Er rollt dort von selbst und wurde nie langsam genug (Grenze 1,3 m/s, Mindesttempo 1,5). Jetzt bremst das Absteigen zuerst ab (`s.absT`), über Kamera und Knopf. Die Knöpfe Gehen und Push erscheinen auch auf dem Brett.
+- `BRET.leer`: ein ganz stilles Brett heisst, es steht niemand darauf. Gilt nur mit Kamera und nachdem sich das Brett schon bewegt hat.
+- Gehen auch ohne erkanntes Skelett, über die Bewegung im Bild (`kamRuck`). Körper drehen dreht die Figur um denselben Winkel und nicht weiter (`FUSS.dreh`).
+- Arme der Figur folgen weich, auch über den Ellbogen; ist die Hand weg, blendet die normale Fahrhaltung ein (`kamArm`).
+- Kompass: Lenken beginnt bei 2,5 statt 7 Grad.
+- Tests `steig10.js` (ohne gesetztes Tempo) und `leer10.js`. Nicht auf iPhone oder Brett geprüft.
+
