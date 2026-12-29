@@ -530,3 +530,12 @@ Handysteuerung, Stillstand, Schneespur, Haltung, Wasserrichtung.
 - Wakeboard (`ZUG`): Absprunghöhe kommt aus dem Zug am Seil, Balken unten. Flip erst ab genug Zug. Einhaken bei langem Querfahren (1,3 s, vorher Warnung) und bei schrägem Landen. Einstellung «Wakeboard» stellt auf «wie bisher». Gilt nicht fürs Winchsurfen.
 - Tests `surf10.js`, `wake10.js`. Zahlen der Kräfte sind auf Spielgefühl gestellt, nicht gemessen. Nicht auf iPhone oder Brett geprüft.
 
+## Runde 75, 29.12., 17:07 (Stand «Karte»)
+
+**Gebaut:**
+- Hauptmenü: Knopf «Spot auf der Karte wählen» öffnet eine Schweizer Karte (`spots10.js`). Spot antippen zeigt Sportarten und Levels dort, das Level startet direkt. Filter nach Sportart, mehrere gleichzeitig, wird gemerkt.
+- Auf der Karte: Laax, Aarau (Betonoase und Aare), Bremgarten, Zürich (Stadtwelle, frei erfunden), Ebikon, am Rand München (Eisbach). Alle übrigen Welten stehen daneben unter «Fantasiewelten». Alle 50 Welten sind erreichbar, die Pfeile für Sport und Welt bleiben.
+- Karte aus Natural Earth 1:10 Mio. (gemeinfrei), erzeugt mit `chkarte.py` in `chkarte.js`. Der Datensatz des Bundesamts für Statistik ist nicht genommen, weil er nur nicht kommerziell frei ist.
+- Neuer Spot: Zeile in `ORTE` mit Länge, Breite, Name, Welten.
+- Test `spots10.py` (Browser, quer und hoch). Nicht auf dem iPhone geprüft.
+
