@@ -449,14 +449,4 @@ Rückmeldung Nero (11:57 bis 12:01): Kippen und Drehen gehen wieder. Entscheide 
 - Boden der Skate-Welten mit Flecken, Flicken, Rissen und Bodenbildern, Wasserspur mit Schaum statt Band, Bäume in verschiedenen Tönen.
 - Offen: Welt für Welt weiter ausbauen (Laax und die realen Orte zuerst), Leistung auf dem iPhone prüfen.
 
-**Testlauf (7 Sportarten, 13:21 bis 13:44), Auswertung der Messdaten (Filme noch nicht):**
-- Neros Urteil: Snowboard, Skateboard, Wake, Winch alles gut. Welle: Kippen zu schwach, Pumpen und Hinauf/Hinunter gingen nicht. Motocross: Gas und Bremse gingen nicht. Gleitschirm: Bremsen ging nicht.
-- Gemessen: In den meisten Fahrten liegt das Brett 40 bis 78 % der Zeit auf Nose oder Tail auf (8 bis 10°), auch beim Stillstehen. Das Spiel hielt das für Druck. Beim Motocross hiess das Dauerbremse. Beim Drehen auf 90° kommt er oft nur auf rund 50°, und danach bleibt das Brett 35 bis 50° schräg.
-- Entscheid: `AUS` («Ausgleich für den Körper», Einstellung normal, stark, aus). Ruhelage zählt nicht als Druck, der eigene Kippbereich zählt, schräge Lage wird langsam zur Mitte, Bremsen auf dem Brett schon ab 40° statt 50°. Neros Messreihen durchgerechnet: falscher Druck beim Snowboard Freie Fahrt von 73 auf 23 %, Skateboard von 42 auf 19 %.
-- Welle: Pumpen erkannt (Wechsel im Takt), Druck schiebt hinauf und hinunter, Kippen lenkt stärker. Motocross: vorn Gas, hinten oder quer Bremse.
-- Gleitschirm und Motocross stehen neu quer zum Fernseher (`QS`, Einstellung «Stand»): Wiegen lenkt, Zehen vorn, Fersen hinten. Bremsen mit den Händen geht nur mit Kamera.
-- Test: `aus10.js`.
-
-**Entscheide aus dem Grill Me (29.12.):** Ziel ist eine Veröffentlichung; mit Handy in der Hand gleich viel Spass wie auf dem Brett; für LABOR9-Fans, spielbar mit einem Skateboard ohne Rollen; Fantasie-Welten nach Thema ordnen (Park, Street, Downhill) und reduzieren; reale Karten bleiben alle und werden viel besser; Training zeigen und spüren; Warnhinweis plus Halterung, die das Handy schützt; vorerst Browser, App erst wenn nötig; Geldmodell offen.
-
-**Neue Wünsche (29.12., 14 Uhr), noch nicht gebaut:** Fahrdynamik und Steuerung weiter. Eigener Rider: Gesicht aus Selfies, dazu ein Style, später ausbauen. Boardshop zum Umstylen (GTA-Gefühl) mit aktuellen Boards; anfangen mit der aktuellen Artboard Collection (Rechte: laut Nero vorhanden). Weitere Testläufe mit Sprachbefehlen, Klatschbefehlen und Menübedienung, sobald es dafür Lösungen gibt.
+**Steuerung auf dem Brett:** `AUS` («Ausgleich für den Körper»: normal, stark, aus): Ruhelage auf Nose oder Tail zählt nicht als Druck, der eigene Kippbereich zählt, schräge Lage wird langsam zur Mitte, Bremsen quer ab 40°. Welle: `wellePump`, Druck schiebt hinauf und hinunter. Motocross: vorn Gas, hinten oder quer Bremse. Gleitschirm und Motocross quer zum Fernseher (`QS`, Einstellung `qst`). Test `aus10.js`.
