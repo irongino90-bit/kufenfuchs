@@ -12,7 +12,7 @@ try:
    KAM.an=1;KAM.ok=1;KAM.v=c;KAM.pl={detectForVideo(){return{landmarks:LL?[LL]:[]}}}}""")
   st="()=>[S.zuFuss?'ZU FUSS':'auf dem Brett','Kippen '+tiltSm.toFixed(2),'Drehung '+Math.round(psi()),'Richtung '+Math.round((OFFEN.th||0)*57.3),STILL()?'Sensor AUS':'Sensor an'].join(', ')"
   for w in ('oshred','ostadt'):
-   pg.evaluate("w=>{S=null;CFG.hand=0;CFG.kam=1;A=G=0;LL=KOERPER(.0);['weg','wegV','cx','cy','nT','zT'].forEach(q=>delete KAM[q]);weltStart(w);start(0)}",w);pg.wait_for_function('S&&S.count<=0',polling=50);time.sleep(2)
+   pg.evaluate("w=>{const sys_kams=0;S=null;CFG.hand=0;CFG.kam=1;CFG.kams=+(sys_kams||0);A=G=0;LL=KOERPER(.0);['weg','wegV','cx','cy','nT','zT'].forEach(q=>delete KAM[q]);weltStart(w);start(0)}",w);pg.wait_for_function('S&&S.count<=0',polling=50);time.sleep(2)
    pg.evaluate("()=>{LL=null;S.v=.8;window.BR=setInterval(()=>{S.v=Math.min(S.v,1)},20)}");time.sleep(5);print(w,'verloren 5 s:',pg.evaluate(st));pg.evaluate("()=>clearInterval(BR)")
    for i in range(6):pg.evaluate("i=>{G=i*2}",i);time.sleep(.12)
    time.sleep(1.5);print('  Brett gekippt 10° (eine Achse):',pg.evaluate(st));pg.evaluate("()=>{G=0;B=10}");time.sleep(1.5);print('  Brett gekippt 10° (andere Achse):',pg.evaluate(st));pg.evaluate("()=>{B=0}");time.sleep(1)

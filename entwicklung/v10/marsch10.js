@@ -1,5 +1,5 @@
 // Kamera-Erkennung mit gerechneten Haltungen der Figur (doku3d.py) und Gehen mit Marschieren oder Kippen: node marsch10.js <punkte.json>
-const G=require('./sim10.js'),P=require(process.argv[2]);G.yaw(0);const C=G.CFG,K=G.KAM;C.hand=0;C.kam=1;K.ok=1;K.da=1;K.Tf=[1,0];
+const G=require('./sim10.js'),P=require(process.argv[2]);G.yaw(0);const C=G.CFG,K=G.KAM;C.hand=0;C.kam=1;C.kams=1;K.ok=1;K.da=1;K.Tf=[1,0];
 const M={n:0,sL:11,sR:12,eL:13,eR:14,hL:15,hR:16,bL:23,bR:24,kL:25,kR:26,fL:27,fR:28};let rnd=7;const zu=()=>{rnd=(rnd*16807)%2147483647;return rnd/2147483647-.5};
 const misch=(a,b,k)=>{const A=[];for(let i=0;i<33;i++)A.push({x:.5,y:.5,visibility:.02});for(const n in M){const u=P['unten_'+a][n],v=P['unten_'+b][n],x=(u[0]+(v[0]-u[0])*k)/800,y=(u[1]+(v[1]-u[1])*k)/800,dr=x>0&&x<1&&y>0&&y<1;A[M[n]]={x:x+zu()*.008,y:y+zu()*.008,visibility:dr?.8:.12}}return A};
 let t=1e5;const bild=L=>{t+=100;G.tickBis&&0;const w=G.kamLes(L,t);for(let i=0;i<6;i++){G.tick();G.upd(1/60)}return w};
