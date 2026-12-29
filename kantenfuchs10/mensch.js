@@ -103,8 +103,9 @@ export function menschBau(T,fill){
   // Grundhaltung: Knie weich, Oberkörper leicht über den Zehen, Blick talwärts. Alles federt.
   const kan=(!S.air&&!S.grind&&!f)?cl(o.edge||0,-1,1):0,ka=Math.abs(kan); // Kante: tief in den Bogen, hoch beim Wechsel
   const BR=!an_&&!f&&!st.brett,en=BR?spr('men',kan*(Math.cos(o.yaw||0)<0?-1:1)*foot,95,15):0,eT=Math.max(0,en),eH=Math.max(0,-en),fe=f||S.air?0:(o.fed||0),vo=BR?kan-spr('mvo',kan,26,9):0; // eT Zehenkante, eH Fersenkante, fe Gelände, vo Bogenwechsel: der Oberkörper geht voraus
-  const c=f?.25:cl(fe-.05*eT-.02*eH+spr('mc',.1+.2*ka*ka+crouch*1.35+Math.abs(vxn)*.12+(S.grind?.05:0)+(st.hebe||0)*.9+(gk?.17*gk:0)-(first?.12:0)+(o.hang||0)*.3,118,14.5),.02,.52);
-  const lean=f?-.3:spr('ml',-.16+.3*eT-.26*eH-c*1.0-roll*.3-(gk?(toe?.4:-.25)*gk:0)+(G==='Method'?.45*gk:0),105,14),fk=Math.cos(st.th)<-.2?-1:1;
+  const lad=BR?(S.kl||0)*(ka>.2?1:.3):0,dri=BR?(S.df||0):0; // lad = Druck auf der Kante, dri = Drift
+  const c=f?.25:cl(fe-.05*eT-.02*eH+.1*lad+.07*dri-(BR?.055*Math.min(1,Math.abs(vo)*1.6)+.04*(1-ka):0)+spr('mc',.1+.2*ka*ka+crouch*1.35+Math.abs(vxn)*.12+(S.grind?.05:0)+(st.hebe||0)*.9+(gk?.17*gk:0)-(first?.12:0)+(o.hang||0)*.3,118,14.5),.02,.52);
+  const lean=f?-.3:spr('ml',-.16+.3*eT-.26*eH-.1*dri-c*1.0-roll*.3-(gk?(toe?.4:-.25)*gk:0)+(G==='Method'?.45*gk:0),105,14),fk=Math.cos(st.th)<-.2?-1:1;
   const tw=f?0:spr('mt',.42*fk+vo*.55*foot+.16*eT-.2*eH-vxn*.3*foot+spinR*1.6*foot+(gk?(G==='Stalefish'||G==='Tailgrab'?-.55:G==='Indy'?-.3:.35)*gk:0),80,11),sd=f?0:spr('ms',-prs*.3+(S.grind?Math.sin(t*6)*.07:0)+vxn*.05+(1-S.brk)*.08,90,14);
   const H=V(.13*eT-.15*eH-c*.42+(f?0:roll*.12)+(o.kante||0)*.1,1.0-c,-prs*.3+(f?0:(STAND_(st)[1]-STAND_(st)[0])/2));q.setFromEuler(E.set(sd,tw,lean,'YXZ'));const an=(x,y,z)=>V(x,y,z).applyQuaternion(q).add(H),quer=Z1.clone().applyQuaternion(q);
   const hals=an(.015,.6,0);rumpf(an(0,-.1,0),an(-.035-c*.05,.26,0),hals,quer);becken.position.copy(H);becken.quaternion.setFromEuler(E.set(0,tw*.35,lean*.4));ruecken.position.copy(H);ruecken.quaternion.copy(q);

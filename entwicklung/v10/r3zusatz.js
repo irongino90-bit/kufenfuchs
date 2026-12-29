@@ -283,3 +283,8 @@ float sp_h(vec2 p,float w,float h,float e,float oo){float a=abs(p.x),k=w+.05*(o_
  float tief=clamp(-H0/max(.02,h),0.,1.);diffuseColor.rgb*=mix(vec3(1.07,1.08,1.1),vec3(.8,.88,1.),tief*.75);diffuseColor.rgb*=mix(vec3(1.),vec3(.5,.62,.84),sh*.8*step(.02,so.y));
  float a=abs(p.x),rn=o_n(p*vec2(6.,5.))*.6+o_n(p*17.)*.4;diffuseColor.a*=1.-smoothstep(w+.03+(oo-w)*.25*rn,w+.06+(oo-w)*(.35+.6*rn),a);}`)
  .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal-sp_g);')}}
+
+// ===== Runde 72: Licht im Schnee für alle Schneewelten. Die Sonne steht tiefer und ist stärker, der Himmel hellt die Schatten weniger auf: Spuren, Wellen und der Fahrer werfen lange, klare Schatten =====
+function schneeLicht(n){const k=1-Math.min(1,n*3),p=P.himmel.material.uniforms.p.value;p.y*=1-.36*k*Math.min(1,Math.max(0,(p.y-.18)/.3));p.normalize();P.hemi.intensity*=1-.2*k;sun.intensity*=1+.14*k}
+// Schneestaub leuchtet gegen die Sonne, dadurch strahlt er in der Nachbearbeitung
+const GL_=new T.Vector3();function gegenLicht(){if(!P.sp)return 1;cam.getWorldDirection(GL_);const s=SPU.so.value,a=Math.max(0,GL_.x*s.x+GL_.y*s.y+GL_.z*s.z);return 1+.55*a*a*(1-P.nacht)}

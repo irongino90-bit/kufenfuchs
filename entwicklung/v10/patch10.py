@@ -324,6 +324,26 @@ N('spiel.js',[("s.v2>6&&g<y0+vyA*dt-GRAV*dt*dt&&(g<y0-.9||frei(.3)>.42&&frei(.55
  ("if(kk.o.sk)s.x+=X-kickX","if(kk.o.sk&&CFG.kfang>.3)s.x+=X-kickX")])
 N('parks.js',[("if(!s.air&&!s.grind&&!H.dh&&Math.abs(pr)>9&&Math.abs(t)>.5){if(!H.bu)","if(typeof UEBER==='undefined'&&!s.air&&!s.grind&&!H.dh&&Math.abs(pr)>9&&Math.abs(t)>.5){if(!H.bu)")])
 N('index.html',[(" ausg:{l:'Ausgleich für den Körper'"," bwb:{l:'Butter ab Kippwinkel',v:[['30 Grad',30],['20 Grad',20],['25 Grad',25],['35 Grad',35],['40 Grad',40]]},bwd:{l:'Weiterdrehen ab Kippwinkel',v:[['45 Grad',45],['35 Grad',35],['40 Grad',40],['55 Grad',55],['65 Grad',65]]},kfang:{l:'Kicker führt',v:[['aus',0],['ein wenig',.4],['stark',1]]},ausg:{l:'Ausgleich für den Körper'"),("'grav','oemp'","'kfang','grav','oemp'"),("'hand','anschl','mxan'","'hand','anschl','bwb','bwd','mxan'"),("const DESC={qst:","const DESC={bwb:'Handy in der Hand: So weit kippen, bis das Brett quer geht und auf dem Tail buttert. Neigst du das Handy dazu nach hinten oder vorn, kommt der Butter früher, auf Tail oder Nose.',bwd:'Ab diesem Winkel dreht er weiter: 180, 360 und so fort. Darunter hält er das Brett quer und kommt beim Zurückkippen wieder gerade.',kfang:'Aus: Er fährt über den Kicker, wie du ihn anfährst, und kann seitlich hinaus. An: Er wird vor dem Kicker gerade gezogen und bleibt darauf.',qst:")])
+# Runde 72 (Nero 29.12., 15:33): Drift sichtbar, Fahrer arbeitet mit dem Kantendruck, Schneewand und Wolke, tieferes Licht im Schnee
+N('r3.js',[
+ ("let yaw=-st.th-last.cv,pitch=0,drop=0;","let yaw=-st.th-last.cv-(S.air||S.grind?0:(S.dw||0)*.01745),pitch=0,drop=0;"),
+ ("const NSP=420,SP=[];let spI=0;","const NSP=620,SP=[];let spI=0;"),
+ ("function spray(x,y,d,vx,vy,vd,s,l){const q=SP[spI=(spI+1)%NSP];","function spray(x,y,d,vx,vy,vd,s,l,k){const q=SP[spI=(spI+1)%NSP];q.k=k||0;"),
+ ("q.vy-=6*dt;q.vx*=1-1.5*dt;q.vd*=1-1.2*dt;const t=1-q.l/q.L;","q.vy-=(q.k?.9:6)*dt;q.vx*=1-(q.k?2.6:1.5)*dt;q.vd*=1-(q.k?2.4:1.2)*dt;if(q.k)q.vy*=1-1.4*dt;const t=1-q.l/q.L;"),
+ ("a.s[i]=q.s*(.6+2.1*t);a.o[i]=.6*(1-t)*Math.min(1,t*9)}","a.s[i]=q.s*(q.k?.7+2.6*Math.sqrt(t):.6+2.1*t);a.o[i]=(q.k?.2:.6)*(1-t)*Math.min(1,t*9)}"),
+ ("(st.spd-1)*.45,.05+.42*pw)+sl)","(st.spd-1)*.45,.05+.42*pw)+sl+(SK?.5:1.5)*(S.df||0)+(SK?0:.5*(S.kl||0)))"),
+ ("cS.setScalar(1).lerp(P.himmel.material.uniforms.s.value,.18)","cS.setScalar(1).lerp(P.himmel.material.uniforms.s.value,.5)"),
+ (".multiplyScalar(1-.5*P.nacht);else if(nassJ)",".multiplyScalar((1-.5*P.nacht)*gegenLicht());else if(nassJ)"),
+ (" if(last.wasAir&&!S.air&&!f){"," if(!SK&&!S.air&&!S.grind&&!f&&QL.lv<3){const wa=Math.max(S.df||0,(1-S.brk)*1.1,(S.kl||0)*.55)*Math.min(1,(R.v2||0)/11)*(1+.5*pw);last.wa=(last.wa||0)+(wa>.18?wa*95*dtR:0);const so=Math.abs(S.dw||0)>4?-Math.sign(S.dw):dir;while(last.wa>1){last.wa--;const r=Math.random,l=(r()-.5)*1.5,c=Math.cos(yaw),q=Math.sin(yaw);if(r()<.62)spray(fx-q*l+so*.2,R.y+.05,R.d+c*l-.2,so*(2.2+r()*3.4)*wa+R.vx*.35,vy0+(2.4+r()*4.2)*Math.sqrt(wa),sv*(.45+.3*r()),.26+.4*r(),.45+.5*r());else spray(fx+so*(.3+r()*.6),R.y+.3+r()*.5,R.d+c*l-.5,so*(1+r()*1.6)*wa+R.vx*.2,.5+r()*1.4*wa,sv*(.22+.25*r()),.7+.7*r(),1.1+.9*r(),1)}}\n if(last.wasAir&&!S.air&&!f){"),
+ ("P.sp=u.p.value;","if(!SK&&!WA()&&WE!=='grotte')schneeLicht(A.n+(B.n-A.n)*t);P.sp=u.p.value;"),
+])
+N('mensch.js',[
+ ("const c=f?.25:cl(fe-.05*eT-.02*eH+spr('mc',.1+","const lad=BR?(S.kl||0)*(ka>.2?1:.3):0,dri=BR?(S.df||0):0; // lad = Druck auf der Kante, dri = Drift\n  const c=f?.25:cl(fe-.05*eT-.02*eH+.1*lad+.07*dri-(BR?.055*Math.min(1,Math.abs(vo)*1.6)+.04*(1-ka):0)+spr('mc',.1+"),
+ ("-.16+.3*eT-.26*eH-c*1.0","-.16+.3*eT-.26*eH-.1*dri-c*1.0"),
+])
+N('fortschritt.js',[("maxFlips=()=>[1,1,2,2,3,4][sterne()];","maxFlips=()=>typeof SK!=='undefined'&&SK&&!(typeof WA==='function'&&WA())&&!mondLicht()?0:[1,1,2,2,3,4][sterne()],mondLicht=()=>((typeof S!=='undefined'&&S&&S.E&&S.E.grav)||(typeof WELTEN!=='undefined'&&WELTEN[WE]&&WELTEN[WE].grav)||1)<1;")])
+N('parks.js',[("toast(maxFlips()>3?'Mehr geht nicht'","toast(!maxFlips()?'Front- und Backflips nur mit wenig Schwerkraft':maxFlips()>3?'Mehr geht nicht'")])
+N('spiel.js',[("toast(maxFlips()>3?'Mehr geht nicht'","toast(!maxFlips()?'Front- und Backflips nur mit wenig Schwerkraft':maxFlips()>3?'Mehr geht nicht'")])
 # Runde 63 (Nero 29.12., 11:57): Knopf Dreh macht auch in der Luft Vierteldrehungen, die stehen bleiben. Erst kurz vor der Landung dreht das Brett von selbst gerade. Wischen und Trick-Plätze geben weiter 360. Knopf Mitte richtet auch das Brett aus
 N('parks.js',[("function handSpin(r){","function handSpin(r,vi){"),
  ("H.zr=0;H.zl=r;H.zt=s.air?Math.round(H.zt/180)*180+r*360:","H.zr=0;H.zl=r;if(s.air&&vi){if(!H.vd){H.vd=1;H.vb=Math.round(H.z/180)*180}H.zt=Math.round(H.zt/90)*90+r*90}else H.zt=s.air?Math.round(H.zt/180)*180+r*360:"),

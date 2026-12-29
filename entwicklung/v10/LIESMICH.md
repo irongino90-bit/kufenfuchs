@@ -495,3 +495,15 @@ Handysteuerung, Stillstand, Schneespur, Haltung, Wasserrichtung.
 - Grip im Tiefschnee tiefer (0,62 statt 0,8), Piste gleich (1,3), Kantenwechsel im Tiefschnee träger.
 
 **Offen:** nichts davon auf iPhone oder Brett geprüft.
+## Runde 72, 29.12., 16:05 (Stand «Drift»)
+
+**Gebaut:**
+- Vom Carve in den Drift (`s.df` in offen.js): die Kante lässt allmählich los, das Heck schiebt bis 38 Grad nach aussen, er bremst je nach Winkel, und beim Zurücknehmen greift die Kante wieder. Test `drift10.js`: grösster Sprung der Drehrate je Bild 2 bis 6 Grad pro Sekunde. Auf dem Skateboard rutscht er bei wenig Tempo noch nicht.
+- Fahrer: tiefer mit Druck auf der Kante und im Drift, höher beim Kantenwechsel.
+- Schneewand und Wolke bei Druck, Drift und Bremsen; leuchtet im Gegenlicht.
+- Licht in allen Schneewelten: Sonne tiefer und stärker, lange Schatten. Tag und Abend geprüft. Bilder: `live10.py`.
+- Steine mit gebrochener Form, im Winter mit Schnee, in allen Welten.
+- Skaten: keine Front- und Backflips mehr bei normaler Schwerkraft. Pool-Welten als Ausnahme fehlen noch.
+
+**Offen:** nichts davon auf iPhone oder Brett geprüft; ob die Schneewolke dort ruckelt, zeigt der Test.
+

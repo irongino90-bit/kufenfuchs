@@ -1070,7 +1070,7 @@ function handGrab(){if(typeof welleTrick==='function'&&OFFEN.an&&OFFEN.W.surf){w
  s.trickGrab=y<-w&&x<-w?'Method':y>w&&x>w?'Stalefish':y<-w?'Nosegrab':y>w?'Tailgrab':x<-w?'Melon':x>w?'Mute':'Indy';s.grabT=0;sfx('kick')}
 function handFlip(fd,bn){if(typeof welleTrick==='function'&&OFFEN.an&&OFFEN.W.surf){welleTrick('flip');return}if(typeof flAkro==='function'&&OFFEN.an&&OFFEN.W.flieg){flAkro('flip');return}const s=S;if(mode!=='play'||!s||s.count>0||!s.air)return;const x=HAND.jx,y=HAND.jy,w=.5;
  if(SB()||WE==='aare'||WE==='oinsel'){const rz=restZeit();if(!s.bf){if(rz>.55)brettFlip(bn?bn:y<-w?'360 Flip':y>w?'Hardflip':x<-w?'Heelflip':x>w?'Varial Flip':'Kickflip')}else if(s.bf.t<s.bf.D&&s.bf.m<3&&rz>s.bf.D-s.bf.t+.5){s.bf.m++;s.bf.D+=.42;sfx('kick')}return}
- if(s.flips>=maxFlips()){toast(maxFlips()>3?'Mehr geht nicht':'Mehr Flips mit dem nächsten Stern');return}
+ if(s.flips>=maxFlips()){toast(!maxFlips()?'Front- und Backflips nur mit wenig Schwerkraft':maxFlips()>3?'Mehr geht nicht':'Mehr Flips mit dem nächsten Stern');return}
  if(restZeit()<(s.flips-(s.flipP||0)+1)*flipDauer()*.94){toast('Zu wenig Höhe für den Flip');return}
  if(!s.flips)s.flipDir=fd?fd:y<-w?1:-1;s.flips++;sfx('kick')}
 // eine ganze Drehung auf einmal, für den Knopf «Dreh» und fürs Wischen

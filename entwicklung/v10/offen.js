@@ -88,7 +88,12 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
  dth*=KANTE.eng(s);
  // Grip (Runde 44, Nero: Grip wie in den besten Games): die Kurve kann nie enger werden, als der Belag an Seitenkraft hält (Haftkreis: Drehrate höchstens mu·g/v). Wer mehr will, rutscht: der Bogen wird weiter und er verliert Tempo
  if(!s.air&&!s.grind&&!s.pipe&&!(O.wend>0)&&dt>0&&!W.mx&&!W.flieg&&!W.surf&&(CFG.grip||1)<50){const pr=klem(praep(s.x,s.d),0,1),mu=(SK?.6+.4*pr:WA()?.7:.62+.68*pr)*(CFG.grip||1)*(SK||WA()||!CFG.hand?1:1-.2*klem((Math.abs(tiltSm+keyTilt)-.75)/.25,0,1)),nk=klem(1+s.v*s.v*(bergY(s.x,s.d+1.6,1)-2*bergY(s.x,s.d,1)+bergY(s.x,s.d-1.6,1))/2.56/9.81,.4,1.7),wm=mu*(CFG.phys===0?1:nk)*9.81/Math.max(s.v,2.5)*dt; // nk: Anpressdruck. In der Mulde drückt es ihn hinein, die Kante hält mehr; über der Kuppe wird er leicht und rutscht eher (Runde 60)
-  if(Math.abs(dth)>wm){const ex=(Math.abs(dth)-wm)/dt;dth=Math.sign(dth)*wm;s.v=Math.max(Math.min(s.v,O.vmin()),s.v-Math.min(4,ex*1.6)*dt);s.rutsch=.2}}
+  // Vom Carve in den Drift (Runde 72, Schwerpunkt Nero 15:33): die Kante lässt nicht schlagartig los. s.df = wie weit er rutscht, 0 = Schnitt, 1 = Drift. Rutscht sie einmal, hält sie weniger (Gleitreibung), das Heck schiebt nach aussen, das Brett steht schräg zur Fahrt und bremst je nach Winkel. Nimmt er den Einschlag zurück, beisst sie wieder
+  const df=s.df||0,wg=wm*(1-(SK?.2:.3)*df),uber=klem((Math.abs(dth)-wg)/(wm*.75),0,1);s.df=df+(uber-df)*Math.min(1,dt*(uber>df?(SK?3.4:2.6+1.6*(1-pr)):3.2));
+  if(Math.abs(dth)>wg)dth=Math.sign(dth)*wg;
+  if(s.df>.06){const sd=Math.sign(dth)||Math.sign(s.dw||1);s.dw=(s.dw||0)+(sd*s.df*(SK?26:38)-(s.dw||0))*Math.min(1,dt*7);s.v=Math.max(Math.min(s.v,O.vmin()),s.v-(SK?3.6:2.6+1.8*pr)*Math.pow(s.df,1.4)*dt);if(s.df>.3)s.rutsch=.12;s.dfM=Math.max(s.dfM||0,s.df)}
+  else{s.dw=(s.dw||0)*Math.max(0,1-9*dt);if(s.dfM>.55&&s.v>5){s.sq=Math.max(s.sq||0,.16)}s.dfM=0}}
+ else{s.df=(s.df||0)*Math.max(0,1-6*dt);s.dw=(s.dw||0)*Math.max(0,1-9*dt)}
  if(s.rutsch>0)s.rutsch-=dt;
  if(dt>0)KANTE.nach(s,dth/dt,dt);
  // Kantenwechsel (Runde 48): von der einen auf die andere Kante braucht es einen Moment, die Drehrate wechselt nicht schlagartig. Snowboard langsamer als Skateboard
@@ -812,7 +817,7 @@ const BUT={lim:()=>CFG.hand&&UEBER.an===1?34:CFG.blim||58,
 // «wie bisher» lässt den Platz, wie er war. Mehrere Platz-Tricks in einem Flug geben bei der Landung einen Kombo-Bonus
 function trickTun(id){const s=S;if(!id||!s||!s.air||mode!=='play'||typeof TV==='undefined'||!TV[id])return false;const n=TV[id][0];
  if(id<=7){if(s.trickGrab)return false;s.trickGrab=n;s.grabT=0;sfx('kick')}
- else if(id<=11){if((s.flips||0)>=maxFlips()){toast(maxFlips()>3?'Mehr geht nicht':'Mehr Flips mit dem nächsten Stern');return true}const dreh=flipDauer(),offen=(s.flips||0)-(s.flipP||0);if(restZeit()<(offen+1)*dreh*.94){toast('Zu wenig Höhe für den Flip');return true}
+ else if(id<=11){if((s.flips||0)>=maxFlips()){toast(!maxFlips()?'Front- und Backflips nur mit wenig Schwerkraft':maxFlips()>3?'Mehr geht nicht':'Mehr Flips mit dem nächsten Stern');return true}const dreh=flipDauer(),offen=(s.flips||0)-(s.flipP||0);if(restZeit()<(offen+1)*dreh*.94){toast('Zu wenig Höhe für den Flip');return true}
   if(!s.flips)s.flipDir=id===9?1:-1;s.flips=(s.flips||0)+1;if(id>=10)s.kork=(s.kork||0)+(id===10?-180:180);sfx('kick')}
  else if(id<=13){if(CFG.hand&&typeof handSpin==='function')handSpin(id===12?-1:1);else{s.kork=(s.kork||0)+(id===12?-360:360);sfx('kick')}}
  else{if(!SB())return false;if(s.bf&&s.bf.t<s.bf.D)return true;brettFlip(n)}

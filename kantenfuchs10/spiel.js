@@ -112,7 +112,7 @@ function clap(){
  if(SB()&&!s.trickGrab){const rz=restZeit();if(!s.bf&&rz>.55){brettFlip();return}if(s.bf&&s.bf.t<s.bf.D&&s.bf.m<3&&rz>s.bf.D-s.bf.t+.5){s.bf.m++;s.bf.D+=.42;sfx('kick');return}if(s.bf&&s.bf.t<s.bf.D||rz<.35)return}
  if(!s.trickGrab){grabStart();return}
  // jedes weitere Klatschen ist ein Flip, aber nur, wenn die Höhe noch reicht
- if(s.flips>=maxFlips()){toast(maxFlips()>3?'Mehr geht nicht':'Mehr Flips mit dem nächsten Stern');return}
+ if(s.flips>=maxFlips()){toast(!maxFlips()?'Front- und Backflips nur mit wenig Schwerkraft':maxFlips()>3?'Mehr geht nicht':'Mehr Flips mit dem nächsten Stern');return}
  const dreh=flipDauer(),rest=restZeit(),offen=s.flips-(s.flipP||0);if(rest<(offen+1)*dreh*.94){toast('Zu wenig Höhe für den Flip');return}
  if(!s.flips)s.flipDir=pressDeg()*(Math.cos(psi()*Math.PI/180)<0?-1:1)>7?1:-1;s.flips++;sfx('kick')}
 // Kippen gegen die Fahrtrichtung in Grad, egal welches Brettende vorne ist: minus = nach hinten, weg vom Fernseher
