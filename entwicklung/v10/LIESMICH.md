@@ -561,3 +561,13 @@ Handysteuerung, Stillstand, Schneespur, Haltung, Wasserrichtung.
 - Schwung aus dem Bogen (`SCHWUNG`): Wer aus einem belasteten Bogen abspringt und in dieselbe Richtung dreht, dreht in der Hand bis zu 40 Prozent schneller. Auf dem Brett dreht der Körper, dort gibt es nur die Punkte «Aus dem Bogen». Ohne Eingabe dreht nichts.
 - Trickliste (`tricks10.js`): Knopf «Tricks» im Hauptmenü und in der Pause. Je Sport alle Tricks mit Bild, Auslösung nach eingestellter Spielweise und Zahl der Landungen (Speicher `kf10_tricks`).
 - Tests `pool10.js`, `trickliste10.js`. Nicht auf iPhone oder Brett geprüft.
+
+## Runde 78, 29.12., 19:51 (Stand «Laax»)
+
+**Gebaut:**
+- Crap Sogn Gion und Nagens neu (`r3laax.js`, wird an r3.js angehängt): Grundrisse aus dem Luftbild (© swisstopo), Ansichten nach Fotos, Massstab 0,85. Höhen geschätzt. Keine Schriftzüge, das graue Pixelmuster ist Zufall und eigen.
+- Crap Sogn Gion: Rundbau auf Stiel mit zwei Fensterringen, Rippen und Innenhof, geknickter Trakt mit Fensterreihen, Halle mit Blechdach und Glasfront, Bahnhalle mit offenen Einfahrten, Holzterrasse mit Tischen. Lage und Richtung am Hang wie bisher, also gegenüber der Wirklichkeit gedreht.
+- Nagens: braunes Holzhaus mit Satteldach und Balkon, zwei achteckige Glaspavillons, Terrasse auf Stützen, weisse Stationshalle. Das Haus stand rund 60 m neben der Bahn und steht jetzt an ihr.
+- Fenster leuchten nachts. Pistenfahrzeuge und Skiständer auf den Plätzen.
+- Beide Häuser sind fest nach Grundriss (`LHAUS`, `lhausH` in offen.js). Test `haus10.js`.
+- Pisten, Lifte und Gelände sind unverändert. Das frühere Modell csg.glb wird nicht mehr gezeichnet. Nicht auf dem iPhone geprüft.
