@@ -1,0 +1,35 @@
+// ===== Runde 66 (Nero 29.12., 14:07 bis 14:17): eigener Rider. Das Gesicht kommt aus einem Selfie, Kleider und Brett stellt man zusammen =====
+// Das Foto bleibt auf dem Gerät: gerechnet wird im Browser, gespeichert nur im Speicher dieses Browsers. Nichts wird hochgeladen
+const RIDER={v:0,d:null,
+ // Styles: Farbe a = Jacke, b = dunkler Teil, c = heller Teil, h = Hose, m = Mütze, g = Brille
+ STYLES:{Original:null,Nacht:{a:'#23272f',b:'#14171c',c:'#4a5160',h:'#1b1e24',m:'#e4e0d4',g:'#5a78d8'},Wald:{a:'#4d6a45',b:'#28362a',c:'#d8cfae',h:'#5a4a36',m:'#b9622e',g:'#d8a23a'},Beton:{a:'#9aa0a6',b:'#4b5057',c:'#e8e6e0',h:'#2d3136',m:'#2f3338',g:'#8f98a4'},Mint:{a:'#3cb9a0',b:'#16323a',c:'#eef2ea',h:'#22303a',m:'#16323a',g:'#e0663a'},Ziegel:{a:'#b5462c',b:'#3a2320',c:'#efe3cc',h:'#3b3f47',m:'#efe3cc',g:'#3f8f9a'},Violett:{a:'#6a4a8c',b:'#2a2238',c:'#d9cbe6',h:'#33303c',m:'#d9a62a',g:'#b04a8c'},Senf:{a:'#d0982a',b:'#2b2a28',c:'#f0e6cf',h:'#4e5540',m:'#2b2a28',g:'#2f7f59'}},
+ // Bretter: eigene Namen und eigene Grafik. Masse und Bauart entsprechen dem, was es im Laden gibt: l Länge cm, n Nose, w Taille, t Tail in mm
+ BRETTER:[{n:'Labor Twin',art:'Freestyle, gleich nach vorn und hinten',l:155,no:296,w:253,t:296,x:[0,0],bild:'labor'},{n:'Hangwerk',art:'Ganzer Berg, leicht gerichtet',l:158,no:302,w:258,t:300,x:[.02,0],bild:'esche'},{n:'Falllinie',art:'Freeride, gerichtet, hinten schmaler',l:162,no:307,w:262,t:302,x:[.05,0],bild:'nuss'},{n:'Tiefgang',art:'Tiefschnee, kurz und breit, Schwalbenschwanz',l:156,no:320,w:268,t:300,x:[.09,1],bild:'zeder'},{n:'Leichtfuss',art:'Schmal und kurz, dreht schnell',l:148,no:285,w:240,t:285,x:[0,0],bild:'birke'}],
+ neu(){return{f:null,s:'Original',k:null,haut:null,haar:null,b:0,br:1,tu:0}},
+ lad(){let d=null;try{d=JSON.parse(localStorage.getItem('kf10_rider')||'null')}catch(e){}this.d=Object.assign(this.neu(),d||{});if(this.d.f)this.bildLad();this.v++},
+ merk(){this.v++;try{localStorage.setItem('kf10_rider',JSON.stringify(this.d));return true}catch(e){return false}},
+ farben(){return this.d.k||this.STYLES[this.d.s]||null},
+ bildLad(){const i=new Image();i.onload=()=>{this.img=i;this.v++};i.src=this.d.f.b},
+ weg(){this.d.f=null;this.d.haut=this.d.haar=null;this.img=null;this.merk()},
+ // ---- Selfie auswerten: 468 Punkte im Raum, daraus wird das Gesicht als Netz gebaut; das Foto liegt darauf ----
+ async modell(){if(this.fl)return this.fl;const B=window.RIDER_LIB||'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest',m=await import(B+'/vision_bundle.mjs'),fs=await m.FilesetResolver.forVisionTasks(B+'/wasm');
+  const T_=m.FaceLandmarker.FACE_LANDMARKS_TESSELATION,D=[];for(let i=0;i<T_.length;i+=3)D.push(T_[i].start,T_[i].end,T_[i+1].end);this.netz=D;
+  this.fl=await m.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:window.RIDER_MOD||'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task',delegate:'CPU'},runningMode:'IMAGE',numFaces:1});return this.fl},
+ async foto(datei){const u=URL.createObjectURL(datei),i=new Image();try{await new Promise((g,f)=>{i.onload=g;i.onerror=()=>f(new Error('bild'));i.src=u});return await this.aus(i)}finally{URL.revokeObjectURL(u)}},
+ async aus(i){const W0=i.naturalWidth||i.width,H0=i.naturalHeight||i.height,k=Math.min(1,1280/Math.max(W0,H0)),c=document.createElement('canvas');c.width=Math.round(W0*k);c.height=Math.round(H0*k);const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0,c.width,c.height);
+  const r=(await this.modell()).detect(c),L=r.faceLandmarks&&r.faceLandmarks[0];if(!L)throw new Error('gesicht');const g=this.rechne(L,c);if(g.gross<150)throw new Error('klein');if(g.dreh>.42)throw new Error('schraeg');this.d.f={p:g.p,u:g.u,t:this.netz,b:g.b};this.d.haut=g.haut;this.d.haar=g.haar;this.img=null;this.bildLad();if(!this.merk())throw new Error('speicher');return g},
+ rechne(L,c){const W=c.width,H=c.height,P=L.slice(0,468).map(p=>[p.x*W,-p.y*H,-p.z*W]),d=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],n=v=>{const l=Math.hypot(...v);return v.map(q=>q/l)},s=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],kr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  // eigene Achsen des Kopfs: ex nach rechts im Bild, up von Kinn zu Stirn, fw nach vorn. Damit steht das Gesicht gerade, auch wenn das Selfie schräg ist
+  const ex=n(d(P[454],P[234])),u0=d(P[10],P[152]),fw=n(kr(ex,u0)),up=kr(fw,ex),M=P[454].map((q,i)=>(q+P[234][i])/2),br=Math.hypot(...d(P[454],P[234])),k=.236/br;
+  const p=[],u=[],X=P.map(q=>q[0]),Y=P.map(q=>-q[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),rx=(x1-x0)*.06,ry=(y1-y0)*.06,bx=x0-rx,by=y0-ry,bw=x1-x0+2*rx,bh=y1-y0+2*ry;
+  for(const q of P){const v=d(q,M);p.push(+(s(v,fw)*k).toFixed(4),+(s(v,up)*k).toFixed(4),+(-s(v,ex)*k).toFixed(4));u.push(+((q[0]-bx)/bw).toFixed(4),+(1-(-q[1]-by)/bh).toFixed(4))}
+  const TW=320,TH=400,t=document.createElement('canvas');t.width=TW;t.height=TH;const x=t.getContext('2d',{willReadFrequently:true});x.drawImage(c,bx,by,bw,bh,0,0,TW,TH);const I=x.getImageData(0,0,TW,TH),A=I.data;
+  // Hautton: Median an Wangen, Nasenrücken und Stirn. Rand des Gesichts läuft weich in den Hautton, damit keine Kante bleibt
+  const probe=[50,280,205,425,6,151,117,346].flatMap(i=>{const q=[u[i*2]*TW,(1-u[i*2+1])*TH],L=[];for(let a=-4;a<=4;a+=2)for(let b=-4;b<=4;b+=2){const o=(Math.round(q[1]+b)*TW+Math.round(q[0]+a))*4;if(A[o+3])L.push([A[o],A[o+1],A[o+2]])}return L}),med=j=>{const l=probe.map(q=>q[j]).sort((a,b)=>a-b);return l[l.length>>1]||150},ha=[med(0),med(1),med(2)];
+  const O=[10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109].map(i=>[u[i*2]*TW,(1-u[i*2+1])*TH]),cx=O.reduce((a,q)=>a+q[0],0)/36,cy=O.reduce((a,q)=>a+q[1],0)/36,R=new Float32Array(72).fill(0);
+  for(let i=0;i<72;i++){const w=i/72*6.28319,dx=Math.cos(w),dy=Math.sin(w);for(let j=0;j<36;j++){const a=O[j],b=O[(j+1)%36],ax=a[0]-cx,ay=a[1]-cy,ex2=b[0]-a[0],ey2=b[1]-a[1],D=dx*ey2-dy*ex2;if(Math.abs(D)<1e-6)continue;const r=(ax*ey2-ay*ex2)/D,f=(ax*dy-ay*dx)/D;if(r>0&&f>=0&&f<=1)R[i]=Math.max(R[i],r)}}
+  for(let y=0;y<TH;y++)for(let X_=0;X_<TW;X_++){const a=X_-cx,b=y-cy,w=((Math.atan2(b,a)/6.28319+1)%1)*72,i=Math.floor(w),q=R[i%72]*(1-w+i)+R[(i+1)%72]*(w-i),e=Math.min(1,Math.max(0,(Math.hypot(a,b)/Math.max(1,q)-.8)/.18)),z=e*e*(3-2*e),o=(y*TW+X_)*4;for(let j=0;j<3;j++)A[o+j]=A[o+j]*(1-z)+ha[j]*z}
+  // Haarfarbe: knapp über der Stirn
+  const h=[L[10],L[109],L[338]].flatMap(q=>{const l=[];for(let a=.06;a<.16;a+=.02){const y=Math.round(q.y*H-a*(y1-y0));if(y>=0){const D=c.getContext('2d').getImageData(Math.round(q.x*W),y,1,1).data;l.push([D[0],D[1],D[2]])}}return l}),hx=a=>'#'+a.map(q=>Math.max(0,Math.min(255,Math.round(q))).toString(16).padStart(2,'0')).join('');h.sort((a,b)=>a[0]+a[1]+a[2]-b[0]-b[1]-b[2]);
+  x.putImageData(I,0,0);return{p,u,b:t.toDataURL('image/jpeg',.86),haut:hx(ha),haar:h.length?hx(h[Math.floor(h.length*.3)]):'#3a2417',gross:br,dreh:Math.max(Math.abs(ex[2]),Math.abs(up[2]))}}};
+if(typeof localStorage!=='undefined')RIDER.lad();

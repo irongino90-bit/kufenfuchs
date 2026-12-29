@@ -6,7 +6,7 @@ export function menschBau(T,fill){
  const M=(c,o)=>{const m=new T.MeshStandardMaterial(Object.assign({color:c,roughness:.92},o||{}));fill(m);return m};
  const stoff=oberfl(new T.MeshPhysicalMaterial({color:'#ffffff',vertexColors:true,side:T.DoubleSide,roughness:.86,sheen:.5,sheenRoughness:.55,sheenColor:new T.Color('#cfd6e2')}),'',true);fill(stoff);const haut=M('#d39a76',{roughness:.62}),muetze=oberfl(new T.MeshStandardMaterial({color:'#a33a2a',roughness:.95}),'strick'),schwarz=oberfl(new T.MeshStandardMaterial({color:'#1c2028',roughness:.7}),'fell'),haar=M('#3a2417',{roughness:.6}),glas=new T.MeshPhysicalMaterial({color:'#e07a2c',roughness:.05,metalness:.75,clearcoat:1,envMapIntensity:2.2,emissive:'#7a2f08',emissiveIntensity:.18});
  const C=c=>new T.Color(c),JA=C('#c98a1e'),JB=C('#1f3a3d'),JC=C('#e9dfca'),HO=C('#2c2f36'),HO2=C('#23262c'),HS=C('#15181d');
- const kleider=[];
+ const kleider=[],stilF=[];
  // Schlauch: Achse aus drei Punkten mit rundem Knick; r(t,w) gibt halbe Tiefe und Breite, col(t,w,kleid) die Farbe. Falten und Steppnähte gehen in die Beleuchtung ein,
  // im Fahrtwind flattert der Stoff auf der windabgewandten Seite.
  const LUFT={k:0,t:0};
@@ -14,7 +14,7 @@ export function menschBau(T,fill){
   for(const kl of [0,1,2])for(let i=0;i<=N;i++)for(let k=0;k<=K;k++){const t=i/N,w=k/K*6.2832,q=r(t,kl,w),rand=Math.min(1,Math.min(t,1-t)*8),f=1+falten*(Math.sin(t*31+Math.cos(w*2)*2.2)*.55+Math.sin(w*5+t*17)*.3+Math.sin(t*63+w*3)*.22)*rand;RK[kl].push(Math.cos(w)*q[0]*f,Math.sin(w)*q[1]*f);const e=col(t,w,kl),o=(i*(K+1)+k)*3,sh=.92+.08*Math.sin(t*31+Math.cos(w*2)*2.2);F[kl][o]=e.r*sh;F[kl][o+1]=e.g*sh;F[kl][o+2]=e.b*sh;if(!kl){uv[(i*(K+1)+k)*2]=k/K*.9;uv[(i*(K+1)+k)*2+1]=t*laenge;FL.push(flat*rand*(.5+.5*Math.sin(w*2+1)));if(i<N&&k<K){const a=i*(K+1)+k,b=a+K+1;ix.push(a,a+1,b,a+1,b+1,b)}}}
   const geo=new T.BufferGeometry(),ca=new T.BufferAttribute(F[0].slice(),3);geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('normal',new T.BufferAttribute(nor,3));geo.setAttribute('uv',new T.BufferAttribute(uv,2));geo.setAttribute('color',ca);geo.setIndex(ix);let kl=0;
   const m=new T.Mesh(geo,stoff);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;g.add(m);const p=V(),p2=V(),ta=V(),bx=V(),bz=V();
-  kleider.push(k=>{kl=k;ca.array.set(F[k]);ca.needsUpdate=true});
+  kleider.push(k=>{kl=k;ca.array.set(F[k]);ca.needsUpdate=true});stilF.push(()=>{for(const q of [0,1,2])for(let i=0;i<=N;i++)for(let k=0;k<=K;k++){const t=i/N,w=k/K*6.2832,e=col(t,w,q),o=(i*(K+1)+k)*3,sh=.92+.08*Math.sin(t*31+Math.cos(w*2)*2.2);F[q][o]=e.r*sh;F[q][o+1]=e.g*sh;F[q][o+2]=e.b*sh}ca.array.set(F[kl]);ca.needsUpdate=true});
   // Punkt auf der geknickten Achse: Ecke zwischen .5-e und .5+e ausgerundet
   const e=.2,ax=(t,A,B,D,o)=>{if(t<.5-e)return o.lerpVectors(A,B,t*2);if(t>.5+e)return o.lerpVectors(B,D,t*2-1);const u=(t-.5+e)/(2*e),a=1-2*e,x=1-u;o.set(0,0,0);o.addScaledVector(A,x*x*(1-a)).addScaledVector(B,x*x*a+2*u*x+u*u*a).addScaledVector(D,u*u*(1-a));return o};
   return (A,B,D,quer)=>{const R=RK[kl],wi=LUFT.k,W=LUFT.t*21;for(let i=0;i<=N;i++){const t=i/N;ax(t,A,B,D,p);ax(Math.min(1,t+.04),A,B,D,p2);ax(Math.max(0,t-.04),A,B,D,ta);ta.subVectors(p2,ta).normalize();bx.crossVectors(quer,ta).normalize();bz.crossVectors(ta,bx);
@@ -55,7 +55,7 @@ export function menschBau(T,fill){
    const hs=M('#f2efe6',{roughness:.28}),hd=M('#0f8f8a',{roughness:.35}),pf=M('#191d24',{roughness:.6}),helm=[];const a=add(new T.SphereGeometry(.164,26,16,0,6.3,0,1.62),hs,-.012,.035,0);a.scale.set(1.08,1.04,1.02);const r=add(new T.TorusGeometry(.163,.011,8,30),pf,-.012,.03,0,Math.PI/2);r.scale.set(1.08,1.02,1.4);
    for(const z of [-1,1]){const o=add(new T.SphereGeometry(.062,14,10),pf,-.045,-.02,z*.132);o.scale.set(.75,1.05,.4);const s=add(new T.CapsuleGeometry(.006,.13,3,6),pf,.03,-.09,z*.1,z*.45,0,.5);helm.push(o,s)}const st=add(new T.SphereGeometry(.1665,20,14,1.25,.62,.05,1.45),hd,-.012,.035,0);st.scale.set(1.08,1.04,1.02);const s2=add(new T.SphereGeometry(.1665,20,14,1.25+Math.PI,.62,.05,1.45),hd,-.012,.035,0);s2.scale.set(1.08,1.04,1.02);
    helm.push(a,r,st,s2);kleider.push(k=>{for(const o of helm)o.visible=k===2;mz.visible=um.visible=lb.visible=k!==2});g.userData.helm=an=>{const h=an||an_===2;for(const o of helm)o.visible=h;mz.visible=um.visible=lb.visible=!h}}
-  kleider.push(k=>{for(const o of schnee)o.visible=!k;for(const o of strasse)o.visible=!!k});
+  kleider.push(k=>{for(const o of schnee)o.visible=!k;for(const o of strasse)o.visible=!!k});g.userData.ko={kopf,sch,tuch,kr,bd,gl,ra,nase,nk,mz,um,lb,strasse,ohr:strasse.slice(-2)};
   for(let i=0;i<8;i++){const w=2.0+i*.33;const h=add(new T.CapsuleGeometry(.027,.07,3,6),haar,Math.cos(w)*.112,-.105,Math.sin(w)*.108);h.rotation.set(-.2*Math.sin(w),0,.2*Math.cos(w))}}
  kopf.scale.setScalar(.96);
  // Kapuze im Nacken und kleiner Rucksack: das sieht man von hinten am meisten
@@ -132,8 +132,8 @@ export function menschBau(T,fill){
    const m=gelenk(a,b,V(1,.3,.3*z),.9);leg(a,m,b,V(0,.12*z,1).normalize());bt.position.copy(b);bt.rotation.set(0,0,-1.3*fr)}
   for(const [arm,h,z,b0] of [[aF,hF,-1,o.gL],[aB,hB,1,o.gR]]){const a=an(0,.47,.185*z),b=b0.clone().add(V(-.01,.03,0)),m=gelenk(a,b,V(-.25,.4,.9*z),.66);arm(a,m,b,V(.3,1,0).normalize());h.position.copy(b);h.quaternion.setFromUnitVectors(V(0,-1,0),b.clone().sub(m).normalize())}
   griff.visible=false;kopf.position.copy(an(.045,.775,0));kopf.quaternion.setFromEuler(E.set(0,tw*.5,-.1-.18*su,'YXZ'))}
- let an_=-1;const kleid=k=>{if(k===an_)return;an_=k;for(const f of kleider)f(k);beckM.color.set(k===2?'#e2572b':k?'#8a7a5e':'#2c2f36');for(const o of handM)o.material=k?haut:schwarz;muetze.color.set(k?'#c98a1e':'#a33a2a')};kleid(0);
- return{g:g,pose:pose,poseMoto,stiefel,helmAuf:an=>g.userData.helm(an),brett:brett,wake,surf,griff,kleid}}
+ let an_=-1;const kleid=k=>{if(k===an_)return;an_=k;for(const f of kleider)f(k);beckM.color.set(k===2?'#e2572b':k?'#8a7a5e':'#2c2f36');for(const o of handM)o.material=k?haut:schwarz;muetze.color.set(k?'#c98a1e':'#a33a2a');if(g.userData.nachKleid)g.userData.nachKleid(k)};kleid(0);
+ return{g:g,pose:pose,poseMoto,stiefel,helmAuf:an=>g.userData.helm(an),brett:brett,wake,surf,griff,kleid,stil:{stilF,kleid:()=>an_,haut,haar,muetze,glas,beckM,hood:()=>ruecken.children[0],f:{JA,JB,JC,HO,HO2,PA,PB,PC,HJ,HJ2,NA,WV,WV2,WS,HA}}}}
 // ---- Skateboard und Schwebebrett, dazu die Turnschuhe. Sie gehören beiden Fahrern. Formen und Bilder sind eigene Entwürfe ----
 export function brettBau(T,fill){
  const g=new T.Group(),M=(c,o)=>{const m=new T.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o||{}));fill(m);return m};

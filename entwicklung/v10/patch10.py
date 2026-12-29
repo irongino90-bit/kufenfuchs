@@ -52,7 +52,7 @@ N('spiel.js',[
 ])
 N('r3.js',[
  ("world=scene;","world=new T.Group();scene.add(world);"),
- ("function welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}",open(E+'r3zusatz.js').read()+'\n'+open(E+'r3bahn.js').read()+'\n'+open(E+'r3welt.js').read()+"\nfunction welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}if(OFFEN.an)return weltO(d,x,t);"),
+ ("function welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}",open(E+'r3zusatz.js').read()+'\n'+open(E+'r3bahn.js').read()+'\n'+open(E+'r3welt.js').read()+open(E+'r3rider.js').read()+"\nfunction welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}if(OFFEN.an)return weltO(d,x,t);"),
  ("if(o.t==='baum'&&o.d>=k*CL&&o.d<(k+1)*CL)L[o.k].push(o);","if(o.t==='baum'&&o.d>=k*CL&&o.d<(k+1)*CL&&(TKX===null||o.x>=TKX*CL&&o.x<(TKX+1)*CL))L[o.k].push(o);"),
  ("if(SK){const t=teile().stueckTeile(k*CL,(k+1)*CL);G.add(t)}","if(SK&&(TKX===null||TKX===0)){const t=teile().stueckTeile(k*CL,(k+1)*CL);G.add(t)}"),
  ("for(let x=-960;x<=960;x+=30)xs.push(x);","if(OFFEN.an){const G=OFFEN.W.grenze,st=Math.max(30,(G[1]-G[0]+400)/64);for(let x=G[0]-200;x<=G[1]+200;x+=st)xs.push(x)}else for(let x=-960;x<=960;x+=30)xs.push(x);"),
@@ -248,6 +248,14 @@ N('r3.js',[("rn.toneMappingExposure=SK?1:.88;","rn.toneMappingExposure=SK?WA()?1
 N('stadtbild.js',[("for(const k of [[0,4.4,0,1.75],[.7,3.7,.4,1.2],[-.6,3.9,-.5,1.25]]){const s=new T.IcosahedronGeometry(k[3],1);s.translate(k[0],k[1],k[2]);s.deleteAttribute('uv');G.push(s)}const c=new T.CylinderGeometry(.14,.2,3,5)","for(const k of [[.1,4.7,0,1.7,1],[-.75,3.6,.35,1.35,1],[.95,3.5,-.4,1.15,0],[.2,3.1,.95,1.05,0],[-.3,5.7,-.5,.95,0],[.1,3,-1,1,0]]){const s=new T.IcosahedronGeometry(k[3],k[4]),po=s.attributes.position;for(let i=0;i<po.count;i++){const a=po.getX(i),b=po.getY(i),c=po.getZ(i),h=Math.sin(a*7.3+k[0]*9)*Math.cos(b*6.1+k[2]*5)*Math.sin(c*8.7+k[1]),f=1+.3*h;po.setXYZ(i,a*f*1.08,b*f*.88,c*f*1.08)}s.computeVertexNormals();s.translate(k[0],k[1],k[2]);s.deleteAttribute('uv');G.push(s)}const c=new T.CylinderGeometry(.12,.2,3,5)")])
 # Runde 65: Einstellung «Ausgleich»
 N('index.html',[(" kdreh:{l:'Lenken durch Drehen'"," ausg:{l:'Ausgleich für den Körper',v:[['normal',1],['stark',2],['aus',0]]},qst:{l:'Stand bei Gleitschirm und Motocross',v:[['quer zum Fernseher',1],['längs',0]]},kdreh:{l:'Lenken durch Drehen'"),("'phys','roll','kdreh'","'phys','ausg','qst','roll','kdreh'"),("const DESC={kdreh:","const DESC={qst:'Quer: Du schaust geradeaus auf den Bildschirm und wiegst dich nach links und rechts. Zehen ist vorn, Fersen ist hinten. Beim Motocross in der Töffhaltung: Knie gebeugt, Oberkörper vor, Arme wie am Lenker.',ausg:'Das Spiel stellt sich auf dich ein: Liegt das Brett in Ruhe auf der Nose oder dem Tail, zählt das nicht als Druck. Kippst du wenig, lenkt wenig schon voll. Bleibt das Brett nach dem Drehen schräg, wird das die neue Mitte.',kdreh:"),("mxgas:{l:'Motocross: Gas',v:[['von selbst',0],['nach hinten lehnen',1]]}","mxgas:{l:'Motocross: Gas',v:[['von selbst',0],['nach vorn lehnen',1]]}")])
+# Runde 66: eigener Rider (Gesicht aus Selfie, Farben, Brettform)
+N('mensch.js',[
+ (" const kleider=[];"," const kleider=[],stilF=[];"),
+ ("kleider.push(k=>{kl=k;ca.array.set(F[k]);ca.needsUpdate=true});","kleider.push(k=>{kl=k;ca.array.set(F[k]);ca.needsUpdate=true});stilF.push(()=>{for(const q of [0,1,2])for(let i=0;i<=N;i++)for(let k=0;k<=K;k++){const t=i/N,w=k/K*6.2832,e=col(t,w,q),o=(i*(K+1)+k)*3,sh=.92+.08*Math.sin(t*31+Math.cos(w*2)*2.2);F[q][o]=e.r*sh;F[q][o+1]=e.g*sh;F[q][o+2]=e.b*sh}ca.array.set(F[kl]);ca.needsUpdate=true});"),
+ ("kleider.push(k=>{for(const o of schnee)o.visible=!k;for(const o of strasse)o.visible=!!k});","kleider.push(k=>{for(const o of schnee)o.visible=!k;for(const o of strasse)o.visible=!!k});g.userData.ko={kopf,sch,tuch,kr,bd,gl,ra,nase,nk,mz,um,lb,strasse,ohr:strasse.slice(-2)};"),
+ ("muetze.color.set(k?'#c98a1e':'#a33a2a')};kleid(0);","muetze.color.set(k?'#c98a1e':'#a33a2a');if(g.userData.nachKleid)g.userData.nachKleid(k)};kleid(0);"),
+ ("griff,kleid}}","griff,kleid,stil:{stilF,kleid:()=>an_,haut,haar,muetze,glas,beckM,hood:()=>ruecken.children[0],f:{JA,JB,JC,HO,HO2,PA,PB,PC,HJ,HJ2,NA,WV,WV2,WS,HA}}}}"),
+])
 # Runde 65: Bäume in verschiedenen Tönen, eigene Bergkette je Welt, Wasserspur mit zwei Schaumrändern statt Band, Boden der Skate-Welten mit Bodenbildern, Rissen und Flicken
 N('r3.js',[
  ("d4.updateMatrix();im.setMatrixAt(i,d4.matrix)});","d4.updateMatrix();im.setMatrixAt(i,d4.matrix);const v=ih(o.i*3+7,5),w=ih(o.i*5+1,9);im.setColorAt(i,SK?TON.setRGB(.8+.5*v,.84+.3*w,.7+.35*v*w):TON.setRGB(.86+.2*v,.88+.18*w,.9+.16*v))});"),
@@ -285,9 +293,9 @@ shutil.copy(E+'bahn10.js',P+'bahn10.js');shutil.copy(E+'laaxdem.js',P+'laaxdem.j
 s=open(P+'index.html').read()
 import re
 m=re.search(r'window\.STAND="[^"]*"',s);s=s.replace(m.group(0),'window.STAND="V10 · '+STAND+'"')
-assert s.count("'parks.js',")==1;s=s.replace("'parks.js',","'parks.js','laaxdem.js','laaxosm.js','bahn10.js','offen.js',")
+assert s.count("'parks.js',")==1;s=s.replace("'parks.js',","'parks.js','laaxdem.js','laaxosm.js','bahn10.js','offen.js','rider10.js',")
 s=s.replace('Kantenfuchs 9.1','Kantenfuchs 10')
-shutil.copy(E+'menu10.js',P+'menu10.js')
+shutil.copy(E+'menu10.js',P+'menu10.js');shutil.copy(E+'rider10.js',P+'rider10.js')
 z="<script>document.write('<script type=\"module\"";assert s.count(z)==1;s=s.replace(z,"<script>document.write('<script src=\"menu10.js?v='+encodeURIComponent(STAND)+'\"><\\/script>')</script>\n"+z)
 open(P+'index.html','w').write(s)
 print('V10 gebaut:',STAND)
