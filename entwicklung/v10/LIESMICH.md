@@ -361,3 +361,23 @@ Auftrag Nero (19:24, 19:50): über die ganze Brettphysik gehen, Recherche selber
 - **Kamerafenster:** `kamFenster()`, Einstellung «Kamerafenster» klein, gross, aus. Unten links; mit Daumenstick oben neben der Karte, weil unten links der Stick ist. Vier Balken, voll = löst aus. Das Bild bleibt im Handy.
 - **Geprüft:** `marsch10.js` (elf gerechnete Haltungen mit Rauschen: Grab, Push beide Seiten, Pumpen, Absteigen erkannt; Stehen und Lehnen lösen nichts aus), `kam10.js`, neun Welten im Browser, 17 offene Welten in der Rechnung ohne Fehler. Nicht mit echter Kamera.
 - PowerPoint «So funktioniert Kufenfuchs» nachgeführt (Folien 8, 9, 10, 12).
+
+## Runde 57, 29.12., 08:00 (Stand «Unten»)
+
+**Auslöser (Nero, 07:36 bis 07:53):** Kompass, Ollie und Kippen waren auf dem Brett weg, mit und ohne Rolle. Kamerafenster störend und zu gross. Skelett stimmt in der Fahrposition nicht, erkannt wird er fast nur neben oder hinter dem Brett.
+
+**Ursache:** Auf dem Brett verlor ihn die Kamera. Das galt als «abgestiegen», und zu Fuss sind Kompass, Ollie und Kippen abgeschaltet. Zurück aufs Brett kam er nur, wenn die Kamera ihn dort erkannte.
+
+**Entscheide und warum**
+- Das Brett hat Vorrang vor der Kamera: Absteigen nur noch, wenn er sicher daneben zu sehen ist und das Brett ruhig liegt. Kräftige Bewegung setzt ihn sofort wieder drauf. Warum: Die Sensoren sind verlässlich, das Bild von unten nicht.
+- Feste Geometrie statt Raten (Neros Aufbau: Handy längs, Kamera vorne beim Fernseher, Bildschirm nach oben). Daraus folgen geradeaus, links, rechts, Zehen- und Fersenseite. Beim Laufen: Blick zum Fernseher = geradeaus, nach links oder rechts gedreht = dorthin.
+- Körpererkennung von unten: genaueres Modell, tiefere Schwelle, Bild wird gedreht, bis der Körper gefunden ist. Test mit gerechneten Bildern von unten und dem echten Modell: vorher 0 von 11 Haltungen, mit Drehung und tieferer Schwelle 9 von 11.
+- Eigene Handerkennung für den Grab: Greift er ans Brett, wird die Hand im Bild gross.
+- Vom Laufen mit einem Fuss aufs Brett und abstossen = gleich Pushen, vor oder hinter dem Brett, Snowboard und Skateboard.
+- Kamerafenster gleich gross wie die Karte, direkt rechts daneben, antippen klappt ein und aus (Taste T).
+- In der Hand ist die Kamera aus (sie stieg auch dort für ihn ab). Beim Wechsel der Spielweise wird die Mitte neu genommen.
+
+**Offen:** Die Erkennung ist nur mit gerechneten Bildern geprüft. Für die Feinarbeit braucht es ein Video von Nero, aufgenommen mit der Frontkamera vom Brett aus.
+
+**Tests:** `brett10.py` (Kamera verliert ihn), `hand10.py` (Handmodus, Fenster), `dreh10.py` (Bilddrehung, Welten), `marsch10.js`, `kam10.js`. Bild: `visuals/v10-kamerafenster-karte.png`
+

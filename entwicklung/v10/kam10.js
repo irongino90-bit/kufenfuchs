@@ -3,7 +3,7 @@ const G=require('./sim10.js');G.yaw(0);G.weltSetzen('ostadt');G.start(0);let k=0
 const steh=()=>{const L=[];for(let i=0;i<33;i++)L.push({x:.5,y:.5,visibility:.05});const P=(i,x,y)=>{L[i]={x,y,visibility:.9}};
  // Regular: linke Schulter (11) zeigt zur Nose, hier nach links im Bild. Nase unterhalb der Schulterlinie = Zehenseite unten
  P(0,.5,.56);P(11,.4,.5);P(12,.6,.5);P(15,.36,.55);P(16,.64,.55);return L};
-let t=1000;const lauf=(name,f)=>{const K=G.KAM;K.grab=0;K.raus=0;K.tief=0;for(const q of ['sw','h15','h16','lr'])K[q]=0;for(let i=0;i<30;i++){t+=100;G.kamLes(steh(),t)}const L=steh();f(L);t+=600;const w0=G.kamLes(L,t);t+=100;console.log(name.padEnd(40),'→',(w0||G.kamLes(L,t)||'nichts').padEnd(30),'|',K.dbg)};
+G.KAM.Tf=[-1,0];let t=1000;const lauf=(name,f)=>{const K=G.KAM;K.grab=0;K.raus=0;K.tief=0;for(const q of ['sw','h15','h16','lr'])K[q]=0;for(let i=0;i<30;i++){t+=100;G.kamLes(steh(),t)}const L=steh();f(L);t+=600;const w0=G.kamLes(L,t);t+=100;console.log(name.padEnd(40),'→',(w0||G.kamLes(L,t)||'nichts').padEnd(30),'|',K.dbg)};
 const P=(L,i,x,y)=>{L[i]={x,y,visibility:.9}};
 lauf('steht ruhig',L=>{});
 lauf('vordere Hand weit zur Nose',L=>P(L,15,.12,.52));
