@@ -1281,7 +1281,7 @@ const AN10={t:0,r:0,
   const h=this.hang(s),g=Math.hypot(h[0],h[1]);if(this.r>0){if(s.v<2.6)s.v=Math.min(2.6,s.v+6*dt)}
   else{this.t=(s.v2||0)<.9?this.t+dt:(s.v2||0)>2.6?0:this.t;if(this.t<.35)return}
   if(g<.035)return;const e=Math.atan2(-h[0],-h[1]),q=klem(e,-1.9*dt,1.9*dt);if(Math.abs(e)>.12)OFFEN.rot(q,s);else this.r=0;if(Math.abs(e)<1.2&&s.v<2.2)s.v+=Math.min(2.4,9*g)*dt}};
-{const u0=upd;upd=function(dt){u0(dt);if(S&&mode==='play')AN10.tick(S,dt)}}
+{const u0=upd;upd=function(dt){const s=S,x=s?s.x:0,k=s&&!s.air&&UEBER.an===1&&UEBER.art===2&&!!kickAn(s.x,s.d);u0(dt);if(k&&S===s&&Math.abs(s.x-x)<1){s.x=x;s.vx=0}if(S&&mode==='play')AN10.tick(S,dt)}} // rutscht er auf dem Kicker weg, dreht das Brett, die Fahrt geht weiter geradeaus über die Kante
 // ===== Runde 68 (Nero 29.12., 14:40): Überdrehen beim Kippen. Über dem Maximalwinkel (36 Grad) fängt er an zu drehen =====
 // In der Luft schon ab 30 Grad und sofort, darunter nur Shifty, der sich vor der Landung zurückdreht. Er dreht, solange das Handy über dem Winkel bleibt, und immer auf halbe Drehungen fertig; reicht die Zeit für die nächste halbe nicht mehr, hört er vorher auf. Am Boden siehe unten
 const UEBER={an:0,zu:0,p:0,art:0,neu:0,
@@ -1290,7 +1290,7 @@ const UEBER={an:0,zu:0,p:0,art:0,neu:0,
  lw:0,lx:0,lt:0,
  leicht(s){if(s.air||s.grind||s.v2<5.5)return 0;if(kickAn(s.x,s.d))return 2;const e=2.2,k=(bergY(s.x,s.d+e+1,1)-2*bergY(s.x,s.d+1,1)+bergY(s.x,s.d-e+1,1))/(e*e);if(-k*s.v2*s.v2>3.2)this.lt=s.t;return s.t-this.lt<.22&&s.t>=this.lt?1:0},
  seite(s,dt){const H=HAND,x=H.jx||0,w=CFG.hand===1?H.w||0:0,L=this.leicht(s),dx=Math.abs(x)-Math.abs(this.lx),dw=Math.abs(w)-Math.abs(this.lw);this.lx+=(x-this.lx)*Math.min(1,dt*9);this.lw+=(w-this.lw)*Math.min(1,dt*9);
-  const halt=this.an===1&&this.art;if(halt)return Math.abs(x)>.45?Math.sign(x)*48:Math.abs(w)>(this.art===2?25:22)?Math.sign(w)*48:0;
+  if(this.an===1&&!this.art&&L===2)this.art=2;const halt=this.an===1&&this.art;if(halt)return Math.abs(x)>.45?Math.sign(x)*48:Math.abs(w)>(this.art===2?25:22)?Math.sign(w)*48:0;
   if(!L||this.an||this.zu)return 0;const nx=L===2?Math.abs(x)>.82:Math.abs(x)>.6&&dx>.25,nw=L===2?Math.abs(w)>30:Math.abs(w)>24&&dw>8;if(!nx&&!nw)return 0;this.neu=L;return nx?Math.sign(x)*48:Math.sign(w)*48},
  schraeg(){const H=HAND,x=H.jx||0,y=H.jy||0,m=Math.hypot(x,y),f=this.dau&&this.an===1;return m>(f?.5:.7)&&Math.abs(x)>(f?.22:.34)&&Math.abs(y)>(f?.22:.34)?Math.sign(x)*(31+klem((Math.abs(x)-.36)/.24,0,1.6)*15):0},
  tick(s,dt){const H=HAND,se=KB.an||s.air||s.zuFuss||s.lift||!CFG.hand?0:this.seite(s,dt),sw=KB.an||s.air?0:this.schraeg()||se,kipp=CFG.hand===1?H.w||0:0,w=sw||kipp,a=Math.abs(w),sg=Math.sign(w);if(sw)this.dau=1;else if(this.an!==1)this.dau=0;
