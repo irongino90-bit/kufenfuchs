@@ -293,6 +293,31 @@ N('spiel.js',[("s.flipP+dt/flipDauer()","s.flipP+dt*(typeof flipTempo==='functio
 # Runde 69: ein verlorenes Loslassen (Menü auf, Anruf, Wischen vom Rand) liess Stick und Lenkung bis zum Neuladen hängen
 N('parks.js',[("  an(J,0);an(Z,1)}","  an(J,0);an(Z,1);const weg=()=>{if(id!==null)los({pointerId:id})};window.addEventListener('pointerdown',e=>{if(e.isPrimary)weg()},true);window.addEventListener('blur',weg);window.addEventListener('touchend',e=>{if(!e.touches.length)weg();if(!e.touches.length)HAND.dh=0},true);window.addEventListener('touchcancel',e=>{if(!e.touches.length){weg();HAND.dh=0}},true);document.addEventListener('visibilitychange',()=>{weg();HAND.dh=0})}"),
  ("if(id!==null)return;id=e.pointerId;x0=e.clientX","if(id!==null&&!e.isPrimary)return;clearTimeout(tm);id=e.pointerId;x0=e.clientX")])
+# Runde 70 (Nero 29.12., 14:45: Movement und Schnee wie bei Shredders; Reel zu «Snowbody»): eingedrückte Spur mit Wall und Schattenkante, Körper arbeitet
+N('r3.js',[
+ ("P.trNor=new Float32Array(n*18);","P.trNor=new Float32Array(n*18);P.trQ=new Float32Array(n*24);P.trE=new Float32Array(n*24);geo.setAttribute('sq',new T.BufferAttribute(P.trQ,4));geo.setAttribute('se',new T.BufferAttribute(P.trE,4));"),
+ ("P.trail=new T.Mesh(geo,P.trB=","spurMat(P.trS);P.trail=new T.Mesh(geo,P.trB="),
+ ("P.tr.unshift({d:R.d,x:R.x,w,o,oo,al,","const kE=SK?0:klem((st.edge||0)*(S.halt?0:1),-1,1);if(!SK){const g=.13+.05*Math.abs(kE);o=w+g;oo=w+g*2.6+.1*pu}P.tr.unshift({e:kE,he:.055+.075*Math.abs(kE)+(P.tief||0)*1.3+.12*pu+(1-S.brk)*.05,a:((P.tr[0]&&P.tr[0].a)||0)+(P.tr[0]?Math.min(3,Math.hypot(R.d-P.tr[0].d,R.x-P.tr[0].x)):0),d:R.d,x:R.x,w,o,oo,al,"),
+ ("h=SK?0:.012+.22*(P.tief||0)+.015*pu,o=w*(SK?1.7:1.28),oo=SK?o:w*1.75,q=(x,z)","h=SK?0:.012+.22*(P.tief||0)+.015*pu;let o=w*1.7,oo=o;const q=(x,z)"),
+ ("[q(R.x-oo,SK?.045:-.03),","[q(R.x-oo,SK?.045:.012),"),(",q(R.x+oo,SK?.045:-.03)]",",q(R.x+oo,SK?.045:.012)]"),
+ ("(SK?1:klem((i-1)/3,0,1)):0","(SK?1:klem((i-.4)/1.6,0,1)):0"),
+ ("A[e+1]=q.y[j];","{const m=P.trQ,E=P.trE;m[c]=X[j];m[c+1]=q.w;m[c+2]=q.he||0;m[c+3]=q.a||0;E[c]=q.cs===undefined?1:q.cs;E[c+1]=q.sn||0;E[c+2]=q.e||0;E[c+3]=q.oo}A[e+1]=q.y[j];"),
+ ("else{const f=j===2||j===3;C[c]=f?.86:1.12;C[c+1]=f?.93:1.13;C[c+2]=f?1.06:1.16;C[c+3]=j===0||j===5?0:al;","else{const f=j===2||j===3;C[c]=C[c+1]=C[c+2]=1;C[c+3]=al;"),
+ ("N[e]=nx*l;N[e+1]=l;N[e+2]=0}}}","N[e]=0;N[e+1]=1;N[e+2]=0}}}SPU.so.value.copy(sun.position).sub(sun.target.position).normalize();P.trail.geometry.attributes.sq.needsUpdate=P.trail.geometry.attributes.se.needsUpdate=true;"),
+ # Wasser fliesst dem Surfer entgegen (Nero 14:49: Flussrichtung verkehrt, Bremgarten, München, Zürich)
+ # In der Kurve legt sich der ganze Fahrer stärker hinein, je schneller desto mehr; das Brett hebt sich dabei so, dass die Kante im Schnee bleibt
+ ("Math.max(-.62,Math.min(.62,(S.vx||0)*.2))+S.lean*.14)","Math.max(-.62,Math.min(.62,(S.vx||0)*.2))*(SK||WA()||S.ramp?1:1+.42*klem(((R.v2||0)-5)/9,0,1))+S.lean*.14)"),
+ ("last.sk*(SK?.05:.055)}","last.sk*(SK?.05:.055+.05*klem(((R.v2||0)-5)/9,0,1))}"),
+ ("WE==='aare'?-d:d)","WE==='aare'||OFFEN.an&&OFFEN.W.surf?-d:d)"),
+])
+N('mensch.js',[
+ ("const c=f?.25:cl(spr('mc',","const BR=!an_&&!f&&!st.brett,en=BR?spr('men',kan*(Math.cos(o.yaw||0)<0?-1:1)*foot,95,15):0,eT=Math.max(0,en),eH=Math.max(0,-en),fe=f||S.air?0:(o.fed||0),vo=BR?kan-spr('mvo',kan,26,9):0; // eT Zehenkante, eH Fersenkante, fe Gelände, vo Bogenwechsel: der Oberkörper geht voraus\n  const c=f?.25:cl(fe-.05*eT-.02*eH+spr('mc',"),
+ ("const lean=f?-.3:spr('ml',-.16-c*1.0","const lean=f?-.3:spr('ml',-.16+.3*eT-.26*eH-c*1.0"),
+ ("const tw=f?0:spr('mt',.42*fk","const tw=f?0:spr('mt',.42*fk+vo*.55*foot+.16*eT-.2*eH"),
+ ("const H=V(-c*.42+","const H=V(.13*eT-.15*eH-c*.42+"),
+ ("b=spr('sb',vxn,34,8.5);","b=spr('sb',vxn+vo*.8,34,8.5);if(BR){const a=eT+eH;zF.x+=.16*eH-.1*eT;zF.y-=.1*a;zF.z-=.12*a;zB.x-=.14*eT;zB.y+=.14*eT+.05*eH;zB.z+=.16*a}"),
+])
+N('r3.js',[("if(mm)P.mensch.pose({seil:","{const vy=dtR>0?(R.y-(last.fy===undefined?R.y:last.fy))/Math.max(dtR,.004):0;last.fy=R.y;const an=!S.air&&!S.grind&&Math.abs(vy)<14;last.fv=(last.fv===undefined?vy:last.fv)+(vy-(last.fv===undefined?vy:last.fv))*Math.min(1,dtR*4);last.fh=klem(((last.fh||0)+(an?(vy-last.fv)*dtR*1.15:0))*Math.max(0,1-dtR*4.5),-.1,.26)}if(mm)P.mensch.pose({fed:last.fh||0,seil:")])
 # Runde 63 (Nero 29.12., 11:57): Knopf Dreh macht auch in der Luft Vierteldrehungen, die stehen bleiben. Erst kurz vor der Landung dreht das Brett von selbst gerade. Wischen und Trick-Plätze geben weiter 360. Knopf Mitte richtet auch das Brett aus
 N('parks.js',[("function handSpin(r){","function handSpin(r,vi){"),
  ("H.zr=0;H.zl=r;H.zt=s.air?Math.round(H.zt/180)*180+r*360:","H.zr=0;H.zl=r;if(s.air&&vi){if(!H.vd){H.vd=1;H.vb=Math.round(H.z/180)*180}H.zt=Math.round(H.zt/90)*90+r*90}else H.zt=s.air?Math.round(H.zt/180)*180+r*360:"),

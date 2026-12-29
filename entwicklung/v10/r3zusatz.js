@@ -265,3 +265,21 @@ function zusatzBau(o){if(o.leer)return new T.Group();
    const rd=new T.Mesh(new T.CylinderGeometry(2.6,2.6,.3,16),rt);rd.position.set(0,4.6,-7.5);g.add(rd);ad(.5,5,.5,0,2.2,-7.5,dk)}
   return g}
  return null}
+
+// ===== Runde 70: Spur im Schnee. Querschnitt je Bildpunkt gerechnet: Rinne, steile Kante, körniger Wall aussen am Bogen, Schatten der sonnenseitigen Kante. So wirkt sie eingedrückt, ohne das Gelände zu verformen =====
+const SPU={so:{value:new T.Vector3(0,1,0)}};
+function spurMat(m){m.onBeforeCompile=q=>{Object.assign(q.uniforms,SPU);
+ q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 sq,se;varying vec4 vS,vE;').replace('#include <begin_vertex>','#include <begin_vertex>\nvS=sq;vE=se;');
+ q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vS,vE;uniform vec3 so;vec3 sp_g=vec3(0.);'+RAUSCH+`
+float sp_h(vec2 p,float w,float h,float e,float oo){float a=abs(p.x),k=w+.05*(o_n(p*vec2(5.,3.1))-.5)+.03*(o_n(p*11.)-.5);
+ float r=-h*(1.-smoothstep(k-.05,k+.035,a))*(1.-.35*e*clamp(p.x/w,-1.,1.));
+ float s=step(0.,-p.x*e)*abs(e),b=h*(.34+.75*s)*(.35+1.1*o_n(p*vec2(4.3,3.7)+7.)*o_n(p*vec2(12.,9.)));
+ return r+b*smoothstep(k-.01,k+.06,a)*(1.-smoothstep(k+.07,oo,a))+.012*(o_n(p*vec2(2.,31.)*.6)-.5)*(1.-smoothstep(k-.06,k,a));}`)
+ .replace('#include <color_fragment>',`#include <color_fragment>
+{vec2 p=vec2(vS.x,vS.w);float w=vS.y,h=vS.z,e=vE.z,oo=vE.w,E=.018+fwidth(p.x)*.6,H0=sp_h(p,w,h,e,oo),hx=(sp_h(p+vec2(E,0.),w,h,e,oo)-H0)/E,hy=(sp_h(p+vec2(0.,E*1.6),w,h,e,oo)-H0)/(E*1.6);
+ vec2 cr=normalize(vE.xy+vec2(1e-5,0.)),al=vec2(cr.y,-cr.x);float fn=1.-smoothstep(.05,.3,fwidth(p.x));hx=clamp(hx,-1.6,1.6)*fn;hy=clamp(hy,-.9,.9)*fn*.7;
+ vec2 gw=cr*hx+al*hy;sp_g=(viewMatrix*vec4(gw.x,0.,gw.y,0.)).xyz;
+ float lx=dot(normalize(so.xz+vec2(1e-5)),cr)/max(.18,so.y/length(so.xz+vec2(1e-5))),sh=0.;for(int i=1;i<=4;i++){float d=float(i)*.05;sh=max(sh,smoothstep(0.,.03,sp_h(p+vec2(sign(lx)*d,0.),w,h,e,oo)-H0-d/max(.25,abs(lx))));}
+ float tief=clamp(-H0/max(.02,h),0.,1.);diffuseColor.rgb*=mix(vec3(1.07,1.08,1.1),vec3(.8,.88,1.),tief*.75);diffuseColor.rgb*=mix(vec3(1.),vec3(.5,.62,.84),sh*.8*step(.02,so.y));
+ float a=abs(p.x),rn=o_n(p*vec2(6.,5.))*.6+o_n(p*17.)*.4;diffuseColor.a*=1.-smoothstep(w+.03+(oo-w)*.25*rn,w+.06+(oo-w)*(.35+.6*rn),a);}`)
+ .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal-sp_g);')}}

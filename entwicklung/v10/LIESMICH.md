@@ -472,3 +472,14 @@ Rückmeldung Nero (11:57 bis 12:01): Kippen und Drehen gehen wieder. Entscheide 
 - Stand: Snowboard von 88 auf 68 Hundertstel der Modell-Einheit, Wakeboard 70, Skateboard 58 (vorher 70), Welle 62 mit dem hinteren Fuss über den Finnen. Knie zeigen über die Füsse. Bild: `stand10.py`.
 - Kantendruck (`KANTE` in offen.js, Snowboard und Skateboard in den offenen Welten): im sauberen Bogen baut sich Druck auf, der Bogen zieht enger zu. Wer zügig in den nächsten Bogen wechselt, bekommt Tempo zurück. Wer rutscht, bekommt nichts. Gemessen mit `dyn10.js`: Firnkessel, enge Schwünge, nach 7 s 11,3 statt 10,1 m/s; Laax in der Fläche kaum anders; beim Skaten bisher kaum messbar.
 
+## Runde 70, 29.12., 15:03 (Runden 68 bis 70: Drehen, Hänger, Schnee und Bewegung; Stand «Spur»)
+
+Handysteuerung, Stillstand, Schneespur, Haltung, Wasserrichtung.
+
+**Gebaut:**
+- 68 `UEBER` (offen.js), nur Handy kippen: Luft ab 30 Grad sofort drehen, immer auf halbe Drehungen, stoppt rechtzeitig vor der Landung; darunter nur Shifty. Boden ab 36 Grad: zügig = Butter, dreht weiter bis das Handy zurückkommt; langsam = quer stellen und bremsen wie in Runde 64. Test `ueber10.js`.
+- 69 `AN10` (offen.js): Ursache des Hängers war Stillstand quer zum Hang (ohne Tempo keine Lenkung). Jetzt fällt die Nose in die Falllinie, «Mitte» im Stand dreht talwärts und rollt an, auch in der Ebene. Dazu blieb der Stick nach einem verlorenen Loslassen hängen, behoben in parks.js. Test `haeng10.js`.
+- 70 Spur (`spurMat`): Rinne, Wall aussen am Bogen, Schatten der Kante, im Shader gerechnet, Gelände bleibt unverändert. Haltung: Zehen- und Fersenkante verschieden, Oberkörper geht beim Bogenwechsel voraus, Beine schlucken Wellen, mehr Neigung bei Tempo. Bilder: `carve10.py`.
+- Wasser auf den stehenden Wellen (Bremgarten, Eisbach, Zürich, Wellenhalle) fliesst jetzt dem Surfer entgegen. Auf der Aare stimmte es laut Rechnung schon.
+
+**Offen:** auf dem iPhone nicht geprüft (Winkel, Ruckeln durch die neue Spur). Als Nächstes: Schnee stiebt und Pulvertiefe, weitere Bewegungen (Absprung, Landung), Welten.

@@ -102,10 +102,11 @@ export function menschBau(T,fill){
  function pose(o){const {f,roll,prs,vxn,spinR,crouch,S,st,k,G,cl,spr}=o,t=S.t;LUFT.k=(o.wind||0)*(f?.4:1);LUFT.t=t;const foot=st.foot,gk=G?k:0,toe=G!=='Stalefish'&&G!=='Melon'&&G!=='Method',first=S.air&&S.airT<.35?1:0;
   // Grundhaltung: Knie weich, Oberkörper leicht über den Zehen, Blick talwärts. Alles federt.
   const kan=(!S.air&&!S.grind&&!f)?cl(o.edge||0,-1,1):0,ka=Math.abs(kan); // Kante: tief in den Bogen, hoch beim Wechsel
-  const c=f?.25:cl(spr('mc',.1+.2*ka*ka+crouch*1.35+Math.abs(vxn)*.12+(S.grind?.05:0)+(st.hebe||0)*.9+(gk?.17*gk:0)-(first?.12:0)+(o.hang||0)*.3,118,14.5),.02,.52);
-  const lean=f?-.3:spr('ml',-.16-c*1.0-roll*.3-(gk?(toe?.4:-.25)*gk:0)+(G==='Method'?.45*gk:0),105,14),fk=Math.cos(st.th)<-.2?-1:1;
-  const tw=f?0:spr('mt',.42*fk-vxn*.3*foot+spinR*1.6*foot+(gk?(G==='Stalefish'||G==='Tailgrab'?-.55:G==='Indy'?-.3:.35)*gk:0),80,11),sd=f?0:spr('ms',-prs*.3+(S.grind?Math.sin(t*6)*.07:0)+vxn*.05+(1-S.brk)*.08,90,14);
-  const H=V(-c*.42+(f?0:roll*.12)+(o.kante||0)*.1,1.0-c,-prs*.3+(f?0:(STAND_(st)[1]-STAND_(st)[0])/2));q.setFromEuler(E.set(sd,tw,lean,'YXZ'));const an=(x,y,z)=>V(x,y,z).applyQuaternion(q).add(H),quer=Z1.clone().applyQuaternion(q);
+  const BR=!an_&&!f&&!st.brett,en=BR?spr('men',kan*(Math.cos(o.yaw||0)<0?-1:1)*foot,95,15):0,eT=Math.max(0,en),eH=Math.max(0,-en),fe=f||S.air?0:(o.fed||0),vo=BR?kan-spr('mvo',kan,26,9):0; // eT Zehenkante, eH Fersenkante, fe Gelände, vo Bogenwechsel: der Oberkörper geht voraus
+  const c=f?.25:cl(fe-.05*eT-.02*eH+spr('mc',.1+.2*ka*ka+crouch*1.35+Math.abs(vxn)*.12+(S.grind?.05:0)+(st.hebe||0)*.9+(gk?.17*gk:0)-(first?.12:0)+(o.hang||0)*.3,118,14.5),.02,.52);
+  const lean=f?-.3:spr('ml',-.16+.3*eT-.26*eH-c*1.0-roll*.3-(gk?(toe?.4:-.25)*gk:0)+(G==='Method'?.45*gk:0),105,14),fk=Math.cos(st.th)<-.2?-1:1;
+  const tw=f?0:spr('mt',.42*fk+vo*.55*foot+.16*eT-.2*eH-vxn*.3*foot+spinR*1.6*foot+(gk?(G==='Stalefish'||G==='Tailgrab'?-.55:G==='Indy'?-.3:.35)*gk:0),80,11),sd=f?0:spr('ms',-prs*.3+(S.grind?Math.sin(t*6)*.07:0)+vxn*.05+(1-S.brk)*.08,90,14);
+  const H=V(.13*eT-.15*eH-c*.42+(f?0:roll*.12)+(o.kante||0)*.1,1.0-c,-prs*.3+(f?0:(STAND_(st)[1]-STAND_(st)[0])/2));q.setFromEuler(E.set(sd,tw,lean,'YXZ'));const an=(x,y,z)=>V(x,y,z).applyQuaternion(q).add(H),quer=Z1.clone().applyQuaternion(q);
   const hals=an(.015,.6,0);rumpf(an(0,-.1,0),an(-.035-c*.05,.26,0),hals,quer);becken.position.copy(H);becken.quaternion.setFromEuler(E.set(0,tw*.35,lean*.4));ruecken.position.copy(H);ruecken.quaternion.copy(q);
   for(const [leg,z] of [[bF,-1],[bB,1]]){const a=H.clone().add(V(0,-.03,.1*z)),b=V(-.04,.29+(st.hebe||0)+((z<0?st.hebeV:st.hebeH)||0),STAND_(st)[z<0?0:1]*z),m=gelenk(a,b,V(1,.12,.24*z),.9);leg(a,m,b,V(0,.12*z,1).normalize())}
   // Arme locker und breit, sie führen Drehungen an und fangen Landungen ab; beim Grab geht die Hand ans Brett
@@ -116,7 +117,7 @@ export function menschBau(T,fill){
   // Am Seil: beide Hände am Griff, der Zug kommt immer von vorn, egal wie das Brett steht
   griff.visible=!!o.seil;if(o.seil){const sx=Math.sin(o.yaw||0)*foot,cz=-Math.cos(o.yaw||0),b=Math.hypot(.14+Math.max(0,sx)*.5,1),P0=an(.2+.42*Math.max(-.35,sx),.2+.04*sw*8,.56*cz),qu=V(cz,0,-sx).multiplyScalar(.1);if(Math.abs(cz)>.8)qu.set(.09,.02,.03);zF.copy(P0).add(qu.clone().multiplyScalar(cz<0?1:-1));zB.copy(P0).add(qu.clone().multiplyScalar(cz<0?-1:1));griff.position.copy(P0);griff.quaternion.setFromUnitVectors(V(0,1,0),qu.clone().normalize())}
   // Stil: die Arme schwingen dem Bogen nach, und nach einem starken Trick reisst er die Arme hoch
-  if(!f){const b=spr('sb',vxn,34,8.5);zF.x+=b*.1*foot;zF.y+=Math.abs(b)*.1;zB.y+=Math.abs(b)*.16;zB.z+=Math.abs(b)*.06}
+  if(!f){const b=spr('sb',vxn+vo*.8,34,8.5);if(BR){const a=eT+eH;zF.x+=.16*eH-.1*eT;zF.y-=.1*a;zF.z-=.12*a;zB.x-=.14*eT;zB.y+=.14*eT+.05*eH;zB.z+=.16*a}zF.x+=b*.1*foot;zF.y+=Math.abs(b)*.1;zB.y+=Math.abs(b)*.16;zB.z+=Math.abs(b)*.06}
   {const j=spr('ju',o.jubel?1:0,60,11);if(j>.02&&!gk){const w=Math.sin(t*9)*.05*j;if(!o.seil)zF.lerp(an(.18,1.02+w,-.42),Math.min(1,j));zB.lerp(an(.1,1.05-w,.46),Math.min(1,j)*(o.seil?.9:1))}}
   if(gk){const w={Indy:[zB,.27,.08],Stalefish:[zB,-.27,.1],Mute:[zF,.27,-.08],Melon:[zF,-.27,-.08],Method:[zF,-.28,.02],Nosegrab:[zF,.03,-.93],Tailgrab:[zB,.03,.93]}[G]||[zB,.27,.08];w[0].lerp(V(w[1],Math.abs(w[2])>.5?.2:.11,w[2]),gk);
    if(o.seil);else if(w[0]===zB)zF.lerp(an(.05,.62,-.62),gk*.8);else zB.lerp(an(-.1,.66,.6),gk*.8)} // freier Arm geht hoch und hält das Gleichgewicht
