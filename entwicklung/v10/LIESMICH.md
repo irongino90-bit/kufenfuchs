@@ -405,3 +405,17 @@ Auftrag Nero (19:24, 19:50): über die ganze Brettphysik gehen, Recherche selber
 - **Leerlauf (Nero 08:26 bis 08:29):** Liegt das Brett ruhig und niemand tippt, bleibt er nach 20 Sekunden im Flachen stehen. Nach zwei Minuten übt er: Snowboard anschnallen und Butter 180 und 360 an Ort, Skateboard Kickflips und Tre Flips. Am Hang rutscht oder rollt er dabei los. Jede Bewegung, Berührung oder jedes Klatschen beendet es. Test: `leer10.js`.
 - **Testlauf (Nero 08:41):** nicht auf GitHub. Er bleibt nur auf der privaten Seite, heisst jetzt «Variante 10 Testlauf» und lädt direkt hoch: https://claude.ai/artifact/3wJeGTBe7uz5hgt27HGTvg . Fällt die Kamera aus, holt er sie neu, die Aufnahme läuft weiter.
 
+
+## Runde 62, 29.12., 10:30 (Stand «Bergbau»)
+
+Auftrag Nero 08:41 bis 08:45: Fantasie-Berge auf das Niveau von Shredders, Laax in Form und Liftlage lassen, Pipe länger, Mini-Pipe daneben, Schweizer Pistenstangen, bessere Karte, Bahnen echter.
+
+- **Bahnen** (`bahn10.js`, `r3bahn.js`): Jede Bahn hat ein durchgehendes Doppelseil mit Durchhang, Stützen mit Rollen und Umlenkscheiben. Kabinen hängen mit Klemme und Arm genau am Seil und laufen im Kreis. Fünf eigene Bauarten: Luftseilbahn, Gondel, 6er- und 4er-Sessel, Schlepplift. Der Fahrer fährt am Seil mit. Warum: vorher hatte jedes 35-m-Stück ein eigenes Seil, das nicht an den Masten hing.
+- **Laax:** Pisten, Bahnen und Gelände unverändert. Bahnart nach den Lift-Tabellen von bergfex und skiresort.info; Fuorcla–Crap Masegn als Gondel und der namenlose Lift sind abgeleitet, nicht belegt. Superpipe 180 statt 70 m, Mini-Pipe 94 statt 54 m, beide mit gleichmässigem Gefälle.
+- **Berichtigt in Laax:** Die Punkte Laax, La Siala, Flims und «Falera» lagen falsch. Sie stehen jetzt an den Enden der echten Bahnen, «Falera» heisst dort Ils Plauns (die Talstation Falera liegt ausserhalb der Karte). Ein Stationsgebäude, das im Seil stand, rückt zur Seite.
+- **Pistenstangen:** alle 26 m auf beiden Seiten in der Farbe der Piste, rechts mit orangem Kopf, gelb bei nicht präparierten Routen, Wegweiser am Anfang. Der orange Kopf rechts ist aus dem Gedächtnis gebaut, in keiner Quelle bestätigt. Pistennummern fehlen, die Karte enthält keine.
+- **Pistenplan** im Pausenmenü für Laax, Firnkessel und Hinterkar: gemaltes Panorama aus dem Gelände des Spiels, eigener Standort mit Richtung und Spur, Zoom, antippen zum Starten. «Von oben» zeigt die alte Karte.
+- **Firnkessel:** Wall mit Lücken, schwarze Gratabfahrt, blaue Talabfahrt, Spines, Couloir, Naturpipe. Statt des Jib-Gartens das Firndorf: zwei Gassen, fünf Treppen, Handläufe, Hubbas, Treppengaps, Häuser aus dem Blender-Bausatz mit Schnee. Unterwegs wird es Abend.
+- **Hinterkar:** neu und steiler: Gipfelflanke, Wechte, Spines, Couloir, Felsbänder, Canyon, Kissen, vier Sprünge über Hüttendächer.
+
+**Tests:** neu `gerade10.js` (fährt eine Linie ab), `linie_lift.js` (Gebäude im Seil), `plan10.py` (Pistenplan). Nichts davon auf dem iPhone geprüft; die Bilder haben etwa 40 Prozent mehr Dreiecke, das Tempo auf dem Handy ist offen.

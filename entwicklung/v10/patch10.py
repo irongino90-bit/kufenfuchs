@@ -52,7 +52,7 @@ N('spiel.js',[
 ])
 N('r3.js',[
  ("world=scene;","world=new T.Group();scene.add(world);"),
- ("function welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}",open(E+'r3zusatz.js').read()+"\nfunction welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}if(OFFEN.an)return weltO(d,x,t);"),
+ ("function welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}",open(E+'r3zusatz.js').read()+'\n'+open(E+'r3bahn.js').read()+"\nfunction welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}if(OFFEN.an)return weltO(d,x,t);"),
  ("if(o.t==='baum'&&o.d>=k*CL&&o.d<(k+1)*CL)L[o.k].push(o);","if(o.t==='baum'&&o.d>=k*CL&&o.d<(k+1)*CL&&(TKX===null||o.x>=TKX*CL&&o.x<(TKX+1)*CL))L[o.k].push(o);"),
  ("if(SK){const t=teile().stueckTeile(k*CL,(k+1)*CL);G.add(t)}","if(SK&&(TKX===null||TKX===0)){const t=teile().stueckTeile(k*CL,(k+1)*CL);G.add(t)}"),
  ("for(let x=-960;x<=960;x+=30)xs.push(x);","if(OFFEN.an){const G=OFFEN.W.grenze,st=Math.max(30,(G[1]-G[0]+400)/64);for(let x=G[0]-200;x<=G[1]+200;x+=st)xs.push(x)}else for(let x=-960;x<=960;x+=30)xs.push(x);"),
@@ -244,11 +244,11 @@ N('optik.js',[("+`\nfloat hoch(vec2 p,vec4 b,float na){float h=0.;","+`\nfloat h
  ("h+=b.x*(o_n(p*7.)*.09+o_n(p*21.)*.05);","h+=b.x*fg*(o_n(p*7.)*.09+o_n(p*21.)*.05);")])
 shutil.copy(E+'offen.js',P+'offen.js');shutil.copy(E+'toeff.glb',P+'toeff.glb');shutil.copy(E+'toeff-e.glb',P+'toeff-e.glb');
 for n in ('csg','gondel','sessel'):shutil.copy(E+n+'.glb',P+n+'.glb')
-shutil.copy(E+'laaxdem.js',P+'laaxdem.js');shutil.copy(E+'laaxosm.js',P+'laaxosm.js')
+shutil.copy(E+'bahn10.js',P+'bahn10.js');shutil.copy(E+'laaxdem.js',P+'laaxdem.js');shutil.copy(E+'laaxosm.js',P+'laaxosm.js')
 s=open(P+'index.html').read()
 import re
 m=re.search(r'window\.STAND="[^"]*"',s);s=s.replace(m.group(0),'window.STAND="V10 · '+STAND+'"')
-assert s.count("'parks.js',")==1;s=s.replace("'parks.js',","'parks.js','laaxdem.js','laaxosm.js','offen.js',")
+assert s.count("'parks.js',")==1;s=s.replace("'parks.js',","'parks.js','laaxdem.js','laaxosm.js','bahn10.js','offen.js',")
 s=s.replace('Kantenfuchs 9.1','Kantenfuchs 10')
 shutil.copy(E+'menu10.js',P+'menu10.js')
 z="<script>document.write('<script type=\"module\"";assert s.count(z)==1;s=s.replace(z,"<script>document.write('<script src=\"menu10.js?v='+encodeURIComponent(STAND)+'\"><\\/script>')</script>\n"+z)
