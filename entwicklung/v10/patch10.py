@@ -250,5 +250,7 @@ import re
 m=re.search(r'window\.STAND="[^"]*"',s);s=s.replace(m.group(0),'window.STAND="V10 · '+STAND+'"')
 assert s.count("'parks.js',")==1;s=s.replace("'parks.js',","'parks.js','laaxdem.js','laaxosm.js','offen.js',")
 s=s.replace('Kantenfuchs 9.1','Kantenfuchs 10')
+shutil.copy(E+'menu10.js',P+'menu10.js')
+z="<script>document.write('<script type=\"module\"";assert s.count(z)==1;s=s.replace(z,"<script>document.write('<script src=\"menu10.js?v='+encodeURIComponent(STAND)+'\"><\\/script>')</script>\n"+z)
 open(P+'index.html','w').write(s)
 print('V10 gebaut:',STAND)
