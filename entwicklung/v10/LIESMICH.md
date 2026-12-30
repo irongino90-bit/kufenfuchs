@@ -643,3 +643,7 @@ Handysteuerung, Stillstand, Schneespur, Haltung, Wasserrichtung.
 - `r3wetter.js`: `TAGL` sind die Lichter des Tages (Stunde in `z`), `tagLicht()` mischt sie. `zeit` 4 = ein Tag in rund zehn Minuten, 5 = echte Uhrzeit. `wetterBild(nt)` legt Dunst über Himmel, Sonne und Bergkette. `flocken(dt)`: Punkte und Striche in einem Kasten um die Kamera, gerechnet im Shader, je Bild ändert sich nur ein Versatz.
 - Nasser Boden: `BU.uW` im Strassenbelag (dunkler, glatter, Pfützen).
 - Ton: Wind, Regen; das Fahrgeräusch folgt dem Schnee (tief und leise im Tiefschnee, hell und kratzend auf Eis).
+
+## Runde 91, 30.12., 03:35 (Stand «Aufgaben»)
+- `AUFG` in `offen.js`: kleine Aufgaben oder frei fahren (`aufg`, Grundwert frei). Liest nur mit (`s.log`, `s.pl`, Bögen, Tempo, Ort). In Laax auch «Fahr nach …» zu einem tieferen Ort mit Pfeil und Weg. Karte oben im Bild, antippen gibt eine andere. Nicht in Welten mit Zeitlauf. Test `aufg10.js`.
+- Töne (`belt`): Grundwert nur echte Geräusche aus gefiltertem Rauschen, Belohnungsklänge einschaltbar.
