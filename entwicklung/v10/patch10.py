@@ -414,7 +414,7 @@ N('r3.js',[("function kette(R,H,sd,fels,schnee,dunst){const nx=220","function ke
  ("normal=normalize(normal+ax*gx+az*gz);}`)","normal=normalize(normal+ax*gx+az*gz+ar*gr);}`)"),
  ("float a=vA*(1.-smoothstep(.2,1.,r+(n-.4)*wo));","float a=vA*(1.-.36*wo)*(1.-smoothstep(.2,1.,r+(n-.4)*wo));"),
  ("al=i<P.tr.length?q.al*Math.min(1,(NTR-i)/40)*","al=i<P.tr.length?q.al*Math.min(1,(NTR-i)/40)*(OFFEN.an&&!SK?Math.min(1,(P.tr.length-1-i)/9):1)*"),
- ("for(let i=0;i<NTR;i++){const q=P.tr[Math.min(i,P.tr.length-1)]","for(let i=1;i<Math.min(4,P.tr.length);i++){const a=P.tr[i-1],b=P.tr[i];if(Math.abs(a.y[2]-b.y[2])>4||Math.hypot(a.x-b.x,a.d-b.d)>18){P.tr.length=i;break}}for(let i=0;i<NTR;i++){const q=P.tr[Math.min(i,P.tr.length-1)]")])
+ ("for(let i=0;i<NTR;i++){const q=P.tr[Math.min(i,P.tr.length-1)]","for(let i=1;i<Math.min(4,P.tr.length);i++){const a=P.tr[i-1],b=P.tr[i];if(Math.abs(a.y[2]-b.y[2])>1.6+Math.hypot(a.x-b.x,a.d-b.d)*1.6||Math.hypot(a.x-b.x,a.d-b.d)>18){P.tr.length=i;break}}for(let i=0;i<NTR;i++){const q=P.tr[Math.min(i,P.tr.length-1)]")])
 # Runde 85: Häuser aus Schachteln bekommen gerechnete Fassaden
 N('r3.js',[(" if(o.t==='bau'){const g=new T.Group(),F="," if(o.t==='bau')return hausBau(o);\n if(o.t==='bauAlt'){const g=new T.Group(),F="),
  (" if(typeof AKH!=='undefined'){const ST={},WAND="," if(typeof AKH!=='undefined')aarauHaeuser(AG,bY);\n if(typeof AKHALT!=='undefined'){const ST={},WAND=")])

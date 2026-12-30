@@ -593,6 +593,11 @@ Handysteuerung, Stillstand, Schneespur, Haltung, Wasserrichtung.
 - Zu Fuss: nach einer Sekunde nach vorn von selbst ins Rennen, auch ohne Brett an den Füssen im Schnee schneller (4,8 m/s).
 - Tests `park80.js`, `mitte10.js`.
 
+## Runde 89, 30.12.: Resort an der Talstation Laax
+- Acht würfelförmige Häuser rund um einen ebenen Platz (`RPAD` in `Y`, `OW.laax.resort`), Fassadenart 4 in `hausMat` (gespaltener Quarzit, unregelmässige Fenster). Der Ort neben der Station wird gesucht: möglichst eben, keine Piste, kein Lift. Belegt sind Zahl, Form, Stein und Nachbarschaft zur Talstation (designhotels.com, myswitzerland.com, wallpaper.com); Lage und Masse geschätzt.
+- `shopBau`: LABOR9-Shop mit Glasfront; Bretter aus `RIDER`. Davor taucht «In den Shop» auf und öffnet «Mein Rider», zurück geht es ins Spiel (`RIDERVON`). Kein Laden.
+- Railbox auf dem Platz.
+
 ## Runde 87 und 88, 30.12.: ohne Netz, Steuerung in der Hand
 - `sw10.js` wird zu `sw.js`: legt beim ersten Laden alle Dateien ab, Seite zuerst aus dem Netz (höchstens 2,5 s), sonst aus dem Speicher. Eigene Module tragen den Stand in der Adresse, damit sich Fassungen nie mischen. Geprüft: Server aus, Spiel startet und fährt. Der Stand unten im Menü zeigt «ohne Netz spielbar».
 - `hand10.js`: Knöpfe und Stick hängen in `#root` und drehen sich mit dem Bild (`HXY` rechnet Zeiger in Spielkoordinaten); eigene Anordnung im Hochformat; Tricks in der Hand «Knöpfe und Wischen» (`WI`), Ruck mit dem Handy (`RUCKH`), Vibration (`vibr`).
