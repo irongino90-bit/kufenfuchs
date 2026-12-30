@@ -221,6 +221,18 @@ N('menu10.js',[("['Ski','ski',RIDER.SKI||[],'bk',0,0]]","['Ski','ski',RIDER.SKI|
  ("bArt=D().ski?4:bArt===4?0:bArt;","bArt=OFFEN&&SPORTVON[WELT]==='Skateboard'?(D().bmx?5:1):D().ski?4:bArt>3?0:bArt;")])
 N('offen.js',[("SK?'Aufs Brett':'Anschnallen'","SK?typeof BMX!=='undefined'&&BMX.an()?'Aufs Rad':'Aufs Brett':'Anschnallen'")])
 N('tricks10.js',[("n==='Snowboard'?[n,'Ski']:[n]","n==='Snowboard'?[n,'Ski']:n==='Skateboard'?[n,'BMX']:[n]")])
+# ---- Runde 33: Mountainbike auf dem Runca-Trail in Flims
+open(P+'offen.js','a').write(D('runcadaten11.js')+D('mtb11.js'))
+N('offen.js',[("mxTon(s&&mode==='play'&&MX()?s:null)","mxTon(s&&mode==='play'&&MX()&&!OFFEN.W.mtb?s:null)")])
+N('index.html',[(" jetzt:{l:'Wetter wie jetzt am Ort'"," spurh:{l:'Spurhilfe beim Mountainbike',v:[['normal',1],['schwach',.5],['aus',0]]},\n jetzt:{l:'Wetter wie jetzt am Ort'"),("jetzt:'An den echten","spurh:'Der Runca-Trail ist schmal. Die Hilfe zieht dich sanft auf den Weg, solange du nicht selber stark lenkst. Vor engen Kurven bremst er immer von selbst.',jetzt:'An den echten")])
+N('menu10.js',[("'mxan','mxgas','vario'","'mxan','mxgas','spurh','vario'")])
+N('parks.js',[("Motocross:['obipp','omx','omx2'],","Motocross:['obipp','omx','omx2'],Mountainbike:['orunca'],")])
+N('spots10.js',[("Motocross:'#ff7f66',","Motocross:'#ff7f66',Mountainbike:'#9ad24f',"),("w:['laax','oacad','olaaxf'],t:'Der Berg, die Freestyle Academy und Gleitschirm'","w:['laax','oacad','olaaxf','orunca'],t:'Der Berg, die Freestyle Academy, Gleitschirm und der Runca-Trail in Flims'")])
+N('tricks10.js',[(" Gleitschirm:[['Akro',"," get Mountainbike(){return this.Motocross},\n Gleitschirm:[['Akro',")])
+N('r3.js',[("const api={ok:false,",D('r3mtb11.js')+"const api={ok:false,"),("obipp|oerli)$/.test(WE)?1:0","obipp|oerli|orunca)$/.test(WE)?1:0"),("function toeffBild(){","function toeffBild(){if(OFFEN.an&&OFFEN.W.mtb){if(P.moto)P.moto.visible=false;mtbBild();return}if(MTR.g)MTR.g.G.visible=false;"),
+ ("if(SK)d4.scale.setScalar(o.s*1.15);else","if(SK&&nadel&&q<2)d4.scale.set(o.s*1.35,o.s*(2.1+.6*((o.i*37%10)/10)),o.s*1.35);else if(SK)d4.scale.setScalar(o.s*1.15*(nadel?1.35:1));else"),
+ ("nah=new T.Group(),fern=new T.Group(),R=BERG.rand+4;","nah=new T.Group(),fern=new T.Group(),R=BERG.rand+4,nadel=SK&&OFFEN.an&&!!OFFEN.W.nadel;"),
+ ("  if(SK){const t=teile(),b=t.laub()","  if(nadel&&q<2){if(!stammG)stammG=(()=>{const c=new T.CylinderGeometry(.012,.19,5.2,8).toNonIndexed();c.translate(0,2.4,0);c.deleteAttribute('uv');return c})();if(!treeG[q])treeG[q]=tanneGeo(q+1);const fb=sommerWald();mk(treeG[q],SFM,l,nah,true);mk(stammG,stammM,l,nah,false);mk(fb,fernS,l,fern,false);return}\n  if(SK){const t=teile(),b=t.laub()")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
