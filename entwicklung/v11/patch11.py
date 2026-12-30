@@ -25,6 +25,14 @@ N('index.html',[(" wstart:{l:'Start an der Winde'"," wart:{l:'Winde',v:[['Benzin
  ("const DESC={","const DESC={wart:'Gilt für Homespot, Kraftwerk und Pont Neuf.',wgas:'Selber geben: nach vorn drücken oder den Stick nach vorn zieht stärker, zurück lässt nach.',nlicht:'Leuchtet, sobald es an der Aare dunkel ist. Die Nacht wählst du bei der Tageszeit.',")])
 N('menu10.js',[("'winch','wstart'","'winch','wart','wgas','nlicht','wstart'")])
 N('r3.js',[("const api={ok:false,",D('r3home11.js')+"const api={ok:false,"),(" for(const [x,d] of WINDEN){const W=new Bau()"," homeBau();for(const [x,d] of []){const W=new Bau()"),("\n if(!api.leer)zeig()}","\n homeBild(R,Math.min(.1,dtR||0));if(!api.leer)zeig()}")])
+# ---- Runde 3: Freestyle Academy, Clubkeller
+open(P+'offen.js','a').write(D('halle11.js'))
+N('parks.js',[("'obeton','opool',","'obeton','oacad','opool',")])
+N('spots10.js',[("w:['laax'],t:'Crap Sogn Gion, Vorab, La Siala'","w:['laax','oacad'],t:'Der Berg und die Freestyle Academy'")])
+N('offen.js',[("RP.tuer=[x+Math.cos(ro)*f,d-Math.sin(ro)*f]}}","RP.tuer=[x+Math.cos(ro)*f,d-Math.sin(ro)*f]}else if(i===2||i===5){const f=g[1]/2,c1=i===5;O({t:'tuer11',x:x+Math.cos(ro)*f,d:d-Math.sin(ro)*f,ro,club:c1?1:0,w:1});RP[c1?'club':'acad']=[x+Math.cos(ro)*(f+3),d-Math.sin(ro)*(f+3)]}}"),
+ ("const poolHoch=()=>typeof S!=='undefined'&&S&&OFFEN.an&&OFFEN.W.pool&&S.air&&S.ra&&S.ra.pin&&S.ra.vy0>3.3?1:0;","const poolHoch=()=>typeof S!=='undefined'&&S&&OFFEN.an&&OFFEN.W.pool&&S.air&&(S.traF||S.ra&&S.ra.pin&&S.ra.vy0>3.3)?1:0;"),
+ ("hier(){return OFFEN.an&&WE!=='osurf4'","hier(){return OFFEN.an&&!OFFEN.W.halle&&WE!=='osurf4'")])
+N('r3.js',[("function zusatzBau(o){if(o.leer)return new T.Group();","function zusatzBau(o){if(o.leer)return new T.Group();if(INNEN11[o.t])return INNEN11[o.t](o);"),("  {const i=p.id==='niere'?16:60,","  if(p.leiter!==0){const i=p.id==='niere'?16:60,"),("const api={ok:false,",D('r3halle11.js')+"const api={ok:false,")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

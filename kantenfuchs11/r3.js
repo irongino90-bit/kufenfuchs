@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2030.12.%2007%3A34%20Winden';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2030.12.%2007%3A34%20Winden';
-import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2030.12.%2007%3A34%20Winden';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2030.12.%2007%3A34%20Winden';
+import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2030.12.%2007%3A49%20Academy';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2030.12.%2007%3A49%20Academy';
+import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2030.12.%2007%3A49%20Academy';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2030.12.%2007%3A49%20Academy';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten
@@ -776,12 +776,12 @@ function badBau(o){const g=new T.Group(),oy=bergY(o.x,o.d),t=new Teile(),h0=OFFE
   // Abfluss am tiefsten Punkt
   {const q=p.id==='niere'?[-1.8,24.6]:p.m,a=V(q[0],q[1],-p.tiefe(q[0],q[1])+.006);t.add(new T.CylinderGeometry(.2,.2,.012,18),'#5d666c',a[0],a[1],a[2]);t.add(new T.CylinderGeometry(.13,.13,.016,14),'#23282c',a[0],a[1],a[2])}
   // Einstiegsleiter
-  {const i=p.id==='niere'?16:60,q=R[i],n=no[i],tx=-n[1]*.24,td=n[0]*.24;for(const s of [-1,1]){const b=[q[0]+tx*s,q[1]+td*s];let v=V(b[0]-n[0]*.55,b[1]-n[1]*.55,0);for(const [e,y] of [[-.55,.7],[-.4,.86],[-.15,.86],[.08,.7],[.12,-.9]]){const w=V(b[0]+n[0]*e,b[1]+n[1]*e,y);t.stab(v,w,.022,'#c3cbd2',7);v=w}}for(const y of [-.2,-.5,-.8])t.stab(V(q[0]+tx+n[0]*.11,q[1]+td+n[1]*.11,y),V(q[0]-tx+n[0]*.11,q[1]-td+n[1]*.11,y),.02,'#c3cbd2',6)}}
+  if(p.leiter!==0){const i=p.id==='niere'?16:60,q=R[i],n=no[i],tx=-n[1]*.24,td=n[0]*.24;for(const s of [-1,1]){const b=[q[0]+tx*s,q[1]+td*s];let v=V(b[0]-n[0]*.55,b[1]-n[1]*.55,0);for(const [e,y] of [[-.55,.7],[-.4,.86],[-.15,.86],[.08,.7],[.12,-.9]]){const w=V(b[0]+n[0]*e,b[1]+n[1]*e,y);t.stab(v,w,.022,'#c3cbd2',7);v=w}}for(const y of [-.2,-.5,-.8])t.stab(V(q[0]+tx+n[0]*.11,q[1]+td+n[1]*.11,y),V(q[0]-tx+n[0]*.11,q[1]-td+n[1]*.11,y),.02,'#c3cbd2',6)}}
  // Liegen und Schirme, eine umgekippt
  if(!o.P)[[-9.6,17,.3,0],[-9.8,20,.1,0],[-10,38,-.4,1],[7.6,15,2.8,0],[20.5,42,2.6,0],[20.8,45,2.9,0]].forEach(([x,d,ro,um],k)=>{const c=Math.cos(ro),s=Math.sin(ro),b=(a,q,y)=>V(x+a*c+q*s,d-a*s+q*c,y+(um&&0)),f=k%2?'#e9e4d8':'#d8e6ea';for(const a of [-.3,.3]){t.stab(b(a,-.95,.32),b(a,.45,.32),.022,'#f2f2ee',6);t.stab(b(a,.45,.32),b(a,1,um?.32:.78),.022,'#f2f2ee',6);for(const q of [-.8,.35])t.stab(b(a,q,0),b(a,q,.32),.02,'#f2f2ee',6)}for(let i=0;i<9;i++)t.stab(b(-.29,-.9+i*.16,.34),b(.29,-.9+i*.16,.34),.035,f,5);for(let i=0;i<4;i++){const u=i/4;t.stab(b(-.29,.5+u*.5,(um?.34:.4+u*.36)),b(.29,.5+u*.5,(um?.34:.4+u*.36)),.035,f,5)}});
  if(!o.P)for(const [x,d,f] of [[-10.9,18.6,'#d86a4a'],[21.6,43.6,'#3f8f96']]){const a=V(x,d,0);t.stab(a,[a[0],a[1]+2.4,a[2]],.03,'#e8e4da',7);t.add(new T.ConeGeometry(1.5,.5,8,1,true),f,a[0],a[1]+2.35,a[2]);t.add(new T.ConeGeometry(1.49,.49,8,1),'#f1ead9',a[0],a[1]+2.33,a[2])}
  const m=new T.Mesh(t.fertig(),BKUN);m.castShadow=m.receiveShadow=true;g.add(m);return g}
-function zusatzBau(o){if(o.leer)return new T.Group();
+function zusatzBau(o){if(o.leer)return new T.Group();if(INNEN11[o.t])return INNEN11[o.t](o);
  // Runde 73: Betonteile der Betonoase und die zwei Holzrampen als eigene glatte Netze. Das Gelände bleibt darunter flach (OFFEN.grob)
  if(o.t==='oase'||o.t==='holzrampe')return oaseBau(o);if(o.t==='bad')return badBau(o);if(o.t==='lippe')return lippeBau(o);
  // Runde 62: Fahne neben dem Tisch, Torbogen mit Namen, Gipfelkreuz, Lawinenverbauung, Laterne im Schnee
@@ -1719,5 +1719,41 @@ let HOL=null;function homeBild(R,dt){const da=WE==='aare';if(!da){if(HOL&&HOL.an
  if(!HOL.an){HOL.an=1;scene.add(HOL.g)}
  const h=1.62*(foxG.scale.y||1);HOL.k.intensity=150*nt;HOL.k.position.set(R.x,R.y+h,-R.d-.12);HOL.k.target.position.set(R.x+klem((R.vx||0)*.9,-7,7),R.y-.6,-R.d-15);HOL.s.position.set(R.x,R.y+h,-R.d-.1);HOL.s.visible=foxG.visible;
  const N=HOM.s.slice().sort((a,b)=>Math.abs(a.d-R.d-14)-Math.abs(b.d-R.d-14)).slice(0,2);HOL.u.forEach((l,i)=>{const q=N[i];if(!q||Math.abs(q.d-R.d)>260){l.intensity=0;return}l.intensity=330*nt;l.position.set(q.x-q.sd*.2,q.y,-q.d);l.target.position.set(q.sd*2,wasserY(0,q.d),-q.d+10)})}
+// ===== Variante 11, Runde 3: Hallen von innen, Trampolin, Airbag, Türen am Resort =====
+// Wände und Decke zeigen nur nach innen: die Kamera schaut von aussen hinein
+function halleTex(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
+function halleBau(o){const g=new T.Group(),h=o.h,cl=o.art==='club',r=zz(cl?71:33),leucht=(t,k)=>new T.MeshStandardMaterial({map:t,emissive:'#ffffff',emissiveMap:t,emissiveIntensity:k,roughness:.9}),
+ wand=(b,x,z,ry,n)=>{const px=48,t=halleTex(Math.round(b*px/2),Math.round(h*px/2),(q,W,H)=>{const S1=px/2;if(cl){q.fillStyle='#2a2430';q.fillRect(0,0,W,H);for(let y=0;y<H;y+=9)for(let i=(y/9%2)*11;i<W;i+=22){q.fillStyle='hsl('+(330+30*r())+' '+(12+10*r())+'% '+(13+9*r())+'%)';q.fillRect(i,y,21,8)}
+    const F=['#ff3f8e','#36d6ff','#ffd23e','#8d6bff'];for(let i=0;i<Math.max(2,b/4);i++){q.strokeStyle=F[(i+n)%4];q.lineWidth=5;q.shadowColor=q.strokeStyle;q.shadowBlur=18;q.beginPath();const X=W*(i+.5)/Math.max(2,b/4),Y=H*(.3+.12*r());i%2?q.arc(X,Y,20,0,6.3):(q.moveTo(X-34,Y+16),q.lineTo(X-8,Y-18),q.lineTo(X+10,Y+14),q.lineTo(X+36,Y-16));q.stroke()}q.shadowBlur=0}
+   else{q.fillStyle='#e9e5db';q.fillRect(0,0,W,H);const hz=H-3.1*S1;for(let i=0;i<W;i+=2.4*S1){for(let y=hz;y<H;y+=1.55*S1){q.fillStyle='hsl('+(33+5*r())+' '+(38+8*r())+'% '+(58+9*r())+'%)';q.fillRect(i+1,y+1,2.4*S1-2,1.55*S1-2)}}
+    q.fillStyle='#20343c';q.fillRect(0,hz-6,W,6);const F=['#e8642c','#1f8f9a','#f2c230','#20343c'];for(let i=0;i<b/5;i++){q.save();q.translate(W*(i+.5)/(b/5),H*.36);q.rotate((r()-.5)*.6);q.fillStyle=F[(i+n)%4];q.globalAlpha=.9;const a=26+34*r();if(i%3===0){q.beginPath();q.moveTo(-a,a*.6);q.lineTo(0,-a*.7);q.lineTo(a,a*.6);q.fill()}else if(i%3===1)q.fillRect(-a,-a*.22,a*2,a*.44);else{q.beginPath();q.arc(0,0,a*.6,0,6.3);q.fill()}q.restore()}}});
+  const m=new T.Mesh(new T.PlaneGeometry(b,h),leucht(t,cl?.75:.42));m.position.set(x,h/2,z);m.rotation.y=ry;m.receiveShadow=!cl;g.add(m)};
+ wand(o.b,-o.tf/2,0,Math.PI/2,0);wand(o.b,o.tf/2,0,-Math.PI/2,1);wand(o.tf,0,-o.b/2,0,2);wand(o.tf,0,o.b/2,Math.PI,3);
+ const dk=new T.Mesh(new T.PlaneGeometry(o.tf,o.b),new T.MeshBasicMaterial({color:cl?'#15121a':'#6d6a63'}));dk.rotation.x=Math.PI/2;dk.position.y=h;g.add(dk);
+ // Boden: in der Halle Platten rund um den Bowl (macht das Gelände), im Club dunkles Holz
+ if(cl){const t=halleTex(512,512,(q,W,H)=>{for(let i=0;i<W;i+=32){q.fillStyle='hsl(24 '+(22+8*r())+'% '+(17+7*r())+'%)';q.fillRect(i,0,31,H)}}),f=new T.Mesh(new T.PlaneGeometry(o.tf,o.b),new T.MeshStandardMaterial({map:t,roughness:.45}));t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(4,5);f.rotation.x=-Math.PI/2;f.position.y=.02;f.receiveShadow=true;g.add(f)}
+ const t=new Teile(),li=[];
+ if(cl){ // Bar mit Flaschen, Boxen, Traverse mit Scheinwerfern, Discokugel, Treppe
+  t.add(new T.BoxGeometry(.7,1.1,6),'#3a2418',-o.tf/2+1.5,.55,2).add(new T.BoxGeometry(.9,.07,6.2),'#8a5a34',-o.tf/2+1.5,1.13,2);for(let i=0;i<22;i++)t.add(new T.CylinderGeometry(.04,.05,.3,7),['#3f8f5a','#b5642c','#d8d2c0','#5a6fb0'][i%4],-o.tf/2+.3,1.5+(i%2)*.5,-.6+i*.25);for(const y of [1.33,1.83])t.add(new T.BoxGeometry(.3,.04,5.6),'#6a4a30',-o.tf/2+.3,y,2);
+  for(const [x,z] of [[o.tf/2-.9,-6.6],[-o.tf/2+.9,-6.6]])for(let k=0;k<3;k++){t.add(new T.BoxGeometry(1,.8,.8),'#17181c',x,.42+k*.83,z);for(const q of [-.24,.24])t.add(new T.CylinderGeometry(.19,.19,.04,14).rotateX(Math.PI/2),'#3a3d45',x+q,.42+k*.83,z+.41)}
+  for(const z of [-3,3]){for(const y of [0,.28])t.stab([-o.tf/2,h-.5+y,z],[o.tf/2,h-.5+y,z],.025,'#9aa3ab',6);for(let x=-5;x<=5;x+=2){t.stab([x,h-.5,z],[x+1,h-.22,z],.015,'#9aa3ab',5);t.add(new T.CylinderGeometry(.09,.13,.3,10),'#1b1c21',x,h-.68,z);li.push([x,h-.86,z,['#ff5fa2','#4fdcff','#ffd76a','#a98bff'][((x+5)/2+(z>0?2:0))%4]])}}
+  t.add(new T.IcosahedronGeometry(.36,2),'#d5dde6',0,h-.75,0);for(let i=0;i<8;i++)t.add(new T.BoxGeometry(1.4,.2,.3),'#4a4550',o.tf/2-1,.1+i*.2,3.4+i*.3)}
+ else{ // Fachwerk unter der Decke, Lichtbänder, Podeste mit Geländer, Kletterwand
+  for(let z=-o.b/2+5;z<o.b/2;z+=8){for(const y of [h-.35,h-1.15])t.stab([-o.tf/2,y,z],[o.tf/2,y,z],.08,'#b98d5a',6);for(let x=-o.tf/2;x<o.tf/2-1;x+=2.5){t.stab([x,h-1.15,z],[x+1.25,h-.35,z],.05,'#a87c4a',5);t.stab([x+1.25,h-.35,z],[x+2.5,h-1.15,z],.05,'#a87c4a',5)}}
+  for(let i=0;i<60;i++)t.add(new T.IcosahedronGeometry(.1+.08*r(),0),['#e8642c','#1f8f9a','#f2c230','#7a4aa0','#d8d8d4'][i%5],-o.tf/2+.1,.4+5*r(),2+11*r());
+  for(const [x,z] of [[-o.tf/2+1.2,-8],[o.tf/2-1.2,-14]]){t.add(new T.BoxGeometry(1.6,.45,4),'#b98d5a',x,.22,z);t.add(new T.BoxGeometry(1.7,.05,4.1),'#8a6338',x,.47,z)}}
+ const m=new T.Mesh(t.fertig(),BKUN);m.castShadow=!1;m.receiveShadow=true;g.add(m);
+ if(cl){const p=new Float32Array(li.length*3),c=new Float32Array(li.length*3),q=new T.Color();li.forEach((l,i)=>{p.set(l.slice(0,3),i*3);q.set(l[3]);c.set([q.r*2.6,q.g*2.6,q.b*2.6],i*3)});const G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(p,3));G.setAttribute('color',new T.BufferAttribute(c,3));const M1=homGlanz(1.5);M1.color.set('#ffffff');M1.vertexColors=true;g.add(new T.Points(G,M1))}
+ else for(let z=-o.b/2+9;z<o.b/2;z+=8){const l=new T.Mesh(new T.BoxGeometry(o.tf*.72,.1,.6),new T.MeshBasicMaterial({color:'#fffbe8'}));l.position.set(0,h-1.35,z);g.add(l)}
+ return g}
+function tuchBau(o){const g=new T.Group(),t=new Teile(),y=o.k?.05:.95,F='#1f8f9a';const tu=new T.Mesh(new T.PlaneGeometry(o.b*2-.7,o.l*2-.7),new T.MeshStandardMaterial({color:'#1b1f26',roughness:.7}));tu.rotation.x=-Math.PI/2;tu.position.y=y;tu.receiveShadow=true;g.add(tu);
+ for(const s of [-1,1]){t.add(new T.BoxGeometry(.42,.09,o.l*2),F,s*(o.b-.17),y+.02,0).add(new T.BoxGeometry(o.b*2,.09,.42),F,0,y+.02,s*(o.l-.17));if(!o.k)for(const z of [-o.l+.2,0,o.l-.2])t.stab([s*(o.b-.2),0,z],[s*(o.b-.2),y,z],.035,'#9aa3ab',6)}
+ for(const s of [-1,1])t.add(new T.BoxGeometry(.07,.012,.6),'#e8642c',0,y+.012,s*.0).add(new T.BoxGeometry(.6,.012,.07),'#e8642c',0,y+.012,0);const m=new T.Mesh(t.fertig(),BKUN);m.castShadow=m.receiveShadow=true;g.add(m);return g}
+function airbagBau(){const g=new T.Group(),t=new Teile();for(let i=0;i<5;i++)t.add(new T.CapsuleGeometry(.62,3.6,5,12).rotateX(Math.PI/2),i%2?'#e8642c':'#f0ede4',-2.4+i*1.15,.6,0);for(const x of [3.2,4.8])for(const z of [-1.4,1.4])t.stab([x,0,z],[x,5,z],.07,'#7a5a3a',7);for(const y of [2.6,5])t.add(new T.BoxGeometry(1.9,.1,3.1),'#b98d5a',4,y,0);for(let i=0;i<14;i++)t.stab([4.8,.3+i*.34,-.4],[4.8,.3+i*.34,.4],.025,'#c3cbd2',5);for(const z of [-1.4,1.4])t.stab([3.2,5.9,z],[4.8,5.9,z],.03,'#c3cbd2',5);const m=new T.Mesh(t.fertig(),BKUN);m.castShadow=m.receiveShadow=true;g.add(m);return g}
+// Tür an der Hauswand: x zeigt vom Haus weg
+function tuerBau(o){const g=new T.Group(),t=new Teile(),a=!o.club;t.add(new T.BoxGeometry(.12,a?2.7:2.15,a?2.6:1.15),a?'#1d2124':'#2b2e33',.06,a?1.35:1.07,0);if(a)for(const s of [-1,1])t.add(new T.BoxGeometry(.04,2.3,1.12),'#9fc4cc',.14,1.25,s*.6);else t.add(new T.BoxGeometry(.06,.05,.3),'#9aa3ab',.15,1.05,-.3).add(new T.BoxGeometry(1.6,.18,1.8),'#6b6a64',.8,.02,0);const m=new T.Mesh(t.fertig(),BKUN);m.castShadow=true;g.add(m);
+ if(a){const x=halleTex(1024,150,(q,W,H)=>{q.fillStyle='#14202e';q.fillRect(0,0,W,H);q.fillStyle='#ffd23e';q.font='800 84px system-ui,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('FREESTYLE ACADEMY',W/2,H/2+4,W-50)}),s=new T.Mesh(new T.PlaneGeometry(6,.88),new T.MeshStandardMaterial({map:x,emissive:'#fff',emissiveMap:x,emissiveIntensity:.8}));s.rotation.y=Math.PI/2;s.position.set(.16,3.4,0);g.add(s)}
+ else{const l=new T.Mesh(new T.SphereGeometry(.09,10,8),new T.MeshBasicMaterial({color:'#ff5fa2'}));l.position.set(.2,2.4,0);g.add(l)}return g}
+const INNEN11={halle11:halleBau,tuch11:tuchBau,airbag11:airbagBau,tuer11:tuerBau};
 const api={ok:false,figur:()=>P.mensch&&P.mensch.g,dbg:()=>({f:foxP.position.toArray(),c:cam.position.toArray(),v:foxG.visible,r:foxT.rotation.toArray(),gr:foxP.rotation.toArray(),h:P.sk&&P.sk.armF2.matrix.elements[12],b:P.sk&&P.sk.huefte.matrix.elements.slice(12)}),info:()=>api.zahl||rn.info.render,schaerfe,graf:0,ql:QL,ST:()=>ST.size,init,resize,render,menu,spur:()=>P.tr};window.R3=api;
 if(window.R3wait)window.R3wait();

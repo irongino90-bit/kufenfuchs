@@ -314,7 +314,7 @@ function verkehr(X,a,b,n){const L=[];for(const sd of [-1,1])for(let i=0;i<n;i++)
       const fr=fallL(q[0],q[1]),W=(a,b)=>[q[0]+Math.cos(fr)*a+Math.sin(fr)*b,q[1]-Math.sin(fr)*a+Math.cos(fr)*b],RP=OW.laax.resort={h:[],m:[],c:null};let best=null;RPAD=null;
       for(const sd of [1,-1])for(let a=58;a<=110;a+=6)for(let b=-34;b<=34;b+=8){const c=W(sd*a,b);let z=0;for(let i=0;i<16;i++)for(const R of [14,30,42]){const w=i/8*Math.PI,x=c[0]+Math.sin(w)*R,d=c[1]+Math.cos(w)*R;if(praepL(x,d)>.1)z+=3;z+=Math.abs(Y(x,d,1)-Y(c[0],c[1],1))*.12;if(OW.laax.lifte.some(l=>{const u=(x-l.a[0])*Math.sin(l.ro)+(d-l.a[1])*Math.cos(l.ro),e=(x-l.a[0])*Math.cos(l.ro)-(d-l.a[1])*Math.sin(l.ro);return u>-12&&u<l.len+12&&Math.abs(e)<13}))z+=6}if(!best||z<best[0])best=[z,c]}
       const c=RP.c=best[1];{let z=0;for(let i=0;i<12;i++)z+=Y(c[0]+Math.sin(i*.524)*28,c[1]+Math.cos(i*.524)*28,1)/12;RPAD=[c[0],c[1],z]}const zu=Math.atan2(q[0]-c[0],q[1]-c[1]),G=[[17,15,17],[15,15,14],[18,16,20],[16,16,17],[15,17,14],[18,15,17],[16,15,20],[15,16,17]];
-      for(let i=0;i<8;i++){const w=zu+.62+i*(2*Math.PI-1.24)/7,R=31+[0,4,1,5,0,4,2,0][i],x=c[0]+Math.sin(w)*R,d=c[1]+Math.cos(w)*R,shop=i===0,ro=Math.atan2(Math.cos(w),-Math.sin(w))+(shop?0:[0,.32,-.24,.18,-.3,.26,-.15,.2][i]),g=G[i];O({t:'bau',x,d,b:g[0],tf:g[1],h:g[2],k:i+90,ro,f:['#8d8c84','#85857f','#96948a','#8a8a80'][i%4],dach:'#55544f',wand:4,u:7,shop:shop?1:0,w:1});if(shop){const f=g[1]/2+5;RP.tuer=[x+Math.cos(ro)*f,d-Math.sin(ro)*f]}}
+      for(let i=0;i<8;i++){const w=zu+.62+i*(2*Math.PI-1.24)/7,R=31+[0,4,1,5,0,4,2,0][i],x=c[0]+Math.sin(w)*R,d=c[1]+Math.cos(w)*R,shop=i===0,ro=Math.atan2(Math.cos(w),-Math.sin(w))+(shop?0:[0,.32,-.24,.18,-.3,.26,-.15,.2][i]),g=G[i];O({t:'bau',x,d,b:g[0],tf:g[1],h:g[2],k:i+90,ro,f:['#8d8c84','#85857f','#96948a','#8a8a80'][i%4],dach:'#55544f',wand:4,u:7,shop:shop?1:0,w:1});if(shop){const f=g[1]/2+5;RP.tuer=[x+Math.cos(ro)*f,d-Math.sin(ro)*f]}else if(i===2||i===5){const f=g[1]/2,c1=i===5;O({t:'tuer11',x:x+Math.cos(ro)*f,d:d-Math.sin(ro)*f,ro,club:c1?1:0,w:1});RP[c1?'club':'acad']=[x+Math.cos(ro)*(f+3),d-Math.sin(ro)*(f+3)]}}
       for(const [m,w,R,s] of [['bank',.6,13,1],['bank',2.4,13,1],['bank',4.1,14,1],['skistaender',zu+.35,17,1],['skistaender',zu-.4,17,1],['schirmtisch',2,9,1],['schirmtisch',2.9,11,1],['schirmtisch',3.7,8,1]])RP.m.push({m,x:c[0]+Math.sin(w)*R,d:c[1]+Math.cos(w)*R,ro:w,f:'#ffffff',s});
       // Railbox zum Schieben, zwischen Platz und Station
       {const o=rail(c[0]+Math.sin(zu)*4,c[1]+Math.cos(zu)*4,11,{box:1,rh:.42,col:1});o.ro=fallL(c[0],c[1])}}}}
@@ -805,7 +805,7 @@ OW.ogross.ramp=RSATZ((x,d)=>OW.ogross.Y(x,d,2),{L:[...RUNDUM(-127.8,127.8,2.2,41
  B:[Object.assign(BAHN('mini2',-80,330,0,20,11.1,1.5,2.4,1.2,0),{}),BAHN('spine2',-46,332,0,6,18,1.65,2.3,1.2,1),Object.assign(BAHN('vert',70,365,0,24,16.6,3.2,3.3,1.8,0),{mat:'holzplatte'})]});OW.ogross.pool=1;
 OW.ohalle.ramp=RSATZ(()=>0,{L:RUNDUM(-45.8,45.8,2.2,147.8,1.9,2.9,2.5,3.3)});
 // Ein einzelner Flip geht im Becken, wenn er hoch genug herausschiesst
-const poolHoch=()=>typeof S!=='undefined'&&S&&OFFEN.an&&OFFEN.W.pool&&S.air&&S.ra&&S.ra.pin&&S.ra.vy0>3.3?1:0;
+const poolHoch=()=>typeof S!=='undefined'&&S&&OFFEN.an&&OFFEN.W.pool&&S.air&&(S.traF||S.ra&&S.ra.pin&&S.ra.vy0>3.3)?1:0;
 // Hoch aus dem Becken: nach hinten drücken und Flip (oder klatschen) = Backflip, nach vorn = Frontflip. Ohne Druck dreht wie immer das Brett
 const poolFlip=()=>{if(!poolHoch()||S.flips||S.bf)return false;const p=CFG.hand?-(HAND.jy||0)*18:pressDeg(),d=p>8?1:p<-8?-1:0;if(!d)return false;if(restZeit()<flipDauer()*.94){toast('Zu wenig Höhe für den Flip');return true}S.flipDir=d;S.flips=1;sfx('kick');return true};
 // Wo man oben aussteigt: vor der Bergstation, frei von Gebäuden
@@ -1719,7 +1719,7 @@ const STURZ={
 // w: n = Schnee oder Regen, f = Nebel, w = Wind, e = Eis, alle 0 bis 1 und weich gewechselt. Grundwert überall 0, dann fährt es sich genau wie vorher
 var WETTER={w:{n:0,f:0,w:0,e:0},wind:{x:0,d:0},t:0,nass:0,ri:.7,zp:null,zt:0,
  ZIEL:{0:[0,0,0,0],1:[1,.12,.1,0],2:[0,1,0,0],3:[.95,.25,1,0],4:[0,0,.12,1]},
- hier(){return OFFEN.an&&WE!=='osurf4'&&WE!=='grotte'},
+ hier(){return OFFEN.an&&!OFFEN.W.halle&&WE!=='osurf4'&&WE!=='grotte'},
  regen(){return !!(SK||WA()||OFFEN.W&&(OFFEN.W.erde||OFFEN.W.mx||OFFEN.W.flieg||OFFEN.W.surf))},
  art(){const a=CFG.wett||0;if(a!==5)return a;return[0,1,2,0,3,4][Math.floor(this.t/150)%6]},
  // Uhrzeit im Spiel, 0 bis 24. Ein ganzer Tag dauert zehn Minuten, die Nacht geht doppelt so schnell vorbei
@@ -1850,3 +1850,38 @@ if(typeof document!=='undefined'&&typeof addEventListener==='function')addEventL
   const t=AC.currentTime,w=an?windeBei(S.d):null,di=w?Math.hypot(w[0]-S.x,w[1]-S.d):999,z=WG.z,b=!CFG.wart,nah=1/(1+di/55),hz=b?34+62*z+1.5*Math.sin(t*9)*(1-z):120+520*z;
   M.o.frequency.setTargetAtTime(hz,t,.06);M.o2.frequency.setTargetAtTime(b?hz*.5:hz*2.01,t,.06);M.f.frequency.setTargetAtTime(b?260+900*nah*(.4+z):900+1500*nah,t,.1);M.ng.gain.setTargetAtTime(b?.55:.04,t,.1);
   M.g.gain.setTargetAtTime(an?(b?(.012+.3*nah)*(.45+.55*z):.05*nah*nah*z):0,t,.12)}});
+
+// ===== Variante 11, Runde 3 (Nero 30.12.): Freestyle Academy in Laax und die Miniramp im Clubkeller =====
+// Academy: belegt sind 2000 m², Skatebowl auf der untersten Ebene, Miniramp, Vert, Street, vier grosse Trampoline und eines für Skate und BMX, Sprungturm mit Airbag (weissearena.com, myswitzerland.com, x-aces.com). Grundriss, Masse und Anordnung sind geschätzt
+// Club: 2022 stand im Riders Club in Laax eine Miniramp (confuzine.com). Raum und Masse sind frei gestaltet
+const TRA={x:1,d:36.5,b:2.4,l:3.2,in(x,d){return Math.abs(x-this.x)<this.b&&Math.abs(d-this.d)<this.l}};
+{const leer=[{x:0,a:-900,b:-880,R:1,flach:.5,tief:1}],G=Math.PI/180;
+ SKW.oacad=(x,d)=>[0,0,0,1];SKW.oclub=(x,d)=>[0,0,0,1];
+ WELTEN.oacad={len:54,rand:26,oben:1100,zonen:[{id:'oac',name:'Freestyle Academy',a:0,b:1e9,sub:'Bowl, Miniramp, Vert, Trampolin'}],gef:[[-80,0],[9300,0]],pipes:leer};
+ WELTEN.oclub={len:18,rand:10,oben:1100,zonen:[{id:'ocl',name:'Clubkeller',a:0,b:1e9,sub:'Miniramp'}],gef:[[-80,0],[9300,0]],pipes:leer};TUNNEL.oacad=[];TUNNEL.oclub=[];
+ PARKS.oacad={name:'Freestyle Academy',sport:'Skateboard',unter:'Freestyle Academy. Die Halle an der Talstation Laax: Bowl, Miniramp, Vert, Street und ein Trampolin, auf dem auch Flips gehen.',licht:SOMMER};
+ PARKS.oclub={name:'Clubkeller',sport:'Skateboard',unter:'Clubkeller. Unter der Tanzfläche steht eine Miniramp. Wer sie findet, darf sie fahren.',licht:SOMMER.map(o=>Object.assign({},o,{si:1.1,hi:.75,s:'#ffc4e0',hs:'#8a78b8',hg:'#4a3a48',p:[.12,.97,-.2]}))};
+ PARKS.oacad.ev=[{id:'acfrei',name:'Freie Fahrt',sub:'Ohne Uhr und ohne Ziel.',a:3,x:8,th:0},{id:'acbowl',name:'Bowl',sub:'Du stehst im Bowl. Pumpen: im Takt vor und zurück drücken.',a:12,x:-11,th:60},{id:'acmini',name:'Miniramp',sub:'Hin und her, 1,30 Meter hoch.',a:36,x:-13,th:0},{id:'acvert',name:'Vert',sub:'Fast drei Meter. Hier braucht es Schwung.',a:36,x:12,th:0},{id:'actramp',name:'Trampolin',sub:'Hüpfen mit dem Brett. Vor oder zurück drücken und Flip: weich gelandet wird immer.',a:35,x:1,th:0},{id:'acj',name:'Session: 2 Minuten',sub:'Die ganze Halle, alles zählt.',a:3,x:8,th:0,zeitO:120,med:[800,2000,4000]}];PARKS.oacad.sp=[];
+ PARKS.oclub.ev=[{id:'clfrei',name:'Miniramp',sub:'Hin und her zwischen Bar und Boxen.',a:8.5,x:0,th:0},{id:'clj',name:'Session: 2 Minuten',sub:'Zwei Minuten, alles zählt.',a:8.5,x:0,th:0,zeitO:120,med:[500,1200,2500]}];PARKS.oclub.sp=[];
+ const welt=(id,X,D,ramp,extra,bau)=>{const e=(x,d)=>Math.min(x+X,X-x,d,D-d);OW[id]=Object.assign({Y:(x,d)=>ramp.hoch(x,d)+(extra?extra(x,d):0)+formY(x,d),grenze:[-X,X,0,D],saum:30,kacheln:2,vmin:1.6,schub:5.4,dreh:1.9,radar:Math.max(12,D*.45),sicht:120,mitte:[0,D/2],oase:ramp,ramp,pool:1,halle:1,innen:(x,d)=>e(x,d)>.9,flug:t=>[X*.4*Math.sin(t*.2),D/2+D*.25*Math.sin(t*.13)],bau},{})};
+ const bowl=BECKEN('schale',[[-10,12,4.9],[-3.4,15.2,4]],(x,d)=>1.9-.4*glatt(((x+10)*6.6+(d-12)*3.2)/53.8),3);bowl.leiter=0;
+ const A=RSATZ(()=>0,{P:[bowl],B:[BAHN('mini3',-13,36,0,6,11,1.3,2.2,1,0),Object.assign(BAHN('vert3',12,36,0,8,15,2.9,3.1,1.5,0),{mat:'holzplatte'})]}),C=RSATZ(()=>0,{B:[BAHN('mini4',0,8.5,0,4.9,9,1.15,2,.9,0)]});
+ welt('oacad',20,50,A,(x,d)=>{const a=Math.abs(x-11),b=Math.abs(d-15);return a<4.4&&b<4.4?.75*klem((4.4-Math.max(a,b))/2.6,0,1):0},H=>{const {rail,O}=H,R=(x,d,l,ro,o)=>{const q=rail(x,d,l,Object.assign({rh:.4,dorf:1},o||{}));q.ro=ro*G};A.bau(O);
+  O({t:'halle11',x:0,d:25,b:50,tf:40,h:9,art:'acad'});R(4,12,6,0,{box:1,rh:.38,col:0});R(17.4,14,7,0,{rh:.42,col:3});R(11,24.5,6,90,{box:1,rh:.3,col:2});
+  O({t:'tuch11',x:TRA.x,d:TRA.d,b:TRA.b,l:TRA.l,k:1});for(let i=0;i<4;i++)O({t:'tuch11',x:-15+i*5,d:46.3,b:1.9,l:2.6,k:0});O({t:'airbag11',x:14,d:46.6});
+  O({t:'leute',x:-19,d:24,n:3,k:3,ab:.9,hy:0});O({t:'leute',x:19.2,d:25,n:3,k:9,ab:1,hy:0,ro:Math.PI})});
+ welt('oclub',7,17,C,null,H=>{const {O}=H;C.bau(O);O({t:'halle11',x:0,d:8.5,b:17,tf:14,h:4.6,art:'club'});O({t:'leute',x:-5,d:6,n:3,k:5,ab:.8,hy:0});O({t:'leute',x:5.6,d:11,n:4,k:12,ab:.75,hy:0,ro:Math.PI})});
+ if(typeof SPORTVON!=='undefined'){SPORTVON.oclub='Skateboard';WELTNACH.oclub='ogross';try{if(localStorage.getItem('kf11_club'))SPORTW.Skateboard.push('oclub')}catch(e){}}}
+// Trampolin: wer darauf rollt, federt. Jeder Sprung wird etwas höher, Drücken hilft. Ganz nach vorn gedrückt fährt er hinunter. Auf dem Tuch stürzt niemand
+{const u0=upd;upd=function(dt){const s=S;if(s&&WE==='oacad'&&mode==='play'&&!s.air&&!s.grind&&!s.zuFuss&&!(s.count>0)&&TRA.in(OFFEN.px,OFFEN.pd)){const vor=CFG.hand===2?-(HAND.jy||0):klem(pressDeg()/12,-1,1);if(!s.traW){if(vor>.75&&s.tra>1){s.v=4.5;s.tra=0;s.traW=.9}else{const n=s.tra=Math.min(6,(s.tra||0)+1);s.v=Math.min(s.v,1.1);if(!OFFEN.W.innen||Math.abs(OFFEN.pd+OFFEN.c*1.6-TRA.d)>TRA.l-.3)s.v=.15;s.safe=.5;hebAb('roll',3.6+.62*n+(Math.abs(vor)>.3?.5:0));s.vx=0;s.traF=1;sfx('land');if(typeof vibr==='function')vibr(10)}}}
+  if(s&&s.traW)s.traW=Math.max(0,s.traW-dt);u0(dt);if(s&&s===S&&!s.air&&!TRA.in(OFFEN.px,OFFEN.pd)){s.tra=0;s.traF=0}};
+ const c0=crash;crash=function(){if(S&&WE==='oacad'&&S.traF&&TRA.in(OFFEN.px,OFFEN.pd)){const s=S;s.air=false;s.y=surf(s.x,s.d);s.flips=0;s.flipP=0;s.bf=null;s.trick=null;s.safe=.6;toast('Weich gelandet');return}return c0.apply(this,arguments)}}
+// Türen in Laax: Academy angeschrieben, der Clubkeller nicht. Zurück geht es über die Pause
+const TUER={von:null,rein(w){const O=OFFEN;this.von=[O.px,O.pd,S.ev];if(w==='oclub'){let neu=1;try{neu=!localStorage.getItem('kf11_club');localStorage.setItem('kf11_club','1')}catch(e){}if(neu&&!SPORTW.Skateboard.includes('oclub'))SPORTW.Skateboard.push('oclub');this.neu=neu}const t=performance.now();S=null;weltStart(w);start(0);S.count=0;this.ms=performance.now()-t;if(this.neu){toast('Geheimer Spot: die Miniramp im Keller',1);this.neu=0}},
+ raus(){const v=this.von;S=null;weltStart('laax');start(v?v[2]:0);if(v)this.ort(v[0],v[1]);S.count=0;this.von=null},
+ ort(x,d){const O=OFFEN,s=S,r=OW.laax.resort,th=r&&r.c?Math.atan2(r.c[0]-x,r.c[1]-d):0;O.setz(th,x-(s.x*Math.cos(th)+s.d*Math.sin(th)),d-(-s.x*Math.sin(th)+s.d*Math.cos(th)));O.px=x;O.pd=d;O.lp=[x,d];O.ly=undefined;O.um=null;s.y=surf(s.x,s.d);s.v=s.v2=0},
+ nah(){const r=WE==='laax'&&OFFEN.an&&OFFEN.W.resort,s=S;if(!r||!s||mode!=='play'||s.air||s.lift||s.v>4)return null;for(const [k,w,t] of [['acad','oacad','In die Academy'],['club','oclub','Kellertür öffnen']])if(r[k]&&Math.hypot(OFFEN.px-r[k][0],OFFEN.pd-r[k][1])<(k==='club'?4:7))return[w,t];return null}};
+if(typeof document!=='undefined'&&typeof addEventListener==='function')addEventListener('load',()=>{const st=document.createElement('style');st.textContent='#shopb{bottom:calc(112px + env(safe-area-inset-bottom))!important}#root[data-hoch] #shopb{bottom:300px!important}#tuerb{position:fixed;z-index:6;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translateX(-50%);display:none;border:0;border-radius:99px;background:#ffd23e;color:#14202e;font:800 17px system-ui,sans-serif;padding:13px 24px;touch-action:none}#root[data-hoch] #tuerb{bottom:300px}';document.head.append(st);const b=document.createElement('button');b.id='tuerb';(document.getElementById('root')||document.body).append(b);let w=null;
+ b.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(w&&mode==='play')TUER.rein(w)});
+ const z=document.createElement('button');z.id='zurlaax';z.className='sec';z.textContent='Zurück nach Laax';z.onclick=()=>TUER.raus();const re=document.getElementById('resume');if(re)re.after(z);
+ setInterval(()=>{const n=TUER.nah();w=n&&n[0];b.style.display=n?'block':'none';if(n&&b.textContent!==n[1])b.textContent=n[1];z.style.display=TUER.von&&(WE==='oacad'||WE==='oclub')?'':'none'},200)});
