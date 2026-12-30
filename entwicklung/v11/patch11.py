@@ -134,6 +134,7 @@ N('r3.js',[("const api={ok:false,",D('r3torf11.js')+"const api={ok:false,"),("(W
  ("function aarauHaeuser(AG,bY){","function aarauHaeuser(AG,bY,LISTE){"),(" AKH.forEach((h,n)=>{let P=[]"," (LISTE||AKH).forEach((h,n)=>{let P=[]"),
  ("art=alt?0:!sch&&(fl>260","WO=h[1]&4,art=alt||WO?0:!sch&&(fl>260"),("w=art===3?BT[n%3]:","w=WO?WF[h[1]&8?0:1+n%6]:art===3?BT[n%3]:"),("BK=C(['#9a5238','#8a4530']);","BK=C(['#9a5238','#8a4530']),WF=C(['#7d4f38','#e4ddcd','#c7b08e','#a9b3ac','#b9704f','#efe9dc','#8a6a50']);"),
  ("if(WE!=='osurf3'||!ZUR.z.length)return;","if(WE!=='osurf3'&&WE!=='obeton'||!ZUR.z.length)return;"),("w.position.set((a[0]+b[0])/2,z.y,-(a[1]+b[1])/2)","w.position.set((a[0]+b[0])/2,z.yF?z.yF([(a[0]+b[0])/2,(a[1]+b[1])/2]):z.y,-(a[1]+b[1])/2)")])
+N('parks.js',[("dazu die Miniramp bei den Gleisen und die grosse Spineramp.'","dazu die Miniramp bei den Gleisen und die grosse Spineramp. Umgebung: © OpenStreetMap-Mitwirkende, Höhen © swisstopo.'")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
