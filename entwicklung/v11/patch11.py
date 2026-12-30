@@ -14,7 +14,7 @@ STAND='V11 · '+(sys.argv[1] if len(sys.argv)>1 else 'Bau')
 D=lambda n:open(E+n).read()
 ALT=re.search(r'window\.STAND="([^"]+)"',open(P+'index.html').read()).group(1)
 # ---- Runde 1: Rückmeldung
-N('index.html',[('Kantenfuchs 10</title>','Kantenfuchs 11</title>'),('window.STAND="'+ALT+'"','window.STAND="'+STAND+'"'),
+N('index.html',[('Kantenfuchs 10','Kantenfuchs 11',2),('window.STAND="'+ALT+'"','window.STAND="'+STAND+'"'),
  ("  const ac=AC||new (window.AudioContext||window.webkitAudioContext)();AC=ac;await ac.resume();","  window.MIKST=st;const ac=AC||new (window.AudioContext||window.webkitAudioContext)();AC=ac;await ac.resume();")])
 Z="""<script>document.write('<script src="skate10.js?v='+encodeURIComponent(STAND)+'"><\\/script>')</script>\n"""
 N('index.html',[(Z,Z+Z.replace('skate10','rueck11'))]);shutil.copy(E+'rueck11.js',P)
