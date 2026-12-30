@@ -123,6 +123,9 @@ N('offen.js',[("let best=null,bw=1e9;\n  const h=(a,b)=>W.Y(a,b,1);","let best=n
  ("for(const o of OBJ){const X=o.x-x,D=o.d-d;if(Math.abs(X)>70||Math.abs(D)>70||o.t==='baum'","for(const o of NAH){const X=o.x-x,D=o.d-d;if(Math.abs(X)>70||Math.abs(D)>70||o.t==='baum'")])
 # Bergkette rundum statt nur 225 Grad: beim Umdrehen brach sie senkrecht ab. Vorne steht genau dieselbe Kette, hinten läuft sie in ein Tal aus
 N('r3.js',[("const nx=560,ny=46","const nx=720,ny=46"),("a=(i/nx-.5)*Math.PI*1.25,t=j/ny,b=Math.max(0,1-Math.pow(Math.abs(t*2-1),1.35))","a=(i/nx-.5)*Math.PI*2,t=j/ny,b=Math.max(0,1-Math.pow(Math.abs(t*2-1),1.35))*(.02+.98*glatt(Math.min(i,nx-i)/nx/.07))")])
+# ---- Runde 17: echtes Panorama von Laax
+open(P+'offen.js','a').write(D('ferndaten11.js'))
+N('r3.js',[("const api={ok:false,",D('r3fern11.js')+"const api={ok:false,"),("P.rg.visible=!SK&&WE!=='grotte';","P.rg.visible=!SK&&WE!=='grotte';fernLaax();"),("function fernBau(){const xs=[],ds=[];","function fernBau(){if(OFFEN.an&&(WE==='laax'||WE==='olaaxf'))return new T.Group();const xs=[],ds=[];")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

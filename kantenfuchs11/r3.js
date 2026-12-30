@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2030.12.%2013%3A17%20Leicht';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2030.12.%2013%3A17%20Leicht';
-import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2030.12.%2013%3A17%20Leicht';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2030.12.%2013%3A17%20Leicht';
+import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2030.12.%2013%3A50%20Panorama';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2030.12.%2013%3A50%20Panorama';
+import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2030.12.%2013%3A50%20Panorama';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2030.12.%2013%3A50%20Panorama';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten
@@ -234,7 +234,7 @@ function boden9(x,d){const b=bodenAn(x,d),f=Math.min(1,Math.abs(formY(x,d))*2.2)
 let fG=null;
 function fernG(){if(fG)return fG;const pos=[],col=[],w=new T.Color('#b9c9d8'),g1=new T.Color('#3f5a4c'),g2=new T.Color('#26392f');for(const [R,y0,h] of [[1.55,.7,2.4],[1.15,2.2,2.1],[.7,3.6,1.9]])for(let i=0;i<6;i++){const a=i/6*6.283,b=(i+1)/6*6.283,A=[Math.cos(a)*R,y0,Math.sin(a)*R],B=[Math.cos(b)*R,y0,Math.sin(b)*R],t=[0,y0+h,0],m=q=>[q[0]*.5,y0+h*.5,q[2]*.5],mA=m(A),mB=m(B),f=(x,y,z,c)=>{pos.push(...x,...y,...z);for(let k=0;k<3;k++)col.push(c.r,c.g,c.b)};f(t,mB,mA,w);const c=i%2?g1:g2;f(mA,mB,B,c);f(mA,B,A,c)}
  fG=new T.BufferGeometry();fG.setAttribute('position',new T.Float32BufferAttribute(pos,3));fG.setAttribute('color',new T.Float32BufferAttribute(col,3));fG.computeVertexNormals();return fG}
-function fernBau(){const xs=[],ds=[];if(OFFEN.an){const G=OFFEN.W.grenze,st=Math.max(30,(G[1]-G[0]+400)/64);for(let x=G[0]-200;x<=G[1]+200;x+=st)xs.push(x)}else for(let x=-960;x<=960;x+=30)xs.push(x);for(let d=-120;d<=9200;d+=24)ds.push(d);const pos=[],col=[],idx=[],w=new T.Color(SK?'#6f8050':'#eef4fd'),gr=new T.Color(SK?'#3d5230':'#566a70'),q=new T.Color();
+function fernBau(){if(OFFEN.an&&(WE==='laax'||WE==='olaaxf'))return new T.Group();const xs=[],ds=[];if(OFFEN.an){const G=OFFEN.W.grenze,st=Math.max(30,(G[1]-G[0]+400)/64);for(let x=G[0]-200;x<=G[1]+200;x+=st)xs.push(x)}else for(let x=-960;x<=960;x+=30)xs.push(x);for(let d=-120;d<=9200;d+=24)ds.push(d);const pos=[],col=[],idx=[],w=new T.Color(SK?'#6f8050':'#eef4fd'),gr=new T.Color(SK?'#3d5230':'#566a70'),q=new T.Color();
  ds.forEach((d,r)=>xs.forEach((x,i)=>{const in_=Math.abs(x)<BERG.rand+126&&d>-96&&d<BERG.len+330;{let yf=bergY(x,d,1);if(OFFEN.an&&in_){const sx=xs[1]-xs[0];for(const u of [-1,-.5,0,.5,1])for(const v of [-24,-12,0,12,24])yf=Math.min(yf,bergY(x+u*sx,d+v,1));yf-=1.5}pos.push(x,yf-(in_?(OFFEN.an?1.6:14):.5),-d)}q.copy(w).lerp(gr,OFFEN.an&&OFFEN.W.fernWald?.3*OFFEN.W.fernWald(x,d):SK?glatt((vnoise(x/70,d/90)-.35)*3):d>3300&&Math.abs(x)>BERG.rand+4?glatt((d-3300)/1300)*(.35+.4*vnoise(x/50,d/50)):0);col.push(q.r,q.g,q.b);if(r&&i){const o=r*xs.length+i;idx.push(o-xs.length-1,o-xs.length,o-1,o-xs.length,o,o-1)}}));
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();const m=new T.Mesh(g,P.fernM=oberfl(new T.MeshStandardMaterial({vertexColors:true,roughness:1}),SK?'wald':'schneewald'));m.frustumCulled=false;return m}
 // Halfpipe: eigenes, quer fein aufgelöstes Netz
@@ -373,7 +373,7 @@ const LICHT_FO=lichtListe([
  {d:3780,o:'#100e38',m:'#3c2a74',h:'#d0587c',f:'#5e4c80',hs:'#8c8ce4',hg:'#9088c0',hi:1.25,s:'#d8c0ff',si:2.4,p:[.5,.4,-.76],n:.7}]);
 const GR0={o:'#061428',m:'#0a2038',h:'#123a5c',f:'#0d2c4a',hs:'#5fb4f0',hg:'#2f5fa8',hi:1.7,s:'#9fe0ff',si:1.6,p:[.15,.9,-.4],n:.35};const LICHT_GR=lichtListe([{d:0,...GR0},{d:760,...GR0},{d:940,...GR0,f:'#9fd4f0',hs:'#c8ecff',hi:2.4,n:.1}]);
 const lf={};
-function licht(d){rn.toneMappingExposure=SK?WA()?1:.9:.86;const LICHT=CFG.zeit>3&&WE!=='grotte'?tagLicht():CFG.zeit&&WE!=='grotte'?(ZEITL[CFG.zeit]||(ZEITL[CFG.zeit]=lichtListe(ZEITLICHT[CFG.zeit]))):PARKS[WE]?(PARKS[WE].L||(PARKS[WE].L=lichtListe(PARKS[WE].licht))):WE==='aare'?LICHT_AA:WA()?LICHT_WA:SK?LICHT_ST:WE==='wild'?LICHT_WI:PARKS[WE]?(PARKS[WE].L||(PARKS[WE].L=lichtListe(PARKS[WE].licht))):WE==='form'?LICHT_FO:WE==='grotte'?LICHT_GR:LICHTS;let i=0;while(i<LICHT.length-2&&d>LICHT[i+1].d)i++;const A=LICHT[i],B=LICHT[i+1],t=klem((d-A.d)/(B.d-A.d),0,1),u=P.himmel.material.uniforms;for(const k of ['o','m','h','s'])u[k].value.lerpColors(A[k],B[k],t);u.p.value.lerpVectors(A.p,B.p,t).normalize();scene.fog.color.lerpColors(A.f,B.f,t);u.fg.value.copy(scene.fog.color);P.hemi.color.lerpColors(A.hs,B.hs,t);P.hemi.groundColor.lerpColors(A.hg,B.hg,t);P.hemi.intensity=(A.hi+(B.hi-A.hi)*t)*(P.env?.62:1);sun.color.copy(u.s.value);sun.intensity=A.si+(B.si-A.si)*t;if(!SK&&!WA()&&WE!=='grotte')schneeLicht(A.n+(B.n-A.n)*t);P.sp=u.p.value;const nt=A.n+(B.n-A.n)*t;u.n.value=nt;P.nacht=nt;SU.uN.value=0;BU.uE.value=OFFEN.an&&OFFEN.W.erde?1:0;BU.uN.value=WE==='stadt'&&d>1900?glatt((d-1950)/330)*(1-glatt((d-2880)/80)):0;if(ST9)ST9.nacht(SK?nt:0);P.rg.visible=!SK&&WE!=='grotte';P.himmel.visible=WE!=='grotte';P.rgS.visible=SK;P.fog=scene.fog;scene.fog.near=WE==='grotte'?25:90;scene.fog.far=WE==='grotte'?230:SK?2300:1500;LK.opacity=SK?.012+.02*nt:.05;snowGl.setScalar((1-.6*nt)*2.6);astM.color.setRGB(1-.6*nt,1-.52*nt,1-.36*nt);if(P.fernM)P.fernM.color.setRGB(1-.83*nt,1-.77*nt,1-.6*nt);treeM.color.setRGB(1-.62*nt,1-.55*nt,1-.38*nt);P.rgS.traverse(o=>{if(o.isMesh)o.material.color.setRGB(1-.7*nt,1-.66*nt,1-.45*nt)});P.rg.traverse(o=>{if(o.isMesh)o.material.color.setRGB(1-.86*nt,1-.82*nt,1-.7*nt)});MM.warm.emissiveIntensity=.5+2.2*(SK?nt*1.5:klem((d-5700)/500,0,1))+.35;LS.emissiveIntensity=SK?.6+9*nt:3.4+3*nt;wetterBild(nt);umwelt(d)}
+function licht(d){rn.toneMappingExposure=SK?WA()?1:.9:.86;const LICHT=CFG.zeit>3&&WE!=='grotte'?tagLicht():CFG.zeit&&WE!=='grotte'?(ZEITL[CFG.zeit]||(ZEITL[CFG.zeit]=lichtListe(ZEITLICHT[CFG.zeit]))):PARKS[WE]?(PARKS[WE].L||(PARKS[WE].L=lichtListe(PARKS[WE].licht))):WE==='aare'?LICHT_AA:WA()?LICHT_WA:SK?LICHT_ST:WE==='wild'?LICHT_WI:PARKS[WE]?(PARKS[WE].L||(PARKS[WE].L=lichtListe(PARKS[WE].licht))):WE==='form'?LICHT_FO:WE==='grotte'?LICHT_GR:LICHTS;let i=0;while(i<LICHT.length-2&&d>LICHT[i+1].d)i++;const A=LICHT[i],B=LICHT[i+1],t=klem((d-A.d)/(B.d-A.d),0,1),u=P.himmel.material.uniforms;for(const k of ['o','m','h','s'])u[k].value.lerpColors(A[k],B[k],t);u.p.value.lerpVectors(A.p,B.p,t).normalize();scene.fog.color.lerpColors(A.f,B.f,t);u.fg.value.copy(scene.fog.color);P.hemi.color.lerpColors(A.hs,B.hs,t);P.hemi.groundColor.lerpColors(A.hg,B.hg,t);P.hemi.intensity=(A.hi+(B.hi-A.hi)*t)*(P.env?.62:1);sun.color.copy(u.s.value);sun.intensity=A.si+(B.si-A.si)*t;if(!SK&&!WA()&&WE!=='grotte')schneeLicht(A.n+(B.n-A.n)*t);P.sp=u.p.value;const nt=A.n+(B.n-A.n)*t;u.n.value=nt;P.nacht=nt;SU.uN.value=0;BU.uE.value=OFFEN.an&&OFFEN.W.erde?1:0;BU.uN.value=WE==='stadt'&&d>1900?glatt((d-1950)/330)*(1-glatt((d-2880)/80)):0;if(ST9)ST9.nacht(SK?nt:0);P.rg.visible=!SK&&WE!=='grotte';fernLaax();P.himmel.visible=WE!=='grotte';P.rgS.visible=SK;P.fog=scene.fog;scene.fog.near=WE==='grotte'?25:90;scene.fog.far=WE==='grotte'?230:SK?2300:1500;LK.opacity=SK?.012+.02*nt:.05;snowGl.setScalar((1-.6*nt)*2.6);astM.color.setRGB(1-.6*nt,1-.52*nt,1-.36*nt);if(P.fernM)P.fernM.color.setRGB(1-.83*nt,1-.77*nt,1-.6*nt);treeM.color.setRGB(1-.62*nt,1-.55*nt,1-.38*nt);P.rgS.traverse(o=>{if(o.isMesh)o.material.color.setRGB(1-.7*nt,1-.66*nt,1-.45*nt)});P.rg.traverse(o=>{if(o.isMesh)o.material.color.setRGB(1-.86*nt,1-.82*nt,1-.7*nt)});MM.warm.emissiveIntensity=.5+2.2*(SK?nt*1.5:klem((d-5700)/500,0,1))+.35;LS.emissiveIntensity=SK?.6+9*nt:3.4+3*nt;wetterBild(nt);umwelt(d)}
 // Spiegelungen: der Himmel wird alle paar hundert Meter in eine kleine Umgebungskarte gerechnet
 function umwelt(d){const k=WE+Math.round(d/600)+(CFG.zeit>3?'t'+Math.round(WETTER.uhr()*2):CFG.zeit||'')+'w'+Math.round(2*Math.max(WETTER.w.n,WETTER.w.f));if(P.envK===k||!P.pm)return;P.envK=k;try{const sc=P.envS||(P.envS=new T.Scene());sc.add(P.himmel);const px=P.himmel.position.clone();P.himmel.position.set(0,0,0);P.himmel.updateMatrixWorld();const u=P.himmel.material.uniforms;u.kl.value=0;const rt=P.pm.fromScene(sc,0,1,3000);u.kl.value=1;P.himmel.position.copy(px);scene.add(P.himmel);if(P.env)P.env.dispose();P.env=rt;scene.environment=rt.texture;scene.environmentIntensity=.55}catch(e){P.pm=null;console.log('Spiegelung aus',e)}}
 // ---- Schneestaub in Welt-Lage ----
@@ -1978,5 +1978,53 @@ function buendeln(g){if(g.userData&&Object.keys(g.userData).length)return g;cons
 const MZS={m:null,o:new T.Object3D()};function muenzSerie(){let L=0,s=MZS.m;for(const m of P.dinge.values())if(m.geometry===MZM[1]){m.visible=false;L++}
  if(!s||s.instanceMatrix.count<L){if(s){world.remove(s);s.dispose()}s=MZS.m=new T.InstancedMesh(MZM[1],MZM[0],Math.max(64,L+40));s.frustumCulled=false}if(s.parent!==world)world.add(s);
  let i=0;for(const m of P.dinge.values())if(m.geometry===MZM[1]&&m.parent){m.updateMatrix();s.setMatrixAt(i++,m.matrix)}s.count=i;s.visible=i>0;s.instanceMatrix.needsUpdate=true}
+// ===== Variante 11, Runde 17: das echte Panorama von Laax. Statt einer erfundenen Bergkette steht das wirkliche Gelände bis 28 km rundherum am richtigen Platz im Spiel (Höhen © swisstopo). Vier Netze, ein Material =====
+const FERN={m:null,u:{fR:{value:new T.Vector4()},fO:{value:1},fL:{value:0},fV:{value:[// Dörfer (Lage auf einige hundert Meter genau): nachts Lichter
+ new T.Vector3(589,-6585,420),new T.Vector3(-2382,-3013,420),new T.Vector3(-2432,-3513,380),new T.Vector3(-1431,-4759,420),new T.Vector3(-408,-5116,240),new T.Vector3(-991,-5548,260),new T.Vector3(147,-5852,260),new T.Vector3(1707,-6109,200),new T.Vector3(-5366,-3331,260),new T.Vector3(-2408,-5737,200),new T.Vector3(-4498,-5298,180),new T.Vector3(1436,-9717,240)]}}};
+function fernNetz(){const D=LAAXDEM,pos=[],nor=[],IX=[[],[],[],[]];const R=[{e0:D.e0,n0:D.n0,de:D.de,dn:D.dn,nx:D.nx,ny:D.ny,h:D.h,k:.1,ab:3}];
+ for(const g of FERND){const b=atob(g.s),h=new Uint16Array(b.length/2);for(let i=0;i<h.length;i++)h[i]=b.charCodeAt(2*i)|b.charCodeAt(2*i+1)<<8;R.push(Object.assign({},g,{h,k:1,ab:R.length===1?14:40}))}
+ R.forEach((g,q)=>{const v=R[q-1],b=pos.length/3,H=(i,j)=>g.h[Math.max(0,Math.min(g.ny-1,j))*g.nx+Math.max(0,Math.min(g.nx-1,i))]*g.k;
+  // Loch für das feinere Raster, eine Zelle Überlappung
+  const drin=(i,j)=>{if(!v)return false;const e=g.e0+i*g.de,n=g.n0+j*g.dn;return e>=v.e0+g.de*.2&&e+g.de<=v.e0+(v.nx-1)*v.de-g.de*.2&&n>=v.n0+g.dn*.2&&n+g.dn<=v.n0+(v.ny-1)*v.dn-g.dn*.2};
+  for(let j=0;j<g.ny;j++)for(let i=0;i<g.nx;i++){const e=g.e0+i*g.de,n=g.n0+j*g.dn,x=(H(i-1,j)-H(i+1,j))/(2*g.de),z=(H(i,j+1)-H(i,j-1))/(2*g.dn),l=Math.hypot(x,1,z);
+   const nah=v&&e>v.e0&&e<v.e0+(v.nx-1)*v.de&&n>v.n0&&n<v.n0+(v.ny-1)*v.dn;
+   pos.push((2736000-e)/2,(H(i,j)-995-(nah?g.ab:q?0:3))/2,-(1195000-n)/2);nor.push(-x/l,1/l,z/l)}
+  for(let j=0;j<g.ny-1;j++)for(let i=0;i<g.nx-1;i++){if(drin(i,j))continue;const a=b+j*g.nx+i,c=a+1,d=a+g.nx,f=d+1,ix=IX[(g.e0+(i+.5)*g.de>2736000?1:0)+(g.n0+(j+.5)*g.dn>1190750?2:0)];// Spiel-x zeigt nach Westen
+   if(Math.abs(H(i,j)-H(i+1,j+1))<Math.abs(H(i+1,j)-H(i,j+1)))ix.push(a,c,f,a,f,d);else ix.push(a,c,d,c,f,d)}});
+ const aP=new T.Float32BufferAttribute(pos,3),aN=new T.Float32BufferAttribute(nor,3);
+ const m=new T.MeshStandardMaterial({color:'#ffffff',roughness:1,transparent:true,side:T.DoubleSide});m.onBeforeCompile=q=>{Object.assign(q.uniforms,FERN.u);
+  q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 fP,fN,fX,fZ;').replace('#include <begin_vertex>','#include <begin_vertex>\nfP=position;fN=normal;fX=normalMatrix*vec3(1.,0.,0.);fZ=normalMatrix*vec3(0.,0.,1.);')
+   // Tiefe ohne hintere Grenze: bis 2 km wie die Kamera des Spiels, dahinter gestaucht
+   .replace('#include <fog_vertex>','#include <fog_vertex>\n{float w=gl_Position.w;if(w>0.)gl_Position.z=w*(w<2000.?1.00014-.6/w:1.-.32/w);}');
+  q.fragmentShader=q.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 fP,fN,fX,fZ;uniform vec4 fR;uniform float fO,fL;uniform vec3 fV[12];float fS;
+float fh(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y);}
+float fn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fh(i),fh(i+vec2(1,0)),f.x),mix(fh(i+vec2(0,1)),fh(i+vec2(1,1)),f.x),f.y);}
+float fr(vec2 p){float s=0.,k=.55;for(int i=0;i<4;i++){float v=1.-abs(fn(p)*2.-1.);s+=v*v*k;k*=.5;p=mat2(1.62,1.22,-1.22,1.62)*p+3.7;}return s;}`)
+  .replace('#include <color_fragment>',`#include <color_fragment>
+{if(fP.x>fR.x&&fP.x<fR.y&&-fP.z>fR.z&&-fP.z<fR.w)discard;
+float D=length(vViewPosition),mu=995.+2.*fP.y,ny=normalize(fN).y,n1=fr(fP.xz*.011),n2=fn(fP.xz*.045+7.),n3=fn(fP.xz*.0042+3.);
+float st=fP.y+fn(fP.xz*.02)*22.,ba=fn(vec2(st*.07,2.))*.6+fn(vec2(st*.23,9.))*.4;
+vec3 fe=mix(vec3(.17,.17,.19),vec3(.4,.375,.35),ba)*(.6+.55*n1);
+fS=smoothstep(.56,.72,ny+(n1-.45)*.34+(n2-.5)*.14);
+vec3 c=mix(fe,vec3(.93,.95,.99)*(.95+.06*n1),fS);
+// Wald bis rund 1950 m, mit Lichtungen, an sehr steilen Wänden keiner
+float wg=1950.+(n3-.5)*320.+(n2-.5)*120.,wa=(1.-smoothstep(wg-110.,wg+40.,mu))*smoothstep(.44,.56,fn(fP.xz*.009+11.)*.55+n2*.2+(1.-ny)*.85+.14)*smoothstep(.45,.6,ny)*smoothstep(.0,.35,(1.-ny)*6.+smoothstep(590.,760.,mu)+(n2-.62)*2.);
+float n4=fn(fP.xz*.16)*(1.-smoothstep(1500.,6000.,D));c=mix(c,vec3(.045,.07,.055)*(.55+.7*n2+.9*n4),wa*(.95-.18*n4));
+// Felder und Hecken im Talboden, dazwischen der Rhein
+float tb=(1.-smoothstep(760.,900.,mu))*(1.-wa);c*=1.-tb*(.1+.22*step(.55,fn(floor(fP.xz*.018)+.5))*fn(fP.xz*.05)+.3*smoothstep(.62,.7,fn(fP.xz*.05+31.)));fS*=1.-wa;diffuseColor.rgb=c;diffuseColor.a=mix(1.,fO,smoothstep(-10.,90.,fP.y-cameraPosition.y));}`)
+  .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+{float D=length(vViewPosition),e=clamp(D*.004,2.,30.),k=24.*(1.-.86*fS)*(1.-smoothstep(3000.,14000.,D)*.6);vec2 q=fP.xz*.011;float h0=fr(q);normal=normalize(normal*sign(dot(normal,fX)+2.)-((fr(q+vec2(e*.011,0.))-h0)*normalize(fX)+(fr(q+vec2(0.,e*.011))-h0)*normalize(fZ))*k/e);}`)
+  .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+if(fL>.01){float v=0.;for(int i=0;i<12;i++){float d=length(fP.xz-fV[i].xy)/fV[i].z;v=max(v,1.-d);}if(v>0.){vec2 q=fP.xz/18.,c=floor(q),f=fract(q)-.5;float l=step(1.-v*.55,fh(c+3.))*smoothstep(.34,.08,length(f));totalEmissiveRadiance+=vec3(1.,.72,.36)*fL*(l*4.5+v*v*.5);}}`)
+  // Dunst: wie der Nebel des Spiels in der Nähe, danach nur langsam dichter, unten im Tal mehr als oben
+  .replace('#include <fog_fragment>',`{float D=vFogDepth,h=max(0.,D-250.),t=1.-exp(-h/(8200.+max(0.,fP.y-300.)*14.));gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,max(clamp(t*.84+.06*smoothstep(100.,900.,D),0.,1.),1.-fO));}`)};
+ m.customProgramCacheKey=()=>'fern11';
+ // vier Viertel, damit wegfällt, was hinter der Kamera liegt
+ const Gr=new T.Group();for(const ix of IX){const G=new T.BufferGeometry();G.setAttribute('position',aP);G.setAttribute('normal',aN);G.setIndex(ix);let a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(const i of ix)for(let k=0;k<3;k++){const v=pos[i*3+k];if(v<a[k])a[k]=v;if(v>b[k])b[k]=v}G.boundingBox=new T.Box3(new T.Vector3(...a),new T.Vector3(...b));G.boundingSphere=G.boundingBox.getBoundingSphere(new T.Sphere());const n=new T.Mesh(G,m);n.renderOrder=-4;Gr.add(n)}return Gr}
+function fernLaax(){const an=OFFEN.an&&(WE==='laax'||WE==='olaaxf');if(!an){if(FERN.m)FERN.m.visible=false;return}
+ if(!FERN.m)FERN.m=fernNetz();if(FERN.m.parent!==world)world.add(FERN.m);P.rg.visible=false;
+ const q=WETTER.w,g=Math.max(q.f*.95,q.n*.8,q.w*.6);FERN.u.fO.value=klem(1-g*1.7,0,1);FERN.m.visible=true;FERN.u.fL.value=P.nacht>.02?P.nacht:0;
+ const W=OFFEN.W,N=Math.max(1,(W.kacheln||2)-(QL.lv>=3?1:0)),kd=Math.floor(OFFEN.pd/CL),kx=Math.floor(OFFEN.px/CL);FERN.u.fR.value.set((kx-N)*CL+5,(kx+N+1)*CL-5,(kd-N)*CL+5,(kd+N+1)*CL-5)}
 const api={ok:false,dinge:()=>P.dinge,figur:()=>P.mensch&&P.mensch.g,dbg:()=>({f:foxP.position.toArray(),c:cam.position.toArray(),v:foxG.visible,r:foxT.rotation.toArray(),gr:foxP.rotation.toArray(),h:P.sk&&P.sk.armF2.matrix.elements[12],b:P.sk&&P.sk.huefte.matrix.elements.slice(12)}),info:()=>api.zahl||rn.info.render,schaerfe,graf:0,ql:QL,ST:()=>ST.size,init,resize,render,menu,spur:()=>P.tr,wand:wandNah,wandBild,kam:()=>{const p=cam.position,q=OFFEN.an?OFFEN.v2r(p.x,-p.z):[p.x,-p.z];return[q[0],q[1],p.y]}};window.R3=api;
 if(window.R3wait)window.R3wait();
