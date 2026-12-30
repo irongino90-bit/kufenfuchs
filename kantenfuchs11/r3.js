@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2030.12.%2010%3A22%20Reuss';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2030.12.%2010%3A22%20Reuss';
-import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2030.12.%2010%3A22%20Reuss';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2030.12.%2010%3A22%20Reuss';
+import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2030.12.%2010%3A42%20Kanal';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2030.12.%2010%3A42%20Kanal';
+import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2030.12.%2010%3A42%20Kanal';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2030.12.%2010%3A42%20Kanal';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten
@@ -452,11 +452,11 @@ function aareFest(){const E=d=>AL-d,G=e=>grundY(AL-e),TY=e=>tiefY(AL-e),bY=(xe,e
  const bruecke=(d,breit,X0,X1,oben,dick,boegen,m)=>{const y=G(d),s=new T.Shape();s.moveTo(X0,-3);s.lineTo(X1,-3);s.lineTo(X1,oben);s.lineTo(X0,oben);s.closePath();for(const [a,b,h] of boegen){const p=new T.Path();p.moveTo(a,-3);p.lineTo(a,.6);const n=18;for(let i=1;i<n;i++){const t=i/n;p.lineTo(a+(b-a)*t,.6+(h-.6)*Math.pow(Math.sin(Math.PI*t),.62))}p.lineTo(b,.6);p.lineTo(b,-3);p.closePath();s.holes.push(p)}const g=new T.ExtrudeGeometry(s,{depth:breit,bevelEnabled:false,curveSegments:4});g.translate(0,0,-breit/2);B.add(g,m,0,y,-d);for(const q of [-1,1]){B.add(box(X1-X0,1,.35),m,(X0+X1)/2,y+oben+.5,-d+q*(breit/2-.2));for(let x=X0+8;x<X1;x+=16){B.add(zyl(.06,.08,5,6),mat.gog,x,y+oben+3,-d+q*(breit/2-.6));B.add(box(.7,.12,.24),LS,x,y+oben+5.4,-d+q*(breit/2-.9))}}};
  // Kanalsteg: hier steht die Winde des Homespots
  // Flache Fussgängerbrücke nach Neros Beschreibung (26.12.2026): Gehplatte auf zwei Längsträgern, Geländer mit Stäben, ein Mittelpfeiler im Kanal
- const steg=(e,x0,x1,st)=>{const y=G(e),H=STEGH,L=x1-x0,c=(x0+x1)/2,m=F('#7d858c',{roughness:.5,metalness:.35});B.add(box(L,.26,3.2),beton,c,y+H-.13,-e);for(const q of [-1,1])B.add(box(L,.8,.3),m,c,y+H-.66,-e+q*1.15);for(let x=x0+1;x<x1;x+=4)B.add(box(.2,.5,2.2),m,x,y+H-.6,-e);
-  for(const q of [-1,1]){B.add(box(L,.08,.08),m,c,y+H+1.1,-e+q*1.5);B.add(box(L,.05,.05),m,c,y+H+.55,-e+q*1.5);for(let x=x0;x<=x1;x+=2)B.add(box(.06,1.1,.06),m,x,y+H+.55,-e+q*1.5)}
-  B.add(box(1.1,H+2,3.6),beton,0,y+(H-4)/2,-e);for(const q of [-1,1])B.add(zyl(.55,.55,H+2,12),beton,0,y+(H-4)/2,-e+q*1.8);B.add(box(1.7,.4,4.6),beton,0,y+H-1.2,-e);
+ const steg=(e,x0,x1,st)=>{const y=G(e),H=STEGH,L=x1-x0,c=(x0+x1)/2,m=F('#7d858c',{roughness:.5,metalness:.35});B.add(box(L,.26,2.6),beton,c,y+H-.13,-e);for(const q of [-1,1])B.add(box(L,.6,.26),m,c,y+H-.56,-e+q*.95);for(let x=x0+1;x<x1;x+=4)B.add(box(.2,.4,1.9),m,x,y+H-.5,-e);
+  for(const q of [-1,1]){B.add(box(L,.08,.08),m,c,y+H+1.1,-e+q*1.24);B.add(box(L,.05,.05),m,c,y+H+.55,-e+q*1.24);for(let x=x0;x<=x1;x+=2)B.add(box(.06,1.1,.06),m,x,y+H+.55,-e+q*1.24)}
+  B.add(box(1.1,H+2,4.8),beton,0,y+(H-4)/2,-e);for(const q of [-1,1])B.add(zyl(.55,.55,H+2,12),beton,0,y+(H-4)/2,-e+q*2.4);B.add(box(1.5,.35,5.8),beton,0,y+H-1.03,-e);
   B.add(box(.9,H+1.5,2.8),beton,st,y+H/2-1.2,-e);for(const x of [x0-1.5,x1+1.5])B.add(box(3.4,H+2.5,4.6),beton,x,y+H/2-1.3,-e)};
- steg(E(HSTEG),-24,54,23.5);steg(E(STEG),-29,45,25);
+ {const L=[],q=[];for(let e=410;e<=1212;e+=20){const a=KAN.aa(e);if(a)q.push([a[0]-2,a[1]+2,e])}for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i];if(b[2]-a[2]>21)continue;L.push(a[0],-6.35,-a[2],a[1],-6.35,-a[2],b[0],-6.35,-b[2],b[0],-6.35,-b[2],a[1],-6.35,-a[2],b[1],-6.35,-b[2])}if(L.length){const g=new T.BufferGeometry(),uv=[];for(let i=0;i<L.length;i+=3){L[i+1]+=G(-L[i+2]);uv.push(L[i],-L[i+2])}g.setAttribute('position',new T.Float32BufferAttribute(L,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();const w=new T.Mesh(g,P.wasM);w.frustumCulled=false;AG.add(w)}}steg(E(HSTEG),-24,54,23.5);steg(E(STEG),-29,45,25);
  // Brücke beim Kraftwerk
  {const e=E(KWBR);bruecke(e,6,-52,62,7.4,1.2,[[-42,-15,6.1],[-13,14,6.1],[16,46,6.1]],beton)}
  // Kraftwerk Aarau: Maschinenhaus quer über den Kanal. Davor steht das Oberwasser, dahinter liegt die Aare fast sechs Meter tiefer
