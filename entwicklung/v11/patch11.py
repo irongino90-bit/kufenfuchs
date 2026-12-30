@@ -197,6 +197,14 @@ N('offen.js',[("z=an?this.ZIEL[this.art()]:this.ZIEL[0]","ec=an?this.echt():null
  ("hier(){return OFFEN.an&&!OFFEN.W.halle&&","hier(){return (OFFEN.an&&!OFFEN.W.halle||WE==='aare')&&"),("if(!SN||!OFFEN.an)return;const t=AC","if(!SN||!OFFEN.an&&!WETTER.hier())return;const t=AC")])
 N('r3.js',[("CFG.zeit>3","(CFG.zeit>3||WETTER.tag())",2),("q.w*.6","q.w*WETTER.wg",3),(" if(g<.01)return;WTG.setRGB"," const gs=g;g=Math.max(g,q.b*.72);if(g<.01)return;WTG.setRGB"),("function wetterBild(nt){sprayZeig();const q=WETTER.w,g=Math.max(q.f*.95,q.n*.8,q.w*WETTER.wg),","function wetterBild(nt){sprayZeig();let g=0;const q=WETTER.w,"),(" BU.uW.value=WETTER.nass||0;"," g=Math.max(q.f*.95,q.n*.8,q.w*WETTER.wg);BU.uW.value=WETTER.nass||0;"),
  ("const w=(a,b)=>a+(b-a)*g,F0=scene.fog.far,","const w=(a,b)=>a+(b-a)*gs,F0=scene.fog.far,"),("scene.fog.near=Math.min(scene.fog.near,far*.05)}","if(gs>.01)scene.fog.near=Math.min(scene.fog.near,far*.05)}"),("Math.round(2*Math.max(WETTER.w.n,WETTER.w.f))","Math.round(2*Math.max(WETTER.w.n,WETTER.w.f,WETTER.w.b))")])
+# ---- Runde 30: Bretter selber gestalten
+open(P+'rueck11.js','a').write(D('eigen11.js'))
+N('r3.js',[("function skiBildchen(q,unten){","function skiBildchen(q,unten){const eb=EIG.bild(q.bild,unten);if(eb){const t=new T.CanvasTexture(eb);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}"),("function brettKunst(art,w,h,unten){","function brettKunst(art,w,h,unten){const eb=EIG.bild(art,unten);if(eb)return eb;"),("const brettBild=(art,unten)=>{","const brettBild=(art,unten)=>{const eb=EIG.bild(art,unten);if(eb){const t=new T.CanvasTexture(eb);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}"),
+ ("const KUNST={};function kunstTex(art,w,h,u){const k=art+w+h+u;","const KUNST={};function kunstTex(art,w,h,u){const k=art+w+h+u;if(art.startsWith('eigen:')){const v=art.split(':')[1];for(const a in KUNST)if(a!==k&&a.startsWith('eigen:'+v+':')&&a.endsWith(w+''+h+u)){KUNST[a].dispose();delete KUNST[a]}}"),
+ ("W=(L,k)=>L[D[k]||0]||L[0];","W=(L,k)=>EIG.q(k,L[D[k]||0]||L[0]);"),("brettNeu(M_,RIDER.BRETTER[D.b]||RIDER.BRETTER[0])","brettNeu(M_,EIG.q('b',RIDER.BRETTER[D.b]||RIDER.BRETTER[0]))"),
+ ("const skiWahl=()=>RIDER.SKI[(RIDER.d&&RIDER.d.bk)||0]||RIDER.SKI[0];","const skiWahl=()=>EIG.q('bk',RIDER.SKI[(RIDER.d&&RIDER.d.bk)||0]||RIDER.SKI[0]);"),
+ ("q.rotation.z=1.78*bz;q.rotation.x=0","q.rotation.z=(api2.oben?-1.36:1.78)*bz;q.rotation.x=api2.oben?Math.PI*bz:0"),("D.b,D.bs,D.bw,D.bo,","D.b,D.bs,D.bw,D.bo,D.eig&&JSON.stringify(D.eig)+EIG.v,")])
+N('menu10.js',[("n))):'',w,b,E('p',{},'Alle Bretter","n))):'',w,EIG.zeile(a[3],VS,B,mal),b,E('p',{},'Alle Bretter")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
