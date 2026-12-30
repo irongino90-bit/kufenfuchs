@@ -130,7 +130,7 @@ N('r3.js',[("const api={ok:false,",D('r3fern11.js')+"const api={ok:false,"),("P.
 N('r3.js',[("P.rgS.visible=SK;","P.rgS.visible=SK&&!FERN.an;"),("for(let d=-120;d<=9200;d+=24)ds.push(d);","for(let d=-120;d<=(!OFFEN.an&&WE==='aare'?AL+FERNZ+12:OFFEN.an&&WE==='obeton'?336:9200);d+=24)ds.push(d);if(FERNR()){xs.unshift(xs[0]-50);xs.push(xs[xs.length-1]+50);ds.unshift(ds[0]-50);ds.push(ds[ds.length-1]+50)}"),("for(let x=-960;x<=960;x+=30)xs.push(x);","{const X=WE==='aare'?FERNX+15:960;for(let x=-X;x<=X;x+=30)xs.push(x)}"),("pos.push(x,yf-(in_?(OFFEN.an?1.6:14):.5),-d)}","if(FERNR()&&(!r||!i||r===ds.length-1||i===xs.length-1))yf-=60;pos.push(x,yf-(in_?(OFFEN.an?1.6:14):.5),-d)}")])
 # ---- Runde 19: echte Umgebung der Betonoase
 open(P+'offen.js','a').write(D('torfosm11.js')+D('torf11.js'))
-N('r3.js',[("const api={ok:false,",D('r3torf11.js')+"const api={ok:false,"),("(WE==='laax'||WE==='olaaxf'))return new T.Group()","(WE==='laax'||WE==='olaaxf'||WE==='obeton'))return new T.Group()"),
+N('r3.js',[("const api={ok:false,",D('r3torf11.js')+"const api={ok:false,"),("(WE==='laax'||WE==='olaaxf'))return new T.Group()","fernLeer())return new T.Group()"),
  ("function aarauHaeuser(AG,bY){","function aarauHaeuser(AG,bY,LISTE){"),(" AKH.forEach((h,n)=>{let P=[]"," (LISTE||AKH).forEach((h,n)=>{let P=[]"),
  ("art=alt?0:!sch&&(fl>260","WO=h[1]&4,art=alt||WO?0:!sch&&(fl>260"),("w=art===3?BT[n%3]:","w=WO?WF[h[1]&8?0:1+n%6]:art===3?BT[n%3]:"),("BK=C(['#9a5238','#8a4530']);","BK=C(['#9a5238','#8a4530']),WF=C(['#7d4f38','#e4ddcd','#c7b08e','#a9b3ac','#b9704f','#efe9dc','#8a6a50']);"),
  ("if(WE!=='osurf3'||!ZUR.z.length)return;","if(WE!=='osurf3'&&WE!=='obeton'||!ZUR.z.length)return;"),("w.position.set((a[0]+b[0])/2,z.y,-(a[1]+b[1])/2)","w.position.set((a[0]+b[0])/2,z.yF?z.yF([(a[0]+b[0])/2,(a[1]+b[1])/2]):z.y,-(a[1]+b[1])/2)")])
@@ -144,6 +144,9 @@ N('index.html',[("if(S&&mode!=='menu')draw(dt);else if(window.R3&&R3.ok&&mode===
 N('optik.js',[("vec3 k=min(texture2D(a,v+o).rgb,vec3(14.));","vec3 k=texture2D(a,v+o).rgb;k=vec3(k.r>0.?min(k.r,14.):0.,k.g>0.?min(k.g,14.):0.,k.b>0.?min(k.b,14.):0.);"),
  ("void main(){vec3 c=texture2D(a,v).rgb;vec3 n=(texture2D(a,v+vec2(px.x,0.)).rgb+texture2D(a,v-vec2(px.x,0.)).rgb+texture2D(a,v+vec2(0.,px.y)).rgb+texture2D(a,v-vec2(0.,px.y)).rgb)*.25;",
   "vec3 ok(vec3 k){return vec3(k.r>0.?min(k.r,90.):0.,k.g>0.?min(k.g,90.):0.,k.b>0.?min(k.b,90.):0.);}\nvoid main(){vec3 c=ok(texture2D(a,v).rgb);vec3 n=(ok(texture2D(a,v+vec2(px.x,0.)).rgb)+ok(texture2D(a,v-vec2(px.x,0.)).rgb)+ok(texture2D(a,v+vec2(0.,px.y)).rgb)+ok(texture2D(a,v-vec2(0.,px.y)).rgb))*.25;")])
+# ---- Runde 21: echtes Umland in Bremgarten, Zürich, Estavayer, Niederbipp
+_sh.copytree(os.path.dirname(os.path.abspath(__file__))+'/fern',P+'fern',dirs_exist_ok=True)
+N('r3.js',[("new T.CircleGeometry(1400,48)","new T.CircleGeometry(330,48)"),("if(WE!=='aare')P.fest.add(see)}","if(WE!=='aare'&&!fernLeer())P.fest.add(see)}"),("see.position.set(0,y,-3690-1300);P.fest.add(see)}","see.position.set(0,y,-3690-1300);if(!fernLeer())P.fest.add(see)}")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
