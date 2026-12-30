@@ -351,7 +351,7 @@ N('stadtbild.js',[("  if(WA())return B.fertig();\n","  if(WA()||OFFEN.an&&OFFEN.
 # Runde 74 (Nero 29.12., 15:41): Flusswelle mit Kräften, Gischt von der Kante; Wakeboard mit Zug am Seil
 N('r3.js',[(" if(last.wasAir&&!S.air&&!f){"," if(OFFEN.an&&OFFEN.W.surf&&S.sf&&S.sf.sp>.12&&!S.air&&!f&&QL.lv<4){const F=S.sf,w=Math.min(1.4,F.sp),r=Math.random,h=F.th*.01745;last.gi=(last.gi||0)+w*w*190*dtR;while(last.gi>1){last.gi--;const a=(r()-.5)*.7,v=(2.2+3.4*r())*w,sd=-(F.spR||1);spray(fx-Math.sin(h)*.7+(r()-.5)*.3,R.y+.06,R.d-Math.cos(h)*.7,sd*Math.cos(h+a)*v*.75-Math.sin(h)*v*.5,(1.3+2.6*r())*w,-1.2-v*.55,.2+.34*r(),.4+.5*r())}} if(last.wasAir&&!S.air&&!f){")])
 N('index.html',[("kfang:{l:'Kicker führt'","wecht:{l:'Wakeboard',v:[['echt: Zug am Seil',1],['wie bisher',0]]},kfang:{l:'Kicker führt'"),("'kfang','grav','oemp'","'kfang','wecht','grav','oemp'"),("const DESC={bwb:","const DESC={wecht:'Echt: Die Höhe kommt aus dem Seil. Leg die Kante früh und immer stärker, dann füllt sich der Balken. Für einen Flip brauchst du genug Zug. Lange quer oder schief landen heisst einhaken.',bwb:")])
-N('parks.js',[("const d=klem(H.zt+(H.sh||0)-H.z,-R,R)","const dz=H.zt+(H.sh||0)-H.z,Rs=R*SCHWUNG.f(s,dz),d=klem(dz,-Rs,Rs)")])
+N('parks.js',[("const d=klem(H.zt+(H.sh||0)-H.z,-R,R)","const dz=H.zt+(H.sh||0)-H.z,Rs=R*SCHWUNG.f(s,dz),d=OFFEN.an&&!s.air&&dt>0?drehWeich(H,dz,Rs,dt):(H.om=0,klem(dz,-Rs,Rs))")])
 N('parks.js',[("if(SB()||WE==='aare'||WE==='oinsel'){const rz=restZeit()","if(SB()&&poolFlip())return;if(SB()||WE==='aare'||WE==='oinsel'){const rz=restZeit()")])
 N('spiel.js',[("if(SB()&&!s.trickGrab){const rz=restZeit()","if(SB()&&!s.trickGrab&&poolFlip())return;\n if(SB()&&!s.trickGrab){const rz=restZeit()")])
 # Runde 79: Kamera vor dem Fernseher
@@ -361,6 +361,26 @@ N('index.html',[(" kam:{l:'Kamera-Erkennung',"," tv:{l:'Handy steht',v:[['auf de
  ("['ohne Rolle: Nose und Tail Press',1]","['ohne Rolle oder Skateboard: Nose und Tail Press',1]"),
  ("function compOk(){return !CFG.hand&&","function compOk(){return !CFG.hand&&!CFG.tv&&")])
 N('mensch.js',[("typeof CFG!=='undefined'&&CFG.kam&&kamArm(","typeof CFG!=='undefined'&&(CFG.kam||CFG.tv&&!CFG.hand)&&kamArm(")])
+# Runde 81: Haltung nach echter Seitenkraft, Rail, Press, Sturz, Schnee je nach Verhältnis
+N('r3.js',[("Math.max(-.62,Math.min(.62,(S.vx||0)*.2))*(SK||WA()||S.ramp?1:1+.42*klem(((R.v2||0)-5)/9,0,1))+S.lean*.14)","(S.gq!==undefined&&BRETT()&&!S.ramp&&!S.ra?Math.atan(S.gq*1.02)*(SK?.8:1)+S.lean*.1:Math.max(-.62,Math.min(.62,(S.vx||0)*.2))*(SK||WA()||S.ramp?1:1+.42*klem(((R.v2||0)-5)/9,0,1))+S.lean*.14))"),
+ ("if(f){const t=f.t;if(f.kind==='splat')","if(f&&f.lieg!==undefined){yaw+=f.ry;roll=f.roll;pitch=0;foxG.position.y+=.2*f.lieg+Math.max(0,-Math.cos(f.roll))*1.35}else if(f){const t=f.t;if(f.kind==='splat')"),
+ ("sp=f?(f.t<.7?1:0):","sp=f?(f.sp!==undefined?f.sp*1.3:f.t<.7?1:0):"),
+ # Pressen: die Hüfte geht über das belastete Ende, das Brett biegt sich, der Oberkörper bleibt ruhig
+ ("if(prs){pitch-=prs*.34;foxG.position.y+=Math.abs(prs)*(S.grind?.18:.28)}","if(prs){pitch-=prs*(S.grind?.26:.3);foxG.position.y+=Math.abs(prs)*(S.grind?.16:.25)}"),
+ # feuchte Piste wirft Körner tief und kurz, Pulver staubt hoch und lange
+ ("vy0+(1.2+r()*3.3)*(.4+sp)*q,sv*(.3+.35*r()),.32+.5*r(),.5+.55*r())}","vy0+(1.2+r()*3.3)*(.4+sp)*q*(SK?1:.72+.55*pw),sv*(.3+.35*r()),SK?.32+.5*r():.16+.26*r()+pw*(.35+.5*r()),SK?.5+.55*r():.34+.35*r()+pw*(.4+.5*r()))}"),
+ ("if(r()<.62)spray(","if(r()<.86-.5*pw)spray(")])
+N('mensch.js',[
+ ("fk=Math.cos(st.th)<-.2?-1:1;\n","fk=Math.cos(st.th)<-.2?-1:1;\n  // Blick und Schultern gehen immer in Fahrtrichtung, egal wie das Brett steht: fakie, quer auf dem Rail, im Butter\n  const w0=Math.PI/2-(o.yaw||0)*foot,wr=w0-6.28319*Math.round(w0/6.28319),blk=f?.3:S.air?fk*1.36:cl(wr,-1.5,1.5)*.907,bk=f?0:S.air?fk:cl(blk/1.36,-1.05,1.05);\n"),
+ ("const lad=BR?","const BR0=!an_||st.brett,qs=!f&&!S.air&&BR0?Math.min(1,Math.abs(Math.sin(o.yaw||0))*1.15):0,wo=S.wob||0;const lad=BR?"),
+ ("spr('mt',.42*fk+vo*.55*foot","spr('mt',.42*bk+vo*.55*foot"),
+ ("const want=f?.3:(fk<0?-1:1)*1.36-vxn*.3*foot","const want=blk-vxn*.3*foot"),
+ ("spr('ms',-prs*.3+(S.grind?Math.sin(t*6)*.07:0)","spr('ms',prs*.16+(S.grind?Math.sin(t*2.6)*.035+Math.sin(t*6.1)*.02:0)+wo*.3*Math.sin(t*13)"),
+ ("1.0-c,-prs*.3+(f?0:","1.0-c,-prs*.36+(f?0:"),
+ ("+.2*ka*ka+crouch*1.35","+.13*ka*ka+crouch*1.35+.05*qs+.1*Math.abs(prs)+.09*wo"),("+(S.grind?.05:0)+(st.hebe","+(S.grind?.11:0)+(st.hebe"),
+ # Zehenbogen: Hüfte über die Kante, hintere Hand hoch. Fersenbogen: er sitzt in den Bogen, die vordere Hand zeigt voraus
+ ("zF.lerp(V(.5*sn,.2,-.62),w*(sn>0?.35:.9));zB.lerp(V(.46*sn,.16,.5),w*(sn>0?.9:.35))}","if(sn>0){zF.lerp(V(.46,.3,-.5),w*.75);zB.lerp(an(-.16,.62,.6),w*.7)}else{zF.lerp(an(.16,.5,-.74),w*.75);zB.lerp(V(-.52,.24,.4),w*.7)}}\n  // auf dem Rail und im Butter: Arme breit und locker auf Hüfthöhe, die vordere führt in Fahrtrichtung\n  if(!f&&!gk&&(S.grind||qs>.5&&!S.air)&&!o.seil){const j=S.grind?.75:.5*qs,b=Math.sin(t*2.6)*.07;zF.lerp(an(.22,.42+b,-.6),j);zB.lerp(an(-.06,.4-b,.62),j)}\n  if(wo>.02){zF.lerp(an(.1+.25*Math.sin(t*15),.7+.25*Math.cos(t*13),-.62),Math.min(1,wo*1.3));zB.lerp(an(.05+.25*Math.cos(t*14),.72+.25*Math.sin(t*12),.62),Math.min(1,wo*1.3))}"),
+ ("if(f&&f.kind!=='splat'){zF.add(V(.2*Math.sin(t*15),.3+.2*Math.sin(t*12),-.1));zB.add(V(.2*Math.cos(t*14),.3+.2*Math.cos(t*11),.1))}","if(f&&f.kind!=='splat'){const w=f.wild===undefined?1:f.wild;zF.add(V(.2*Math.sin(t*15)*w,.3+.2*Math.sin(t*12)*w,-.1));zB.add(V(.2*Math.cos(t*14)*w,.3+.2*Math.cos(t*11)*w,.1))}")])
 # Runde 77: in der Rampe und im Becken kein ungewolltes Abheben von der Wand
 N('spiel.js',[("if(!can||s.grind||!haveYaw)s.bu=null","if(!can||s.grind||s.ra||!haveYaw)s.bu=null"),("if(s.prT>.4)punkte(","if(s.prT>.4&&!s.ra)punkte("),("if(!imPipe&&!kante&&!(s.pf>6)","if(!imPipe&&!kante&&!(s.ra&&s.ra.L)&&!(s.pf>6)")])
 # Runde 63 (Nero 29.12., 11:57): Knopf Dreh macht auch in der Luft Vierteldrehungen, die stehen bleiben. Erst kurz vor der Landung dreht das Brett von selbst gerade. Wischen und Trick-Plätze geben weiter 360. Knopf Mitte richtet auch das Brett aus

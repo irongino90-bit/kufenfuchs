@@ -90,18 +90,21 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
    if(u>.3&&u<o.len-2.3&&Math.abs(q)<1&&h<rh+.8&&h>rh-.6){let e=ro-O.th;e-=Math.round(e/Math.PI)*Math.PI;O.rot(e,s);yawZero+=e*57.2958;s.vx=0;break}}} // die Fahrt folgt dem Rail, das Brett bleibt quer: Boardslide
  if(s.bt)dth*=.05;else if(s.qb>.25)dth*=.3;
  dth*=KANTE.eng(s);
- // Grip (Runde 44, Nero: Grip wie in den besten Games): die Kurve kann nie enger werden, als der Belag an Seitenkraft hält (Haftkreis: Drehrate höchstens mu·g/v). Wer mehr will, rutscht: der Bogen wird weiter und er verliert Tempo
- if(!s.air&&!s.grind&&!s.pipe&&!(O.wend>0)&&dt>0&&!W.mx&&!W.flieg&&!W.surf&&(CFG.grip||1)<50){const pr=klem(praep(s.x,s.d),0,1),mu=(SK?.6+.4*pr:WA()?.7:.62+.68*pr)*(CFG.grip||1)*(SK||WA()||!CFG.hand?1:1-.2*klem((Math.abs(tiltSm+keyTilt)-.75)/.25,0,1)),nk=klem(1+s.v*s.v*(bergY(s.x,s.d+1.6,1)-2*bergY(s.x,s.d,1)+bergY(s.x,s.d-1.6,1))/2.56/9.81,.4,1.7),wm=mu*(CFG.phys===0?1:nk)*9.81/Math.max(s.v,2.5)*dt; // nk: Anpressdruck. In der Mulde drückt es ihn hinein, die Kante hält mehr; über der Kuppe wird er leicht und rutscht eher (Runde 60)
-  // Vom Carve in den Drift (Runde 72, Schwerpunkt Nero 15:33): die Kante lässt nicht schlagartig los. s.df = wie weit er rutscht, 0 = Schnitt, 1 = Drift. Rutscht sie einmal, hält sie weniger (Gleitreibung), das Heck schiebt nach aussen, das Brett steht schräg zur Fahrt und bremst je nach Winkel. Nimmt er den Einschlag zurück, beisst sie wieder
-  const df=s.df||0,wg=wm*(1-(SK?.2:.3)*df),uber=klem((Math.abs(dth)-wg)/(wm*.75),0,1);s.df=df+(uber-df)*Math.min(1,dt*(uber>df?(SK?3.4:2.6+1.6*(1-pr)):3.2));
-  if(Math.abs(dth)>wg)dth=Math.sign(dth)*wg;
-  if(s.df>.06){const sd=Math.sign(dth)||Math.sign(s.dw||1);s.dw=(s.dw||0)+(sd*s.df*(SK?26:38)-(s.dw||0))*Math.min(1,dt*7);s.v=Math.max(Math.min(s.v,O.vmin()),s.v-(SK?3.6:2.6+1.8*pr)*Math.pow(s.df,1.4)*dt);if(s.df>.3)s.rutsch=.12;s.dfM=Math.max(s.dfM||0,s.df)}
-  else{s.dw=(s.dw||0)*Math.max(0,1-9*dt);if(s.dfM>.55&&s.v>5){s.sq=Math.max(s.sq||0,.16)}s.dfM=0}}
- else{s.df=(s.df||0)*Math.max(0,1-6*dt);s.dw=(s.dw||0)*Math.max(0,1-9*dt)}
+ // Brett auf der Kante (Runde 81, Nero 30.12., 00:45: «sehr realistisches Rutschen und Steuern und Carven … und Driften»). Vorher war der Drift ein Effekt auf der Kurve. Jetzt hat das Brett eine eigene Richtung: s.sa = Winkel zwischen Brett und Fahrt
+ // Die Kante gibt Seitenkraft quer zum Brett: klein beim kleinen Winkel (Schnitt), Höchstwert bei rund 4 Grad, danach reisst sie ab und gleitet mit weniger Halt. Der Anteil quer zur Fahrt macht den Bogen, der Anteil gegen die Fahrt bremst. Darum: leicht kippen = Schnitt ohne Bremsen, zu viel für das Tempo = das Heck kommt, der Bogen wird weiter und er verliert Tempo, zurücknehmen = die Kante greift wieder und zieht in Brettrichtung
+ if(!s.air&&!s.grind&&!s.pipe&&!(O.wend>0)&&dt>0&&!W.mx&&!W.flieg&&!W.surf&&(CFG.grip||1)<50){const pr=klem(praep(s.x,s.d),0,1),nk=klem(1+s.v*s.v*(bergY(s.x,s.d+1.6,1)-2*bergY(s.x,s.d,1)+bergY(s.x,s.d-1.6,1))/2.56/9.81,.4,1.7); // nk: Anpressdruck. In der Mulde hält die Kante mehr, über der Kuppe wird er leicht und rutscht eher (Runde 60)
+  const C=(SK?.6+.4*pr:WA()?.7:.62+.68*pr)*(CFG.grip||1)*(CFG.phys===0?1:nk)*9.81,v=Math.max(s.v,2.5);
+  if(CFG.phys===0||WA()||s.bt||s.ra){const m=C/v*dt;if(Math.abs(dth)>m)dth=Math.sign(dth)*m;s.sa=(s.sa||0)*Math.max(0,1-6*dt)}
+  else{// Kantenwechsel (Runde 48): die Kante baut sich nicht schlagartig auf, Snowboard langsamer als Skateboard
+   let w=dth/dt;{const q=(SK?11:3.8+2.6*pr)*dt,o=O.dr===undefined?w:O.dr;O.dr=w=o+klem(w-o,-q,q)}
+   const wa=s.sa||0,ac=SK?.09:.07+.05*(1-pr),gl=SK?.74:.76+.16*(1-pr),F=x=>{const a=Math.abs(x),q=a<ac?a/ac*(2-a/ac):1-(1-gl)*klem((a-ac)/.22,0,1);return Math.sign(x)*C*q};
+   // in vier Teilschritten, weil die Kante bei wenig Tempo steif ist
+   let a=wa,sum=0,br=0;const h=dt/4;for(let i=0;i<4;i++){const f=F(a),wv=f*Math.cos(a)/v;sum+=wv*h;br+=Math.abs(f)*Math.sin(Math.max(0,Math.abs(a)-ac*.6))*h;const zu=Math.max(0,Math.abs(a)-ac)*(SK?2.4:1.05+.6*(1-pr));a+=klem((w-wv-Math.sign(a)*zu)*h,-.12,.12);a=klem(a,-1.2,1.2)}
+   s.sa=a;dth=sum;if(s.v>3)s.v=Math.max(Math.min(s.v,O.vmin()),s.v-br*(SK?.8:.72))}
+  const a=Math.abs(s.sa||0),df=klem((a-(SK?.1:.09))/.5,0,1);s.df=df;s.dw=Math.sign(s.sa||0)*Math.max(0,a-.04)*57.3;if(df>.22)s.rutsch=.12;s.dfM=Math.max((s.dfM||0)*Math.max(0,1-.6*dt),df);if(df<.05){if(s.dfM>.4&&s.v>5){s.sq=Math.max(s.sq||0,.2);s.kl=Math.max(s.kl||0,.35)}s.dfM=0}}
+ else{s.sa=(s.sa||0)*Math.max(0,1-6*dt);s.df=(s.df||0)*Math.max(0,1-6*dt);s.dw=(s.dw||0)*Math.max(0,1-9*dt);O.dr=undefined}
  if(s.rutsch>0)s.rutsch-=dt;
  if(dt>0)KANTE.nach(s,dth/dt,dt);
- // Kantenwechsel (Runde 48): von der einen auf die andere Kante braucht es einen Moment, die Drehrate wechselt nicht schlagartig. Snowboard langsamer als Skateboard
- if(!s.air&&!s.grind&&!s.pipe&&!(O.wend>0)&&dt>0&&!W.mx&&!W.flieg&&!W.surf&&!WA()&&CFG.phys!==0){const w=dth/dt,q=(SK?11:3.4+2.4*klem(praep(s.x,s.d),0,1))*dt,o=O.dr===undefined?w:O.dr;O.dr=o+klem(w-o,-q,q);dth=O.dr*dt}else O.dr=undefined; // quer im Butter bei Tempo: er rutscht, statt zu lenken
  if(dth){const frei=boden&&!eng&&!(PIPE&&PIPE.rel!==undefined&&s.d>PIPE.a-12&&s.d<PIPE.b&&Math.abs(s.x-PIPE.x)<PIPE.R+3);O.rot(dth,s);if(frei)s.vx-=s.v2*Math.sin(dth)*.85}
  if(boden&&!(O.wend>0)){const Q=O.v2r(s.x,s.d);if(!W.innen||W.innen(Q[0],Q[1])){O.lp=Q;O.ly=s.y}}else if(!boden)O.ly=undefined}
 // Radar statt Streckenkarte: Fahrtrichtung zeigt nach oben
@@ -1379,7 +1382,7 @@ MITTE.halt=function(s,dt){const H=HAND;if(s!==this.s){this.s=s;this.w=0;H.gb=0;H
  // kurz gedrückt kostet der Slide nur wenig Tempo, gehalten bremst er bis zum Stillstand
  if(H.gs>0||H.gh>0){if(!H.gs)H.gh-=dt;s.v=Math.max(s.v,Math.min(H.gv||0,20)*.86);s.halt=0}
  // das Brett im Bild und das Brett der Steuerung laufen nicht auseinander (nach Rails und langen schrägen Fahrten blieb sonst ein Rest stehen)
- if(frei&&H.z===H.zt&&!(H.sh)){const e=yaw-yawZero+H.z*CFG.dir,o=e-Math.round(e/180)*180;if(Math.abs(o)>.01)yaw-=klem(o,-260*dt,260*dt)}};
+ if(frei&&Math.abs(H.z-H.zt)<.01&&!(H.sh)){const e=yaw-yawZero+H.z*CFG.dir,o=e-Math.round(e/180)*180;if(Math.abs(o)>.01)yaw-=klem(o,-260*dt,260*dt)}};
 
 // ===== Runde 64 (Nero 29.12., 12:56): Querstellen und ganz abbremsen, Flips ruhiger =====
 // Flip: er dreht so schnell, wie die Flugzeit es braucht, statt immer gleich schnell und dann gestreckt zu warten. Nie schneller als bisher
@@ -1593,6 +1596,8 @@ const KANTE={eng(s){return BRETT()&&s.kl>0&&!(s.rutsch>0)?.94+.2*s.kl:1},
   const g=Math.abs(w)*s.v2/9.81,sg=g>.12?Math.sign(w):0,sauber=!(s.rutsch>0),ziel=sauber?klem((g-.12)/.62,0,1):.2,k=s.kl||0;
   if(sg&&s.klS&&sg!==s.klS){const p=s.klP||0;if(p>.4&&s.klZ<.55){const V=(typeof V0==='number'?V0:16)*(CFG.diff||1)*1.2,m=(SK?.55:.8)*(p-.25)*klem((V-s.v)/5,0,1);s.v+=m;s.sq=Math.max(s.sq||0,.12+.16*p);s.klN=(s.klN||0)+1;if(s.klN%4===0)punkte(10,'Kante auf Kante')}else s.klN=0;s.kl=0;s.klP=0;s.klS=sg;s.klZ=0;return}
   if(sg)s.klS=sg;s.kl=k+(ziel-k)*Math.min(1,dt*(ziel>k?2.1:4.5));if(s.kl>=(s.klP||0)){s.klP=s.kl;s.klZ=0}else{s.klZ=(s.klZ||0)+dt;if(s.klZ>.7){s.klP=s.kl;s.klN=0}}}};
+// Am Boden dreht das Brett mit Schwung an und fängt sich weich, statt mit gleichbleibendem Tempo zu drehen (Runde 81)
+function drehWeich(H,dz,Rs,dt){const m=Rs/dt*1.25,z=klem(dz*11,-m,m),q=4200*dt;H.om=(H.om||0)+klem(z-(H.om||0),-q,q);let d=H.om*dt;if(Math.abs(dz)<.4&&Math.abs(H.om)<40||Math.abs(d)>Math.abs(dz)&&d*dz>0&&Math.abs(H.om)<90){d=dz;H.om=0}return d}
 // Schwung aus dem Bogen (Runde 77): wer aus einem belasteten Bogen abspringt und in dieselbe Richtung dreht, dreht schneller. Nur für gewollte Drehungen: ohne Eingabe dreht nichts
 const SCHWUNG={ab(s){const p=BRETT()&&s.klS&&s.klZ<.7?klem(((s.klP||0)-.15)/.7,0,1)*(1-s.klZ/.9):0;s.dsA=p;s.dsS=p?s.klS:0;s.dsN=0},
  f(s,r){return s&&s.air&&s.dsA&&Math.sign(r)===s.dsS?1+.4*s.dsA:1}};
@@ -1673,3 +1678,24 @@ const ZUG={an(){return CFG.wecht!==0&&typeof SPORTVON!=='undefined'&&SPORTVON[WE
  const u0=upd;upd=function(dt){u0(dt);if(S)ZUG.tick(S,dt)};
  const bal=()=>{const d0=hud;hud=function(){d0();const s=S;if(!s||mode!=='play'||!ZUG.an()||s.count>0)return;const k=klem(H/390,.85,2),b=110*k,x=W/2-b/2,y=H-20*k,z=s.air?s.zgA||0:s.zg||0;g.save();g.fillStyle='rgba(10,20,36,.5)';g.fillRect(x-3*k,y-3*k,b+6*k,13*k);g.fillStyle=z>.8?'#ffd23e':z>.42?'#8fe388':'#9fc6e8';g.fillRect(x,y,b*z,7*k);g.fillStyle='rgba(255,255,255,.7)';g.fillRect(x+b*.42,y-2*k,1.5*k,11*k);g.fillRect(x+b*.8,y-2*k,1.5*k,11*k);g.font='700 '+11*k+'px system-ui,sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText('Zug am Seil',W/2,y-11*k);g.restore()}};
  if(typeof hud==='function')bal();else window.addEventListener('load',bal)}
+// ===== Runde 81 (Nero 30.12., 00:46 bis 00:49): echter Sturz mit Rutschen im Schnee, an Gebäuden abprallen und hinfallen. Er stürzt nicht bei jedem Fehler, erst wenn zu viel zusammenkommt =====
+const STURZ={
+ an(){return OFFEN.an&&!OFFEN.W.flieg&&!OFFEN.W.surf&&!OFFEN.W.mx&&!WA()&&!(S&&S.zuFuss)},
+ WAND:/Haus|Station|Mast|Pisten|Lieferwagen|Auto|Skist|Hütte|Tanne|Baum|Felsen|Bühne|Zelt|Scheune|Container/,
+ // Fehler bei der Landung zählen: schräg, hart, Flip nicht fertig. Unter 1 rettet er sich mit einem Wackler, der zweite Wackler kurz danach reicht zum Sturz
+ rettet(s,m){let f;const off=Math.abs(offDeg());if(m==='Quer gelandet')f=.35+.5*klem((off-34)/45,0,1);else if(m==='Brett nicht gefangen')f=.6;else if(m==='Flip nicht fertig gedreht')f=.72;else return false;
+  f+=.45*klem(((s.sq||0)-.5)/.6,0,1)+.2*klem((s.v2-14)/10,0,1)+(s.wobT>s.t?.5:0);if(f>=1)return false;s.wobT=s.t+4;s.wob=1;s.v*=.72;s.vx*=.4;s.combo=null;if(CFG.hand){HAND.zt=Math.round(HAND.zt/180)*180}toast('Knapp gerettet');sfx('land');return true},
+ los(s,v0,vx0){const f=s.fall,m=f.msg,w=this.WAND.test(m);f.kind=w?'prall':'rutsch';f.v=w?-Math.min(5,.3*v0+.6):v0*.92;f.vx=w?(Math.random()-.5)*2:vx0*.6;f.h=.02;f.vh=w?1.8+.06*v0:1.4+.05*v0;f.ry=0;f.wy=(f.dir)*(w?1.6:1+.16*v0);f.roll=0;f.n=!w&&v0>9?1:0;f.D=w?1.7:klem(1.35+v0*.07,1.5,2.7);f.wild=1;f.sp=1},
+ upd(dt){const s=S,f=s.fall;f.t+=dt;s.t+=dt;const e=1.2,hx=(bergY(s.x+e,s.d,1)-bergY(s.x-e,s.d,1))/(2*e),hd=(bergY(s.x,s.d+e,1)-bergY(s.x,s.d-e,1))/(2*e);
+  if(f.h>0){f.vh-=9.81*dt;f.h+=f.vh*dt;if(f.h<=0){f.h=0;if(f.vh<-2.2){f.vh*=-.28;f.h=.01;f.v*=.86;f.boden=1}else f.vh=0}}
+  // auf dem Rücken im Schnee gleitet er weiter: Hangkraft gegen Reibung. Beton und Asphalt bremsen stärker
+  else{const mu=(SK?.62:.34+.3*(1-klem(praep(s.x,s.d),0,1)))*9.81,v=Math.hypot(f.v,f.vx)||1,b=Math.min(1,mu*dt/v);f.v-=f.v*b+9.81*hd*.9*dt;f.vx-=f.vx*b+9.81*hx*.9*dt}
+  const v=Math.hypot(f.v,f.vx),x0=s.x,d0=s.d;s.x+=f.vx*dt;s.d+=f.v*dt;const P=OFFEN.v2r(s.x,s.d);if(OFFEN.W.innen&&!OFFEN.W.innen(P[0],P[1])||surf(s.x,s.d)-s.y>1.4&&!f.h){s.x=x0;s.d=d0;f.v*=-.2;f.vx*=-.2}else{OFFEN.px=P[0];OFFEN.pd=P[1]}
+  s.y=surf(s.x,s.d)+f.h;s.v2=Math.max(0,f.v);f.ry+=f.wy*dt;f.wy*=Math.max(0,1-dt*(f.h?.6:1.9));
+  const T1=f.n?.95:.42,q=klem(f.t/T1,0,1),k=q*q*(3-2*q),auf=klem((f.t-(f.D-.5))/.5,0,1),a=auf*auf*(3-2*auf);f.roll=f.dir*(Math.PI/2)*(k*(1+4*f.n))*(1-a);if(f.n&&a>0)f.roll=f.dir*(Math.PI/2)*(1-a);f.lieg=k*(1-a);f.wild=Math.max(0,1-f.t/(T1+.35));f.sp=f.h>.15||a>.2?0:klem(v/7,0,1.5);s.lean*=Math.max(0,1-dt*6);
+  if(mode!=='fall')return;if(f.t>f.D){if(s.E.session)return start(s.ev,s.at);const v1=klem(f.v,2.2,7);if(CFG.hand&&S){HAND.z=HAND.zt=0;HAND.zr=0;yaw=yawZero}const pr=f.kind==='prall';crashEnd();if(pr){OFFEN.rot(Math.PI,s);s.vx=0}s.v=pr?1.6:v1;s.sa=0;s.dw=0;s.df=0;s.kl=0;s.safe=1.6}}};
+{const c0=crash;crash=function(m){const s=S;if(!s||!STURZ.an()||s.safe>0)return c0.apply(this,arguments);if(STURZ.rettet(s,m))return;const v=s.v2||s.v,vx=s.vx||0;c0.apply(this,arguments);if(s.fall&&mode==='fall')STURZ.los(s,v,vx)};
+ const f0=fallUpd;fallUpd=function(dt){const f=S&&S.fall;return f&&(f.kind==='rutsch'||f.kind==='prall')?STURZ.upd(dt):f0(dt)};
+ const u0=upd;upd=function(dt){u0(dt);if(S&&S.wob>0)S.wob=Math.max(0,S.wob-dt*1.15);
+  // Seitenkraft im Bogen in g, für die Neigung des Körpers: er liegt so weit im Bogen, wie die Kraft es braucht
+  if(S&&BRETT()&&dt>0){const w=S._th===undefined?0:OFFEN.th-S._th;S._th=OFFEN.th;const g=S.air||S.grind||Math.abs(w)>.2||OFFEN.wend>0?0:w/dt*(S.v2||0)/9.81;S.gq=(S.gq||0)+(klem(g,-1.5,1.5)-(S.gq||0))*Math.min(1,dt*9)}else if(S)S.gq=0}}

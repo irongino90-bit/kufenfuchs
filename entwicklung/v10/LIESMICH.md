@@ -592,3 +592,13 @@ Handysteuerung, Stillstand, Schneespur, Haltung, Wasserrichtung.
 - Knopf Dreh am Boden: kurz = kleiner Powerslide und weiter, zweimal = 180, gehalten = quer bremsen.
 - Zu Fuss: nach einer Sekunde nach vorn von selbst ins Rennen, auch ohne Brett an den Füssen im Schnee schneller (4,8 m/s).
 - Tests `park80.js`, `mitte10.js`.
+
+## Runde 81, 30.12., 01:02 (Stand «Kante»)
+
+**Gebaut:**
+- Kante neu gerechnet (offen.js, `s.sa` = Winkel zwischen Brett und Fahrt): Seitenkraft bis rund 4 Grad steigend, danach Abriss und Gleiten. Der Anteil quer zur Fahrt macht den Bogen, der Anteil gegen die Fahrt bremst. Schnitt, Drift, Fangen und Wechsel ergeben sich daraus, in vier Teilschritten je Bild. `s.dw` und `s.df` sind nur noch abgeleitet.
+- Brettdrehung am Boden mit Schwung und weichem Ende (`drehWeich`).
+- Körperneigung aus der Seitenkraft (`s.gq` in g). Blick und Schultern gehen in Fahrtrichtung, auch quer auf dem Rail und im Butter. Eigene Armhaltung für Zehen- und Fersenbogen, Rail, Press.
+- Sturz (`STURZ`): Überschlag und Rutschen nach Hangkraft und Reibung, an festen Dingen abprallen. Schlechte Landungen werden gezählt (schräg, hart, schnell, zweiter Fehler kurz danach); darunter wackelt er nur.
+- Schnee: harte Piste wirft kurze Körner, Pulver staubt hoch und lang.
+- Tests `schnitt10.js`, `sturz10.js`, Bilder `haltung10.py`.
