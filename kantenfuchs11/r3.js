@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2030.12.%2010%3A42%20Kanal';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2030.12.%2010%3A42%20Kanal';
-import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2030.12.%2010%3A42%20Kanal';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2030.12.%2010%3A42%20Kanal';
+import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2030.12.%2011%3A07%20Eisbach';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2030.12.%2011%3A07%20Eisbach';
+import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2030.12.%2011%3A07%20Eisbach';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2030.12.%2011%3A07%20Eisbach';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten
@@ -420,7 +420,7 @@ function weltNeu(){spalten();bergeNeu();P.envK='';for(const g of ST.values()){wo
  lift(-150,40,2920,'gondel',95,14);lift(150,2990,7110,'gondel',95,14);lift(128,2960,4090,'sessel',34,10);lift(-185,160,1400,'schlepp',26,6);
  world.add(P.fest)}
 // Wakepark: Wasserfläche mit Wellen, Seilbahn mit Masten, See am Ende
-function wakeFest(){const us=[];for(let x=-33;x<=33;x+=2.2)us.push(x);const n=us.length,p=[],uv=[],ix=[];let r=0;for(let d=OFFEN.an&&OFFEN.W.wd0||-60;d<=BERG.len+(WE==='aare'?330:60);d+=(OFFEN.an&&OFFEN.W.wstep||2.6),r++)us.forEach((x,i)=>{const u=uferX(d,x),X=OFFEN.an&&OFFEN.W.wx?OFFEN.W.wx(x):x/33*(u+1);p.push(X,OFFEN.an&&OFFEN.W.wasserM?OFFEN.W.wasserM(X,d):wakeY(Math.sign(x)*Math.min(u,Math.abs(X)),d)+.05,-d);uv.push(WE==='aare'||WE==='oesta'||WE==='osurf1'?X:x*.82,WE==='aare'||OFFEN.an&&OFFEN.W.surf?-d:d);if(r&&i){const o=r*n+i;ix.push(o-n-1,o-n,o-1,o-n,o,o-1)}});
+function wakeFest(){const us=[];for(let x=-33;x<=33;x+=2.2)us.push(x);const n=us.length,p=[],uv=[],ix=[];let r=0;for(let d=OFFEN.an&&OFFEN.W.wd0||-60;d<=BERG.len+(WE==='aare'?330:60);d+=(OFFEN.an&&OFFEN.W.wstep||2.6),r++)us.forEach((x,i)=>{const u=uferX(d,x),X=OFFEN.an&&OFFEN.W.wx?OFFEN.W.wx(x):x/33*(u+1);p.push(X,OFFEN.an&&OFFEN.W.wasserM?OFFEN.W.wasserM(X,d):wakeY(Math.sign(x)*Math.min(u,Math.abs(X)),d)+.05,-d);uv.push(WE==='aare'||WE==='oesta'||WE==='osurf1'||WE==='osurf2'?X:x*.82,WE==='aare'||OFFEN.an&&OFFEN.W.surf?-d:d);if(r&&i){const o=r*n+i;ix.push(o-n-1,o-n,o-1,o-n,o,o-1)}});
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();const w=new T.Mesh(g,P.wasM);w.receiveShadow=true;w.frustumCulled=false;P.fest.add(w);
  if(WE==='aare'){aareFest();}else if(!OFFEN.an){
  const B=new Bau();for(let d=20;d<BERG.len-20;d+=80)for(const s of [-1,1]){const u=uferX(d)+1.2,y=bergY(s*u,d);B.add(zyl(.16,.24,12,8),MM.stahl,s*u,y+5.5,-d);B.add(box(u,.22,.22),MM.stahl,s*u/2,grundY(d)+11.3,-d)}
@@ -1038,7 +1038,7 @@ function streuBild(){const L=streuArten(),px=OFFEN.an?OFFEN.px:S.x,pd=OFFEN.an?O
 // ---- Berge am Horizont: jede Welt hat ihre eigene Kette statt überall dieselbe ----
 const BERGFIX={laax:1,schnee:1,aare:1};
 function bergeNeu(){const h=(a,b)=>ih(a*31+[...WE].reduce((q,c)=>q*7+c.charCodeAt(0)|0,3),b),g=SK?P.rgS:P.rg,fix=BERGFIX[WE],k=fix?'':WE;if(P.rgK===undefined)P.rgK={};const n=SK?'s':'w';if((P.rgK[n]||'')===k)return;P.rgK[n]=k;const F=P.rgF[SK?1:0];for(const m of g.children.slice()){if(m===F)continue;g.remove(m);m.geometry.dispose()}for(const m of F.children.slice())F.remove(m);
- const a=fix?.5:h(1,1),b=fix?.5:h(2,1),c=fix?0:h(3,1)*40,L=SK?[kette(2000,fix?430:300+330*a,3.4+c,'#5f7a86','#90a8b0','#c9d2d4'),kette(1450,fix?210:130+190*b,7.7+c,'#3f5a48','#5f7a52','#aeb9ae')]:[kette(2000,fix?760:560+470*a,2.1+c,'#7489b4','#e6eefb','#cfe0f5'),kette(1500,fix?470:300+380*b,5.3+c,'#50618a','#ffffff','#cfe0f5')];
+ const a=fix?.5:h(1,1),b=fix?.5:h(2,1),c=fix?0:h(3,1)*40,L=SK?[kette(2000,WE==='osurf2'?75:fix?430:300+330*a,3.4+c,'#5f7a86','#90a8b0','#c9d2d4'),kette(1450,WE==='osurf2'?42:fix?210:130+190*b,7.7+c,'#3f5a48','#5f7a52','#aeb9ae')]:[kette(2000,fix?760:560+470*a,2.1+c,'#7489b4','#e6eefb','#cfe0f5'),kette(1500,fix?470:300+380*b,5.3+c,'#50618a','#ffffff','#cfe0f5')];
  for(const m of L){g.add(m);const q=m.clone();q.frustumCulled=false;F.add(q)}}
 // ===== Runde 84 (Nero 30.12., 00:41: «einen rechten Sprung von der Grafik», Laax zuerst): Berge am Horizont, Tannen, Rillen in Pistenrichtung =====
 // Gratrauschen: jede Oktave sitzt auf den Graten der vorigen, dadurch entstehen Rippen und Rinnen statt Buckel
@@ -1201,7 +1201,7 @@ function wasserNeu(m){const alt=m.onBeforeCompile;m.onBeforeCompile=q=>{alt(q);O
  E('varying vec2 vQ;uniform float t;','varying vec2 vQ;varying vec4 sP;uniform sampler2D sT;uniform float sA,sB;vec2 o_w=vec2(0.);float o_a=0.;uniform float t;');
  E('o_g=(viewMatrix*vec4(gr.x,0.,-gr.y,0.)).xyz;','o_w=gr;o_a=a;o_g=(viewMatrix*vec4(gr.x,0.,-gr.y,0.)).xyz;');
  // Schaum nur in Fetzen, Farbe grüner, wo die Welle dünn ist
- E('o_s=clamp(smoothstep(.6,.76,S.a)*smoothstep(.42,.66,C.a)*.6,0.,1.);','vec4 D=texture2D(wt,p*vec2(.63,.31)-vec2(fract(t*.07),fract(t*.33)));o_s=clamp(smoothstep(.66,.84,S.a)*smoothstep(.46,.7,C.a)*smoothstep(.36,.62,D.a+.12)*.62,0.,1.);float cv=max(0.,dot(normalize(vViewPosition),normalize(vNormal)));diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.75,1.,.92),vec3(.05,.23,.19),smoothstep(.45,.75,a)*.55+.22*cv);if(sB>.2&&sB<.5){float sw=smoothstep(-37.4,-33.5,vQ.y)*(1.-.9*smoothstep(-30.,34.,vQ.y))*mix(.3,1.,smoothstep(-24.,-17.,vQ.x));diffuseColor.rgb=mix(vec3(.035,.13,.1),vec3(.12,.27,.2),smoothstep(.3,.75,a)*.6+.3*cv);o_s=max(o_s*.35,sw*clamp(2.3*D.a+1.5*C.a-1.95+.6*S.a,0.,.8));}if(sB>.5){diffuseColor.rgb=mix(vec3(.015,.27,.5),vec3(.07,.55,.66),smoothstep(.3,.75,a)*.7+.3*cv);o_s=max(o_s*.8,smoothstep(-37.4,-34.6,vQ.y)*clamp(1.5*D.a+.7*C.a-.32,0.,.86));}');
+ E('o_s=clamp(smoothstep(.6,.76,S.a)*smoothstep(.42,.66,C.a)*.6,0.,1.);','vec4 D=texture2D(wt,p*vec2(.63,.31)-vec2(fract(t*.07),fract(t*.33)));o_s=clamp(smoothstep(.66,.84,S.a)*smoothstep(.46,.7,C.a)*smoothstep(.36,.62,D.a+.12)*.62,0.,1.);float cv=max(0.,dot(normalize(vViewPosition),normalize(vNormal)));diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.75,1.,.92),vec3(.05,.23,.19),smoothstep(.45,.75,a)*.55+.22*cv);if(sB>.2&&sB<.5){float sw=smoothstep(-37.4,-33.5,vQ.y)*(1.-.9*smoothstep(-30.,34.,vQ.y))*(sB<.35?1.:mix(.3,1.,smoothstep(-24.,-17.,vQ.x)));diffuseColor.rgb=mix(sB<.35?vec3(.03,.085,.06):vec3(.035,.13,.1),sB<.35?vec3(.13,.24,.16):vec3(.12,.27,.2),smoothstep(.3,.75,a)*.6+.3*cv);o_s=max(o_s*.35,sw*(sB<.35?1.-smoothstep(-26.,4.,vQ.y):1.)*clamp(2.3*D.a+1.5*C.a-(sB<.35?1.6:1.95)+.6*S.a,0.,.85));}if(sB>.5){diffuseColor.rgb=mix(vec3(.015,.27,.5),vec3(.07,.55,.66),smoothstep(.3,.75,a)*.7+.3*cv);o_s=max(o_s*.8,smoothstep(-37.4,-34.6,vQ.y)*clamp(1.5*D.a+.7*C.a-.32,0.,.86));}');
  E('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
 if(sA>.01&&sP.w>0.){vec2 s=sP.xy/sP.w;float na=1./(1.+sP.w*.03);vec2 v=o_w*vec2(.1,.17)*(.35+na);vec3 r=texture2D(sT,s+v).rgb*.4+texture2D(sT,s+v*1.7+vec2(0.,.012)).rgb*.3+texture2D(sT,s+v*.5-vec2(0.,.014)).rgb*.3;
 float c=max(0.,dot(normalize(vViewPosition),normalize(normal)));float F=.03+.8*pow(1.-c,4.6);totalEmissiveRadiance+=min(r,vec3(6.))*F*sA*(1.-o_s)*.8;}`)};m.customProgramCacheKey=()=>'wasser86';return m}
@@ -1808,7 +1808,7 @@ function zuerichBau(o){const g=new T.Group(),A=new T.Group(),y0=bergY(o.x,o.d);g
  const m=new T.Mesh(t.fertig(),BKUN);m.castShadow=m.receiveShadow=true;A.add(m);
  // Züge: erfundene Farben, je drei Wagen
  ZUR.z=[];ZHOSM.zug.forEach((P,k)=>{const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const W=[],f=[['#c23a2c','#f0efea'],['#e8e6df','#2c4f86'],['#c23a2c','#3a3f46']][k%3];for(let j=0;j<4;j++){const e=new Teile();e.add(new T.BoxGeometry(2.8,2.7,23),f[0],0,2.3,0).add(new T.BoxGeometry(2.84,.8,21.6),'#1c2329',0,2.75,0).add(new T.BoxGeometry(2.86,.35,23.02),f[1],0,1.35,0).add(new T.CylinderGeometry(1.4,1.4,22.9,16,1,false,0,Math.PI).rotateX(Math.PI/2).rotateZ(Math.PI/2).scale(1,.42,1),'#8b9096',0,3.6,0).add(new T.BoxGeometry(2.2,.6,20),'#24282c',0,.65,0);if(!j||j===3)e.add(new T.BoxGeometry(2.4,1.1,.1),'#12171b',0,2.9,j?11.5:-11.5);const w=new T.Mesh(e.fertig(),BKUN);w.castShadow=true;A.add(w);W.push(w)}ZUR.z.push({P,L,W,s:L[L.length-1]*(.2+.3*k),v:(k%2?-1:1)*(15+4*k),y:yb+.2,pause:0})});zuerichBild(0);return g}
-function zuerichBild(dt){SPW.u.sB.value=WE==='osurf3'||WE==='osurf4'?1:WE==='osurf1'?.4:0;if(WE!=='osurf3'||!ZUR.z.length)return;if(ZUR.li){ZUR.li.visible=P.nacht>.02;for(const m of ZUR.t)m.emissiveIntensity=P.nacht>.02?1.1:.25}for(const z of ZUR.z){const E=z.L[z.L.length-1];if(z.pause>0){z.pause-=dt;continue}z.s+=z.v*dt;if(z.s>E+80||z.s<-80){z.v=-z.v;z.pause=6+8*Math.random()}
+function zuerichBild(dt){SPW.u.sB.value=WE==='osurf3'||WE==='osurf4'?1:WE==='osurf1'?.4:WE==='osurf2'?.3:0;if(WE!=='osurf3'||!ZUR.z.length)return;if(ZUR.li){ZUR.li.visible=P.nacht>.02;for(const m of ZUR.t)m.emissiveIntensity=P.nacht>.02?1.1:.25}for(const z of ZUR.z){const E=z.L[z.L.length-1];if(z.pause>0){z.pause-=dt;continue}z.s+=z.v*dt;if(z.s>E+80||z.s<-80){z.v=-z.v;z.pause=6+8*Math.random()}
   const ort=s=>{s=Math.max(0,Math.min(E,s));let i=1;while(i<z.L.length-1&&z.L[i]<s)i++;const a=z.P[i-1],b=z.P[i],u=(s-z.L[i-1])/(z.L[i]-z.L[i-1]||1);return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]};z.W.forEach((w,j)=>{const m=z.s+(j-1.5)*23.6,a=ort(m-9),b=ort(m+9);w.visible=m>12&&m<E-12;w.position.set((a[0]+b[0])/2,z.y,-(a[1]+b[1])/2);w.rotation.y=Math.atan2(b[0]-a[0],-(b[1]-a[1]))})}}
 // Büroturm mit grünlicher Glasfassade: 126 m hoch laut Karte
 function turmBau(o){const g=new T.Group(),t=halleTex(256,512,(q,W,H)=>{const r=zz(9);q.fillStyle='#4f8f86';q.fillRect(0,0,W,H);for(let y=0;y<36;y++)for(let x=0;x<16;x++){q.fillStyle='hsl(168 '+(22+r()*14)+'% '+(34+r()*20)+'%)';q.fillRect(x*16+1,y*14.2+1,14.5,11.5)}}),m=new T.MeshStandardMaterial({map:t,roughness:.18,metalness:.55,envMapIntensity:1.3}),q=new T.Mesh(new T.BoxGeometry(o.tf,o.h,o.b),m);q.position.y=o.h/2-1;q.castShadow=true;g.add(q);const a=new T.Mesh(new T.BoxGeometry(o.tf+5,o.h*.55,o.b*.62),m);a.position.y=o.h*.725-1;g.add(a);return g}
@@ -1891,6 +1891,57 @@ INNEN11.reuss11=o=>{const g=new T.Group(),A=new T.Group(),t=new Teile(),y0=bergY
  {const E=2668202.7-2668144.5,Nn=1245394.7-1245403,x=E*.6+Nn*.8,d=38-E*.8+Nn*.6,y=W.Y(x,d);const G=(b,h,l,f,ox,oy,oz)=>t.add(new T.BoxGeometry(b,h,l),f,x+ox,y+oy,-d+oz);G(5,2.8,7,'#7a5a3c',0,1.3,0);for(let i=0;i<12;i++)G(5.06,.03,.05,'#5a4029',0,1.3,-3.2+i*.58);G(.08,2,2.4,'#4b3524',-2.52,1.1,0);for(const s of [-1,1]){const q=new T.BoxGeometry(3.5,.14,7.8);q.rotateZ(s*-.62);t.add(q,'#4a423a',x+s*1.35,y+3.6,-d)}const d3=new T.Shape();d3.moveTo(-2.5,0);d3.lineTo(2.5,0);d3.lineTo(0,1.75);for(const s of [-3.45,3.35]){const q=new T.ExtrudeGeometry(d3,{depth:.1,bevelEnabled:false});t.add(q,'#7a5a3c',x,y+2.7,-d+s)}}
  // Bretter auf der Insel
  for(let i=0;i<4;i++){const G=new T.SphereGeometry(1,10,8);G.scale(.25,.035,.92);t.add(G,['#f2efe6','#58b7c9','#f2c94c','#e2574c'][i],-23.4+i*.9,1.35,-(39.5-i*.5),0,.5+i*.2)}
+ const m=new T.Mesh(t.fertig(),BKUN);m.castShadow=m.receiveShadow=true;A.add(m);return g};
+// ===== Variante 11, Runde 11: Eisbach, Steinbrücke mit Bögen, Strasse, Podest, Haus der Kunst =====
+INNEN11.eis11=o=>{const g=new T.Group(),A=new T.Group(),t=new Teile(),y0=bergY(o.x,o.d),W=OFFEN.W,r=zz(411),S=W.STR;g.add(A);A.position.set(-o.x,-y0,o.d);
+ const stM=halleTex(512,256,(q,w,h)=>{q.fillStyle='#8d8674';q.fillRect(0,0,w,h);const z=h/8;for(let j=0;j<8;j++)for(let i=-1;i<8;i++){q.fillStyle='hsl('+(38+r()*10)+' '+(8+r()*8)+'% '+(40+r()*17)+'%)';q.fillRect(i*74+(j%2)*37+1,j*z+1,72,z-2)}for(let i=0;i<900;i++){q.fillStyle='rgba('+(r()<.5?'35,38,28,':'190,184,160,')+(.05+.12*r())+')';q.beginPath();q.arc(r()*w,r()*h,1+r()*7,0,7);q.fill()}for(let i=0;i<26;i++){const x=r()*w,l=30+r()*150;q.fillStyle='rgba(38,42,30,.16)';q.fillRect(x,0,3+r()*14,l)}});stM.wrapS=stM.wrapT=T.RepeatWrapping;stM.repeat.set(1/6,1/3);
+ const stein=new T.MeshStandardMaterial({map:stM,roughness:.95}),dunkel=M('#2b2a26',{roughness:1});
+ // Rahmen der Brücke: u läuft der Brüstung nach (nach rechts), s in die Strasse hinein
+ const D=new T.Group(),wi=Math.atan2(8.1,25.5);D.position.set(-8.8,0,-51.8);D.rotation.y=-wi;A.add(D);
+ // Wasser liegt zwischen u 3,8 und 15,6. Drei Bögen: einer in der Mitte, seitlich je ein kleinerer (Zahl und Masse geschätzt)
+ const L0=-1.6,L1=20.4,b=[[3.7,6.6,1.25],[7.4,12.4,1.75],[13.2,16.6,1.35]];
+ {const s=new T.Shape();s.moveTo(L0,-1.6);s.lineTo(L1,-1.6);s.lineTo(L1,S);s.lineTo(L0,S);for(const [a,c,h] of b){const p=new T.Path();p.moveTo(a,-1.5);p.lineTo(c,-1.5);p.lineTo(c,h*.35);const m=(a+c)/2,R=(c-a)/2;for(let i=1;i<=18;i++){const w=i/18*Math.PI;p.lineTo(m+R*Math.cos(w),h*.35+(h*.65+.35)*Math.sin(w))}p.lineTo(a,-1.5);s.holes.push(p)}
+  const G=new T.ExtrudeGeometry(s,{depth:.9,bevelEnabled:false,curveSegments:4}),m=new T.Mesh(G,stein);m.position.z=-.9;m.castShadow=m.receiveShadow=true;D.add(m);
+  // Keilsteine rund um die Bögen, Pfeilervorlagen, Gesims
+  const u=new Teile();for(const [a,c,h] of b){const q=(a+c)/2,R=(c-a)/2;for(let i=0;i<13;i++){const w=(i+.5)/13*Math.PI,x=q+(R+.18)*Math.cos(w),y=h*.35+(h*.65+.53)*Math.sin(w);u.add(new T.BoxGeometry(.4,(Math.PI*R/13)*.94,.12),['#a39c88','#938c79','#aea792'][i%3],x,y,.04,0,0,w)}}
+  for(const x of [7,12.8])u.add(new T.BoxGeometry(.66,S+1.4,.34),'#978f7c',x,(S-1.4)/2,.12).add(new T.BoxGeometry(.9,.22,.5),'#a8a18d',x,1.15,.14);
+  u.add(new T.BoxGeometry(L1-L0+.3,.24,.42),'#a8a18d',(L0+L1)/2,S-.02,.05);
+  // Brüstung mit Feldern, über den Pfeilern Pfosten mit Giebel, an den Enden mit Kugel
+  u.add(new T.BoxGeometry(L1-L0,.82,.34),'#8c8472',(L0+L1)/2,S+.45,-.2).add(new T.BoxGeometry(L1-L0+.2,.16,.5),'#a59d89',(L0+L1)/2,S+.93,-.2);for(let x=L0+1.1;x<L1-.8;x+=1.55)u.add(new T.BoxGeometry(1.15,.46,.06),'#a09883',x,S+.46,-.02);
+  for(const x of [L0,7,12.8,L1]){u.add(new T.BoxGeometry(.95,1.22,.62),'#999180',x,S+.6,-.2);if(x===7||x===12.8){const f=new T.Shape();f.moveTo(-.62,0);f.lineTo(.62,0);f.lineTo(0,.42);u.add(new T.ExtrudeGeometry(f,{depth:.7,bevelEnabled:false}),'#a59d89',x,S+1.2,-.55)}else u.add(new T.BoxGeometry(1.1,.14,.76),'#a59d89',x,S+1.27,-.2).add(new T.SphereGeometry(.34,14,10),'#8f8775',x,S+1.62,-.2)}
+  const q=new T.Mesh(u.fertig(),BKUN);q.castShadow=q.receiveShadow=true;D.add(q);
+  // Gewölbe innen: dunkle Wände, Zwischenpfeiler, Decke und Rückwand
+  const k=(b,h,l,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(b,h,l),dunkel);m.position.set(x,y,z);m.castShadow=true;D.add(m)};k(26,.5,36,9.4,S-.55,-19);{const p=new T.Mesh(new T.BoxGeometry(25,.3,36.6),M('#a9a498',{roughness:.95}));p.position.set(9.4,S-.14,-18.7);p.receiveShadow=true;D.add(p)}k(26,4,.4,9.4,.6,-36);for(const x of [7,12.8])k(.6,4,34,x,.6,-18.2);for(const x of [2.6,17.4])k(1.6,4,35,x,.6,-18.4)}
+ // Flügelmauern an beiden Ufern
+ {const f=(x0,d0,x1,d1,h)=>{const l=Math.hypot(x1-x0,d1-d0),G=new T.BoxGeometry(l,h+1.4,.55),m=new T.Mesh(G,stein),u=G.attributes.uv,p=G.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,p.getX(i),p.getY(i));m.position.set((x0+x1)/2,(h-1.4)/2,-(d0+d1)/2);m.rotation.y=Math.atan2(d1-d0,x1-x0);m.castShadow=m.receiveShadow=true;A.add(m)};f(-5.3,50.7,-6.8,45.2,2.6);f(10.4,45.4,11,41.6,1.5)}
+ const B=(b,h,l,f,x,y,d,ry=0,rx=0)=>t.add(new T.BoxGeometry(b,h,l),f,x,y,-d,rx,ry);
+ // Ufermauern: Betonkante links, Podest aus Holzbalken rechts
+ for(let i=1;i<EISOSM.W.length;i++){const a=EISOSM.W[i-1],c=EISOSM.W[i],l=Math.hypot(c[0]-a[0],c[1]-a[1]),m=(a[1]+c[1])/2;if(m>49||m<-75||Math.abs(c[1]-a[1])<Math.abs(c[0]-a[0]))continue;const n=Math.ceil(l/2.4);for(let k=0;k<n;k++){const u=(k+.5)/n;B(.42,1.5,l/n*.985,['#8e897c','#99947f','#858170'][(k+i)%3],a[0]+(c[0]-a[0])*u,-.2+.03*r(),a[1]+(c[1]-a[1])*u,-Math.atan2(c[0]-a[0],c[1]-a[1]))}}
+ for(let i=0;i<7;i++)B(.4,.24,12.6,['#4e3d2d','#5d4936','#433526','#66523d'][i%4],6.1+i*.44,.62,38.4,-.07);for(const y of [.2,.42])B(.26,.2,12.8,'#3a2e22',5.7,y,38.4,-.07);for(let i=0;i<6;i++)B(.24,1.5,.24,'#3a2e22',5.66,-.1,33+i*2.2);
+ // Holzschwelle im Wasser am Rand (Strasser, 1980er): hält die Welle
+ B(.3,.3,5.4,'#4a3a2b',5.35,.02,36.2);B(.22,.24,4.6,'#4a3a2b',-5.4,.0,36.4);
+ // Zaun am linken Ufer, Rettungsringe, Schild
+ for(let i=0;i<9;i++){const d=24+i*2.1,x=-9.6-i*.12,y=W.Y(x,d);t.stab([x,y,-d],[x,y+1.1,-d],.03,'#4a5148',5);if(i<8){const x2=x-.12,d2=d+2.1,y2=W.Y(x2,d2);for(const h of [.55,1.05])t.stab([x,y+h,-d],[x2,y2+h,-d2],.02,'#4a5148',4)}}
+ for(const [x,d] of [[-10.6,36.1],[11.3,15.5]]){const y=W.Y(x,d);t.stab([x,y,-d],[x,y+1.9,-d],.04,'#d9d9d4',6);const G=new T.TorusGeometry(.32,.075,8,18);t.add(G,'#d8402c',x,y+1.5,-d+.08)}
+ {const x=11.6,d=44.2,y=W.Y(x,d);t.stab([x,y,-d],[x,y+2.2,-d],.04,'#8c9196',6);B(.75,.95,.04,'#f0efe9',x,y+1.8,d-.06,.5);B(.55,.12,.05,'#c23a2c',x,y+2.1,d-.09,.5)}
+ // Bretter am Podest und am linken Ufer
+ for(let i=0;i<6;i++){const G=new T.SphereGeometry(1,10,8);G.scale(.24,.035,.9);t.add(G,['#f2efe6','#e2574c','#58b7c9','#f2c94c','#efe7ff','#2d6fb0'][i],i<4?8.1+(i%2)*.7:-8.3-(i-4)*.6,i<4?.85:W.Y(-8.6,40)+.12,i<4?-(34.4+i*.8):-(39.6+i*.4),0,.2+i*.3)}
+ // Strasse, Gehwege, Markierung, Tramgleise
+ const as=[],gw=[],mk=[],gl=[];for(const [P,b] of EISOSM.ST)bandGeo(P,b,0,S+(b>12?.075:.05),as);for(const P of EISOSM.WG)for(let i=1;i<P.length;i++)if(W.ST((P[i][0]+P[i-1][0])/2,(P[i][1]+P[i-1][1])/2)>-.5)bandGeo([P[i-1],P[i]],3.6,0,S+.035,gw);
+ for(const [P,b] of EISOSM.ST)if(b===20){for(const v of [-.12,.12])bandGeo(P,.12,v,S+.09,mk);for(let i=1;i<P.length;i++){const a=P[i-1],c=P[i],l=Math.hypot(c[0]-a[0],c[1]-a[1]);for(let s=0;s<l-3;s+=6)for(const v of [-6.6,-3.3,3.3,6.6])bandGeo([[a[0]+(c[0]-a[0])*s/l,a[1]+(c[1]-a[1])*s/l],[a[0]+(c[0]-a[0])*(s+3)/l,a[1]+(c[1]-a[1])*(s+3)/l]],.13,v,S+.09,mk)}}
+ for(const P of EISOSM.TR)for(const v of [-.72,.72])bandGeo(P.filter(p=>W.ST(p[0],p[1])>-1),.1,v,S+.1,gl);
+ A.add(bandNetz(as,M('#5b5e61',{roughness:.95})),bandNetz(gw,M('#b5b0a5',{roughness:.95})),bandNetz(mk,M('#e8e8e2',{roughness:.8})));if(gl.length)A.add(bandNetz(gl,M('#aab0b5',{roughness:.35,metalness:.7})));
+ for(const [x,d] of EISOSM.L){const y=Math.max(S,W.Y(x,d));t.stab([x,y,-d],[x,y+7.6,-d],.08,'#979fa5',7);const s=W.ST(x,d)>12?-1:1;t.stab([x,y+7.6,-d],[x+.4*s,y+7.9,-d-1.7*s],.05,'#979fa5',6);B(.3,.1,.8,'#c9ced2',x+.45*s,y+7.9,d+2*s)}
+ // Wartehäuschen der Bushaltestelle, laut Karte links neben der Brücke
+ {const x=-14.6,d=57.7,q=.35;B(4.6,.12,1.7,'#59626a',x,S+2.5,d,q);B(4.4,2.2,.06,'#9fc0cc',x+.2,S+1.25,d-.72,q);for(const s of [-2.1,2.1])B(.1,2.5,.1,'#59626a',x+s*Math.cos(q),S+1.25,d+.6+s*Math.sin(q),q);B(3,.08,.45,'#8a5a3a',x,S+.5,d-.3,q)}
+ // Haus der Kunst: heller Stein, lange Säulenhalle zur Strasse, flaches Dach (Grundriss aus der Karte, Höhe und Säulen geschätzt)
+ {const P=EISOSM.HK,s=new T.Shape();P.forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));const G=new T.ExtrudeGeometry(s,{depth:14,bevelEnabled:false});G.rotateX(-Math.PI/2);const m=new T.Mesh(G,M('#cfc6ae',{roughness:.9}));m.position.y=W.STR-1.2;m.castShadow=m.receiveShadow=true;A.add(m);
+  const h=S-1.2,a=P[0],c=P[2],l=Math.hypot(c[0]-a[0],c[1]-a[1]),ux=(c[0]-a[0])/l,ud=(c[1]-a[1])/l,ry=Math.atan2(ud,ux);const nx=-ud,nd=ux,N=22;for(let i=0;i<N;i++){const e=(i+.5)/N*l;t.add(new T.CylinderGeometry(.75,.8,11.6,12),'#ddd5bf',a[0]+ux*e+nx*3.4,h+5.8,-(a[1]+ud*e+nd*3.4))}t.add(new T.BoxGeometry(l+2,2.2,5.6),'#d6cdb6',a[0]+ux*l/2+nx*2.2,h+12.7,-(a[1]+ud*l/2+nd*2.2),0,ry);t.add(new T.BoxGeometry(l+3,.8,7),'#c2b99f',a[0]+ux*l/2+nx*2.6,h+.2,-(a[1]+ud*l/2+nd*2.6),0,ry);
+  // Seite zum Bach: hohe Fenster in dunklen Nischen
+  for(const [p,q] of [[P[19],P[20]],[P[18],P[19]]]){const L=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.floor(L/5);for(let i=0;i<n;i++){const u=(i+.5)/n;t.add(new T.BoxGeometry(2,4.6,.16),'#4f4b42',p[0]+(q[0]-p[0])*u,h+7,-(p[1]+(q[1]-p[1])*u),0,Math.atan2(q[1]-p[1],q[0]-p[0]))}}}
+ // Laub und Wurzeln am Hang
+ for(let i=0;i<420;i++){const x=(r()<.6?1:-1)*(7+r()*13),d=22+r()*24,a=W.ab(x,d);if(a>-1.4||W.ST(x,d)>-1.4)continue;const G=new T.CircleGeometry(.09+.12*r(),5);G.rotateX(-Math.PI/2);t.add(G,['#8a5a32','#a87238','#6f4a2c','#b98a45','#77603a'][i%5],x,W.Y(x,d)+.03,-d,(r()-.5)*.5,r()*6)}
+ for(const [x,d] of [[14.5,33],[15.4,24.2],[9.2,2.4],[9.2,-9]]){const y=W.Y(x,d);B(.45,.1,1.9,'#7a6249',x,y+.45,d,.1);for(const s of [-.7,.7])B(.4,.42,.12,'#8f8a7d',x,y+.2,d+s,.1)}
  const m=new T.Mesh(t.fertig(),BKUN);m.castShadow=m.receiveShadow=true;A.add(m);return g};
 const api={ok:false,figur:()=>P.mensch&&P.mensch.g,dbg:()=>({f:foxP.position.toArray(),c:cam.position.toArray(),v:foxG.visible,r:foxT.rotation.toArray(),gr:foxP.rotation.toArray(),h:P.sk&&P.sk.armF2.matrix.elements[12],b:P.sk&&P.sk.huefte.matrix.elements.slice(12)}),info:()=>api.zahl||rn.info.render,schaerfe,graf:0,ql:QL,ST:()=>ST.size,init,resize,render,menu,spur:()=>P.tr};window.R3=api;
 if(window.R3wait)window.R3wait();

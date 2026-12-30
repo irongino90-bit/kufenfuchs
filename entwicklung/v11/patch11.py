@@ -91,6 +91,12 @@ N('r3.js',[("B.add(box(L,.26,3.2),beton,c,y+H-.13,-e);for(const q of [-1,1])B.ad
  ("B.add(box(L,.08,.08),m,c,y+H+1.1,-e+q*1.5);B.add(box(L,.05,.05),m,c,y+H+.55,-e+q*1.5);for(let x=x0;x<=x1;x+=2)B.add(box(.06,1.1,.06),m,x,y+H+.55,-e+q*1.5)","B.add(box(L,.08,.08),m,c,y+H+1.1,-e+q*1.24);B.add(box(L,.05,.05),m,c,y+H+.55,-e+q*1.24);for(let x=x0;x<=x1;x+=2)B.add(box(.06,1.1,.06),m,x,y+H+.55,-e+q*1.24)"),
  ("B.add(box(1.1,H+2,3.6),beton,0,y+(H-4)/2,-e);for(const q of [-1,1])B.add(zyl(.55,.55,H+2,12),beton,0,y+(H-4)/2,-e+q*1.8);B.add(box(1.7,.4,4.6),beton,0,y+H-1.2,-e);","B.add(box(1.1,H+2,4.8),beton,0,y+(H-4)/2,-e);for(const q of [-1,1])B.add(zyl(.55,.55,H+2,12),beton,0,y+(H-4)/2,-e+q*2.4);B.add(box(1.5,.35,5.8),beton,0,y+H-1.03,-e);"),
  (" steg(E(HSTEG),-24,54,23.5);"," {const L=[],q=[];for(let e=410;e<=1212;e+=20){const a=KAN.aa(e);if(a)q.push([a[0]-2,a[1]+2,e])}for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i];if(b[2]-a[2]>21)continue;L.push(a[0],-6.35,-a[2],a[1],-6.35,-a[2],b[0],-6.35,-b[2],b[0],-6.35,-b[2],a[1],-6.35,-a[2],b[1],-6.35,-b[2])}if(L.length){const g=new T.BufferGeometry(),uv=[];for(let i=0;i<L.length;i+=3){L[i+1]+=G(-L[i+2]);uv.push(L[i],-L[i+2])}g.setAttribute('position',new T.Float32BufferAttribute(L,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();const w=new T.Mesh(g,P.wasM);w.frustumCulled=false;AG.add(w)}}steg(E(HSTEG),-24,54,23.5);")])
+# ---- Runde 11: Eisbach nach Karte, Luftbild und Fotos
+open(P+'offen.js','a').write(D('eisdaten11.js')+D('eis11.js'))
+N('r3.js',[("const api={ok:false,",D('r3eis11.js')+"const api={ok:false,"),("WE==='oesta'||WE==='osurf1'?X","WE==='oesta'||WE==='osurf1'||WE==='osurf2'?X"),("WE==='osurf4'?1:WE==='osurf1'?.4:0;","WE==='osurf4'?1:WE==='osurf1'?.4:WE==='osurf2'?.3:0;"),
+ ("mix(.3,1.,smoothstep(-24.,-17.,vQ.x));diffuseColor.rgb=mix(vec3(.035,.13,.1),vec3(.12,.27,.2),smoothstep(.3,.75,a)*.6+.3*cv);","(sB<.35?1.:mix(.3,1.,smoothstep(-24.,-17.,vQ.x)));diffuseColor.rgb=mix(sB<.35?vec3(.03,.085,.06):vec3(.035,.13,.1),sB<.35?vec3(.13,.24,.16):vec3(.12,.27,.2),smoothstep(.3,.75,a)*.6+.3*cv);"),
+ ("clamp(2.3*D.a+1.5*C.a-1.95+.6*S.a,0.,.8)","(sB<.35?1.-smoothstep(-26.,4.,vQ.y):1.)*clamp(2.3*D.a+1.5*C.a-(sB<.35?1.6:1.95)+.6*S.a,0.,.85)"),
+ ("[kette(2000,fix?430:","[kette(2000,WE==='osurf2'?75:fix?430:"),("kette(1450,fix?210:","kette(1450,WE==='osurf2'?42:fix?210:")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
