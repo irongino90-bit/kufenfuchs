@@ -660,3 +660,6 @@ Handysteuerung, Stillstand, Schneespur, Haltung, Wasserrichtung.
 - Stationen in Laax: senkrechte, verwitterte Holzschalung statt Rot (Stoffart 10 in `SMAT.matt`), Farbe je Station verschieden.
 - `r3spray.js`: Graffiti in der Betonoase, eigene Bilder und Wörter, im Browser gemalt (`sprayTex`), als ein Netz auf Container, Hütten und Mauern gelegt.
 - `LAWI` in `offen.js`: abseits der Piste über 32 Grad Warnung, danach möglicher Lawinenabgang; zur Seite, ins Flache oder abhängen. Neuschnee und Wind erhöhen die Gefahr. Einstellung `lawi`. Bild `lawBild`, `lawBloecke` in `r3wetter.js`. Test `lawi10.js`.
+
+## Runde 96, 30.12., 04:45 (Stand «Skate»)
+- `skate10.js`: Game of SKATE in den offenen Skate-Welten, gegen den Computer oder zu zweit auf einem Handy (`aufg` 2 und 3). Vorgeben, nachmachen mit zwei Versuchen, jeder Trick nur einmal, nach zwei Vorgaben wechselt es. Erkennt Tricks über die Trickliste. Test `skateg10.js`.
