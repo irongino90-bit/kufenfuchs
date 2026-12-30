@@ -205,6 +205,12 @@ N('r3.js',[("function skiBildchen(q,unten){","function skiBildchen(q,unten){cons
  ("const skiWahl=()=>RIDER.SKI[(RIDER.d&&RIDER.d.bk)||0]||RIDER.SKI[0];","const skiWahl=()=>EIG.q('bk',RIDER.SKI[(RIDER.d&&RIDER.d.bk)||0]||RIDER.SKI[0]);"),
  ("q.rotation.z=1.78*bz;q.rotation.x=0","q.rotation.z=(api2.oben?-1.36:1.78)*bz;q.rotation.x=api2.oben?Math.PI*bz:0"),("D.b,D.bs,D.bw,D.bo,","D.b,D.bs,D.bw,D.bo,D.eig&&JSON.stringify(D.eig)+EIG.v,")])
 N('menu10.js',[("n))):'',w,b,E('p',{},'Alle Bretter","n))):'',w,EIG.zeile(a[3],VS,B,mal),b,E('p',{},'Alle Bretter")])
+# ---- Runde 31: Erlinsbach mit dem LABOR9-Shop
+open(P+'offen.js','a').write(D('erliosm11.js')+D('erli11.js'))
+N('r3.js',[("const api={ok:false,",D('r3erli11.js')+"const api={ok:false,"),("gracht|omx2?|obipp)$/.test(WE)?1:0","gracht|omx2?|obipp|oerli)$/.test(WE)?1:0")])
+N('parks.js',[("'obeton','oacad','opool',","'obeton','oerli','oacad','opool',")])
+N('spots10.js',[("w:['obeton','aare'],t:'Betonoase und die zwei Spots an der Aare'","w:['obeton','aare','oerli'],t:'Betonoase, zwei Spots an der Aare und der Shop in Erlinsbach'")])
+N('offen.js',[(" if(O.um&&!(s.safe>0)&&!W.surf)for(const o of O.um){if(o.t==='zelt'"," if(W.mauer&&!(s.safe>0)){const h=W.mauer(P[0],P[1]);if(h&&s.y<h){crash('In die Hauswand');return}}\n if(O.um&&!(s.safe>0)&&!W.surf)for(const o of O.um){if(o.t==='zelt'")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
