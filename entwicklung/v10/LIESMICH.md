@@ -647,3 +647,7 @@ Handysteuerung, Stillstand, Schneespur, Haltung, Wasserrichtung.
 ## Runde 91, 30.12., 03:35 (Stand «Aufgaben»)
 - `AUFG` in `offen.js`: kleine Aufgaben oder frei fahren (`aufg`, Grundwert frei). Liest nur mit (`s.log`, `s.pl`, Bögen, Tempo, Ort). In Laax auch «Fahr nach …» zu einem tieferen Ort mit Pfeil und Weg. Karte oben im Bild, antippen gibt eine andere. Nicht in Welten mit Zeitlauf. Test `aufg10.js`.
 - Töne (`belt`): Grundwert nur echte Geräusche aus gefiltertem Rauschen, Belohnungsklänge einschaltbar.
+
+## Runde 92, 30.12., 03:45 (Stand «Speichern»)
+- `profil10.js`: `PUNKT` merkt alle vier Sekunden und beim Schliessen den Ort (`kf10_letzt`), im Menü «Weiterfahren»; in der Pause «Punkt hier setzen» und «Zu meinem Punkt» je offene Welt (`kf10_punkte`). Nicht auf Wasser, im Flug, im Lift.
+- `SPIELER`: mehrere Spieler auf einem Gerät. Beim Wechsel wandern alle Einträge `kf…` in `kfp_<id>`, danach lädt die Seite neu. Neue Spieler bekommen nur Steuerung und Regler mit. Vor dem Wechsel weg von einem Gast mit Selfie fragt das Spiel, ob es bleibt.

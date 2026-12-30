@@ -111,7 +111,7 @@ button.wahl{outline:4px solid #ffd24a;outline-offset:3px}
 <div class="row"><button id="next2">Weiter</button><button class="sec" id="again2">Nochmal</button><button class="sec" id="tomenu2">Menü</button></div></div>
 <div id="kl">Klatschen: 1× nächster, 2× wählen, 3× zurück</div>
 </div>
-<script>window.STAND="V10 · 30.12. 03:30 Aufgaben";document.write(['berg.js','stadt.js','wild.js','form.js','aare.js','aarekarte.js','wake.js','fortschritt.js','spiel.js','parks.js','laaxdem.js','laaxosm.js','bahn10.js','offen.js','rider10.js','ruf.js','sinn.js','karte.js','kommentar.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
+<script>window.STAND="V10 · 30.12. 03:38 Speichern";document.write(['berg.js','stadt.js','wild.js','form.js','aare.js','aarekarte.js','wake.js','fortschritt.js','spiel.js','parks.js','laaxdem.js','laaxosm.js','bahn10.js','offen.js','rider10.js','ruf.js','sinn.js','karte.js','kommentar.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
 <script>
 // ---- Stellschrauben ----
 const CLAP_MIN=0.07; // Grundschwelle fürs Klatschen im hohen Tonbereich (höher = unempfindlicher)
@@ -458,6 +458,7 @@ if(window.R3)r3start();else window.R3wait=r3start;
 <script>document.write('<script src="spots10.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
 <script>document.write('<script src="tricks10.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
 <script>document.write('<script src="hand10.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
+<script>document.write('<script src="profil10.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
 <script>document.write('<script type="module" src="r3.js?v='+encodeURIComponent(STAND)+'"><\/script>')</script>
 <script>if('serviceWorker'in navigator&&/^https:|^http:\/\/localhost/.test(location.href)&&!window.MPFAD)addEventListener('load',()=>setTimeout(()=>{const da=()=>{const e=document.getElementById('stand');if(e&&!e.dataset.o){e.dataset.o=1;e.textContent+=' · ohne Netz spielbar'}};navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(da).catch(()=>{})},1500))</script>
 </body></html>

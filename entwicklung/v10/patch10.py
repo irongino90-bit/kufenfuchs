@@ -465,7 +465,7 @@ shutil.copy(E+'menu10.js',P+'menu10.js');shutil.copy(E+'chkarte.js',P+'chkarte.j
 z="<script>document.write('<script type=\"module\"";assert s.count(z)==1;s=s.replace(z,"<script>document.write('<script src=\"menu10.js?v='+encodeURIComponent(STAND)+'\"><\\/script>')</script>\n"+z)
 assert s.count(z)==1;s=s.replace(z,"".join("<script>document.write('<script src=\"%s?v='+encodeURIComponent(STAND)+'\"><\\/script>')</script>\n"%n for n in ('chkarte.js','spots10.js','tricks10.js'))+z)
 open(P+'index.html','w').write(s)
-shutil.copy(E+'hand10.js',P+'hand10.js')
+shutil.copy(E+'hand10.js',P+'hand10.js');shutil.copy(E+'profil10.js',P+'profil10.js')
 _p=open(P+'parks.js').read();_a=_p.index("const U=document.createElement('div');U.id='handui'");_b=_p.index("// Tageszeit wählbar",_a);_q=_p[_a:_b]
 _z="cx=r.left+r.width/2;cy=r.top+r.height/2";assert _q.count(_z)==1;_q=_q.replace(_z,"[cx,cy]=HXY({clientX:r.left+r.width/2,clientY:r.top+r.height/2})").replace('e.clientX','HXY(e)[0]').replace('e.clientY','HXY(e)[1]')
 _k=_p[:_a].replace("env(safe-area-inset-left)","var(--sl,env(safe-area-inset-left))").replace("env(safe-area-inset-right)","var(--sr,env(safe-area-inset-right))")
@@ -473,7 +473,7 @@ _h="// Punkt auf dem Schirm in Spielkoordinaten: das Bild kann gedreht sein (Bil
 open(P+'parks.js','w').write(_h+_k+_q+_p[_b:])
 _o=open(P+'offen.js').read();_z="U.append(G,Q);document.body.appendChild(U);";assert _o.count(_z)==1;_o=_o.replace(_z,"U.append(G,Q);(document.getElementById('root')||document.body).appendChild(U);").replace("#beinui.hd{right:calc(212px + env(safe-area-inset-right))","#beinui.hd{right:calc(212px + var(--sr,env(safe-area-inset-right)))").replace("klem(H/390,.85,2)","klem(Math.min(H/390,W/430),.8,2)");open(P+'offen.js','w').write(_o)
 _m=open(P+'menu10.js').read();assert _m.count("['hand','bwb','bwd','stick','wisch','anschl']")==1;_m=_m.replace("['hand','bwb','bwd','stick','wisch','anschl']","['hand','wisch','ruck','vib','stick','bwb','bwd','anschl']");open(P+'menu10.js','w').write(_m)
-_i=open(P+'index.html').read();_z="""<script>document.write('<script src="tricks10.js?v='+encodeURIComponent(STAND)+'"><\\/script>')</script>\n""";assert _i.count(_z)==1;_i=_i.replace(_z,_z+_z.replace('tricks10','hand10'));open(P+'index.html','w').write(_i)
+_i=open(P+'index.html').read();_z="""<script>document.write('<script src="tricks10.js?v='+encodeURIComponent(STAND)+'"><\\/script>')</script>\n""";assert _i.count(_z)==1;_i=_i.replace(_z,_z+_z.replace('tricks10','hand10')+_z.replace('tricks10','profil10'));open(P+'index.html','w').write(_i)
 _p=open(P+'parks.js').read()
 for _x,_y in (("B(c).style.display=CFG.wisch?'none':'block'","B(c).style.display=CFG.wisch&&CFG.wisch!==3?'none':'block'"),("if(CFG.wisch===2&&dy<-20&&!S.grind)","if(CFG.wisch>=2&&dy<-20&&!S.grind)"),("if(typeof trickWisch==='function'&&trickWisch(","if(CFG.wisch===3&&!(OFFEN.an&&(OFFEN.W.surf||OFFEN.W.flieg||OFFEN.W.mx))){const d=Math.round(Math.atan2(dx,-dy)/(Math.PI/4)+8)%8;if(!SB()&&(d===2||d===6))handSpin(d===2?1:-1);else WI.flip(d);return}\n   if(typeof trickWisch==='function'&&trickWisch(")):
  assert _p.count(_x)==1,_x;_p=_p.replace(_x,_y)
