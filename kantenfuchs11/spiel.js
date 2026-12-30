@@ -246,7 +246,7 @@ function upd0(dt){const s=S;PIPE=pipeBei(s.d);if(s.flash>0){s.flash-=dt;dt*=.74}
    if(k2&&k2.h>1.1){s.x=x0+(x0<k2.o.x?-.2:.2);s.vx*=-.2} // Seitenwand
    else if(k2){s.spin0=yaw;s.spinA=0;s.spinMax=0;s.nah=null;}
    const inP=s.d>PIPE.a+18&&s.d<PIPE.b-22;
-   if(inP&&Math.abs(u)>=PIPE.R-.35&&Math.abs(x0-PIPE.x)<PIPE.R-.3&&u*s.vx>0&&Math.abs(s.vx)>5){const sg=Math.sign(u),vh=klem(Math.abs(s.vx)*.3,2.5,5.6)*(PIPE.tief>8?1.22:1)+(s.pop?2.6:0)+s.flow;s.x=PIPE.x+sg*(PIPE.R-.2);s.y=surf(s.x,s.d);hebAb('pipe',vh);s.pipe={s:sg,T:2*vh/GRAV+.35};s.pop=false;sfx('kick')}
+   if(inP&&Math.abs(u)>=PIPE.R-.35&&Math.abs(x0-PIPE.x)<PIPE.R-.3&&u*s.vx>0&&Math.abs(s.vx)>5){const sg=Math.sign(u),vh=klem(Math.abs(s.vx)*.3,2.5,5.6)*(PIPE.tief>8?1.22:PIPE.tief===7&&PIPE.R===11?1.35:1)+(s.pop?2.6:0)+s.flow;s.x=PIPE.x+sg*(PIPE.R-.2);s.y=surf(s.x,s.d);hebAb('pipe',vh);s.pipe={s:sg,T:2*vh/GRAV+.35};s.pop=false;sfx('kick')}
    else{const g=surf(s.x,s.d,y0);
     // fällt der Schnee deutlich schneller weg als die Schwerkraft zieht, hebt er ab
     const vyA=s.gv===undefined?0:s.gv,frei=t=>s.y+vyA*t-GRAV/2*t*t-surf(s.x+s.vx*t*.7,s.d+s.v2*t,s.y);

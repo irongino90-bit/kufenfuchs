@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2030.12.%2011%3A42%20Wiederholung';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2030.12.%2011%3A42%20Wiederholung';
-import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2030.12.%2011%3A42%20Wiederholung';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2030.12.%2011%3A42%20Wiederholung';
+import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2030.12.%2012%3A00%20Contest';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2030.12.%2012%3A00%20Contest';
+import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2030.12.%2012%3A00%20Contest';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2030.12.%2012%3A00%20Contest';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten
@@ -1685,7 +1685,7 @@ function render(R,st,film){
  if(api.test){const q=api.test;cam.position.set(R.x+q[0],R.y+q[1],-R.d+q[2]);cam.lookAt(R.x,R.y+(q[4]||1),-R.d);cam.fov=q[3];cam.updateProjectionMatrix()}
  if(OFFEN.an){OFFEN.real(()=>{welt(OFFEN.pd,OFFEN.px,uhr);dinge(OFFEN.pd,R.weg,uhr,OFFEN.px)});P.himmel.position.set(R.x,cam.position.y,-R.d);P.rg.position.set(R.x,cam.position.y-150,-R.d);P.rgS.position.set(R.x,cam.position.y-60,-R.d);P.himmel.rotation.y=P.rg.rotation.y=P.rgS.rotation.y=OFFEN.th}else{welt(R.d,R.x,uhr);dinge(R.d,R.weg,uhr)}weltLage();motoBild();sonne(R.x,g,R.d);
  if(st.flash){P.hemi.color.setHSL((uhr*.11)%1,.8,.7);P.hemi.groundColor.setHSL((uhr*.11+.4)%1,.8,.7);scene.fog.color.setHSL((uhr*.11+.2)%1,.6,.8)}
- bippBild(Math.min(.1,dtR||0));fahrerBild(R,Math.min(.1,dtR||0));zuerichBild(Math.min(.1,dtR||0));homeBild(R,Math.min(.1,dtR||0));if(!api.leer)zeig()}
+ conBild();bippBild(Math.min(.1,dtR||0));fahrerBild(R,Math.min(.1,dtR||0));zuerichBild(Math.min(.1,dtR||0));homeBild(R,Math.min(.1,dtR||0));if(!api.leer)zeig()}
 // ===== Variante 11, Runde 2: Winden, Bediener, Leute am Ufer, Stirnlampe und Scheinwerfer an der Aare =====
 const HOM={w:[],p:[],s:[]};
 // Scheinwerfer am Ufer vom Homespot: vereinzelt, abwechselnd links und rechts
@@ -1943,5 +1943,16 @@ INNEN11.eis11=o=>{const g=new T.Group(),A=new T.Group(),t=new Teile(),y0=bergY(o
  for(let i=0;i<420;i++){const x=(r()<.6?1:-1)*(7+r()*13),d=22+r()*24,a=W.ab(x,d);if(a>-1.4||W.ST(x,d)>-1.4)continue;const G=new T.CircleGeometry(.09+.12*r(),5);G.rotateX(-Math.PI/2);t.add(G,['#8a5a32','#a87238','#6f4a2c','#b98a45','#77603a'][i%5],x,W.Y(x,d)+.03,-d,(r()-.5)*.5,r()*6)}
  for(const [x,d] of [[14.5,33],[15.4,24.2],[9.2,2.4],[9.2,-9]]){const y=W.Y(x,d);B(.45,.1,1.9,'#7a6249',x,y+.45,d,.1);for(const s of [-.7,.7])B(.4,.42,.12,'#8f8a7d',x,y+.2,d+s,.1)}
  const m=new T.Mesh(t.fertig(),BKUN);m.castShadow=m.receiveShadow=true;A.add(m);return g};
+// ===== Variante 11, Runde 13: Contest, Publikum an der Seite, Richtertisch, Zielbogen. Nur da, solange ein Contest läuft =====
+const CONB={g:null,k:''};
+function conBau(){const g=new T.Group(),t=new Teile(),r=zz(271),Y=(x,d)=>OFFEN.an?OFFEN.real(()=>bergY(x,d)):Math.max(bergY(x,d),wasserY(x,d)>-1e8?wasserY(x,d)+.1:-1e9),L=[],menge=(x,d,ry,n,ab)=>{const q=gruppe({n:n,k:Math.floor(r()*40),ab:ab||.8,dreh:-Math.PI/2}),m=q.children[0];m.geometry.rotateY(ry);m.geometry.translate(x,Y(x,d),-d);L.push(m.geometry);m.material&&(CONB.m=m.material)};
+ const B=(b,h,l,f,x,y,d,ry=0)=>t.add(new T.BoxGeometry(b,h,l),f,x,y,-d,0,ry),tafel=(x,d,b,ry,zeile)=>{const y=Y(x,d),c=halleTex(1024,192,(q,W,H)=>{q.fillStyle='#12263a';q.fillRect(0,0,W,H);q.fillStyle='#e8a23a';q.fillRect(0,H-16,W,16);q.fillStyle='#fff';q.font='800 96px system-ui,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(zeile,W/2,H/2-6,W-60)}),m=new T.Mesh(new T.PlaneGeometry(b,b*.1875),new T.MeshStandardMaterial({map:c,roughness:.8,side:T.DoubleSide}));m.position.set(x,y+4.1,-d);m.rotation.y=ry;g.add(m);const cx=Math.cos(ry)*b/2,sz=Math.sin(ry)*b/2;for(const s of [-1,1])t.stab([x+cx*s,y-.5,-d-sz*s],[x+cx*s,y+4.1+b*.1,-d-sz*s],.09,'#2b323a',7)};
+ // Richtertisch: drei Plätze unter einem Dach
+ const tisch=(x,d,ry)=>{const y=Y(x,d),c=Math.cos(ry),s=Math.sin(ry),P=(a,h,b)=>[x+a*c+b*s,y+h,-d-a*s+b*c],box=(b,h,l,f,a,yy,q)=>{const p=P(a,yy,q);t.add(new T.BoxGeometry(b,h,l),f,p[0],p[1],p[2],0,ry)};box(5.2,.5,3.4,'#59626a',0,.2,0);box(4.4,.8,.7,'#f1efe8',0,.9,.8);box(4.4,.1,.8,'#12263a',0,1.33,.8);box(5.4,.12,3.6,'#12263a',0,3.3,0);for(const a of [-2.5,2.5])for(const b of [-1.6,1.6])box(.1,3.1,.1,'#39424b',a,1.75,b);const q=gruppe({n:3,k:17,ab:1.35,dreh:-Math.PI/2}).children[0].geometry;q.rotateY(ry-Math.PI/2+Math.PI);const p=P(0,.42,-.1);q.translate(p[0],p[1],p[2]);L.push(q)};
+ if(WE==='laax'){for(let d=3232;d<3440;d+=13)for(const s of [-1,1]){if(r()<.18)continue;menge(152+s*(13.6+r()*.8),d+r()*4,s>0?0:Math.PI,3+Math.floor(r()*4),.85)}tisch(152,3464,0);tafel(152,3212,17,0,'SUPERPIPE CONTEST')}
+ else if(WE==='obeton'){for(const [x,d,ry,n] of [[21.5,40,0,6],[21.5,52,0,7],[21.5,66,0,6],[-14,8.4,Math.PI/2,7],[4,8.4,Math.PI/2,6],[-2,111,-Math.PI/2,6]])menge(x,d,ry,n);tisch(12,110,Math.PI);tafel(-4,112,12,Math.PI,'BETONOASE CONTEST')}
+ else if(WE==='aare'){for(let d=HSTEG-440;d<HSTEG-20;d+=38)for(const s of [-1,1]){const x=s*(aareUfer(d,s)+3.4);menge(x,d,s>0?0:Math.PI,3+Math.floor(r()*4),.9)}const d=HSTEG-70,x=aareUfer(d,1)+4;tisch(x,d,-Math.PI/2);const x2=-(aareUfer(HSTEG-30,-1)+4.5);tafel(x2,HSTEG-30,9,.6,'HOMESPOT CONTEST')}
+ const M=t.L.length?new T.Mesh(t.fertig(),BKUN):null;if(M){M.castShadow=M.receiveShadow=true;g.add(M)}if(L.length){const q=new T.Mesh(mergeGeometries(L),SMAT.matt);q.castShadow=q.receiveShadow=true;q.frustumCulled=false;g.add(q)}return g}
+function conBild(){const k=typeof CON!=='undefined'&&CON.an()&&mode!=='menu'?WE:'';if(k!==CONB.k||k&&CONB.w!==world){if(CONB.g&&CONB.g.parent)CONB.g.parent.remove(CONB.g);CONB.g=null;CONB.k=k;CONB.w=world;if(k)try{CONB.g=conBau();world.add(CONB.g)}catch(e){console.error('Contest',e)}}}
 const api={ok:false,figur:()=>P.mensch&&P.mensch.g,dbg:()=>({f:foxP.position.toArray(),c:cam.position.toArray(),v:foxG.visible,r:foxT.rotation.toArray(),gr:foxP.rotation.toArray(),h:P.sk&&P.sk.armF2.matrix.elements[12],b:P.sk&&P.sk.huefte.matrix.elements.slice(12)}),info:()=>api.zahl||rn.info.render,schaerfe,graf:0,ql:QL,ST:()=>ST.size,init,resize,render,menu,spur:()=>P.tr,kam:()=>{const p=cam.position,q=OFFEN.an?OFFEN.v2r(p.x,-p.z):[p.x,-p.z];return[q[0],q[1],p.y]}};window.R3=api;
 if(window.R3wait)window.R3wait();

@@ -101,6 +101,13 @@ N('r3.js',[("const api={ok:false,",D('r3eis11.js')+"const api={ok:false,"),("WE=
 open(P+'offen.js','a').write(D('wied11.js'))
 N('r3.js',[("cam.lookAt(f.x,f.y+1,f.z)}","if(F.steh){const q=OFFEN.an?OFFEN.r2v(F.steh[0],F.steh[1]):F.steh;cam.position.set(q[0],F.steh[2],-q[1]);cam.fov=klem(2*Math.atan(F.r*.42/Math.max(1,cam.position.distanceTo(f)))*57.3,9,70);cam.updateProjectionMatrix()}cam.lookAt(f.x,f.y+1,f.z)}"),
  ("spur:()=>P.tr};","spur:()=>P.tr,kam:()=>{const p=cam.position,q=OFFEN.an?OFFEN.v2r(p.x,-p.z):[p.x,-p.z];return[q[0],q[1],p.y]}};")])
+# ---- Runde 13: Contest mit Jury
+open(P+'offen.js','a').write(D('contest11.js'))
+N('offen.js',[("startOrt(e){if(e.park)return PARK11.start(e.park,2);","startOrt(e){if(e.con)return[e.x,e.a,0];if(e.park)return PARK11.start(e.park,2);"),("s.E.th=s.E.park?o[2]","s.E.th=s.E.park||s.E.con?o[2]")])
+N('spiel.js',[("*(PIPE.tief>8?1.22:1)","*(PIPE.tief>8?1.22:PIPE.tief===7&&PIPE.R===11?1.35:1)")])
+N('r3.js',[("const api={ok:false,",D('r3con11.js')+"const api={ok:false,"),("\n bippBild(","\n conBild();bippBild(")])
+# Fehler seit Runde 75: «function fertig» im Block von spots10.js überschrieb im Browser das fertig() des Spiels, Sessions auf Zeit hörten nie auf
+N('spots10.js',[("fertig()","filterNeu()",3)])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

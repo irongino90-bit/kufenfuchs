@@ -1,0 +1,12 @@
+// Variante 11, Runde 13: Contest. Fährt die drei Orte ab, zählt Tricks, prüft Wertung und Rangliste. node cont11.js
+const G=require(process.env.SIM||'./sim10.js');G.yaw(0);const O=G.OFFEN,C=G.lade('return CON');let F=0;const ok=(b,...t)=>{if(!b)F++;console.log(b?'ok    ':'FALSCH',...t)};
+const nr=id=>G.EVENTS?G.EVENTS.findIndex(e=>e.id===id):-1;
+function lauf(w,id,fahr){G.weltSetzen(w);const L=G.lade('return EVENTS'),i=L.findIndex(e=>e.id===id);G.start(i);for(let r=0;r<3;r++){let k=0;while(G.S.count>0&&k++<900)G.upd(1/60);let n=0;for(;n<60*130&&G.mode!=='end';n++){if(G.mode==='play')fahr(G.S,n);else if(G.mode==='fall'){G.fallUpd(1/60);continue}G.upd(1/60)}const q=C.g.R[r];ok(G.mode==='end'&&!!q,w,'Lauf',r+1,'Zeit',G.S.t.toFixed(0)+' s','Tricks',C.g.tr.map(t=>t.n+' '+t.p+'/'+t.st).slice(0,9).join(', '),'Flug',C.g.T.map(t=>t.toFixed(1)).slice(0,8).join(' '),'Stürze',q&&q.st,'→',q&&q.z,q&&q.R.join(' '),JSON.stringify(q&&Object.values(q.N).map(Math.round)));if(r<2)G.lade('weiter()')}ok(C.g.p==='ende'&&C.tabelle().length===6,'Rang',C.tabelle().map(q=>q.n+' '+q.z).join(', '))}
+let sd=1,dz=0;lauf('laax','lxc',(s,n)=>{const u=O.px-152;if(!s.air&&u*sd>5&&(s.vx||0)*sd<0||u*sd>9.5&&!s.air)sd=-sd;let e=sd*.95-O.th;e-=Math.round(e/6.2832)*6.2832;G.tilt(s.air?0:Math.max(-1,Math.min(1,e*4)));
+ // im Flug abwechselnd 180 und 360 drehen
+ if(s.air&&s.from==='pipe'){if(!s._d){s._d=1;s._n=(s._n||0)+1;dz=0}const z=[180,360,180,540][s._n%4];dz=Math.min(z,dz+430/60);G.yaw(s._y=((s._y0||0)+dz))}else{if(s._d){s._d=0;s._y0=s._y}}});
+G.yaw(0);lauf('obeton','obc',(s,n)=>{G.tilt(.5*Math.sin(n/70));if(n%130===60&&!s.air)G.hebAb('jump',4.4)});
+lauf('aare','cont',(s,n)=>{G.tilt(.8*Math.sin(n/45));if(n%170===80&&!s.air)G.hebAb('jump',5)});
+// Wertung: mehr Können gibt mehr Punkte, Stürze kosten
+{const w=(tr,T,st)=>{C.g.tr=tr;C.g.T=T;C.g.stuerze=st;C.g.o=C.ORT.laax;return C.werte().z},leer=w([],[],0),a=w([{n:'Straight Air',p:20,st:60}],[1],0),b=w([['Frontside 360 Indy',190],['Backside 540 Melon',340],['Backflip',180],['Frontside 180 Mute',90],['Straight Air',20]].map(q=>({n:q[0],p:q[1],st:78})),[1.6,1.7,1.5,1.4],0),c=w([['Frontside 720 Mute',540],['Backside 900 Indy',790],['Double Backflip Melon',520],['Frontside 540 Indy',340],['Cork 720',740],['Switch 360',150]].map(q=>({n:q[0],p:q[1],st:92})),[2.1,2.2,2.0,2.1],0),d=w(C.g.tr,C.g.T,1);ok(leer===0&&leer<a&&a<b&&b<c&&d<c-10&&c<=100,'Wertung: leer',leer,'einfach',a,'gut',b,'stark',c,'stark mit Sturz',d)}
+console.log(F?F+' Fehler':'alles gut');
