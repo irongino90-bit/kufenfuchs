@@ -153,6 +153,22 @@ N('r3.js',[("function bergeNeu(){","function bergeNeu(){if(alpen())return;"),
  ("far=Math.min(q.n>.01?w(1500,380):1500,q.f>.01?1500*Math.pow(78/1500,q.f):1500,q.w>.01&&q.n>.01?1500*Math.pow(150/1500,q.w*q.n):1500)","F0=scene.fog.far,far=Math.min(q.n>.01?w(F0,380):F0,q.f>.01?F0*Math.pow(78/F0,q.f):F0,q.w>.01&&q.n>.01?F0*Math.pow(150/F0,q.w*q.n):F0)")])
 # ---- Runde 23: echtes Umland an der Aare (Häuser, Strassen, Wald)
 N('r3.js',[("const api={ok:false,",D('r3umland11.js')+"const api={ok:false,"),("pos.push(x,yf-(in_?(OFFEN.an?1.6:14):.5),-d)","pos.push(x,yf-(in_?(OFFEN.an?1.6:FERNR()&&Math.abs(x)>BERG.rand+92?2.5:14):.5),-d)"),("stadtM=stadtMat();","stadtM=umNah(stadtMat());"),("P.fernM=oberfl(new T.MeshStandardMaterial({vertexColors:true,roughness:1}),SK?'wald':'schneewald')","P.fernM=umNah(oberfl(new T.MeshStandardMaterial({vertexColors:true,roughness:1}),SK?'wald':'schneewald'))")])
+# ---- Runde 24: echtes Tal rund um Laax (Wald, Strassen, Häuser)
+open(P+'offen.js','a').write(D('laaxum11.js'))
+N('r3.js',[("const api={ok:false,",D('r3laaxum11.js')+"const api={ok:false,"),("snowM=snowMat();","snowM=ulNah(snowMat());")])
+N('offen.js',[(" const waldD=(x,d)=>{const h=roh(x,d);if(h>2020||praepL(x,d)>.03)return 0;",""" // Wald nach OpenStreetMap (Runde 24): Maske im Raster von 10 Einheiten
+ let UW=null;const umWald=(x,d)=>{if(!UW)UW=atob(LAAXUM.w);const i=Math.round((x+LX)/10),j=Math.round(d/10);if(i<0||j<0||i>=LAAXUM.nx||j>=LAAXUM.nd)return 0;const n=j*LAAXUM.nx+i;return UW.charCodeAt(n>>3)&(128>>(n&7))?1:0};
+ // echte Häuser im befahrbaren Gebiet, ohne die an Pisten, Liften, Pipes und dort, wo schon gebaute Stationen stehen: [x, d, Drehung, Länge, Breite, Höhe]
+ let UH=null;const umHaus=()=>{if(UH)return UH;const b=atob(LAAXUM.h),z=i=>{const v=b.charCodeAt(2*i)|b.charCodeAt(2*i+1)<<8;return v>32767?v-65536:v},L=[];for(let i=0;i<b.length/2;i+=6)L.push([z(i)/2,z(i+1)/2,z(i+2)/100,z(i+3)/10,z(i+4)/10,z(i+5)/10]);
+  const S=Object.keys(ST).map(P),LI=OS.lifte.map(l=>l[1]);return UH=L.filter(([x,d,ro,A,B])=>{const m=A*.31+3;if(Math.abs(x)>LX-12||d<15||d>LEN-15||PARK11.in(x,d,6))return false;for(const [u,v] of [[0,0],[m,0],[-m,0],[0,m],[0,-m]])if(praepL(x+u,d+v)>.05)return false;if(S.some(q=>Math.hypot(q[0]-x,q[1]-d)<85+m))return false;if([[2738547,1187490],[2736926,1189912],[2740555,1188855]].some(q=>{const p=g(q[0],q[1]);return Math.hypot(p[0]-x,p[1]-d)<50+m}))return false; // Landeplätze der Gleitschirme
+   if(WELTEN.laax.pipes.some(p=>Math.abs(x-p.x)<p.R+20&&d>p.a-30&&d<p.b+40))return false;
+   return LI.every(([a,c])=>{const ex=c[0]-a[0],ed=c[1]-a[1],t=klem(((x-a[0])*ex+(d-a[1])*ed)/(ex*ex+ed*ed||1),0,1),q=Math.hypot(x-a[0]-t*ex,d-a[1]-t*ed);return q>(t<=0||t>=1?40:9)+m})})};
+ const waldD=(x,d)=>{const h=roh(x,d);if(!umWald(x,d)||praepL(x,d)>.03)return 0;"""),
+ ("return glatt((2020-h)/160)*(.3+.7*glatt((vnoise(x/95+11,d/120+4)-.4)*4))*(1-glatt((Math.hypot(sx,sd)-.75)*4))};\n WELTEN.laax.zonen","return(.62+.38*glatt((vnoise(x/95+11,d/120+4)-.4)*4))*(1-glatt((Math.hypot(sx,sd)-.95)*4))};\n WELTEN.laax.zonen"),
+ ("OW.laax={Y:Y,","OW.laax={umHaus:umHaus,Y:Y,"),
+ ("d=300+r()*(LEN-420),h=roh(x,d);if(h>2060||","d=300+r()*(LEN-420),h=roh(x,d);if(h>2060||umHaus().some(q=>Math.hypot(q[0]-x,q[1]-d)<40)||"),
+ ("    OW.laax.hut=hut}\n   for(let d=20;","    OW.laax.hut=hut}\n   const UZ=new Set();for(const [x,d,ro,A,B,h] of umHaus()){O({t:'bau',x,d,b:A*.62,tf:B*.62,h:h*.62,k:1,ro:Math.atan2(Math.cos(ro),Math.sin(ro)),leer:1,w:1});const R=A*.31+3;for(let u=-R;u<=R;u+=4)for(let v=-R;v<=R;v+=4)UZ.add(Math.round((x+u)/8)*2000+Math.round((d+v)/8))}\n   for(let d=20;"),
+ ("if(r()<waldD(X,Dd)*.66&&","if(r()<waldD(X,Dd)*.66&&!UZ.has(Math.round(X/8)*2000+Math.round(Dd/8))&&")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

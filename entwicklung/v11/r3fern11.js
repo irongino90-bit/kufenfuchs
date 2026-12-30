@@ -1,5 +1,5 @@
 // ===== Variante 11, Runde 17: das echte Panorama von Laax. Statt einer erfundenen Bergkette steht das wirkliche Gelände bis 28 km rundherum am richtigen Platz im Spiel (Höhen © swisstopo). Vier Netze, ein Material =====
-const FERN={m:null,ort:'',u:{fA:{value:new T.Vector4(1,0,0,0)},fR:{value:new T.Vector4()},fM:{value:0},fK:{value:new T.Vector4()},fY:{value:0},fO:{value:1},fB:{value:null},fBa:{value:0},fL:{value:0},fV:{value:[]}}};
+const FERN={m:null,ort:'',u:{fA:{value:new T.Vector4(1,0,0,0)},fR:{value:new T.Vector4()},fM:{value:0},fK:{value:new T.Vector4()},fY:{value:0},fO:{value:1},fB:{value:null},fBa:{value:0},fW2:{value:null},fWa:{value:0},fL:{value:0},fV:{value:[]}}};
 // Sommer im Jura und im Aaretal: Wald an den Hängen, Wiesen und Felder unten, Kalkfelsen, Dächer in den Dörfern
 const FERNS=`{float w=smoothstep(.47,.55,fn(fP.xz*.0033+5.)*.6+fn(fP.xz*.013)*.22+(1.-ny)*2.1+smoothstep(470.,640.,mu)*.16-.02),n4=fn(fP.xz*.14)*(1.-smoothstep(1500.,6000.,D));
 vec2 fe2=mat2(.86,.5,-.5,.86)*fP.xz*vec2(.0062,.0105);float fq=fh(floor(fe2)+7.);vec3 wi=mix(vec3(.17,.27,.075),fq<.45?vec3(.23,.33,.1):fq<.75?vec3(.36,.36,.16):vec3(.29,.24,.15),1.-smoothstep(470.,560.,mu))*(.66+.24*n2);
@@ -36,7 +36,7 @@ function fernNetz(ort,grob){const O=FERNO[ort],vz=ort==='laax'?-1:1;const D=LAAX
    // Tiefe ohne hintere Grenze: bis 2 km wie die Kamera des Spiels, dahinter gestaucht
    .replace('#include <fog_vertex>','#include <fog_vertex>\n{float w=gl_Position.w;if(w>0.)gl_Position.z=w*(w<2000.?1.00014-.6/w:1.-.32/w);}');
   q.fragmentShader=q.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 fP,fN,fX,fZ;uniform vec4 fR,fA;uniform float fO,fL,fBa;uniform sampler2D fB;uniform vec3 fV[12];float fS;float fW=0.;
+varying vec3 fP,fN,fX,fZ;uniform vec4 fR,fA;uniform float fO,fL,fBa,fWa;uniform sampler2D fW2;uniform sampler2D fB;uniform vec3 fV[12];float fS;float fW=0.,fE=1.;
 float fh(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y);}
 float fn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fh(i),fh(i+vec2(1,0)),f.x),mix(fh(i+vec2(0,1)),fh(i+vec2(1,1)),f.x),f.y);}
 float fr(vec2 p){float s=0.,k=.55;for(int i=0;i<4;i++){float v=1.-abs(fn(p)*2.-1.);s+=v*v*k;k*=.5;p=mat2(1.62,1.22,-1.22,1.62)*p+3.7;}return s;}`)
@@ -49,17 +49,17 @@ fS=smoothstep(.56,.72,ny+(n1-.45)*.34+(n2-.5)*.14);
 vec3 c=mix(fe,vec3(.93,.95,.99)*(.95+.06*n1),fS);
 // Wald bis rund 1950 m, mit Lichtungen, an sehr steilen Wänden keiner
 float wg=1950.+(n3-.5)*320.+(n2-.5)*120.,wa=(1.-smoothstep(wg-110.,wg+40.,mu))*smoothstep(.44,.56,fn(fP.xz*.009+11.)*.55+n2*.2+(1.-ny)*.85+.14)*smoothstep(.45,.6,ny)*smoothstep(.0,.35,(1.-ny)*6.+smoothstep(590.,760.,mu)+(n2-.62)*2.);
-float n4=fn(fP.xz*.16)*(1.-smoothstep(1500.,6000.,D));c=mix(c,vec3(.045,.07,.055)*(.55+.7*n2+.9*n4),wa*(.95-.18*n4));
+${ort==='laax'&&!grob?`vec3 um=vec3(0.);float ua=0.;if(fWa>.5){vec2 bu=vec2((5500.-2.*fP.x)/12000.,(13100.+2.*fP.z)/13600.);vec2 bi=min(bu,1.-bu);ua=smoothstep(0.,.012,min(bi.x,bi.y));if(ua>0.){um=texture2D(fW2,bu).rgb;wa=mix(wa,smoothstep(.3,.6,um.r+(n2-.5)*.3)*(.88+.12*n3),ua);um*=ua;fE=1.-ua;}}`:''}float n4=fn(fP.xz*.16)*(1.-smoothstep(1500.,6000.,D));c=mix(c,vec3(.045,.07,.055)*(.55+.7*n2+.9*n4),wa*(.95-.18*n4));
 // Felder und Hecken im Talboden, dazwischen der Rhein
-float tb=(1.-smoothstep(760.,900.,mu))*(1.-wa);c*=1.-tb*(.1+.22*step(.55,fn(floor(fP.xz*.018)+.5))*fn(fP.xz*.05)+.3*smoothstep(.62,.7,fn(fP.xz*.05+31.)));fS*=1.-wa;${O.so?FERNS:''}${O.see?`if(mu<${(O.see+.35).toFixed(2)}&&mu>${(O.see-.5).toFixed(2)}&&fP.y+${((O.H0-O.see)/O.MS).toFixed(2)}<.5&&ny>.9995${O.seeN?`&&fP.z>${((O.N0-O.seeN)/O.MS).toFixed(1)}`:''}){c=vec3(.045,.115,.155)*(.9+.2*n3);fS=1.1;fW=1.;}`:''}${ort==='aarau'?`if(fBa>.5){vec2 bu=vec2((fP.x+2160.)/4220.,(1690.-fP.z)/2870.);if(bu.x>0.&&bu.x<1.&&bu.y>0.&&bu.y<1.){vec4 b=texture2D(fB,bu);float wd=1.-smoothstep(.035,.075,b.g),wb=smoothstep(.02,.08,b.b-b.g*.9)*step(b.r,b.g*.5);c=mix(c,b.rgb*mix(.86+.2*n2,.55+.5*n1+.5*n4,wd),b.a);fS=mix(fS,mix(1.06,.45,wd),b.a);fW=wb*b.a;}}`:''}diffuseColor.rgb=c;diffuseColor.a=mix(1.,fO,smoothstep(-10.,90.,fP.y-cameraPosition.y));}`)
+float tb=(1.-smoothstep(760.,900.,mu))*(1.-wa);c*=1.-tb*(.1+.22*step(.55,fn(floor(fP.xz*.018)+.5))*fn(fP.xz*.05)+.3*smoothstep(.62,.7,fn(fP.xz*.05+31.)));fS*=1.-wa;${ort==='laax'&&!grob?`c=mix(c,vec3(.27,.275,.29),smoothstep(.22,.6,um.g)*.85);{float wz=smoothstep(.45,.75,um.b);c=mix(c,vec3(.07,.14,.16),wz);fW=wz;}`:''}${O.so?FERNS:''}${O.see?`if(mu<${(O.see+.35).toFixed(2)}&&mu>${(O.see-.5).toFixed(2)}&&fP.y+${((O.H0-O.see)/O.MS).toFixed(2)}<.5&&ny>.9995${O.seeN?`&&fP.z>${((O.N0-O.seeN)/O.MS).toFixed(1)}`:''}){c=vec3(.045,.115,.155)*(.9+.2*n3);fS=1.1;fW=1.;}`:''}${ort==='aarau'?`if(fBa>.5){vec2 bu=vec2((fP.x+2160.)/4220.,(1690.-fP.z)/2870.);if(bu.x>0.&&bu.x<1.&&bu.y>0.&&bu.y<1.){vec4 b=texture2D(fB,bu);float wd=1.-smoothstep(.035,.075,b.g),wb=smoothstep(.02,.08,b.b-b.g*.9)*step(b.r,b.g*.5);c=mix(c,b.rgb*mix(.86+.2*n2,.55+.5*n1+.5*n4,wd),b.a);fS=mix(fS,mix(1.06,.45,wd),b.a);fW=wb*b.a;fE=1.-b.a;}}`:''}diffuseColor.rgb=c;diffuseColor.a=mix(1.,fO,smoothstep(-10.,90.,fP.y-cameraPosition.y));}`)
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 {float D=length(vViewPosition),e=clamp(D*.004,2.,30.),k=24.*(1.-.86*fS)*(1.-smoothstep(3000.,14000.,D)*.6);vec2 q=fP.xz*.011;float h0=fr(q);normal=normalize(normal*sign(dot(normal,fX)+2.)-((fr(q+vec2(e*.011,0.))-h0)*normalize(fX)+(fr(q+vec2(0.,e*.011))-h0)*normalize(fZ))*k/e);}`)
   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.16,fW);')
   .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-if(fL>.01){float v=0.;for(int i=0;i<12;i++){float d=length(fP.xz-fV[i].xy)/fV[i].z;v=max(v,1.-d);}if(v>0.){vec2 q=fP.xz/18.,c=floor(q),f=fract(q)-.5;float l=step(1.-v*.55,fh(c+3.))*smoothstep(.34,.08,length(f));totalEmissiveRadiance+=vec3(1.,.72,.36)*fL*(l*4.5+v*v*.5);}}`)
+if(fL>.01){float v=0.;for(int i=0;i<12;i++){float d=length(fP.xz-fV[i].xy)/fV[i].z;v=max(v,1.-d);}if(v>0.){vec2 q=fP.xz/18.,c=floor(q),f=fract(q)-.5;float l=step(1.-v*.55,fh(c+3.))*smoothstep(.34,.08,length(f));totalEmissiveRadiance+=vec3(1.,.72,.36)*fL*(l*4.5*fE+v*v*mix(.12,.5,fE));}}`)
   // Dunst: wie der Nebel des Spiels in der Nähe, danach nur langsam dichter, unten im Tal mehr als oben
   .replace('#include <fog_fragment>',`{float D=vFogDepth,h=max(0.,D-250.),t=1.-exp(-h/(${O.so?'14000.':'8200.'}+max(0.,fP.y-300.)*14.));gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,max(clamp(t*.84+.06*smoothstep(100.,900.,D),0.,1.),1.-fO));}`)};
- m.customProgramCacheKey=()=>'fern11'+ort;
+ m.customProgramCacheKey=()=>'fern11'+ort+(grob?'g':'');
  // vier Viertel, damit wegfällt, was hinter der Kamera liegt
  const Gr=new T.Group();for(const ix of IX){const G=new T.BufferGeometry();G.setAttribute('position',aP);G.setAttribute('normal',aN);G.setIndex(ix);let a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(const i of ix)for(let k=0;k<3;k++){const v=pos[i*3+k];if(v<a[k])a[k]=v;if(v>b[k])b[k]=v}G.boundingBox=new T.Box3(new T.Vector3(...a),new T.Vector3(...b));G.boundingSphere=G.boundingBox.getBoundingSphere(new T.Sphere());const n=new T.Mesh(G,m);n.renderOrder=-4;Gr.add(n)}return Gr}
 // Runde 22: Horizont der erfundenen Schneewelten. Statt gezackter Ketten stehen dort echte Bündner und Glarner Alpen (dasselbe Netz wie in Laax, 28 km), je Welt von einem anderen Punkt aus und gedreht, 1,25-mal überhöht. Punkt in LV95, Meereshöhe des Betrachters, Drehung in Grad
@@ -68,12 +68,12 @@ function alpenBild(a){if(FERN.ort!=='alpen'){if(FERN.m){world.remove(FERN.m);for
  const M=FERN.m,U=FERN.u,sy=1.4;if(M.parent!==world)world.add(M);P.rg.visible=false;M.visible=true;const q=WETTER.w,g=Math.max(q.f*.95,q.n*.8,q.w*.6);U.fO.value=klem(1-g*1.7,0,1);U.fL.value=P.nacht>.02?P.nacht:0;
  const [x,d]=OFFEN.an?OFFEN.v2r(cam.position.x,-cam.position.z):[cam.position.x,-cam.position.z],w=a[3]*Math.PI/180,c=Math.cos(w),n=Math.sin(w),X=(2736000-a[0])/2,Z=-(1195000-a[1])/2,h=a[2]+420*klem(1-d/4200,0,1);
  M.scale.y=sy;M.rotation.y=w;M.position.set(x-(X*c+Z*n),cam.position.y-(h-995)/2*sy,-d-(-X*n+Z*c));U.fA.value.set(c,n,M.position.x,M.position.z);U.fM.value=0;U.fR.value.set(x-ALR,x+ALR,d-ALR,d+ALR);U.fK.value.set(X,Z,ALR*1.1,ALR*2.6);U.fY.value=(h-995)/2}
-function fernLaax(){UML.u.uNa.value=0;if(UML.gn)UML.gn.visible=false;{const a=alpen();if(a){FERN.an=true;alpenBild(a);return}FERN.u.fK.value.w=0;if(FERN.m)FERN.m.scale.y=1}let ort=fernOrt();if(ort&&FERNO[ort].bin&&!FERNO[ort].d){fernHol(ort);ort=''}FERN.an=!!ort;if(!ort){if(FERN.m)FERN.m.visible=false;return}
+function fernLaax(){ULX.u.uLa.value=0;UML.u.uNa.value=0;if(UML.gn)UML.gn.visible=false;{const a=alpen();if(a){FERN.an=true;alpenBild(a);return}FERN.u.fK.value.w=0;if(FERN.m)FERN.m.scale.y=1}let ort=fernOrt();if(ort&&FERNO[ort].bin&&!FERNO[ort].d){fernHol(ort);ort=''}FERN.an=!!ort;if(!ort){if(FERN.m)FERN.m.visible=false;return}
  if(FERN.ort!==ort){if(FERN.m){world.remove(FERN.m);for(const m of FERN.m.children)m.geometry.dispose();FERN.m.children[0].material.dispose()}FERN.u.fV.value=FERNO[ort].V();FERN.m=fernNetz(ort);FERN.ort=ort}
  if(FERN.m.parent!==world)world.add(FERN.m);P.rg.visible=false;const U=FERN.u,M=FERN.m;
  const q=WETTER.w,g=Math.max(q.f*.95,q.n*.8,q.w*.6);U.fO.value=klem(1-g*1.7,0,1);M.visible=true;U.fL.value=P.nacht>.02?P.nacht:0;
  const lage=(w,x,y,z)=>{M.rotation.y=w;M.position.set(x,y,z);U.fA.value.set(Math.cos(w),Math.sin(w),x,z)};
- if(ort==='laax'){lage(0,0,0,0);U.fM.value=0;const W=OFFEN.W,N=Math.max(1,(W.kacheln||2)-(QL.lv>=3?1:0)),kd=Math.floor(OFFEN.pd/CL),kx=Math.floor(OFFEN.px/CL);U.fR.value.set((kx-N)*CL+5,(kx+N+1)*CL-5,(kd-N)*CL+5,(kd+N+1)*CL-5);return}
+ if(ort==='laax'){lage(0,0,0,0);U.fM.value=0;const W=OFFEN.W,N=Math.max(1,(W.kacheln||2)-(QL.lv>=3?1:0)),kd=Math.floor(OFFEN.pd/CL),kx=Math.floor(OFFEN.px/CL);U.fR.value.set((kx-N)*CL+5,(kx+N+1)*CL-5,(kd-N)*CL+5,(kd+N+1)*CL-5);umlandLaax();return}
  const O=FERNO.aarau;
  if(ort!=='laax'&&FERNO[ort].bin){const o=FERNO[ort],[c,q]=o.ux,s=-q,w=Math.atan2(s,c),X=(o.E1-o.E0)/o.MS,Z=(o.N0-o.N1)/o.MS;lage(w,o.x1-(X*c+Z*s),0,-o.d1-(-X*s+Z*c));
   // Loch: wo Kacheln liegen (nur innerhalb von Grenze und Saum gibt es welche)
