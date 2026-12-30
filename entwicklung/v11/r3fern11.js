@@ -59,8 +59,8 @@ function fernLaax(){const ort=OFFEN.an?(WE==='laax'||WE==='olaaxf'?'laax':WE==='
  if(ort==='laax'){lage(0,0,0,0);U.fM.value=0;const W=OFFEN.W,N=Math.max(1,(W.kacheln||2)-(QL.lv>=3?1:0)),kd=Math.floor(OFFEN.pd/CL),kx=Math.floor(OFFEN.px/CL);U.fR.value.set((kx-N)*CL+5,(kx+N+1)*CL-5,(kd-N)*CL+5,(kd+N+1)*CL-5);return}
  const O=FERNO.aarau;
  // Betonoase: x nach Westen, d nach Süden, Mitte (0, 82) = 2647064 / 1249264, Boden rund 382 m
- if(OFFEN.an){lage(Math.PI,2647064-O.E0,-382.6,-82-(1249264-O.N0));U.fM.value=130;U.fR.value.set(-125,87,18,192);return}
+ if(OFFEN.an){lage(Math.PI,2647064-O.E0,-382.6,-82-(1249264-O.N0));U.fM.value=130;U.fR.value.set(-370,370,-250,410);return}
  // Aare: die Welt ist entlang des Flusses gestreckt. Das Umland dreht mit, damit es an jeder Stelle in der richtigen Richtung steht
  const dk=klem(-cam.position.z,-150,3050),u=klem((AL-dk+150)/50,0,ACHSE.length-1.001),i=Math.floor(u),f=u-i,a=ACHSE[i],b=ACHSE[i+1],m=k=>a[k]+(b[k]-a[k])*f,h=m(2),tx=Math.sin(h),ty=Math.cos(h),w=Math.atan2(-tx,-ty),X=m(0)-O.E0,Z=O.N0-m(1),c=Math.cos(w),n=Math.sin(w),H=370.5-5.9*glatt((KW+30-dk)/60);
  lage(w,-(X*c+Z*n),grundY(dk)-H,-dk-(-X*n+Z*c));U.fM.value=170;U.fR.value.set(170-FERNX,FERNX-170,55,AL+FERNZ-170)}
-const FERNX=345,FERNZ=600,FERNR=()=>!OFFEN.an&&WE==='aare'||OFFEN.an&&WE==='obeton'; // hier endet das gebaute Land: der Rand fällt ab, das echte Umland schliesst an
+const FERNX=345,FERNZ=600,FERNR=()=>!OFFEN.an&&WE==='aare'; // hier endet das gebaute Land: der Rand fällt ab, das echte Umland schliesst an
