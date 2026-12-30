@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2030.12.%2021%3A04%20Runca';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2030.12.%2021%3A04%20Runca';
-import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2030.12.%2021%3A04%20Runca';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2030.12.%2021%3A04%20Runca';
+import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2030.12.%2021%3A20%20Drohne';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2030.12.%2021%3A20%20Drohne';
+import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2030.12.%2021%3A20%20Drohne';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2030.12.%2021%3A20%20Drohne';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten
@@ -678,7 +678,7 @@ function motoBild(){BU.uP.value=OFFEN.an&&OFFEN.W.oase?2:OFFEN.an||SK?1:0;SNA.va
  // Foto-Modus: Kamera frei um den Fahrer
  // Runde 74: auf der Flusswelle schaut die Kamera von oben über den Kamm, damit man die Flanke mit dem Brett sieht
  if(!li&&!window.FOTOK&&S&&S.sf&&OFFEN.an&&OFFEN.W.surf&&!(typeof FOTO!=='undefined'&&FOTO.an)){const f=foxP.position,Q=OFFEN.W.surf,cx=P.scx=(P.scx===undefined||Math.abs(P.scx-f.x)>9?f.x:P.scx+(f.x*.72-P.scx)*.07);cam.position.set(cx,Math.max(OFFEN.W.grund(Q.DC)+3.3,f.y+3.1),-Q.DC+3.4);cam.lookAt(cx*.4+f.x*.6,f.y+.35,f.z-1.2)}
- if((!li||zi)&&window.FOTOK){const F=window.FOTOK,f=foxP.position,ce=Math.cos(F.e);cam.position.set(f.x+F.r*Math.sin(F.a)*ce,f.y+1+F.r*Math.sin(F.e),f.z+F.r*Math.cos(F.a)*ce);if(OFFEN.an)cam.position.y=Math.max(cam.position.y,bergY(cam.position.x,-cam.position.z)+.5);if(F.steh){const q=OFFEN.an?OFFEN.r2v(F.steh[0],F.steh[1]):F.steh;cam.position.set(q[0],F.steh[2],-q[1]);cam.fov=klem(2*Math.atan(F.r*.42/Math.max(1,cam.position.distanceTo(f)))*57.3,9,70);cam.updateProjectionMatrix()}cam.lookAt(f.x,f.y+1,f.z)}
+ if((!li||zi)&&window.FOTOK){const F=window.FOTOK,f=foxP.position,ce=Math.cos(F.e);cam.position.set(f.x+F.r*Math.sin(F.a)*ce,f.y+1+F.r*Math.sin(F.e),f.z+F.r*Math.cos(F.a)*ce);if(OFFEN.an)cam.position.y=Math.max(cam.position.y,bergY(cam.position.x,-cam.position.z)+.5);if(F.steh){const q=OFFEN.an?OFFEN.r2v(F.steh[0],F.steh[1]):F.steh;cam.position.set(q[0],F.steh[2],-q[1]);cam.fov=klem(2*Math.atan(F.r*.42/Math.max(1,cam.position.distanceTo(f)))*57.3,9,70);cam.updateProjectionMatrix()}if(F.dr){const R=F.dr,w=(x,d)=>OFFEN.an?OFFEN.r2v(x,d):[x,d],a=w(R.x,R.d),h=Math.cos(R.pi)*10,b=w(R.x+Math.sin(R.a)*h,R.d+Math.cos(R.a)*h);cam.position.set(a[0],R.y,-a[1]);cam.fov=52;cam.updateProjectionMatrix();cam.lookAt(b[0],R.y+Math.sin(R.pi)*10,-b[1]);cam.rotateZ(R.ro)}else cam.lookAt(f.x,f.y+1,f.z)}
  // Im Lift (Nero 28.12., 13:08): er sitzt auf dem Sessel oder steht in der Gondel und dreht sich nicht mehr mit dem Brett. Kippen lässt Sessel oder Gondel schaukeln
  if(zi){const Z=P.kabE[art],L=S.lift.L,q=S.lift.bg||{x:0};if(Z.userData.H)Z.userData.H((L.seil(S.lift.u*L.len)-S.y)/1.25,-q.x/1.25)} // am Bügel steht er wie beim Fahren: das Brett längs, Kanten und Drehen wirken
  if(li&&!zi&&P.mensch&&P.mensch.g.visible&&P.mensch.poseMoto){const sw=klem(tiltSm*(CFG.hand?1:CFG.inv)+keyTilt,-1,1)*.42+.06*Math.sin(S.t*1.3)+.03*Math.sin(S.t*2.17+1),sv=klem(pressDeg()/14,-1,1)*.3+.045*Math.sin(S.t*.9+.6),Z=P.kabE[art],HG=zi?0:BAHNART[art].hg;P.liftSw=(P.liftSw||0)+(sw*(art==='bahn'?.4:zi?0:1)-(P.liftSw||0))*.07;P.liftSv=(P.liftSv||0)+(sv*(art==='bahn'?.4:zi?0:1)-(P.liftSv||0))*.06;Z.rotation.z=P.liftSw;Z.rotation.x=P.liftSv;

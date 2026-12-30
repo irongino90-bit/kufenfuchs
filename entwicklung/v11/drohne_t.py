@@ -1,0 +1,22 @@
+# Test Runde 34: Drohne in der Wiederholung. Aufruf: python3 drohne_t.py <Ordner des Repos> [Bildordner]
+import subprocess,time,sys
+from playwright.sync_api import sync_playwright
+srv=subprocess.Popen(['python3','-m','http.server','8890'],cwd=sys.argv[1],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.7);F=[];BO=sys.argv[2] if len(sys.argv)>2 else None
+FAHR="""w=>{S=null;window.TEST=1;CFG.zeit=1;CFG.hand=2;show('');weltStart(w[0]);start(w[1]);S.count=0;WIED.haken();if(!window.PN){window.PN=performance.now.bind(performance);window.OFF=0;performance.now=()=>PN()+OFF}for(let i=0;i<9*30&&mode==='play';i++){keyTilt=w[0]==='orunca'||w[0]==='osurf1'?0:.4*Math.sin(i/22);upd(1/60);if(mode==='play')upd(1/60);OFF+=34;WIED.nimm(S,fox3())}keyTilt=0;mode='play';pause();return WIED.auf()}"""
+JS="""()=>{const O=[];let f=0;const ok=(b,...t)=>{O.push((b?'ok ':'FEHLER ')+t.join(' '));if(!b)f++};const T=(n,I)=>{if(I)DRO.I=I;for(let i=0;i<n;i++){OFF+=34;WIED.zeig(()=>0,null)}DRO.I=[0,0,0,0]},A=()=>{const q=DRO.q;return Math.hypot(q.x-DRO.R.x,q.d-DRO.R.d)},nah=()=>[...DRO.B].every(q=>q.y>=DRO.boden(q.x,q.d)-.4);
+const L=WIED.R;WIED.p=L[0].T;WIED.pa=undefined;WIED.lauf=1;DRO.start();T(60);ok(A()<16&&A()>2,WE,'Mitfliegen ohne Stick bleibt beim Fahrer',A().toFixed(1),'m');const y0=DRO.q.y-DRO.R.y;T(30,[0,1,0,0]);ok(DRO.q.y-DRO.R.y>y0+2,'linker Stick hoch steigt',(DRO.q.y-DRO.R.y-y0).toFixed(1));const q0=Math.atan2(DRO.q.x-DRO.R.x,DRO.q.d-DRO.R.d);T(40,[0,0,1,0]);let e=Math.atan2(DRO.q.x-DRO.R.x,DRO.q.d-DRO.R.d)-q0;e-=Math.round(e/6.28319)*6.28319;ok(Math.abs(e)>.4,'rechter Stick seitlich kreist um ihn',e.toFixed(2));
+const n=DRO.B.length;ok(n>50,'Flug aufgezeichnet',n);ok(DRO.B.every((q,i,B)=>!i||q.T>B[i-1].T),'Zeiten steigen');
+DRO.ansehen();ok(DRO.film&&WIED.p===DRO.B[0].T,'Flug ansehen');const M=DRO.B[50],m=Math.round;WIED.p=M.T;WIED.lauf=0;T(1);ok(Math.hypot(DRO.q.x-M.x,DRO.q.d-M.d)<.01,'gleicher Weg');const B0=DRO.B.length;T(5);ok(DRO.B.length===B0,'beim Ansehen bleibt der Flug');DRO.ansehen();
+DRO.m=2;WIED.lauf=1;WIED.p=L[0].T;T(150);ok(A()>3&&A()<16,'von selbst',A().toFixed(1));DRO.m=1;WIED.lauf=0;T(60);const a=DRO.q.a,s=[DRO.q.x,DRO.q.d];T(30,[1,0,0,0]);ok(DRO.q.a>a+.5,'frei drehen');T(60,[0,0,0,1]);const w=Math.hypot(DRO.q.x-s[0],DRO.q.d-s[1]);ok(w>5,'frei vorwärts',w.toFixed(1));T(1500,[0,0,0,1]);ok(A()<=110.5,'nie weiter als 110 m',A().toFixed(0));T(1200,[0,1,0,0]);ok(DRO.q.y-DRO.boden(DRO.q.x,DRO.q.d)<120.5,'höchstens 120 m',(DRO.q.y-DRO.boden(DRO.q.x,DRO.q.d)).toFixed(0));T(1200,[0,-1,0,0]);ok(DRO.q.y-DRO.boden(DRO.q.x,DRO.q.d)>1.1,'nie in den Boden');ok(nah(),'Flug nie unter dem Boden');ok([DRO.q.x,DRO.q.d,DRO.q.y,DRO.q.a,DRO.q.pi].every(isFinite),'Zahlen gut');
+DRO.taste({code:'KeyW',preventDefault(){},stopImmediatePropagation(){}});ok(DRO.ein()[3]===1,'Tastatur');DRO.taste({code:'KeyW',preventDefault(){},stopImmediatePropagation(){}},1);ok(DRO.ein()[3]===0,'Taste los');DRO.aus();ok(!FOTO.dr&&!document.getElementById('wst0')&&document.getElementById('wsteh').style.display!=='none','Drohne aus räumt auf');FOTO.zu();ok(!WIED.an&&mode==='pause','zurück in die Pause');return[f,O.join('\\n')]}"""
+try:
+ with sync_playwright() as p:
+  b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']);g=b.new_page(viewport={'width':844,'height':390},has_touch=True);g.set_default_timeout(150000);g.on('pageerror',lambda m:F.append(str(m)[:300]+(m.stack or '')[:400]))
+  g.goto('http://localhost:8890/kantenfuchs11/');g.wait_for_function('window.R3&&R3.ok&&R3.skel',polling=300);n=0
+  for w in ((['orunca',4]),(['laax',0]),(['schnee',0]),(['oerli',0]),(['obeton',0]),(['aare',0])):
+   print(w[0],g.evaluate(FAHR,w));r=g.evaluate(JS);n+=r[0];print('\n'.join(l for l in r[1].split('\n') if BO is None or 'FEHLER' in l))
+  if BO:
+   for i,(w,m) in enumerate(((['orunca',4],0),(['laax',0],2),(['oerli',0],1))):
+    g.evaluate(FAHR,w);print(g.evaluate("""async m=>{WIED.p=WIED.R[0].T;WIED.pa=undefined;document.getElementById('wdro').click();DRO.m=m;DRO.text();DRO.I=m===2?[0,0,0,0]:[0,.5,.6,0];for(let i=0;i<110;i++){OFF+=34;WIED.zeig(()=>0,null)}DRO.I=[0,0,0,0];WIED.lauf=0;WIED.text();const f=cam0=>cam0;for(let i=0;i<12;i++){R3.render(S,fox3());await new Promise(r=>setTimeout(r,120))}return DRO.tl.textContent}""",m));g.screenshot(path=f'{BO}/dr{i}.png');g.evaluate("FOTO.zu()")
+  print(F or '','alles gut' if not n and not F else f'{n} Fehler');b.close()
+finally:srv.terminate()

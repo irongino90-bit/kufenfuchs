@@ -233,6 +233,11 @@ N('r3.js',[("const api={ok:false,",D('r3mtb11.js')+"const api={ok:false,"),("obi
  ("if(SK)d4.scale.setScalar(o.s*1.15);else","if(SK&&nadel&&q<2)d4.scale.set(o.s*1.35,o.s*(2.1+.6*((o.i*37%10)/10)),o.s*1.35);else if(SK)d4.scale.setScalar(o.s*1.15*(nadel?1.35:1));else"),
  ("nah=new T.Group(),fern=new T.Group(),R=BERG.rand+4;","nah=new T.Group(),fern=new T.Group(),R=BERG.rand+4,nadel=SK&&OFFEN.an&&!!OFFEN.W.nadel;"),
  ("  if(SK){const t=teile(),b=t.laub()","  if(nadel&&q<2){if(!stammG)stammG=(()=>{const c=new T.CylinderGeometry(.012,.19,5.2,8).toNonIndexed();c.translate(0,2.4,0);c.deleteAttribute('uv');return c})();if(!treeG[q])treeG[q]=tanneGeo(q+1);const fb=sommerWald();mk(treeG[q],SFM,l,nah,true);mk(stammG,stammM,l,nah,false);mk(fb,fernS,l,fern,false);return}\n  if(SK){const t=teile(),b=t.laub()")])
+# ---- Runde 34: Drohne in der Wiederholung
+open(P+'offen.js','a').write(D('drohne11.js'))
+N('offen.js',[("this.tk=e=>{if(!this.an)return;","this.tk=e=>{if(!this.an||DRO.taste(e))return;"),
+ ("this.ton={s:s,m:a.m};if(OFFEN.an){","this.ton={s:s,m:a.m};if(DRO.an){let q=b.h-a.h;q-=Math.round(q/6.283185)*6.283185;const o=OFFEN.an;DRO.tick(o?mx(a.X[0],b.X[0]):s.x,o?mx(a.X[1],b.X[1]):s.d,s.y,o?a.h+q*u:0,this.lauf&&!this.zieht?dt*this.v:dt,this.lauf&&!this.zieht)}if(OFFEN.an){")])
+N('r3.js',[("cam.updateProjectionMatrix()}cam.lookAt(f.x,f.y+1,f.z)}","cam.updateProjectionMatrix()}if(F.dr){const R=F.dr,w=(x,d)=>OFFEN.an?OFFEN.r2v(x,d):[x,d],a=w(R.x,R.d),h=Math.cos(R.pi)*10,b=w(R.x+Math.sin(R.a)*h,R.d+Math.cos(R.a)*h);cam.position.set(a[0],R.y,-a[1]);cam.fov=52;cam.updateProjectionMatrix();cam.lookAt(b[0],R.y+Math.sin(R.pi)*10,-b[1]);cam.rotateZ(R.ro)}else cam.lookAt(f.x,f.y+1,f.z)}")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
