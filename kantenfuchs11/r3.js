@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2030.12.%2016%3A53%20Laax';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2030.12.%2016%3A53%20Laax';
-import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2030.12.%2016%3A53%20Laax';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2030.12.%2016%3A53%20Laax';
+import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2030.12.%2017%3A15%20Orte';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2030.12.%2017%3A15%20Orte';
+import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2030.12.%2017%3A15%20Orte';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2030.12.%2017%3A15%20Orte';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten
@@ -2031,7 +2031,7 @@ vec3 c=mix(fe,vec3(.93,.95,.99)*(.95+.06*n1),fS);
 float wg=1950.+(n3-.5)*320.+(n2-.5)*120.,wa=(1.-smoothstep(wg-110.,wg+40.,mu))*smoothstep(.44,.56,fn(fP.xz*.009+11.)*.55+n2*.2+(1.-ny)*.85+.14)*smoothstep(.45,.6,ny)*smoothstep(.0,.35,(1.-ny)*6.+smoothstep(590.,760.,mu)+(n2-.62)*2.);
 ${ort==='laax'&&!grob?`vec3 um=vec3(0.);float ua=0.;if(fWa>.5){vec2 bu=vec2((5500.-2.*fP.x)/12000.,(13100.+2.*fP.z)/13600.);vec2 bi=min(bu,1.-bu);ua=smoothstep(0.,.012,min(bi.x,bi.y));if(ua>0.){um=texture2D(fW2,bu).rgb;wa=mix(wa,smoothstep(.3,.6,um.r+(n2-.5)*.3)*(.88+.12*n3),ua);um*=ua;fE=1.-ua;}}`:''}float n4=fn(fP.xz*.16)*(1.-smoothstep(1500.,6000.,D));c=mix(c,vec3(.045,.07,.055)*(.55+.7*n2+.9*n4),wa*(.95-.18*n4));
 // Felder und Hecken im Talboden, dazwischen der Rhein
-float tb=(1.-smoothstep(760.,900.,mu))*(1.-wa);c*=1.-tb*(.1+.22*step(.55,fn(floor(fP.xz*.018)+.5))*fn(fP.xz*.05)+.3*smoothstep(.62,.7,fn(fP.xz*.05+31.)));fS*=1.-wa;${ort==='laax'&&!grob?`c=mix(c,vec3(.27,.275,.29),smoothstep(.22,.6,um.g)*.85);{float wz=smoothstep(.45,.75,um.b);c=mix(c,vec3(.07,.14,.16),wz);fW=wz;}`:''}${O.so?FERNS:''}${O.see?`if(mu<${(O.see+.35).toFixed(2)}&&mu>${(O.see-.5).toFixed(2)}&&fP.y+${((O.H0-O.see)/O.MS).toFixed(2)}<.5&&ny>.9995${O.seeN?`&&fP.z>${((O.N0-O.seeN)/O.MS).toFixed(1)}`:''}){c=vec3(.045,.115,.155)*(.9+.2*n3);fS=1.1;fW=1.;}`:''}${ort==='aarau'?`if(fBa>.5){vec2 bu=vec2((fP.x+2160.)/4220.,(1690.-fP.z)/2870.);if(bu.x>0.&&bu.x<1.&&bu.y>0.&&bu.y<1.){vec4 b=texture2D(fB,bu);float wd=1.-smoothstep(.035,.075,b.g),wb=smoothstep(.02,.08,b.b-b.g*.9)*step(b.r,b.g*.5);c=mix(c,b.rgb*mix(.86+.2*n2,.55+.5*n1+.5*n4,wd),b.a);fS=mix(fS,mix(1.06,.45,wd),b.a);fW=wb*b.a;fE=1.-b.a;}}`:''}diffuseColor.rgb=c;diffuseColor.a=mix(1.,fO,smoothstep(-10.,90.,fP.y-cameraPosition.y));}`)
+float tb=(1.-smoothstep(760.,900.,mu))*(1.-wa);c*=1.-tb*(.1+.22*step(.55,fn(floor(fP.xz*.018)+.5))*fn(fP.xz*.05)+.3*smoothstep(.62,.7,fn(fP.xz*.05+31.)));fS*=1.-wa;${ort==='laax'&&!grob?`c=mix(c,vec3(.27,.275,.29),smoothstep(.22,.6,um.g)*.85);{float wz=smoothstep(.45,.75,um.b);c=mix(c,vec3(.07,.14,.16),wz);fW=wz;}`:''}${O.so?FERNS:''}${O.see?`if(mu<${(O.see+.35).toFixed(2)}&&mu>${(O.see-.5).toFixed(2)}&&fP.y+${((O.H0-O.see)/O.MS).toFixed(2)}<.5&&ny>.9995${O.seeN?`&&fP.z>${((O.N0-O.seeN)/O.MS).toFixed(1)}`:''}){c=vec3(.045,.115,.155)*(.9+.2*n3);fS=1.1;fW=1.;}`:''}${BILDK[ort]?`if(fBa>.5){vec2 bu=vec2((fP.x*${O.MS.toFixed(5)}+${(O.E0-BILDK[ort][0]).toFixed(1)})/${BILDK[ort][2]}.,(${(O.N0-BILDK[ort][1]).toFixed(1)}-fP.z*${O.MS.toFixed(5)})/${BILDK[ort][3]}.);if(bu.x>0.&&bu.x<1.&&bu.y>0.&&bu.y<1.){vec4 b=texture2D(fB,bu);b.a*=1.-fW;float wd=1.-smoothstep(.035,.075,b.g),wb=smoothstep(.02,.08,b.b-b.g*.9)*step(b.r,b.g*.5);c=mix(c,b.rgb*mix(.86+.2*n2,.55+.5*n1+.5*n4,wd),b.a);fS=mix(fS,mix(1.06,.45,wd),b.a);fW=max(fW,wb*b.a);fE=1.-b.a;}}`:''}diffuseColor.rgb=c;diffuseColor.a=mix(1.,fO,smoothstep(-10.,90.,fP.y-cameraPosition.y));}`)
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 {float D=length(vViewPosition),e=clamp(D*.004,2.,30.),k=24.*(1.-.86*fS)*(1.-smoothstep(3000.,14000.,D)*.6);vec2 q=fP.xz*.011;float h0=fr(q);normal=normalize(normal*sign(dot(normal,fX)+2.)-((fr(q+vec2(e*.011,0.))-h0)*normalize(fX)+(fr(q+vec2(0.,e*.011))-h0)*normalize(fZ))*k/e);}`)
   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.16,fW);')
@@ -2048,7 +2048,7 @@ function alpenBild(a){if(FERN.ort!=='alpen'){if(FERN.m){world.remove(FERN.m);for
  const M=FERN.m,U=FERN.u,sy=1.4;if(M.parent!==world)world.add(M);P.rg.visible=false;M.visible=true;const q=WETTER.w,g=Math.max(q.f*.95,q.n*.8,q.w*.6);U.fO.value=klem(1-g*1.7,0,1);U.fL.value=P.nacht>.02?P.nacht:0;
  const [x,d]=OFFEN.an?OFFEN.v2r(cam.position.x,-cam.position.z):[cam.position.x,-cam.position.z],w=a[3]*Math.PI/180,c=Math.cos(w),n=Math.sin(w),X=(2736000-a[0])/2,Z=-(1195000-a[1])/2,h=a[2]+420*klem(1-d/4200,0,1);
  M.scale.y=sy;M.rotation.y=w;M.position.set(x-(X*c+Z*n),cam.position.y-(h-995)/2*sy,-d-(-X*n+Z*c));U.fA.value.set(c,n,M.position.x,M.position.z);U.fM.value=0;U.fR.value.set(x-ALR,x+ALR,d-ALR,d+ALR);U.fK.value.set(X,Z,ALR*1.1,ALR*2.6);U.fY.value=(h-995)/2}
-function fernLaax(){ULX.u.uLa.value=0;UML.u.uNa.value=0;if(UML.gn)UML.gn.visible=false;{const a=alpen();if(a){FERN.an=true;alpenBild(a);return}FERN.u.fK.value.w=0;if(FERN.m)FERN.m.scale.y=1}let ort=fernOrt();if(ort&&FERNO[ort].bin&&!FERNO[ort].d){fernHol(ort);ort=''}FERN.an=!!ort;if(!ort){if(FERN.m)FERN.m.visible=false;return}
+function fernLaax(){{const b=UML.bild[fernOrt()];FERN.u.fB.value=b||null;FERN.u.fBa.value=b?1:0}UML.u.uOa.value=0;ULX.u.uLa.value=0;UML.u.uNa.value=0;if(UML.gn)UML.gn.visible=false;{const a=alpen();if(a){FERN.an=true;alpenBild(a);return}FERN.u.fK.value.w=0;if(FERN.m)FERN.m.scale.y=1}let ort=fernOrt();if(ort&&FERNO[ort].bin&&!FERNO[ort].d){fernHol(ort);ort=''}FERN.an=!!ort;if(!ort){if(FERN.m)FERN.m.visible=false;return}
  if(FERN.ort!==ort){if(FERN.m){world.remove(FERN.m);for(const m of FERN.m.children)if(m.geometry)m.geometry.dispose();FERN.m.children[0].material.dispose()}FERN.u.fV.value=FERNO[ort].V();FERN.m=fernNetz(ort);FERN.ort=ort}
  if(FERN.m.parent!==world)world.add(FERN.m);P.rg.visible=false;const U=FERN.u,M=FERN.m;
  const q=WETTER.w,g=Math.max(q.f*.95,q.n*.8,q.w*.6);U.fO.value=klem(1-g*1.7,0,1);M.visible=true;U.fL.value=P.nacht>.02?P.nacht:0;
@@ -2058,12 +2058,14 @@ function fernLaax(){ULX.u.uLa.value=0;UML.u.uNa.value=0;if(UML.gn)UML.gn.visible
  if(ort!=='laax'&&FERNO[ort].bin){const o=FERNO[ort],[c,q]=o.ux,s=-q,w=Math.atan2(s,c),X=(o.E1-o.E0)/o.MS,Z=(o.N0-o.N1)/o.MS;lage(w,o.x1-(X*c+Z*s),0,-o.d1-(-X*s+Z*c));
   // Loch: wo Kacheln liegen (nur innerhalb von Grenze und Saum gibt es welche)
   const W=OFFEN.W,N=Math.max(1,(W.kacheln||2)-(QL.lv>=3?1:0)),kd=Math.floor(OFFEN.pd/CL),kx=Math.floor(OFFEN.px/CL),G=W.grenze,sm=W.saum||60,f=v=>Math.floor(v/CL),m=70;U.fM.value=m-6;
-  if(WE==='osurf3')U.fR.value.set(-230,230,-190,270);else U.fR.value.set(Math.max(kx-N,f(G[0]-sm))*CL+m,(Math.min(kx+N,f(G[1]+sm))+1)*CL-m,Math.max(kd-N,f(G[2]-sm))*CL+m,(Math.min(kd+N,f(G[3]+sm))+1)*CL-m);return}
+  ortUmland(ort,o);if(WE==='osurf3')U.fR.value.set(-230,230,-190,270);else U.fR.value.set(Math.max(kx-N,f(G[0]-sm))*CL+m,(Math.min(kx+N,f(G[1]+sm))+1)*CL-m,Math.max(kd-N,f(G[2]-sm))*CL+m,(Math.min(kd+N,f(G[3]+sm))+1)*CL-m);return}
  // Betonoase: x nach Westen, d nach Süden, Mitte (0, 82) = 2647064 / 1249264, Boden rund 382 m
  if(OFFEN.an){lage(Math.PI,2647064-O.E0,-382.6,-82-(1249264-O.N0));U.fM.value=130;U.fR.value.set(-370,370,-250,410);umland(0);return}
  // Aare: die Welt ist entlang des Flusses gestreckt. Das Umland dreht mit, damit es an jeder Stelle in der richtigen Richtung steht
  const dk=klem(-cam.position.z,-150,3050),u=klem((AL-dk+150)/50,0,ACHSE.length-1.001),i=Math.floor(u),f=u-i,a=ACHSE[i],b=ACHSE[i+1],m=k=>a[k]+(b[k]-a[k])*f,h=m(2),tx=Math.sin(h),ty=Math.cos(h),w=Math.atan2(-tx,-ty),X=m(0)-O.E0,Z=O.N0-m(1),c=Math.cos(w),n=Math.sin(w),H=370.5-5.9*glatt((KW+30-dk)/60);
  lage(w,-(X*c+Z*n),grundY(dk)-H,-dk-(-X*n+Z*c));U.fM.value=170;U.fR.value.set(170-FERNX,FERNX-170,55,AL+FERNZ-170);umland(1)}
+// Ausschnitt der Bodenbilder in LV95: Westrand, Südrand, Breite, Höhe
+const BILDK={aarau:[2643340,1247810,4220,2870],bremgarten:[2666394,1243653,3500,3500],zuerich:[2679637,1246787,4000,4000],estavayer:[2552960,1187697,3800,3800],niederbipp:[2618990,1233780,3800,3800]};
 const FERNX=345,FERNZ=600,FERNR=()=>!OFFEN.an&&WE==='aare'; // hier endet das gebaute Land: der Rand fällt ab, das echte Umland schliesst an
 // ---- Umgebung der Betonoase (torf11.js): Boden, Strassen und Gleise, Häuser, Züge
 function torfBau(o){const g=new T.Group(),A=new T.Group(),W=OFFEN.W,Y=(x,d)=>W.Y(x,d,1),y0=Y(o.x,o.d);g.add(A);A.position.set(-o.x,-y0,o.d);const r=zz(1909);
@@ -2090,18 +2092,18 @@ function zuegeBau(A,Z,yF){ZUR.z=[];ZUR.li=null;Z.forEach((P,k)=>{const L=[0];for
  ZUR.z.push({P,L,W,s:L[L.length-1]*(.35+.3*k),v:(k%2?-1:1)*(17+4*k),y:yF(P[0]),yF,pause:0})})}
 INNEN11.torf11=torfBau;
 // ===== Runde 23: echtes Aarau rund um die Aare (umland11.py). Bodenbild mit Strassen, Bahn, Wald und Feldern, dazu alle Häuser und Bäume ausserhalb des gebauten Landes. © OpenStreetMap-Mitwirkende (ODbL) =====
-const UML={d:null,lauf:0,g:null,gn:null,fuer:'',u:{uN:{value:null},uNa:{value:0},fH:{value:new T.Vector4()}},m:null};
+const UML={bild:{},ort:{},d:null,lauf:0,g:null,gn:null,fuer:'',u:{uN:{value:null},uNa:{value:0},uOa:{value:0},uOb:{value:null},uOm:{value:new T.Vector4()},uOn:{value:new T.Vector4()},uOg:{value:new T.Vector4()},fH:{value:new T.Vector4()}},m:null};
 function umHol(){if(UML.lauf)return;UML.lauf=1;const v='?v='+encodeURIComponent(window.STAND||''),bild=(n,f)=>new T.TextureLoader().load('fern/'+n+'.webp'+v,t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=T.ClampToEdgeWrapping;t.needsUpdate=true;f(t)},undefined,()=>{});
- bild('aarau-karte',t=>{FERN.u.fB.value=t;FERN.u.fBa.value=1});bild('aarau-nah',t=>{UML.u.uN.value=t});
+ bild('aarau-karte',t=>{UML.bild.aarau=t});bild('aarau-nah',t=>{UML.u.uN.value=t});
  fetch('fern/aarau-haus.bin'+v).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>{UML.d=new Int16Array(b)}).catch(()=>{})}
 // Höhe des Fernlands an einer Stelle: dieselben Dreiecke wie in fernNetz
-let umH=null;function umHoehe(x,z){if(!umH){const g=FERNA[0],b=atob(g.s),h=new Uint16Array(b.length/2);for(let i=0;i<h.length;i++)h[i]=b.charCodeAt(2*i)|b.charCodeAt(2*i+1)<<8;umH={g,h}}
+let umH=null;function umHoeheA(x,z){if(!umH){const g=FERNA[0],b=atob(g.s),h=new Uint16Array(b.length/2);for(let i=0;i<h.length;i++)h[i]=b.charCodeAt(2*i)|b.charCodeAt(2*i+1)<<8;umH={g,h}}
  const {g,h}=umH,u=(x+2645500-g.e0)/g.de,v=(1249500-z-g.n0)/g.dn,i=klem(Math.floor(u),0,g.nx-2),j=klem(Math.floor(v),0,g.ny-2),f=u-i,q=v-j,H=(a,b)=>h[b*g.nx+a]*g.k,a=H(i,j),c=H(i+1,j),d=H(i,j+1),e=H(i+1,j+1);
  return Math.abs(a-e)<Math.abs(c-d)?(f>q?a+(c-a)*f+(e-c)*q:a+(e-d)*f+(d-a)*q):(f+q<1?a+(c-a)*f+(d-a)*q:e+(d-e)*(1-f)+(c-e)*(1-q))}
 // Bodenbild auf dem gebauten Land: quer 690 m, längs von -150 bis 3130 (Abwicklung wie die Häuser)
-function umNah(m){const v=m.onBeforeCompile,k=m.customProgramCacheKey();m.onBeforeCompile=q=>{v.call(m,q);q.uniforms.uKa=UML.u.uN;q.uniforms.uNa=UML.u.uNa;
-  q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vUm;').replace('#include <begin_vertex>','#include <begin_vertex>\nvUm=vec2(.5-position.x/690.,1.-(position.z+'+(AL+150).toFixed(1)+')/3280.);');
-  q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vUm;uniform sampler2D uKa;uniform float uNa;').replace('#include <roughnessmap_fragment>','if(uNa>.5){vec4 t=texture2D(uKa,vUm);float l=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=mix(diffuseColor.rgb,t.rgb*clamp(.8+l*1.2,.85,1.15),t.a*step(abs(vUm.x-.5),.5)*step(abs(vUm.y-.5),.5));}\n#include <roughnessmap_fragment>')};
+function umNah(m){const v=m.onBeforeCompile,k=m.customProgramCacheKey();m.onBeforeCompile=q=>{v.call(m,q);q.uniforms.uKa=UML.u.uN;q.uniforms.uNa=UML.u.uNa;for(const n of ['uOa','uOb','uOm','uOn','uOg'])q.uniforms[n]=UML.u[n];
+  q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vUm,vUo;').replace('#include <begin_vertex>','#include <begin_vertex>\nvUo=vec2(position.x,-position.z);vUm=vec2(.5-position.x/690.,1.-(position.z+'+(AL+150).toFixed(1)+')/3280.);');
+  q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vUm,vUo;uniform sampler2D uKa,uOb;uniform float uNa,uOa;uniform vec4 uOm,uOn,uOg;').replace('#include <roughnessmap_fragment>','if(uNa>.5){vec4 t=texture2D(uKa,vUm);float l=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=mix(diffuseColor.rgb,t.rgb*clamp(.8+l*1.2,.85,1.15),t.a*step(abs(vUm.x-.5),.5)*step(abs(vUm.y-.5),.5));}if(uOa>.5){vec2 u=vec2(dot(vUo,uOm.xy)+uOm.z,dot(vUo,uOn.xy)+uOn.z);vec4 t=texture2D(uOb,u);vec2 r=max(uOg.xz-vUo,vUo-uOg.yw);float l=dot(diffuseColor.rgb,vec3(.3,.6,.1)),w=step(t.g*1.02,t.b)*step(t.r,t.g*.6);diffuseColor.rgb=mix(diffuseColor.rgb,t.rgb*clamp(.8+l*1.2,.85,1.15),t.a*(1.-w)*smoothstep(.066,.09,t.g)*smoothstep(6.,34.,max(r.x,r.y)));}\n#include <roughnessmap_fragment>')};
  m.customProgramCacheKey=()=>'uml'+k;return m}
 function umStoff(baum){const m=new T.MeshStandardMaterial({vertexColors:!baum,roughness:.92,color:'#ffffff'});m.onBeforeCompile=q=>{Object.assign(q.uniforms,{fA:FERN.u.fA,fO:FERN.u.fO,fL:FERN.u.fL,fH:UML.u.fH});
   q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nuniform vec4 fA,fH;varying vec3 vP;'+(baum?'':'attribute vec2 aM;attribute vec2 aW;varying vec2 vW;')).replace('#include <begin_vertex>','#include <begin_vertex>\n{vec2 o='+(baum?'instanceMatrix[3].xz':'aM')+',q=vec2(o.x*fA.x+o.y*fA.y+fA.z,-o.x*fA.y+o.y*fA.x+fA.w);float t=min(min(q.x-fH.x,fH.y-q.x),min(-q.y-fH.z,fH.w+q.y));'+(baum?baum>1?'':'transformed*=1.-smoothstep(-20.,0.,t);':'transformed.y-=70.*smoothstep(-14.,0.,t);vW=aW;')+'vP=vec3(o,position.y);}')
@@ -2111,9 +2113,9 @@ function umStoff(baum){const m=new T.MeshStandardMaterial({vertexColors:!baum,ro
   if(!baum)q.fragmentShader=q.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(1.,.72,.38)*fL*uE*1.6;');
   q.fragmentShader=q.fragmentShader.replace('#include <fog_fragment>','{float D=vFogDepth,h=max(0.,D-250.),t=1.-exp(-h/14000.);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,max(clamp(t*.84+.06*smoothstep(100.,900.,D),0.,1.),1.-fO));}')};
  m.customProgramCacheKey=()=>'umland'+baum;return m}
-function umBau(aare){const d=UML.d,G=new T.Group(),ST={},C=l=>l.map(c=>{const q=new T.Color(c);return[q.r,q.g,q.b].map(v=>Math.round(v*255))}),WD=C(['#efe8d8','#e3d3b4','#d9c3a0','#f1ede2','#cdbfa4','#e8cfae','#cfd3d2','#dcc0a6','#d5d9c8']),ZI=C(['#8a4a34','#7a4030','#96553a','#6e3a2c','#5d4a42']),GR=C(['#8d9296','#7c8286','#9a9c98','#6f7a62']);
- if(!UML.m)UML.m=[umStoff(0),umStoff(1),umStoff(2)];let i=0,n=0;for(;d[i];n++){const f=d[i],N=f&255,sch=f>>8&1,nah=f>>9&1,alt=f>>10&1,h=d[i+1]/10,P=[];for(let k=0;k<N;k++)P.push([d[i+2+2*k]/2,-d[i+3+2*k]/2]);i+=2+2*N;if(aare&&nah)continue;
-  let cx=0,cz=0,lo=1e9,hi=-1e9;for(const p of P){cx+=p[0]/N;cz+=p[1]/N;const y=umHoehe(p[0],p[1]);lo=Math.min(lo,y);hi=Math.max(hi,y)}
+function umBau(aare,Q){const d=Q?Q.d:UML.d,ms=Q?Q.s:1,umHoehe=Q?Q.h:umHoeheA,G=new T.Group(),ST={},C=l=>l.map(c=>{const q=new T.Color(c);return[q.r,q.g,q.b].map(v=>Math.round(v*255))}),WD=C(['#efe8d8','#e3d3b4','#d9c3a0','#f1ede2','#cdbfa4','#e8cfae','#cfd3d2','#dcc0a6','#d5d9c8']),ZI=C(['#8a4a34','#7a4030','#96553a','#6e3a2c','#5d4a42']),GR=C(['#8d9296','#7c8286','#9a9c98','#6f7a62']);
+ if(!UML.m)UML.m=[umStoff(0),umStoff(1),umStoff(2)];let i=0,n=0;for(;d[i];n++){const f=d[i],N=f&255,sch=f>>8&1,nah=f>>9&1,alt=f>>10&1,h=d[i+1]/10/ms,P=[];for(let k=0;k<N;k++)P.push([d[i+2+2*k]/2/ms,-d[i+3+2*k]/2/ms]);i+=2+2*N;if(aare&&nah&&!Q)continue;
+  let cx=0,cz=0,lo=1e9,hi=-1e9;for(const p of P){cx+=p[0]/N;cz+=p[1]/N}if(Q&&Q.weg(cx,cz))continue;for(const p of P){const y=umHoehe(p[0],p[1]);lo=Math.min(lo,y);hi=Math.max(hi,y)}
   const K=Math.floor(cx/650)+'_'+Math.floor(cz/650),S=ST[K]||(ST[K]={p:[],n:[],c:[],m:[],w:[],x:[]}),w=WD[(n*7+alt)%9],z=sch||alt?ZI[n%(alt?4:5)]:GR[n%4],dh=sch?Math.min(alt?5:3.6,h*.36):0,y1=(lo+hi)/2+h-dh;
   const V=(x,y,q,N_,c,u,v)=>{S.p.push(x,y,q);S.n.push(N_[0]*127,N_[1]*127,N_[2]*127,0);S.c.push(c[0],c[1],c[2],255);S.m.push(cx,cz);S.w.push(u,v);return S.p.length/3-1};
   // Umriss läuft in LV95 gegen den Uhrzeiger, z zeigt nach Süden: aussen liegt rechts der Kante
@@ -2123,13 +2125,26 @@ function umBau(aare){const d=UML.d,G=new T.Group(),ST={},C=l=>l.map(c=>{const q=
  for(const k in ST){const s=ST[k],g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(s.p,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(s.n),4,true));g.setAttribute('color',new T.BufferAttribute(new Uint8Array(s.c),4,true));g.setAttribute('aM',new T.Float32BufferAttribute(s.m,2));g.setAttribute('aW',new T.Float32BufferAttribute(s.w,2));g.setIndex(s.x);g.computeBoundingSphere();const m=new T.Mesh(g,UML.m[0]);m.renderOrder=-3;G.add(m)}
  // Bäume: 15 Dreiecke, je Feld von 700 m ein Aufruf
  {const p=[],ix=[];for(const [r,y] of [[.62,-.1],[1,.45]])for(let k=0;k<5;k++)p.push(r*Math.cos(k*1.2566+y),y,r*Math.sin(k*1.2566+y));p.push(0,1,0);for(let k=0;k<5;k++){const a=k,b=(k+1)%5;ix.push(a,a+5,b,b,a+5,b+5,a+5,10,b+5)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();
-  const O=new T.Object3D(),q=new T.Color();for(let teil=0;teil<(aare?2:1);teil++){const A=d[i+1],F={},Z=teil?UML.gn=new T.Group():G,nB=teil?A:Math.min(A,aare?6500:3500);for(let k=0;k<nB;k++){const x=d[i+2+2*k]/2,z=-d[i+3+2*k]/2;(F[Math.floor(x/700)+'_'+Math.floor(z/700)]||=[]).push([x,z,k])}
+  const O=new T.Object3D(),q=new T.Color();for(let teil=0;teil<(aare&&!Q?2:1);teil++){const A=d[i+1],F={},Z=teil?UML.gn=new T.Group():G,nB=teil||Q?A:Math.min(A,aare?6500:3500);for(let k=0;k<nB;k++){const x=d[i+2+2*k]/2/ms,z=-d[i+3+2*k]/2/ms;if(Q&&Q.weg(x,z,1))continue;(F[Math.floor(x/700)+'_'+Math.floor(z/700)]||=[]).push([x,z,k])}
   for(const f in F){const l=F[f],im=new T.InstancedMesh(g,UML.m[1+teil],l.length);l.forEach(([x,z,k],j)=>{const v=ih(k*3+7,5),w=ih(k*5+1,9),s=(teil?3.6:4.6)+3*v;O.position.set(x,(teil?bergY(x,-z,1):umHoehe(x,z))-.5,z);O.rotation.y=k*2.4;O.scale.set(s,s*(1.7+.7*w),s);O.updateMatrix();im.setMatrixAt(j,O.matrix);im.setColorAt(j,q.setRGB(.05+.05*v,.105+.07*w,.03+.02*v))});im.computeBoundingSphere();im.renderOrder=-3;im.userData.n=l.length;im.userData.baum=1;Z.add(im)}i+=2+2*A}}
  return G}
 function umland(aare){umHol();UML.u.uNa.value=aare&&UML.u.uN.value?1:0;if(aare)UML.u.fH.value.set(-FERNX,FERNX,-60,AL+FERNZ);else UML.u.fH.value.set(-480,480,-360,520);
- if(!UML.d)return;const k=(aare?'a':'b')+FERN.m.uuid;if(UML.fuer!==k){if(UML.g){UML.g.parent&&UML.g.parent.remove(UML.g);if(UML.gn&&UML.gn.parent)UML.gn.parent.remove(UML.gn);for(const G of [UML.g,UML.gn])if(G)G.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.isInstancedMesh)o.dispose()})}UML.g=umBau(aare);UML.fuer=k;FERN.m.add(UML.g)}
+ if(!UML.d)return;const k=(aare?'a':'b')+FERN.m.uuid;if(UML.fuer!==k){umWeg();UML.g=umBau(aare);UML.fuer=k;FERN.m.add(UML.g)}
  if(aare){UML.gn.visible=true;if(UML.gn.parent!==world)world.add(UML.gn)}
  const kl=QL.lv>=3?.35:QL.lv>=2?.6:1;for(const G of [UML.g,UML.gn])if(G)for(const m of G.children)if(m.userData.baum)m.count=Math.ceil(m.userData.n*kl)}
+// ===== Runde 25: Bremgarten, Zürich, Estavayer, Niederbipp (orte11.py). Gleiche Häuser und Bodenbilder wie in Aarau, je Ort geladen =====
+function ortUmland(ort,o){const Z=UML.ort[ort]||(UML.ort[ort]={});if(!Z.lauf){Z.lauf=1;const v='?v='+encodeURIComponent(window.STAND||'');new T.TextureLoader().load('fern/'+ort+'-karte.webp'+v,t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=T.ClampToEdgeWrapping;t.needsUpdate=true;UML.bild[ort]=t},undefined,()=>{});
+  fetch('fern/'+ort+'-haus.bin'+v).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>{Z.d=new Int16Array(b)}).catch(()=>{})}
+ const A=FERN.u.fA.value,W=OFFEN.W,g=W.grenze,B=BILDK[ort],U=UML.u;U.fH.value.set(1e6,-1e6,1e6,-1e6);
+ // Welt (x, d) nach LV95: x-Achse zeigt nach ux, d quer dazu
+ if(UML.bild[ort]){const [p,q]=o.ux,k=o.MS;U.uOb.value=UML.bild[ort];U.uOm.value.set(p*k/B[2],-q*k/B[2],(o.E1-(p*o.x1-q*o.d1)*k-B[0])/B[2],0);U.uOn.value.set(q*k/B[3],p*k/B[3],(o.N1-(q*o.x1+p*o.d1)*k-B[1])/B[3],0);U.uOg.value.set(g[0],g[1],g[2],g[3]);U.uOa.value=1}
+ if(!Z.d)return;const key=ort+FERN.m.uuid+BAU;if(UML.fuer!==key){umWeg();
+  const F=o.d[0],sm=W.saum||60,f=v=>Math.floor(v/CL),R=WE==='osurf3'?[-300,300,-260,340]:[f(g[0]-sm)*CL,(f(g[1]+sm)+1)*CL,f(g[2]-sm)*CL,(f(g[3]+sm)+1)*CL],c=A.x,s=A.y,welt=(x,z)=>[x*c+z*s+A.z,x*s-z*c-A.w],nah=(x,d)=>x>R[0]&&x<R[1]&&d>R[2]&&d<R[3],da=OBJ.filter(q=>q.t==='bau'||q.t==='bergst').concat(OBJ.filter(q=>q.t==='turm11').map(q=>({x:q.x,d:q.d,b:64,tf:64})));
+  const re=OFFEN.re;OFFEN.re=true;try{UML.g=umBau(1,{d:Z.d,s:o.MS,h:(x,z)=>{const [a,d]=welt(x,z);if(nah(a,d))return W.Y(a,d,1);const u=(x*o.MS+o.E0-F.e0)/F.de,v=(o.N0-z*o.MS-F.n0)/F.dn,i=klem(Math.floor(u),0,F.nx-2),j=klem(Math.floor(v),0,F.ny-2),e=u-i,w=v-j,n=j*F.nx+i;return(((F.h[n]*(1-e)+F.h[n+1]*e)*(1-w)+(F.h[n+F.nx]*(1-e)+F.h[n+F.nx+1]*e)*w)*F.k-o.H0)/o.MS},
+   weg:(x,z,baum)=>{const [a,d]=welt(x,z);if(a>g[0]-14&&a<g[1]+14&&d>g[2]-14&&d<g[3]+14)return true;if(baum&&nah(a,d))return true;return da.some(q=>{const e=a-q.x,w=d-q.d,ro=q.leer?q.ro||0:q.ro||0,m=Math.max(q.b||8,q.tf||8)/2+4;if(Math.abs(e)>m||Math.abs(w)>m)return false;if(Math.hypot(e,w)<9)return true;const C=Math.cos(ro),D=Math.sin(ro);return Math.abs(e*C-w*D)<(q.tf||8)/2+3&&Math.abs(e*D+w*C)<(q.b||8)/2+3})}})}finally{OFFEN.re=re}
+  UML.fuer=key;FERN.m.add(UML.g)}
+ const kl=QL.lv>=3?.35:QL.lv>=2?.6:1;for(const m of UML.g.children)if(m.userData.baum)m.count=Math.ceil(m.userData.n*kl)}
+function umWeg(){for(const G of [UML.g,UML.gn])if(G){if(G.parent)G.parent.remove(G);G.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.isInstancedMesh)o.dispose()})}UML.g=UML.gn=null;UML.fuer=''}
 // ===== Runde 24: echtes Tal rund um Laax (laaxum11.py). Wald, Strassen und Wasser im Fernland nach OpenStreetMap, dazu 6000 Häuser von Flims bis Ilanz mit Schnee auf dem Dach =====
 const ULX={lauf:0,d:null,g:null,fuer:'',m:null,u:{uLa:{value:0}}};
 function ulHol(){if(ULX.lauf)return;ULX.lauf=1;const v='?v='+encodeURIComponent(window.STAND||'');new T.TextureLoader().load('fern/laax-karte.webp'+v,t=>{t.anisotropy=8;t.wrapS=t.wrapT=T.ClampToEdgeWrapping;t.needsUpdate=true;FERN.u.fW2.value=t;FERN.u.fWa.value=1},undefined,()=>{});

@@ -21,6 +21,7 @@ for e in E2+E1:
         if e['i'] not in W or len(g)>=len(W[e['i']][1]):W[e['i']]=(tg(e.get('t','')),g)
     elif 'r' in e:R[e['r']]=(tg(e.get('t','')),e['m'])
     elif e.get('b'):B.append(lv(e['g'][0]))
+for i,g in json.load(open(H+'/../karte/kufenfuchs-ringe.json')).items():W.setdefault(int(i),({},[lv(q) for q in g])) # fehlende Stücke grosser Flächen
 X0,X1,Y0,Y1=2643340,2647560,1247810,1250680;M=.6;w,h=int((X1-X0)/M),int((Y1-Y0)/M)
 px=lambda P:[((x-X0)/M,(Y1-y)/M) for x,y in P]
 fl=lambda P:abs(sum(P[i][0]*P[(i+1)%len(P)][1]-P[(i+1)%len(P)][0]*P[i][1] for i in range(len(P))))/2

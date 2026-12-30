@@ -11,6 +11,7 @@ def lv(q):
     return 2600072.37+211455.93*l-10938.51*l*p-.36*l*p*p-44.54*l**3,1200147.07+308807.95*p+3745.25*l*l+76.63*p*p-194.56*l*l*p+119.79*p**3
 tg=lambda t:dict(x.split('=',1) for x in t.split(';') if '=' in x)
 W={e['i']:(tg(e['t']),[lv(q) for q in e['g']]) for e in E if 'i' in e};R=[(tg(e['t']),e['m']) for e in E if 'r' in e]
+for i,g in json.load(open(H+'/../karte/kufenfuchs-ringe.json')).items():W.setdefault(int(i),({},[lv(q) for q in g])) # fehlende Stücke grosser Flächen
 def ringe(ms,rolle):
     S=[list(W[r][1]) for r,ro in ms if r in W and (ro or 'outer')==rolle];o=[]
     while S:
