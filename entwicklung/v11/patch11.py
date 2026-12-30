@@ -108,6 +108,8 @@ N('spiel.js',[("*(PIPE.tief>8?1.22:1)","*(PIPE.tief>8?1.22:PIPE.tief===7&&PIPE.R
 N('r3.js',[("const api={ok:false,",D('r3con11.js')+"const api={ok:false,"),("\n bippBild(","\n conBild();bippBild(")])
 # Fehler seit Runde 75: «function fertig» im Block von spots10.js überschrieb im Browser das fertig() des Spiels, Sessions auf Zeit hörten nie auf
 N('spots10.js',[("fertig()","filterNeu()",3)])
+# ---- Runde 14: Ton in der Wiederholung, Saison
+open(P+'offen.js','a').write(D('ton11.js')+D('saison11.js'))
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
