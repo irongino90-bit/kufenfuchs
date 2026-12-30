@@ -266,6 +266,12 @@ open(P+'offen.js','a').write(D('verkehr11.js'))
 N('offen.js',[("const t=performance.now();S=null;weltStart(w);start(0);S.count=0;this.ms","const t=performance.now(),tq=OFFEN.an&&OFFEN.W.tueren&&OFFEN.W.tueren.find(q=>q.w===w);S=null;weltStart(w);start(tq&&tq.ev?Math.max(0,EVENTS.findIndex(e=>e.id===tq.ev)):0);S.count=0;this.ms"),
  ("TUER.vw==='oaarau'?WE==='obeton':","TUER.vw==='oaarau'?WE==='obeton'||WE==='aare':")])
 N('r3.js',[("const api={ok:false,",D('r3verkehr11.js')+"const api={ok:false,"),("fahrerBild(R,Math.min(.1,dtR||0));zuerichBild(","stadtLeben();fahrerBild(R,Math.min(.1,dtR||0));zuerichBild("),("zuegeBau(A,Z,p=>Y(p[0],p[1])+.12)}","zuegeBau(A,Z,p=>Y(p[0],p[1])+.12)}\n ladenBau(A,Y);")])
+# ---- Runde 39: schneller erster Start (alles Grosse gleichzeitig holen) und Menü per Stimme
+open(P+'rueck11.js','a').write(D('stimme11.js'))
+N('index.html',[("document.write(['berg.js',","document.write(['three.module.min.js','r3.js'].map((f,i)=>'<link rel=\"modulepreload\" href=\"'+(i?f+'?v='+encodeURIComponent(STAND):'./'+f)+'\">').join('')+['body.glb','fox.glb'].map(f=>'<link rel=\"preload\" as=\"fetch\" fetchpriority=\"low\" crossorigin href=\"'+f+'?v='+encodeURIComponent(STAND)+'\">').join(''));document.write(['berg.js',"),
+ (" jetzt:{l:'Wetter wie jetzt am Ort'"," stim:{l:'Menü per Stimme',v:[['aus',0],['an',1]]},\n jetzt:{l:'Wetter wie jetzt am Ort'"),
+ ("jetzt:'An den echten","stim:'Im Menü und in der Pause sagst du, was du willst: «Laax», «Betonoase», «Weiter», «Nochmal», «Nacht» oder was auf einem Knopf steht. Dein Browser schickt deine Stimme dafür an Apple oder Google. Beim Fahren hört die Spracherkennung nicht zu.',jetzt:'An den echten")])
+N('menu10.js',[("['spin','comp','dir','ruf']","['spin','comp','dir','ruf','stim']")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
