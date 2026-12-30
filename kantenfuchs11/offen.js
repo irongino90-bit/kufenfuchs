@@ -1822,7 +1822,7 @@ var WST={
  sd(d){const y=s=>{const x=this.ufer(d,s);return bergY(x,d,1)-wasserY(0,d)};const a=y(-1),b=y(1);return a>.1&&a<3.2?-1:b>.1&&b<3.2?1:a<b?-1:1},
  los(p,z){const s=S;s.sw=Object.assign({p:p,t:0,th:0,cam:0,hx:s.x,hd:s.d+2,hy:0,sd:this.sd(s.d),v:0},z||{});s.air=false;s.grind=null;s.vy=s.vx=0;s.v=s.v2=0;s.edge=0;s.lean=0;s.count=0;s.safe=0;return s.sw},
  // Start: je nach Einstellung am Ufer, im Wasser oder ganz oben bei der Winde mit dem Handle in der Hand
- start(){const s=S;if(!this.an()||!CFG.wstart)return;const w=windeBei(s.d);if(!w)return;if(s.E.id==='bhome'||s.d>STEG){s.d=Math.max(1866,HSTEG-(CFG.seill||1000));s.d0=s.d}
+ start(){const s=S;if(!this.an()||!CFG.wstart||s.E.con)return;const w=windeBei(s.d);if(!w)return;if(s.E.id==='bhome'||s.d>STEG){s.d=Math.max(1866,HSTEG-(CFG.seill||1000));s.d0=s.d}
   if(CFG.wstart===3){s.d=w[1]-16;s.x=this.ufer(s.d,this.sd(s.d));this.los('lauf',{th:Math.PI,cam:Math.PI,ziel:s.E.id==='bhome'?Math.max(1866,HSTEG-(CFG.seill||1000)):Math.max(24,s.d0)});}
   else if(CFG.wstart===2){this.anUfer()}else this.wasser();s.y=this.boden(s)},
  anUfer(){const s=S,sd=this.sd(s.d);s.x=this.ufer(s.d,sd);this.los('bereit',{sd:sd});s.y=this.boden(s)},

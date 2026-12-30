@@ -103,7 +103,7 @@ N('r3.js',[("cam.lookAt(f.x,f.y+1,f.z)}","if(F.steh){const q=OFFEN.an?OFFEN.r2v(
  ("spur:()=>P.tr};","spur:()=>P.tr,kam:()=>{const p=cam.position,q=OFFEN.an?OFFEN.v2r(p.x,-p.z):[p.x,-p.z];return[q[0],q[1],p.y]}};")])
 # ---- Runde 13: Contest mit Jury
 open(P+'offen.js','a').write(D('contest11.js'))
-N('offen.js',[("startOrt(e){if(e.park)return PARK11.start(e.park,2);","startOrt(e){if(e.con)return[e.x,e.a,0];if(e.park)return PARK11.start(e.park,2);"),("s.E.th=s.E.park?o[2]","s.E.th=s.E.park||s.E.con?o[2]")])
+N('offen.js',[("startOrt(e){if(e.park)return PARK11.start(e.park,2);","startOrt(e){if(e.con)return[e.x,e.a,0];if(e.park)return PARK11.start(e.park,2);"),("s.E.th=s.E.park?o[2]","s.E.th=s.E.park||s.E.con?o[2]"),("if(!this.an()||!CFG.wstart)return;","if(!this.an()||!CFG.wstart||s.E.con)return;")])
 N('spiel.js',[("*(PIPE.tief>8?1.22:1)","*(PIPE.tief>8?1.22:PIPE.tief===7&&PIPE.R===11?1.35:1)")])
 N('r3.js',[("const api={ok:false,",D('r3con11.js')+"const api={ok:false,"),("\n bippBild(","\n conBild();bippBild(")])
 # Fehler seit Runde 75: «function fertig» im Block von spots10.js überschrieb im Browser das fertig() des Spiels, Sessions auf Zeit hörten nie auf
