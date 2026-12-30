@@ -272,6 +272,14 @@ N('index.html',[("document.write(['berg.js',","document.write(['three.module.min
  (" jetzt:{l:'Wetter wie jetzt am Ort'"," stim:{l:'Menü per Stimme',v:[['aus',0],['an',1]]},\n jetzt:{l:'Wetter wie jetzt am Ort'"),
  ("jetzt:'An den echten","stim:'Im Menü und in der Pause sagst du, was du willst: «Laax», «Betonoase», «Weiter», «Nochmal», «Nacht» oder was auf einem Knopf steht. Dein Browser schickt deine Stimme dafür an Apple oder Google. Beim Fahren hört die Spracherkennung nicht zu.',jetzt:'An den echten")])
 N('menu10.js',[("['spin','comp','dir','ruf']","['spin','comp','dir','ruf','stim']")])
+# ---- Runde 40: Unterführungen und Brücken in Aarau
+open(P+'offen.js','a').write(D('unter11.js'))
+N('offen.js',[("&&Math.abs(q)<1.05&&s.y<bergY(s.x,s.d)+ho)","&&Math.abs(q)<1.05&&s.y<bergY(s.x,s.d)+ho&&Math.abs(s.y-UNT.auto(c,c.x,c.d))<3)")])
+N('r3.js',[("const api={ok:false,",D('r3unter11.js')+"const api={ok:false,"),("OFFEN.grob=W.ramp?1:0;","OFFEN.grob=W.ramp||W.unten?1:0;"),("for(let i=0;i<nx-1;i++){const a=r*nx+i,b=a+1,c=a+nx,e=c+1;idx.push(","for(let i=0;i<nx-1;i++){const a=r*nx+i,b=a+1,c=a+nx,e=c+1;if(OFFEN.an&&OFFEN.W.unten&&UNT.rampe((pos[a*3]+pos[e*3])/2,-(pos[a*3+2]+pos[e*3+2])/2,1.2))continue;idx.push("),
+ ("Y=(x,d)=>W.Y(x,d);const A=new T.Group(),G=AARI.G;","Y=(x,d)=>W.Y(x,d,4);const A=new T.Group(),G=AARI.G;"),("ladenBau(A,Y);","ladenBau(A,Y);unterBau(A,Y);"),("}else ST_(0,l,y0);","}else ST_(0,l,UNT.fuss(a,b,y0));"),("function pontNeuf(AG,e,y0){","function pontNeuf(AG,e,y0,frei){"),(" for(const s of [-1,1])B.add(box(9,11.4,17.6),m,s*(L+4.4),y0+5.4,-e);"," for(const s of [-1,1])B.add(frei?box(.8,9.2,17):box(9,11.4,17.6),m,s*(frei?L+.3:L+4.4),frei?y0+5.2:y0+5.4,-e);"),
+ ("for(let i=0;i<Q.length-1;i++){if(!drin(Q[i]))continue;feld(","for(let i=0;i<Q.length-1;i++){if(!drin(Q[i])||UNT.loch(Q[i],Q[i+1]))continue;feld("),
+ ("y1=AAR.y(o.x+hx*1.3,o.d+hd*1.3),y2=AAR.y(o.x-hx*1.3,o.d-hd*1.3)","y1=UNT.auto(o,o.x+hx*1.3,o.d+hd*1.3),y2=UNT.auto(o,o.x-hx*1.3,o.d-hd*1.3)"),
+ ("const cx=R.x-Math.sin(w)*di,cd=","{const q=typeof UNT!=='undefined'&&UNT.kam(R,w,di,ho,C.g+(R.y-C.g)*.62);if(q){di=q[0];ho=q[1];if(cam.near>.1){UNT.na=cam.near;cam.near=.1}}else if(typeof UNT!=='undefined'&&UNT.na){cam.near=UNT.na;UNT.na=0}}const cx=R.x-Math.sin(w)*di,cd="),("cd)+1.25);\n const zd=","cd)+1.25);if(typeof UNT!=='undefined')UNT.tief=0;\n const zd=")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
