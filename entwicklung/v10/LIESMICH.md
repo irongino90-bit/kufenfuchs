@@ -593,6 +593,11 @@ Handysteuerung, Stillstand, Schneespur, Haltung, Wasserrichtung.
 - Zu Fuss: nach einer Sekunde nach vorn von selbst ins Rennen, auch ohne Brett an den Füssen im Schnee schneller (4,8 m/s).
 - Tests `park80.js`, `mitte10.js`.
 
+## Runde 83, 30.12.: Charaktere und Outfits mit Bild
+- `RIDER.CHARS`: acht erfundene Leute. `f` ändert Nase, Kiefer, Lippen, Brauen, Bartschatten (`formNeu` in r3kopf.js), `h` Haare, `vb` Vollbart, `g` Kopfmass. Gewählt mit `RIDER.char(k)`, gespeichert in `c`; das Selfie bleibt erhalten.
+- Bildchen: `riderVorschau().foto(...)` fotografiert denselben Rider, ein Bild je Frame, Ablage in `RIDERFOTO`.
+- Vier neue Outfits. Menü «Wer», «Kleider», «Brett».
+
 ## Runde 82, 30.12.: Rider und Bretter
 - `r3kopf.js`: modellierter Kopf (Nase, Lippen, Brauen, Kiefer, Ohren, Haare), Hals, Rippenmütze, Brille mit gewölbtem Glas, Schaum und Band, Halstuch, Kapuze. `kopfNeu`, `kopfZeig`.
 - Bretter je Sportart: `RIDER.SKATES`, `WAKES`, `SURFS` neben `BRETTER`; Grafik `brettKunst`, Auswahlbild `brettKachel`, anwenden mit `bretterAn`. Gespeichert in `bs`, `bw`, `bu`.
