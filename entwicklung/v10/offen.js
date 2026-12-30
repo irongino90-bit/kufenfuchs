@@ -1684,6 +1684,8 @@ const ZUG={an(){return CFG.wecht!==0&&typeof SPORTVON!=='undefined'&&SPORTVON[WE
  if(typeof hud==='function')bal();else window.addEventListener('load',bal)}
 // ===== Runde 81 (Nero 30.12., 00:46 bis 00:49): echter Sturz mit Rutschen im Schnee, an Gebäuden abprallen und hinfallen. Er stürzt nicht bei jedem Fehler, erst wenn zu viel zusammenkommt =====
 const STURZ={
+ // Kurze Zeitlupe beim Einschlag (Nero 30.12., 00:57: «witzig … aber nicht zu lange»): gut eine halbe Sekunde
+ lupe:(f,dt)=>{const r=f.rt=(f.rt||0)+dt;return r<.08?1:r<.6?.34:Math.min(1,.34+(r-.6)*2.4)},
  an(){return OFFEN.an&&!OFFEN.W.flieg&&!OFFEN.W.surf&&!OFFEN.W.mx&&!WA()&&!(S&&S.zuFuss)},
  WAND:/Haus|Station|Mast|Pisten|Lieferwagen|Auto|Skist|Hütte|Tanne|Baum|Felsen|Bühne|Zelt|Scheune|Container/,
  // Fehler bei der Landung zählen: schräg, hart, Flip nicht fertig. Unter 1 rettet er sich mit einem Wackler, der zweite Wackler kurz danach reicht zum Sturz
@@ -1699,7 +1701,7 @@ const STURZ={
   const T1=f.n?.95:.42,q=klem(f.t/T1,0,1),k=q*q*(3-2*q),auf=klem((f.t-(f.D-.5))/.5,0,1),a=auf*auf*(3-2*auf);f.roll=f.dir*(Math.PI/2)*(k*(1+4*f.n))*(1-a);if(f.n&&a>0)f.roll=f.dir*(Math.PI/2)*(1-a);f.lieg=k*(1-a);f.wild=Math.max(0,1-f.t/(T1+.35));f.sp=f.h>.15||a>.2?0:klem(v/7,0,1.5);s.lean*=Math.max(0,1-dt*6);
   if(mode!=='fall')return;if(f.t>f.D){if(s.E.session)return start(s.ev,s.at);const v1=klem(f.v,2.2,7);if(CFG.hand&&S){HAND.z=HAND.zt=0;HAND.zr=0;yaw=yawZero}const pr=f.kind==='prall';crashEnd();if(pr){OFFEN.rot(Math.PI,s);s.vx=0}s.v=pr?1.6:v1;s.sa=0;s.dw=0;s.df=0;s.kl=0;s.safe=1.6}}};
 {const c0=crash;crash=function(m){const s=S;if(!s||!STURZ.an()||s.safe>0)return c0.apply(this,arguments);if(STURZ.rettet(s,m))return;const v=s.v2||s.v,vx=s.vx||0;c0.apply(this,arguments);if(s.fall&&mode==='fall')STURZ.los(s,v,vx)};
- const f0=fallUpd;fallUpd=function(dt){const f=S&&S.fall;return f&&(f.kind==='rutsch'||f.kind==='prall')?STURZ.upd(dt):f0(dt)};
+ const f0=fallUpd;fallUpd=function(dt){const f=S&&S.fall;return f&&(f.kind==='rutsch'||f.kind==='prall')?STURZ.upd(dt*STURZ.lupe(f,dt)):f0(dt)};
  const u0=upd;upd=function(dt){u0(dt);if(S&&S.wob>0)S.wob=Math.max(0,S.wob-dt*1.15);
   // Seitenkraft im Bogen in g, für die Neigung des Körpers: er liegt so weit im Bogen, wie die Kraft es braucht
   if(S&&BRETT()&&dt>0){const w=S._th===undefined?0:OFFEN.th-S._th;S._th=OFFEN.th;const g=S.air||S.grind||Math.abs(w)>.2||OFFEN.wend>0?0:w/dt*(S.v2||0)/9.81;S.gq=(S.gq||0)+(klem(g,-1.5,1.5)-(S.gq||0))*Math.min(1,dt*9)}else if(S)S.gq=0}}

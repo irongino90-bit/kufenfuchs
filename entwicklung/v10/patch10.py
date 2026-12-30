@@ -52,7 +52,7 @@ N('spiel.js',[
 ])
 N('r3.js',[
  ("world=scene;","world=new T.Group();scene.add(world);"),
- ("function welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}",open(E+'r3zusatz.js').read()+'\n'+open(E+'r3bahn.js').read()+'\n'+open(E+'r3welt.js').read()+open(E+'r3berg.js').read()+open(E+'r3kopf.js').read()+open(E+'r3rider.js').read()+open(E+'r3laax.js').read()+"\nfunction welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}if(OFFEN.an)return weltO(d,x,t);"),
+ ("function welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}",open(E+'r3zusatz.js').read()+'\n'+open(E+'r3bahn.js').read()+'\n'+open(E+'r3welt.js').read()+open(E+'r3berg.js').read()+open(E+'r3haus.js').read()+open(E+'r3wasser.js').read()+open(E+'r3kopf.js').read()+open(E+'r3rider.js').read()+open(E+'r3laax.js').read()+"\nfunction welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}if(OFFEN.an)return weltO(d,x,t);"),
  ("if(o.t==='baum'&&o.d>=k*CL&&o.d<(k+1)*CL)L[o.k].push(o);","if(o.t==='baum'&&o.d>=k*CL&&o.d<(k+1)*CL&&(TKX===null||o.x>=TKX*CL&&o.x<(TKX+1)*CL))L[o.k].push(o);"),
  ("if(SK){const t=teile().stueckTeile(k*CL,(k+1)*CL);G.add(t)}","if(SK&&(TKX===null||TKX===0)){const t=teile().stueckTeile(k*CL,(k+1)*CL);G.add(t)}"),
  ("for(let x=-960;x<=960;x+=30)xs.push(x);","if(OFFEN.an){const G=OFFEN.W.grenze,st=Math.max(30,(G[1]-G[0]+400)/64);for(let x=G[0]-200;x<=G[1]+200;x+=st)xs.push(x)}else for(let x=-960;x<=960;x+=30)xs.push(x);"),
@@ -415,6 +415,15 @@ N('r3.js',[("function kette(R,H,sd,fels,schnee,dunst){const nx=220","function ke
  ("float a=vA*(1.-smoothstep(.2,1.,r+(n-.4)*wo));","float a=vA*(1.-.36*wo)*(1.-smoothstep(.2,1.,r+(n-.4)*wo));"),
  ("al=i<P.tr.length?q.al*Math.min(1,(NTR-i)/40)*","al=i<P.tr.length?q.al*Math.min(1,(NTR-i)/40)*(OFFEN.an&&!SK?Math.min(1,(P.tr.length-1-i)/9):1)*"),
  ("for(let i=0;i<NTR;i++){const q=P.tr[Math.min(i,P.tr.length-1)]","for(let i=1;i<Math.min(4,P.tr.length);i++){const a=P.tr[i-1],b=P.tr[i];if(Math.abs(a.y[2]-b.y[2])>4||Math.hypot(a.x-b.x,a.d-b.d)>18){P.tr.length=i;break}}for(let i=0;i<NTR;i++){const q=P.tr[Math.min(i,P.tr.length-1)]")])
+# Runde 85: Häuser aus Schachteln bekommen gerechnete Fassaden
+N('r3.js',[(" if(o.t==='bau'){const g=new T.Group(),F="," if(o.t==='bau')return hausBau(o);\n if(o.t==='bauAlt'){const g=new T.Group(),F="),
+ (" if(typeof AKH!=='undefined'){const ST={},WAND="," if(typeof AKH!=='undefined')aarauHaeuser(AG,bY);\n if(typeof AKHALT!=='undefined'){const ST={},WAND=")])
+# Runde 86: Wasser spiegelt
+N('r3.js',[("P.wasM=wasserMat();","P.wasM=wasserNeu(wasserMat());"),("function zeig(){","function zeig(){try{spiegelBild()}catch(e){if(!P.spF){P.spF=1;console.error('Spiegel',e)}}"),
+ ("function pontNeuf(AG,e,y0){const B=new Bau(),m=O_('holz','#cdb98f',{roughness:.92}),m2=O_('beton','#bba97f',{roughness:.95,side:T.DoubleSide}),","function pontNeuf(AG,e,y0){const B=new Bau(),pk=(q,k)=>{const m=oberfl(new T.MeshStandardMaterial(q),k);m.userData.y0={value:y0};return m},m=pk({color:'#cdb98f',roughness:.92},'beton'),m2=pk({color:'#bba97f',roughness:.95,side:T.DoubleSide},'beton');brueckenLicht([m,m2]);const "),
+ ("const g=B.fertig(),Pv=new T.Group();","{const L=[];for(let x=-50;x<=50;x+=20)for(const s of [-1,1])L.push([x,y0+deck(x)+5.8,s*4.3-e]);laternen(AG,L)}const g=B.fertig(),Pv=new T.Group();"),
+ ("seilM.position.lerpVectors(a,b,.5);seilM.scale.z=a.distanceTo(b);seilM.lookAt(b)}","seilForm(a,b);seilM.scale.setScalar(.001);SLB.an=1}"),
+ ("function zeig(){","function zeig(){if(SLB.m){SLB.m.visible=!!(SLB.an&&seilM&&seilM.visible);SLB.an=0}")])
 # Runde 77: in der Rampe und im Becken kein ungewolltes Abheben von der Wand
 N('spiel.js',[("if(!can||s.grind||!haveYaw)s.bu=null","if(!can||s.grind||s.ra||!haveYaw)s.bu=null"),("if(s.prT>.4)punkte(","if(s.prT>.4&&!s.ra)punkte("),("if(!imPipe&&!kante&&!(s.pf>6)","if(!imPipe&&!kante&&!(s.ra&&s.ra.L)&&!(s.pf>6)")])
 # Runde 63 (Nero 29.12., 11:57): Knopf Dreh macht auch in der Luft Vierteldrehungen, die stehen bleiben. Erst kurz vor der Landung dreht das Brett von selbst gerade. Wischen und Trick-Plätze geben weiter 360. Knopf Mitte richtet auch das Brett aus

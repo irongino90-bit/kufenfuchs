@@ -593,6 +593,11 @@ Handysteuerung, Stillstand, Schneespur, Haltung, Wasserrichtung.
 - Zu Fuss: nach einer Sekunde nach vorn von selbst ins Rennen, auch ohne Brett an den Füssen im Schnee schneller (4,8 m/s).
 - Tests `park80.js`, `mitte10.js`.
 
+## Runde 85 und 86, 30.12.: Häuser, Wasser, Aarau, Betonoase
+- `r3haus.js`: `hausMat` rechnet Fassaden je Bildpunkt (Putz, Holz, Backstein, Beton; Fenster mit Laibung, Raum, Vorhang, Himmel im Glas, Licht bei Nacht). `hausBau` ersetzt die Schachteln aller Welten, `aarauHaeuser` die Häuser an der Aare (ein Netz je 200 m, Art und Höhe im Attribut `aX`). `fichte85` Sommerfichte. Hügel und ferner Alpenkamm in Sommerwelten (`kette`).
+- `r3wasser.js`: `spiegelBild` zeichnet die Umgebung jedes zweite Bild klein von unten (512 × 256, ohne Fahrer, nur Qualitätsstufe 0 und 1), `wasserNeu` mischt sie ins Wasser. `brueckenLicht`, `laternen`: Pont Neuf bei Nacht. `seilForm`: Zugseil mit Durchhang und Trägheit, nur fürs Auge.
+- Sturz: kurze Zeitlupe (`STURZ.lupe`).
+
 ## Runde 84, 30.12.: Laax-Grafik
 - `r3berg.js`: `kette` (Bergketten aus Gratrauschen, `bergMat` rechnet Fels, Gesteinsbänder und Schnee je Bildpunkt), `tannenTex`/`tanneGeo` (neue Tanne), `fernBild` (die nahe Tanne wird einmal fotografiert, ferne Tannen sind zwei gekreuzte Bilder), `fernWald84` (ganzer Wald der Welt in einem Stück, unsichtbar, wo Kacheln stehen).
 - Pistenrillen: `W.rille(x,d)` liefert Abstand quer und Weg längs zur nächsten Piste, Attribut `aR`. Rillen 11 cm. Unebenheiten werden über Bildschirmableitungen beleuchtet und stimmen damit auch in gedrehten Welten.
