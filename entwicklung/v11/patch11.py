@@ -135,6 +135,15 @@ N('r3.js',[("const api={ok:false,",D('r3torf11.js')+"const api={ok:false,"),("(W
  ("art=alt?0:!sch&&(fl>260","WO=h[1]&4,art=alt||WO?0:!sch&&(fl>260"),("w=art===3?BT[n%3]:","w=WO?WF[h[1]&8?0:1+n%6]:art===3?BT[n%3]:"),("BK=C(['#9a5238','#8a4530']);","BK=C(['#9a5238','#8a4530']),WF=C(['#7d4f38','#e4ddcd','#c7b08e','#a9b3ac','#b9704f','#efe9dc','#8a6a50']);"),
  ("if(WE!=='osurf3'||!ZUR.z.length)return;","if(WE!=='osurf3'&&WE!=='obeton'||!ZUR.z.length)return;"),("w.position.set((a[0]+b[0])/2,z.y,-(a[1]+b[1])/2)","w.position.set((a[0]+b[0])/2,z.yF?z.yF([(a[0]+b[0])/2,(a[1]+b[1])/2]):z.y,-(a[1]+b[1])/2)")])
 N('parks.js',[("dazu die Miniramp bei den Gleisen und die grosse Spineramp.'","dazu die Miniramp bei den Gleisen und die grosse Spineramp. Umgebung: © OpenStreetMap-Mitwirkende, Höhen © swisstopo.'")])
+# ---- Runde 20: Ladebild mit Tipps, Quellen
+import shutil as _sh
+_sh.copytree(os.path.dirname(os.path.abspath(__file__))+'/lade',P+'lade',dirs_exist_ok=True)
+open(P+'offen.js','a').write(D('lade11.js'))
+N('index.html',[("if(S&&mode!=='menu')draw(dt);else if(window.R3&&R3.ok&&mode==='menu')","if(window.LADE&&LADE.halt());else if(S&&mode!=='menu')draw(dt);else if(window.R3&&R3.ok&&mode==='menu')")])
+# Farbblitz: ein einzelner Bildpunkt mit unmöglichem Wert (negativ oder keine Zahl) wurde vom Leuchten zu einem grossen bunten Fleck verschmiert, für ein Bild
+N('optik.js',[("vec3 k=min(texture2D(a,v+o).rgb,vec3(14.));","vec3 k=texture2D(a,v+o).rgb;k=vec3(k.r>0.?min(k.r,14.):0.,k.g>0.?min(k.g,14.):0.,k.b>0.?min(k.b,14.):0.);"),
+ ("void main(){vec3 c=texture2D(a,v).rgb;vec3 n=(texture2D(a,v+vec2(px.x,0.)).rgb+texture2D(a,v-vec2(px.x,0.)).rgb+texture2D(a,v+vec2(0.,px.y)).rgb+texture2D(a,v-vec2(0.,px.y)).rgb)*.25;",
+  "vec3 ok(vec3 k){return vec3(k.r>0.?min(k.r,90.):0.,k.g>0.?min(k.g,90.):0.,k.b>0.?min(k.b,90.):0.);}\nvoid main(){vec3 c=ok(texture2D(a,v).rgb);vec3 n=(ok(texture2D(a,v+vec2(px.x,0.)).rgb)+ok(texture2D(a,v-vec2(px.x,0.)).rgb)+ok(texture2D(a,v+vec2(0.,px.y)).rgb)+ok(texture2D(a,v-vec2(0.,px.y)).rgb))*.25;")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
