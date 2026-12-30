@@ -33,6 +33,13 @@ N('offen.js',[("RP.tuer=[x+Math.cos(ro)*f,d-Math.sin(ro)*f]}}","RP.tuer=[x+Math.
  ("const poolHoch=()=>typeof S!=='undefined'&&S&&OFFEN.an&&OFFEN.W.pool&&S.air&&S.ra&&S.ra.pin&&S.ra.vy0>3.3?1:0;","const poolHoch=()=>typeof S!=='undefined'&&S&&OFFEN.an&&OFFEN.W.pool&&S.air&&(S.traF||S.ra&&S.ra.pin&&S.ra.vy0>3.3)?1:0;"),
  ("hier(){return OFFEN.an&&WE!=='osurf4'","hier(){return OFFEN.an&&!OFFEN.W.halle&&WE!=='osurf4'")])
 N('r3.js',[("function zusatzBau(o){if(o.leer)return new T.Group();","function zusatzBau(o){if(o.leer)return new T.Group();if(INNEN11[o.t])return INNEN11[o.t](o);"),("  {const i=p.id==='niere'?16:60,","  if(p.leiter!==0){const i=p.id==='niere'?16:60,"),("const api={ok:false,",D('r3halle11.js')+"const api={ok:false,")])
+# ---- Runde 4: Laax aus der Luft, Foto mit kleinem Bild
+N('offen.js',[("if(Math.abs(P[0])>LX-30||P[1]<15||P[1]>LEN-30){const w=Math.atan2(W.mitte[0]","if(P[0]<W.grenze[0]+30||P[0]>W.grenze[1]-30||P[1]<W.grenze[2]+15||P[1]>W.grenze[3]-30){const w=Math.atan2(W.mitte[0]"),
+ ("auf+=klem(gx*5.5,0,3.2)*klem(1-hg/110,0,1)}","auf+=klem(gx*5.5*Math.sign(W.WINDX||1),0,3.2)*klem(1-hg/110,0,1);if(W.HANG){const gd=(W.Y(P[0],P[1]-12)-W.Y(P[0],P[1]+12))/24;auf+=klem(gd*3.4,0,2)*klem(1-hg/110,0,1)}}"),
+ ("OFFEN.W.mx||OFFEN.W.flieg||OFFEN.W.surf))},\n art()","OFFEN.W.mx||OFFEN.W.flieg&&SK||OFFEN.W.surf))},\n art()")])
+open(P+'offen.js','a').write(D('flug11.js')+D('foto11.js'))
+N('parks.js',[("Gleitschirm:['oflug']","Gleitschirm:['oflug','olaaxf']")])
+N('spots10.js',[("w:['laax','oacad'],t:'Der Berg und die Freestyle Academy'","w:['laax','oacad','olaaxf'],t:'Der Berg, die Freestyle Academy und Gleitschirm'")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

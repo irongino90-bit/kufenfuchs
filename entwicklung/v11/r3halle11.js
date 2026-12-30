@@ -34,3 +34,9 @@ function tuerBau(o){const g=new T.Group(),t=new Teile(),a=!o.club;t.add(new T.Bo
  if(a){const x=halleTex(1024,150,(q,W,H)=>{q.fillStyle='#14202e';q.fillRect(0,0,W,H);q.fillStyle='#ffd23e';q.font='800 84px system-ui,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('FREESTYLE ACADEMY',W/2,H/2+4,W-50)}),s=new T.Mesh(new T.PlaneGeometry(6,.88),new T.MeshStandardMaterial({map:x,emissive:'#fff',emissiveMap:x,emissiveIntensity:.8}));s.rotation.y=Math.PI/2;s.position.set(.16,3.4,0);g.add(s)}
  else{const l=new T.Mesh(new T.SphereGeometry(.09,10,8),new T.MeshBasicMaterial({color:'#ff5fa2'}));l.position.set(.2,2.4,0);g.add(l)}return g}
 const INNEN11={halle11:halleBau,tuch11:tuchBau,airbag11:airbagBau,tuer11:tuerBau};
+// Runde 4: Landeplatz mit zwei Ringen im Schnee, Windsack und Fahnen
+function landeBau(o){const g=new T.Group(),t=new Teile(),y0=bergY(o.x,o.d),Y=(x,z)=>bergY(o.x+x,o.d-z)-y0;const ring=(r,b,f)=>{const p=[],ix=[],n=56;for(let i=0;i<=n;i++){const a=i/n*6.2832;for(const q of [r-b,r+b]){const x=Math.cos(a)*q,z=Math.sin(a)*q;p.push(x,Y(x,z)+.35,z)}if(i){const k=i*2;ix.push(k-2,k-1,k,k-1,k+1,k)}}const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(p,3));G.setIndex(ix);G.computeVertexNormals();g.add(new T.Mesh(G,new T.MeshBasicMaterial({color:f,side:T.DoubleSide})))};ring(26,.7,'#d6336c');ring(9,.6,'#e8642c');ring(1.2,1.2,'#e8642c');
+ for(let i=0;i<8;i++){const a=i*.785,x=Math.cos(a)*30,z=Math.sin(a)*30,y=Y(x,z);t.stab([x,y-.3,z],[x,y+2.6,z],.05,'#d8dde2',6);t.add(new T.BoxGeometry(.06,.8,1.1),i%2?'#e8642c':'#f2c230',x,y+2.1,z+.58)}
+ {const x=22,z=-24,y=Y(x,z);t.stab([x,y-.3,z],[x,y+7,z],.08,'#d8dde2',8);for(let i=0;i<5;i++)t.add(new T.CylinderGeometry(.55-.07*i,.62-.07*i,.8,12).rotateZ(Math.PI/2),i%2?'#f2f2ee':'#e8452c',x-.5-i*.78,y+6.7-i*i*.05,z)}
+ const m=new T.Mesh(t.fertig(),BKUN);m.castShadow=true;g.add(m);return g}
+INNEN11.lande11=landeBau;

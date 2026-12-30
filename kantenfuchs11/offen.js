@@ -591,7 +591,7 @@ function flAkro(k,r){const s=S;if(!s||!s.fl||mode!=='play'||s.count>0)return;con
    const dr=1.1*st/q[3]*kern*r*2;wx+=-ed/(r*R+1)*dr;wd+=ex/(r*R+1)*dr;
    if(r<.8&&hr>W.BASIS-22&&!(F.wb&&F.wb[i])){(F.wb=F.wb||{})[i]=1;s.score+=150;toast('Wolkenbasis erreicht +150');sfx('star')}});
   // Hangaufwind (Wind aus Westen, also in +x)
-  {const gx=(W.Y(P[0]+12,P[1])-W.Y(P[0]-12,P[1]))/24;auf+=klem(gx*5.5,0,3.2)*klem(1-hg/110,0,1)}
+  {const gx=(W.Y(P[0]+12,P[1])-W.Y(P[0]-12,P[1]))/24;auf+=klem(gx*5.5*Math.sign(W.WINDX||1),0,3.2)*klem(1-hg/110,0,1);if(W.HANG){const gd=(W.Y(P[0],P[1]-12)-W.Y(P[0],P[1]+12))/24;auf+=klem(gd*3.4,0,2)*klem(1-hg/110,0,1)}}
   if(hg<5&&p<-.4)sink*=.45;                                                         // Abfangen vor dem Aufsetzen
   F.vy+=((auf-sink)-F.vy)*Math.min(1,dt*1.6);s.y+=F.vy*dt;s.d+=F.v*dt+(wx*O.s+wd*O.c)*dt;s.x+=(wx*O.c-wd*O.s)*dt;s.v=s.v2=F.v;s.vx=0;s.vy=F.vy;s.air=true;s.airT=.3;s.lean+=(b*.9-s.lean)*Math.min(1,dt*5);
   flKlapper(s,F,b,hg,ruhig,P,dt);O.rot((b*.82+(F.kl?F.kl.r*.9:0))*dt,s);F.hg=hg;F.auf=F.vy;
@@ -601,7 +601,7 @@ function flAkro(k,r){const s=S;if(!s||!s.fl||mode!=='play'||s.count>0)return;con
   // Ringe
   if(W.R)for(const o of W.R){if(o.ok)continue;if(o.t==='wende'){if(Math.hypot(P[0]-o.x,P[1]-o.d)<45&&(!W.R[F.ri]||W.R[F.ri]===o)){o.ok=1;s.weg.add(o.i);F.ri++;s.score+=400;toast('Wendepunkt '+F.ri+' von '+W.R.length+' +400');sfx('star')}continue}if(Math.hypot(P[0]-o.x,P[1]-o.d)<11&&Math.abs(s.y-o.hy)<12){o.ok=1;s.weg.add(o.i);F.ri++;s.score+=250;toast('Ring '+F.ri+' von '+W.R.length);sfx('star')}}
   // Weltrand: sanft zurückdrehen
-  if(Math.abs(P[0])>LX-30||P[1]<15||P[1]>LEN-30){const w=Math.atan2(W.mitte[0]-P[0],W.mitte[1]-P[1]);let e=w-O.th;e-=Math.round(e/6.2832)*6.2832;O.rot(klem(e,-1.5*dt,1.5*dt),s)}
+  if(P[0]<W.grenze[0]+30||P[0]>W.grenze[1]-30||P[1]<W.grenze[2]+15||P[1]>W.grenze[3]-30){const w=Math.atan2(W.mitte[0]-P[0],W.mitte[1]-P[1]);let e=w-O.th;e-=Math.round(e/6.2832)*6.2832;O.rot(klem(e,-1.5*dt,1.5*dt),s)}
   // Boden: jede Berührung beendet den Flug
   const g2=bergY(s.x,s.d);let baum=false;if(hg<14)inDerNaehe(s.d,o=>{if(o.t==='baum'&&Math.hypot(o.x-s.x,o.d-s.d)<1.6*(o.s||1)&&s.y<g2+7*(o.s||1))baum=true});
   if(s.y<=g2+.5||baum){s.y=Math.max(s.y,g2);s.air=false;const q=Math.hypot(P[0]-W.LP[0],P[1]-W.LP[1]);
@@ -1720,7 +1720,7 @@ const STURZ={
 var WETTER={w:{n:0,f:0,w:0,e:0},wind:{x:0,d:0},t:0,nass:0,ri:.7,zp:null,zt:0,
  ZIEL:{0:[0,0,0,0],1:[1,.12,.1,0],2:[0,1,0,0],3:[.95,.25,1,0],4:[0,0,.12,1]},
  hier(){return OFFEN.an&&!OFFEN.W.halle&&WE!=='osurf4'&&WE!=='grotte'},
- regen(){return !!(SK||WA()||OFFEN.W&&(OFFEN.W.erde||OFFEN.W.mx||OFFEN.W.flieg||OFFEN.W.surf))},
+ regen(){return !!(SK||WA()||OFFEN.W&&(OFFEN.W.erde||OFFEN.W.mx||OFFEN.W.flieg&&SK||OFFEN.W.surf))},
  art(){const a=CFG.wett||0;if(a!==5)return a;return[0,1,2,0,3,4][Math.floor(this.t/150)%6]},
  // Uhrzeit im Spiel, 0 bis 24. Ein ganzer Tag dauert zehn Minuten, die Nacht geht doppelt so schnell vorbei
  uhr(){if(CFG.zeit===5){const d=new Date();return d.getHours()+d.getMinutes()/60}if(this.h===undefined)this.h=9.5;return this.h},
@@ -1885,3 +1885,40 @@ if(typeof document!=='undefined'&&typeof addEventListener==='function')addEventL
  b.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(w&&mode==='play')TUER.rein(w)});
  const z=document.createElement('button');z.id='zurlaax';z.className='sec';z.textContent='Zurück nach Laax';z.onclick=()=>TUER.raus();const re=document.getElementById('resume');if(re)re.after(z);
  setInterval(()=>{const n=TUER.nah();w=n&&n[0];b.style.display=n?'block':'none';if(n&&b.textContent!==n[1])b.textContent=n[1];z.style.display=TUER.von&&(WE==='oacad'||WE==='oclub')?'':'none'},200)});
+
+// ===== Variante 11, Runde 4 (Nero 30.12.: Gleitschirm an echten Orten, der ganze Laax-Berg): Laax aus der Luft =====
+// Gelände, Häuser und Lifte sind die der Welt laax (Massstab 1:2). Startplätze Crap Sogn Gion Süd und Nord sowie Landeplätze Larnags, Plaun und Flims nach den Koordinaten des Vol Liber Grischun (LV95). Falera liegt ausserhalb der Karte
+// Geschätzt: Starts am Vorab, an der La Siala und in Nagens, alle Thermikstellen
+{const L=OW.laax,g=(E,N)=>[(2736000-E)/2,(1195000-N)/2],LPS={larnags:['Larnags',...g(2738547,1187490)],plaun:['Plaun',...g(2736926,1189912)],flims:['Flims',...g(2740555,1188855)]},
+ TH=[[330,3330,95,3.6],[-300,3560,110,3.8],[-880,3700,100,3.4],[-700,2900,115,3.6],[-1500,3000,110,3.6],[-1250,2150,105,3.4],[1100,3050,110,3.4],[1450,1500,110,3.2],[300,2350,105,3.4],[-1950,2700,100,3.5]];
+ const F=OW.olaaxf=Object.create(L);Object.assign(F,{flieg:1,TH,WINDX:-1.1,LEE:-.16,BASIS:430,HANG:1,LPS,thSt:(i,t)=>.8+.2*Math.sin(t/38+i*1.7),WENDE:[],kacheln:3,sicht:520,radar:420,start(s){F.R=[]},startOrt:e=>[e.x,e.a],
+  fernWald:(x,d)=>Object.values(LPS).some(q=>Math.hypot(x-q[1],d-q[2])<75)?0:L.fernWald(x,d),
+  radarZ(G,f,k){L.radarZ.call(F,G,f,k);for(const t of TH){const q=f(t[0],t[1]);G.fillStyle='rgba(255,255,255,.7)';G.strokeStyle='rgba(40,70,110,.6)';G.lineWidth=k;G.beginPath();G.arc(q[0],q[1],5*k,0,6.3);G.fill();G.stroke()}const l=F.LP,q=f(l[0],l[1]);G.strokeStyle='#d6336c';G.lineWidth=2.5*k;G.beginPath();G.arc(q[0],q[1],7*k,0,6.3);G.stroke()},
+  bau(H){const {O}=H;L.bau(H);for(let i=OBJ.length-1;i>=0;i--){const o=OBJ[i];if((o.t==='baum'||o.t==='fels'||o.t==='kick'||o.t==='rail')&&Object.values(LPS).some(q=>Math.hypot(o.x-q[1],o.d-q[2])<45))OBJ.splice(i,1)}
+   TH.forEach((t,i)=>O({t:'thermik',x:t[0],d:t[1],R:t[2],k:i,B:F.BASIS,lee:F.LEE}));for(const k in LPS)O({t:'lande11',x:LPS[k][1],d:LPS[k][2],n:LPS[k][0],w:1})}});
+ Object.defineProperty(F,'LP',{get(){const q=LPS[typeof S!=='undefined'&&S&&S.E&&S.E.lp||'larnags'];return[q[1],q[2]]}});
+ WELTEN.olaaxf=Object.assign({},WELTEN.laax);TUNNEL.olaaxf=TUNNEL.laax||[];
+ PARKS.olaaxf={name:'Laax aus der Luft',sport:'Gleitschirm',unter:'Laax aus der Luft. Der ganze Berg nach echten Höhen, mit den Startplätzen am Crap Sogn Gion und den Landeplätzen Larnags, Plaun und Flims. Wiegen lenkt, nach vorn macht schnell, nach hinten bremst. Unter den Wolken steigt es.',licht:PARKS.spitz.licht};
+ const [sx,sd]=g(2735547,1188521),[nx,nd]=g(2735710,1188630);
+ PARKS.olaaxf.ev=[{id:'lf1',name:'Crap Sogn Gion Süd nach Larnags',sub:'Der Klassiker: Start nach Süden, Landung bei der Talstation.',a:sd,x:sx,th:22,lp:'larnags',med:[600,1100,1500]},{id:'lf2',name:'Crap Sogn Gion Nord nach Plaun',sub:'Der Winterstart Richtung Osten, kurzer Flug auf 1620 Meter.',a:nd,x:nx,th:-112,lp:'plaun',med:[600,1000,1400]},
+  {id:'lf3',name:'Vorab Gletscher nach Larnags',sub:'Ganz oben los, über den halben Berg.',a:1125,x:1545,th:-35,lp:'larnags',med:[700,1300,2000]},{id:'lf4',name:'La Siala nach Flims',sub:'Über Nagens und Startgels bis auf die Wiese bei den Bergbahnen.',a:690,x:700,th:-48,lp:'flims',med:[700,1300,2000]},
+  {id:'lf5',name:'Thermikflug am Crap Sogn Gion',sub:'Drei Minuten oben bleiben. Jeder Meter, den du steigst, zählt.',a:sd,x:sx,th:22,lp:'larnags',zeitO:180,steig:1,med:[300,700,1300]},{id:'lf6',name:'Freier Flug ab Nagens',sub:'Ohne Ziel. Flieg, solange dich die Luft trägt.',a:1720,x:-440,th:-30,lp:'flims'}];PARKS.olaaxf.sp=[]}
+// ===== Variante 11, Runde 4 (Nero 30.12.: Kameraposition frei wählbar beim Foto, auch mit Bild-in-Bild) =====
+// Das Spiel steht still: zuerst die eine Sicht als kleines Bild festhalten, dann die Kamera weiterdrehen und beide zusammen speichern. Das kleine Bild lässt sich verschieben
+const FOTO2={ein:null,u:.03,v:.05,w:.3,
+ nimm(f){if(!FOTO.wr){FOTO.wr=1;const r0=R3.render;R3.render=function(){const q=r0.apply(this,arguments);if(FOTO.snap){const g=FOTO.snap;FOTO.snap=null;g()}return q}}FOTO.snap=()=>f([...document.querySelectorAll('canvas')].find(c=>c.id!=='c'&&c.width>200&&!c.dataset.pip))},
+ root:()=>document.getElementById('root')||document.body,
+ setz(q,w,h,spiegel){this.weg();const c=document.createElement('canvas');c.dataset.pip='1';const a=q===undefined?0:Math.min(1,1100/w);c.width=Math.round(w*a);c.height=Math.round(h*a);const x=c.getContext('2d');if(spiegel){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(q,0,0,c.width,c.height);c.style.cssText='position:absolute;z-index:2;border:3px solid #fff;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.4);touch-action:none;box-sizing:border-box;cursor:move;height:auto';c.setAttribute('aria-label','Kleines Bild, verschiebbar');this.ein=c;
+  c.onpointerdown=e=>{e.stopPropagation();c.setPointerCapture(e.pointerId);const p=HXY(e),R=this.root();this.z=[p[0]-this.u*R.clientWidth,p[1]-this.v*R.clientHeight]};c.onpointermove=e=>{e.stopPropagation();if(!this.z)return;const p=HXY(e),R=this.root();this.u=(p[0]-this.z[0])/R.clientWidth;this.v=(p[1]-this.z[1])/R.clientHeight;this.lage()};c.onpointerup=c.onpointercancel=e=>{e.stopPropagation();this.z=null};
+  FOTO.d.append(c);this.lage();this.knopf()},
+ lage(){const c=this.ein,R=this.root(),W1=R.clientWidth,H1=R.clientHeight;if(!c)return;const hoch=c.height>c.width,w=hoch?.3*H1*1.35*c.width/c.height:this.w*W1,h=w*c.height/c.width;this.u=klem(this.u,.01,Math.max(.01,1-w/W1-.01));this.v=klem(this.v,.015,Math.max(.015,1-h/H1-.015));this.b=[w/W1,h/H1];c.style.left=this.u*100+'%';c.style.top=this.v*100+'%';c.style.width=w+'px'},
+ weg(){if(this.ein)this.ein.remove();this.ein=null;this.knopf()},
+ knopf(){const b=document.getElementById('fotok');if(b)b.textContent=this.ein?'Kleines Bild weg':'Als kleines Bild'},
+ async ich(){let st=null;try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280}},audio:false});const v=document.createElement('video');v.muted=true;v.playsInline=true;v.srcObject=st;await v.play();for(let i=3;i>0;i--){toast('Foto in '+i);const b=document.getElementById('fotoi');if(b)b.textContent='Foto in '+i;await new Promise(r=>setTimeout(r,800))}if(FOTO.an)this.setz(v,v.videoWidth,v.videoHeight,1)}catch(e){const b=document.getElementById('fotoi');if(b){b.textContent='Kamera gesperrt';setTimeout(()=>{b.textContent='Mein Gesicht'},2200)}return}finally{if(st)st.getTracks().forEach(t=>t.stop())}const b=document.getElementById('fotoi');if(b)b.textContent='Mein Gesicht'},
+ bild(gl){const c=document.createElement('canvas');c.width=gl.width;c.height=gl.height;const x=c.getContext('2d');x.drawImage(gl,0,0);if(this.ein){const W1=c.width,H1=c.height,X=this.u*W1,Y=this.v*H1,w=this.b[0]*W1,h=this.b[1]*H1,r=w*.035,ra=Math.max(3,w*.012);x.save();x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=w*.05;x.fillStyle='#fff';x.beginPath();x.roundRect(X,Y,w,h,r);x.fill();x.restore();x.save();x.beginPath();x.roundRect(X+ra,Y+ra,w-2*ra,h-2*ra,r*.8);x.clip();x.drawImage(this.ein,X,Y,w,h);x.restore()}return c}};
+const FOTOP=[['Hinten',.05,.2,6],['Vorn',3.05,.12,4.5],['Seite',1.6,.08,5],['Boden',2.5,-.04,3.6],['Oben',.4,1.15,9],['Weit',.9,.3,16]];
+{const a0=FOTO.auf;FOTO.auf=function(){const an=this.an;a0.apply(this,arguments);if(an||!this.an)return;const d=this.d;d.style.position='absolute';FOTO2.root().append(d);const R=d.firstElementChild;R.style.flexWrap='wrap';R.style.padding='0 8px';const kn=(id,t,f)=>{const b=document.createElement('button');b.className='sec';if(id)b.id=id;b.textContent=t;b.style.pointerEvents='auto';b.onclick=f;return b};
+  R.insertBefore(kn('fotok','Als kleines Bild',()=>{if(FOTO2.ein){FOTO2.weg();return}FOTO2.nimm(gl=>{FOTO2.setz(gl,gl.width,gl.height)})}),R.firstChild);R.insertBefore(kn('fotoi','Mein Gesicht',()=>FOTO2.ich()),R.children[1]);
+  const o=document.createElement('div');o.style.cssText='position:absolute;right:max(8px,var(--sr,env(safe-area-inset-right)));top:8px;display:flex;flex-direction:column;gap:6px;pointer-events:none';for(const q of FOTOP){const b=kn('',q[0],()=>{this.a=q[1];this.e=q[2];this.r=q[3]});b.style.cssText+=';min-height:40px;font-size:14px;padding:6px 12px';o.append(b)}d.append(o)};
+ const z0=FOTO.zu;FOTO.zu=function(){FOTO2.ein=null;return z0.apply(this,arguments)};
+ FOTO.speicher=function(){FOTO2.nimm(gl=>FOTO2.bild(gl).toBlob(async b=>{if(!b)return;const n='kantenfuchs-'+TAG.datum()+'-'+Date.now()%100000+'.jpg';FOTO.letzt=b.size;try{const f=new File([b],n,{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000)},'image/jpeg',.92))}}
