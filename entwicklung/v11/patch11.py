@@ -169,6 +169,9 @@ N('offen.js',[(" const waldD=(x,d)=>{const h=roh(x,d);if(h>2020||praepL(x,d)>.03
  ("d=300+r()*(LEN-420),h=roh(x,d);if(h>2060||","d=300+r()*(LEN-420),h=roh(x,d);if(h>2060||umHaus().some(q=>Math.hypot(q[0]-x,q[1]-d)<40)||"),
  ("    OW.laax.hut=hut}\n   for(let d=20;","    OW.laax.hut=hut}\n   const UZ=new Set();for(const [x,d,ro,A,B,h] of umHaus()){O({t:'bau',x,d,b:A*.62,tf:B*.62,h:h*.62,k:1,ro:Math.atan2(Math.cos(ro),Math.sin(ro)),leer:1,w:1});const R=A*.31+3;for(let u=-R;u<=R;u+=4)for(let v=-R;v<=R;v+=4)UZ.add(Math.round((x+u)/8)*2000+Math.round((d+v)/8))}\n   for(let d=20;"),
  ("if(r()<waldD(X,Dd)*.66&&","if(r()<waldD(X,Dd)*.66&&!UZ.has(Math.round(X/8)*2000+Math.round(Dd/8))&&")])
+# ---- Runde 26: Netze einer verlassenen Welt aus der Grafikkarte nehmen
+N('r3.js',[("for(const m of P.dinge.values())world.remove(m);P.dinge.clear();\n if(P.fest)world.remove(P.fest);","for(const m of P.dinge.values()){world.remove(m);weltFrei(m)}P.dinge.clear();\n if(P.fest){world.remove(P.fest);weltFrei(P.fest)}"),
+ ("function weltNeu(){","function weltFrei(g){g.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose()})}\nfunction weltNeu(){")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
