@@ -211,6 +211,16 @@ N('r3.js',[("const api={ok:false,",D('r3erli11.js')+"const api={ok:false,"),("gr
 N('parks.js',[("'obeton','oacad','opool',","'obeton','oerli','oacad','opool',")])
 N('spots10.js',[("w:['obeton','aare'],t:'Betonoase und die zwei Spots an der Aare'","w:['obeton','aare','oerli'],t:'Betonoase, zwei Spots an der Aare und der Shop in Erlinsbach'")])
 N('offen.js',[(" if(O.um&&!(s.safe>0)&&!W.surf)for(const o of O.um){if(o.t==='zelt'"," if(W.mauer&&!(s.safe>0)){const h=W.mauer(P[0],P[1]);if(h&&s.y<h){crash('In die Hauswand');return}}\n if(O.um&&!(s.safe>0)&&!W.surf)for(const o of O.um){if(o.t==='zelt'")])
+# ---- Runde 32: BMX in den Skate-Welten
+open(P+'rueck11.js','a').write(D('bmx11.js'))
+s_=open(P+'r3.js').read();i=s_.rindex('motoBild();skiBild()');s_=s_[:i]+'motoBild();skiBild();bmxBild()'+s_[i+len('motoBild();skiBild()'):];open(P+'r3.js','w').write(s_)
+N('r3.js',[("const api={ok:false,",D('r3bmx11.js')+"const api={ok:false,"),("&&!(SKI.an()&&!S_.zuFuss&&","&&!((SKI.an()||BMX.an())&&!S_.zuFuss&&"),("if(art==='ski')return skiKachel(q);","if(art==='ski')return skiKachel(q);if(art==='bmx')return bmxKachel(q);"),
+ ("(api2.ski?20:0);skiSchau(M_,api2.zeig&&api2.ski,bz);","(api2.ski?20:0)+(api2.bmx?40:0);skiSchau(M_,api2.zeig&&api2.ski,bz);bmxSchau(M_,api2.zeig&&api2.bmx);"),("R_.g.visible=k===1;v=-1}if(v!==RIDER.v)","R_.g.visible=k===1&&!api2.bmx;v=-1}if(v!==RIDER.v)")])
+N('menu10.js',[("['Ski','ski',RIDER.SKI||[],'bk',0,0]]","['Ski','ski',RIDER.SKI||[],'bk',0,0],['BMX','bmx',RIDER.BMX||[],'bx',1,0]]"),("kl=[0,1,2,2,0][bArt]","kl=[0,1,2,2,0,1][bArt]"),("VS.ski=bArt===4?1:0;","VS.ski=bArt===4?1:0;VS.bmx=bArt===5?1:0;"),
+ ("else if(a[1]==='snow')D().ski=0;","else if(a[1]==='snow')D().ski=0;else if(a[1]==='bmx')D().bmx=1;else if(a[1]==='skate')D().bmx=0;"),("n))):'',w,EIG.zeile(","n))):bArt===1||bArt===5?E('div',{class:'wahlr',role:'group','aria-label':'Auf der Strasse'},E('b',{},'Auf der Strasse fahre ich'),...[['Skateboard',0],['BMX',1]].map(([n,k])=>E('button',{'aria-pressed':String(!!D().bmx===!!k),onclick:()=>{BMX.setz(k);bArt=k?5:1;zeigB();mal()}},n))):'',w,bArt===5?'':EIG.zeile("),
+ ("bArt=D().ski?4:bArt===4?0:bArt;","bArt=OFFEN&&SPORTVON[WELT]==='Skateboard'?(D().bmx?5:1):D().ski?4:bArt>3?0:bArt;")])
+N('offen.js',[("SK?'Aufs Brett':'Anschnallen'","SK?typeof BMX!=='undefined'&&BMX.an()?'Aufs Rad':'Aufs Brett':'Anschnallen'")])
+N('tricks10.js',[("n==='Snowboard'?[n,'Ski']:[n]","n==='Snowboard'?[n,'Ski']:n==='Skateboard'?[n,'BMX']:[n]")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
