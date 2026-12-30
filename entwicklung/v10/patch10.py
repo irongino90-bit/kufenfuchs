@@ -52,7 +52,7 @@ N('spiel.js',[
 ])
 N('r3.js',[
  ("world=scene;","world=new T.Group();scene.add(world);"),
- ("function welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}",open(E+'r3zusatz.js').read()+'\n'+open(E+'r3bahn.js').read()+'\n'+open(E+'r3welt.js').read()+open(E+'r3rider.js').read()+open(E+'r3laax.js').read()+"\nfunction welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}if(OFFEN.an)return weltO(d,x,t);"),
+ ("function welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}",open(E+'r3zusatz.js').read()+'\n'+open(E+'r3bahn.js').read()+'\n'+open(E+'r3welt.js').read()+open(E+'r3kopf.js').read()+open(E+'r3rider.js').read()+open(E+'r3laax.js').read()+"\nfunction welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}if(OFFEN.an)return weltO(d,x,t);"),
  ("if(o.t==='baum'&&o.d>=k*CL&&o.d<(k+1)*CL)L[o.k].push(o);","if(o.t==='baum'&&o.d>=k*CL&&o.d<(k+1)*CL&&(TKX===null||o.x>=TKX*CL&&o.x<(TKX+1)*CL))L[o.k].push(o);"),
  ("if(SK){const t=teile().stueckTeile(k*CL,(k+1)*CL);G.add(t)}","if(SK&&(TKX===null||TKX===0)){const t=teile().stueckTeile(k*CL,(k+1)*CL);G.add(t)}"),
  ("for(let x=-960;x<=960;x+=30)xs.push(x);","if(OFFEN.an){const G=OFFEN.W.grenze,st=Math.max(30,(G[1]-G[0]+400)/64);for(let x=G[0]-200;x<=G[1]+200;x+=st)xs.push(x)}else for(let x=-960;x<=960;x+=30)xs.push(x);"),
@@ -381,6 +381,15 @@ N('mensch.js',[
  # Zehenbogen: Hüfte über die Kante, hintere Hand hoch. Fersenbogen: er sitzt in den Bogen, die vordere Hand zeigt voraus
  ("zF.lerp(V(.5*sn,.2,-.62),w*(sn>0?.35:.9));zB.lerp(V(.46*sn,.16,.5),w*(sn>0?.9:.35))}","if(sn>0){zF.lerp(V(.46,.3,-.5),w*.75);zB.lerp(an(-.16,.62,.6),w*.7)}else{zF.lerp(an(.16,.5,-.74),w*.75);zB.lerp(V(-.52,.24,.4),w*.7)}}\n  // auf dem Rail und im Butter: Arme breit und locker auf Hüfthöhe, die vordere führt in Fahrtrichtung\n  if(!f&&!gk&&(S.grind||qs>.5&&!S.air)&&!o.seil){const j=S.grind?.75:.5*qs,b=Math.sin(t*2.6)*.07;zF.lerp(an(.22,.42+b,-.6),j);zB.lerp(an(-.06,.4-b,.62),j)}\n  if(wo>.02){zF.lerp(an(.1+.25*Math.sin(t*15),.7+.25*Math.cos(t*13),-.62),Math.min(1,wo*1.3));zB.lerp(an(.05+.25*Math.cos(t*14),.72+.25*Math.sin(t*12),.62),Math.min(1,wo*1.3))}"),
  ("if(f&&f.kind!=='splat'){zF.add(V(.2*Math.sin(t*15),.3+.2*Math.sin(t*12),-.1));zB.add(V(.2*Math.cos(t*14),.3+.2*Math.cos(t*11),.1))}","if(f&&f.kind!=='splat'){const w=f.wild===undefined?1:f.wild;zF.add(V(.2*Math.sin(t*15)*w,.3+.2*Math.sin(t*12)*w,-.1));zB.add(V(.2*Math.cos(t*14)*w,.3+.2*Math.cos(t*11)*w,.1))}")])
+# Runde 82: Schultern gehen in den Rumpf über, Jacke glatter, Kopf sitzt tiefer
+N('mensch.js',[("[.68,.2,.27],[.84,.165,.235],[.94,.11,.135],[1,.085,.09]]","[.66,.198,.268],[.8,.182,.272],[.88,.158,.232],[.95,.115,.145],[1,.09,.095]]"),
+ ("f=k?1:1+.055*(steppe(t,9)-.6)*Math.min(1,(1-t)*5)","f=k?1:1+.026*(steppe(t,9)-.6)*Math.min(1,(1-t)*5)"),(":na?NA:JA):JC},.035,1,.05)" if False else "return Math.abs(w-6.2832)<.08","return Math.abs(w-6.2832)<.08"),
+ ("const A0=prof([[0,.09,.09],[.1,.112,.112],[.45,.095,.095]","const A0=prof([[0,.1,.105],[.1,.118,.118],[.25,.106,.106],[.45,.094,.094]"),
+ ("1+.07*(steppe(t,8)-.6)","1+.034*(steppe(t,8)-.6)"),
+ ("const a=an(.0,.47,.185*z),m=gelenk(a,b,V(-.55,-.55,.6*z),.66+.1*gk)","const a=an(-.004,.468,.158*z),m=gelenk(a,b,V(-.55,-.55,.6*z),.68+.1*gk)"),
+ ("kopf.position.copy(an(.045,.775,0));const want","kopf.position.copy(an(.045,.738,0));const want"),
+ ("griff.visible=false;kopf.position.copy(an(.045,.775,0))","griff.visible=false;kopf.position.copy(an(.045,.738,0))"),
+ ("const a=an(0,.47,.185*z),b=b0.clone()","const a=an(-.004,.468,.158*z),b=b0.clone()")])
 # Runde 77: in der Rampe und im Becken kein ungewolltes Abheben von der Wand
 N('spiel.js',[("if(!can||s.grind||!haveYaw)s.bu=null","if(!can||s.grind||s.ra||!haveYaw)s.bu=null"),("if(s.prT>.4)punkte(","if(s.prT>.4&&!s.ra)punkte("),("if(!imPipe&&!kante&&!(s.pf>6)","if(!imPipe&&!kante&&!(s.ra&&s.ra.L)&&!(s.pf>6)")])
 # Runde 63 (Nero 29.12., 11:57): Knopf Dreh macht auch in der Luft Vierteldrehungen, die stehen bleiben. Erst kurz vor der Landung dreht das Brett von selbst gerade. Wischen und Trick-Plätze geben weiter 360. Knopf Mitte richtet auch das Brett aus

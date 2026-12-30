@@ -593,6 +593,12 @@ Handysteuerung, Stillstand, Schneespur, Haltung, Wasserrichtung.
 - Zu Fuss: nach einer Sekunde nach vorn von selbst ins Rennen, auch ohne Brett an den Füssen im Schnee schneller (4,8 m/s).
 - Tests `park80.js`, `mitte10.js`.
 
+## Runde 82, 30.12.: Rider und Bretter
+- `r3kopf.js`: modellierter Kopf (Nase, Lippen, Brauen, Kiefer, Ohren, Haare), Hals, Rippenmütze, Brille mit gewölbtem Glas, Schaum und Band, Halstuch, Kapuze. `kopfNeu`, `kopfZeig`.
+- Bretter je Sportart: `RIDER.SKATES`, `WAKES`, `SURFS` neben `BRETTER`; Grafik `brettKunst`, Auswahlbild `brettKachel`, anwenden mit `bretterAn`. Gespeichert in `bs`, `bw`, `bu`.
+- Unterseiten: Schrift stand spiegelverkehrt, `untenRecht` dreht das Netz einmal.
+- `kopf10.py`: Nahaufnahmen des Riders in allen drei Kleidungen.
+
 ## Runde 81, 30.12., 01:02 (Stand «Kante»)
 
 **Gebaut:**
