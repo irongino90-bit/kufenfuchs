@@ -184,6 +184,9 @@ N('menu10.js',[("const auf=()=>{show('riderm');","const auf=()=>{bArt=D().ski?4:
  ("onclick:()=>{D()[a[3]]=i;RIDER.merk();mal()}});if(typeof brettKachel","onclick:()=>{D()[a[3]]=i;if(a[1]==='ski')D().ski=1;else if(a[1]==='snow')D().ski=0;RIDER.merk();mal()}});if(typeof brettKachel")])
 N('r3.js',[("const k=api2.kleid,ks=k+(api2.surf?9:0);if(ks!==kl){kl=ks;","const k=api2.kleid,ks=k+(api2.surf?9:0)+(api2.ski?20:0);skiSchau(M_,api2.zeig&&api2.ski,bz);if(ks!==kl){kl=ks;"),("M_.brett.visible=k===0;M_.wake.visible=k===2&&!api2.surf;","M_.brett.visible=k===0&&!api2.ski;M_.wake.visible=k===2&&!api2.surf;")])
 s_=open(P+'r3.js').read();assert s_.count('motoBild()')==2;i=s_.rindex('motoBild()');s_=s_[:i]+'motoBild();skiBild()'+s_[i+len('motoBild()'):];open(P+'r3.js','w').write(s_)
+# ---- Runde 28: Titel, Vitrine, Aufgabe der Woche; Ski in der Trickliste
+open(P+'rueck11.js','a').write(D('titel11.js'))
+N('tricks10.js',[("const N=Object.keys(SPORTW).filter(n=>TRL.liste[n])","const N=Object.keys(SPORTW).flatMap(n=>n==='Snowboard'?[n,'Ski']:[n]).filter(n=>TRL.liste[n])"),("if(sport==='Snowboard'||sport==='Skateboard')K.push","if(sport==='Snowboard'||sport==='Ski'||sport==='Skateboard')K.push")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
