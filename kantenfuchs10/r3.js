@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js';
-import {stadtTeile} from './stadtbild.js';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js';
+import {menschBau,brettBau} from './mensch.js?v=V10%20%C2%B7%2030.12.%2002%3A49%20Hand';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V10%20%C2%B7%2030.12.%2002%3A49%20Hand';
+import {stadtTeile} from './stadtbild.js?v=V10%20%C2%B7%2030.12.%2002%3A49%20Hand';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V10%20%C2%B7%2030.12.%2002%3A49%20Hand';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten
@@ -379,7 +379,7 @@ function umwelt(d){const k=WE+Math.round(d/600);if(P.envK===k||!P.pm)return;P.en
 // ---- Schneestaub in Welt-Lage ----
 const NSP=620,SP=[];let spI=0;
 function spray(x,y,d,vx,vy,vd,s,l,k){const q=SP[spI=(spI+1)%NSP];q.k=k||0;q.x=x;q.y=y;q.d=d;q.vx=vx;q.vy=vy;q.vd=vd;q.s=s;q.l=q.L=l}
-function updSpray(dt){const a=P.sprayP.userData;for(let i=0;i<NSP;i++){const q=SP[i];if(q.l>0){q.l-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.d+=q.vd*dt;q.vy-=(q.k?.9:6)*dt;q.vx*=1-(q.k?2.6:1.5)*dt;q.vd*=1-(q.k?2.4:1.2)*dt;if(q.k)q.vy*=1-1.4*dt;const t=1-q.l/q.L;a.p[i*3]=q.x;a.p[i*3+1]=q.y;a.p[i*3+2]=-q.d;a.s[i]=q.s*(q.k?.7+2.6*Math.sqrt(t):.6+2.1*t);a.o[i]=(q.k?.2:.6)*(1-t)*Math.min(1,t*9)}else a.o[i]=0}for(const k of ['position','sz','al'])P.sprayP.geometry.attributes[k].needsUpdate=true}
+function updSpray(dt){const a=P.sprayP.userData,cx=cam.position.x,cy=cam.position.y,cz=cam.position.z,ex=foxP.position.x-cx,ey=foxP.position.y+1-cy,ez=foxP.position.z-cz,el=ex*ex+ey*ey+ez*ez||1;for(let i=0;i<NSP;i++){const q=SP[i];if(q.l>0){q.l-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.d+=q.vd*dt;q.vy-=(q.k?.9:6)*dt;q.vx*=1-(q.k?2.6:1.5)*dt;q.vd*=1-(q.k?2.4:1.2)*dt;if(q.k)q.vy*=1-1.4*dt;const t=1-q.l/q.L;a.p[i*3]=q.x;a.p[i*3+1]=q.y;a.p[i*3+2]=-q.d;a.s[i]=q.s*(q.k?.7+2.6*Math.sqrt(t):.6+2.1*t);a.o[i]=(q.k?.2:.6)*(1-t)*Math.min(1,t*9);{const px=q.x-cx,py=q.y-cy,pz=-q.d-cz,u=(px*ex+py*ey+pz*ez)/el;if(u>.05&&u<1.12){const w=Math.hypot(px-u*ex,py-u*ey,pz-u*ez);if(w<1.5)a.o[i]*=.14+.86*w*w/2.25}}}else a.o[i]=0}for(const k of ['position','sz','al'])P.sprayP.geometry.attributes[k].needsUpdate=true}
 function init(root){
  const cv=document.createElement('canvas');cv.id='c3';cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%';root.insertBefore(cv,root.firstChild);cv.addEventListener('webglcontextlost',e=>{e.preventDefault();try{localStorage.setItem('kf91_graf','2')}catch(q){}setTimeout(()=>location.reload(),400)});
  rn=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});rn.shadowMap.enabled=true;rn.shadowMap.type=T.PCFSoftShadowMap;rn.toneMapping=T.ACESFilmicToneMapping;rn.toneMappingExposure=1;rn.info.autoReset=true;try{P.pm=new T.PMREMGenerator(rn)}catch(e){}try{P.kino=new Film(rn);P.kino.groesse(64,64);rn.setRenderTarget(P.kino.A);rn.clear();const g=rn.getContext();if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)P.kino=null;rn.setRenderTarget(null)}catch(e){P.kino=null;console.log('Nachbearbeitung aus',e)}
@@ -1551,7 +1551,7 @@ function render(R,st,film){
  P.trail.geometry.attributes.position.needsUpdate=P.trail.geometry.attributes.color.needsUpdate=true;
  {const u=R.y-surf(R.x,R.d),k=klem(1-u/14,.25,1);P.kon.position.set(R.x,surf(R.x,R.d)+.07,-R.d);P.kon.rotation.set(Math.atan((surf(R.x,R.d+.9)-surf(R.x,R.d-.9))/1.8),0,Math.atan((surf(R.x+.6,R.d)-surf(R.x-.6,R.d))/1.2));P.kon.scale.set(2+u*.18,1,2.9+u*.12);P.kon.material.uniforms.a.value=.5*k;P.kon.visible=!film&&!R.grind}
  // Schneefontäne: Kante, Bremsen, Pulver, Slash
- const cS=P.sprayP.material.uniforms.c.value;if(!SK)cS.setScalar(1).lerp(P.himmel.material.uniforms.s.value,.5).multiplyScalar((1-.5*P.nacht)*gegenLicht());else if(nassJ)cS.setRGB(.8,.92,.97);else cS.setRGB(.5,.45,.38).multiplyScalar(1-.5*P.nacht);
+ const cS=P.sprayP.material.uniforms.c.value;if(!SK)cS.setRGB(.97,.99,1.03).lerp(P.himmel.material.uniforms.s.value,.26).multiplyScalar((1-.5*P.nacht)*gegenLicht());else if(nassJ)cS.setRGB(.8,.92,.97);else cS.setRGB(.5,.45,.38).multiplyScalar(1-.5*P.nacht);
  const pw=SK?(nassJ?(WA()?.3:.12):0):1-praep(R.x,R.d),ed=Math.abs(st.edge||0),sl=R.slash>0?1.6:0,sp=f?(f.sp!==undefined?f.sp*1.3:f.t<.7?1:0):S.grind||S.air?0:Math.min(2.2,Math.max((1-S.brk)*1.2,ed*ed*1.35,(st.spd-1)*.45,.05+.42*pw)+sl+(SK?.5:1.5)*(S.df||0)+(SK?0:.5*(S.kl||0)))*(SK&&!nassJ?(R.hover?0:.35*Math.min(1,driftJ*1.6+bodenAn(R.x,R.d)[0])):1);
  last.em=(last.em||0)+((R.v2||0)>2||f?sp*(R.hover?.3:1)*(1+1.5*pw)*150*dtR:0);const dir=(1-S.brk)>.25?-Math.sign(syw)*.2:-Math.sign(st.edge||.01),v2=R.v2||0,sv=v2,vy0=(R.gv||0)*.8;
  while(last.em>1){last.em--;const r=Math.random,q=.5+r()*.8;spray(fx-dir*.15+(r()-.5)*(.6+(1-S.brk)*1.8),R.y+.08,R.d-.3-r(),dir*(1.4+r()*3.6)*sp*q+(r()-.5)*1.3+R.vx*.2,vy0+(1.2+r()*3.3)*(.4+sp)*q*(SK?1:.72+.55*pw),sv*(.3+.35*r()),SK?.32+.5*r():.16+.26*r()+pw*(.35+.5*r()),SK?.5+.55*r():.34+.35*r()+pw*(.4+.5*r()))}

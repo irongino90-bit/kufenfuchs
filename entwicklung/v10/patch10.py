@@ -424,6 +424,16 @@ N('r3.js',[("P.wasM=wasserMat();","P.wasM=wasserNeu(wasserMat());"),("function z
  ("const g=B.fertig(),Pv=new T.Group();","{const L=[];for(let x=-50;x<=50;x+=20)for(const s of [-1,1])L.push([x,y0+deck(x)+5.8,s*4.3-e]);laternen(AG,L)}const g=B.fertig(),Pv=new T.Group();"),
  ("seilM.position.lerpVectors(a,b,.5);seilM.scale.z=a.distanceTo(b);seilM.lookAt(b)}","seilForm(a,b);seilM.scale.setScalar(.001);SLB.an=1}"),
  ("function zeig(){","function zeig(){if(SLB.m){SLB.m.visible=!!(SLB.an&&seilM&&seilM.visible);SLB.an=0}")])
+# Runde 88: Steuerung in der Hand. Knöpfe drehen sich mit dem Bild, Hochformat, Wischen auf den Knöpfen
+N('index.html',[("['Wischen: Schnippen',2]]}","['Wischen: Schnippen',2],['Knöpfe und Wischen',3]]},\n ruck:{l:'Ruck mit dem Handy macht Tricks',v:[['an',1],['aus',0]]},vib:{l:'Vibration',v:[['an',1],['aus',0]]}"),
+ ("function hud(){const s=S,k=klem(H/390,.85,2)","function hud(){const s=S,k=klem(Math.min(H/390,W/430),.8,2)"),
+ ("'stick','wisch',","'stick','wisch','ruck','vib',"),
+ ("const DESC={","const DESC={ruck:'In der Luft das Handy schnell zur Seite reissen: Drehung, beim Skaten Kickflip oder Heelflip. Schnell nach vorn oder hinten: Frontflip oder Backflip. Normales Lenken löst nichts aus.',vib:'Kurzes Vibrieren bei Landung und Sturz. Auf dem iPhone geht das nur in neueren Safari-Fassungen.',")])
+N('parks.js',[("const U=document.createElement('div');U.id='handui';","const U=document.createElement('div');U.id='handui';"),("<div class=\"hw\"></div>';document.body.appendChild(U);","<div class=\"hw\"></div>';(document.getElementById('root')||document.body).appendChild(U);")])
+# Staub verdeckt den Fahrer nicht mehr: zwischen Kamera und Oberkörper wird er dünn. Farbe kühler
+N('r3.js',[("function updSpray(dt){const a=P.sprayP.userData;","function updSpray(dt){const a=P.sprayP.userData,cx=cam.position.x,cy=cam.position.y,cz=cam.position.z,ex=foxP.position.x-cx,ey=foxP.position.y+1-cy,ez=foxP.position.z-cz,el=ex*ex+ey*ey+ez*ez||1;"),
+ ("a.o[i]=(q.k?.2:.6)*(1-t)*Math.min(1,t*9)}else a.o[i]=0}","a.o[i]=(q.k?.2:.6)*(1-t)*Math.min(1,t*9);{const px=q.x-cx,py=q.y-cy,pz=-q.d-cz,u=(px*ex+py*ey+pz*ez)/el;if(u>.05&&u<1.12){const w=Math.hypot(px-u*ex,py-u*ey,pz-u*ez);if(w<1.5)a.o[i]*=.14+.86*w*w/2.25}}}else a.o[i]=0}"),
+ ("cS.setScalar(1).lerp(P.himmel.material.uniforms.s.value,.5)","cS.setRGB(.97,.99,1.03).lerp(P.himmel.material.uniforms.s.value,.26)")])
 # Runde 77: in der Rampe und im Becken kein ungewolltes Abheben von der Wand
 N('spiel.js',[("if(!can||s.grind||!haveYaw)s.bu=null","if(!can||s.grind||s.ra||!haveYaw)s.bu=null"),("if(s.prT>.4)punkte(","if(s.prT>.4&&!s.ra)punkte("),("if(!imPipe&&!kante&&!(s.pf>6)","if(!imPipe&&!kante&&!(s.ra&&s.ra.L)&&!(s.pf>6)")])
 # Runde 63 (Nero 29.12., 11:57): Knopf Dreh macht auch in der Luft Vierteldrehungen, die stehen bleiben. Erst kurz vor der Landung dreht das Brett von selbst gerade. Wischen und Trick-Plätze geben weiter 360. Knopf Mitte richtet auch das Brett aus
@@ -445,4 +455,28 @@ shutil.copy(E+'menu10.js',P+'menu10.js');shutil.copy(E+'chkarte.js',P+'chkarte.j
 z="<script>document.write('<script type=\"module\"";assert s.count(z)==1;s=s.replace(z,"<script>document.write('<script src=\"menu10.js?v='+encodeURIComponent(STAND)+'\"><\\/script>')</script>\n"+z)
 assert s.count(z)==1;s=s.replace(z,"".join("<script>document.write('<script src=\"%s?v='+encodeURIComponent(STAND)+'\"><\\/script>')</script>\n"%n for n in ('chkarte.js','spots10.js','tricks10.js'))+z)
 open(P+'index.html','w').write(s)
+shutil.copy(E+'hand10.js',P+'hand10.js')
+_p=open(P+'parks.js').read();_a=_p.index("const U=document.createElement('div');U.id='handui'");_b=_p.index("// Tageszeit wählbar",_a);_q=_p[_a:_b]
+_z="cx=r.left+r.width/2;cy=r.top+r.height/2";assert _q.count(_z)==1;_q=_q.replace(_z,"[cx,cy]=HXY({clientX:r.left+r.width/2,clientY:r.top+r.height/2})").replace('e.clientX','HXY(e)[0]').replace('e.clientY','HXY(e)[1]')
+_k=_p[:_a].replace("env(safe-area-inset-left)","var(--sl,env(safe-area-inset-left))").replace("env(safe-area-inset-right)","var(--sr,env(safe-area-inset-right))")
+_h="// Punkt auf dem Schirm in Spielkoordinaten: das Bild kann gedreht sein (Bildformat fest)\nfunction HXY(e){const R=document.getElementById('root'),m=/matrix\\(([^)]+)\\)/.exec(getComputedStyle(R).transform),M=m?m[1].split(',').map(Number):[1,0],x=e.clientX-innerWidth/2,y=e.clientY-innerHeight/2;return[x*M[0]+y*M[1]+R.clientWidth/2,-x*M[1]+y*M[0]+R.clientHeight/2]}\n"
+open(P+'parks.js','w').write(_h+_k+_q+_p[_b:])
+_o=open(P+'offen.js').read();_z="U.append(G,Q);document.body.appendChild(U);";assert _o.count(_z)==1;_o=_o.replace(_z,"U.append(G,Q);(document.getElementById('root')||document.body).appendChild(U);").replace("#beinui.hd{right:calc(212px + env(safe-area-inset-right))","#beinui.hd{right:calc(212px + var(--sr,env(safe-area-inset-right)))").replace("klem(H/390,.85,2)","klem(Math.min(H/390,W/430),.8,2)");open(P+'offen.js','w').write(_o)
+_m=open(P+'menu10.js').read();assert _m.count("['hand','bwb','bwd','stick','wisch','anschl']")==1;_m=_m.replace("['hand','bwb','bwd','stick','wisch','anschl']","['hand','wisch','ruck','vib','stick','bwb','bwd','anschl']");open(P+'menu10.js','w').write(_m)
+_i=open(P+'index.html').read();_z="""<script>document.write('<script src="tricks10.js?v='+encodeURIComponent(STAND)+'"><\\/script>')</script>\n""";assert _i.count(_z)==1;_i=_i.replace(_z,_z+_z.replace('tricks10','hand10'));open(P+'index.html','w').write(_i)
+_p=open(P+'parks.js').read()
+for _x,_y in (("B(c).style.display=CFG.wisch?'none':'block'","B(c).style.display=CFG.wisch&&CFG.wisch!==3?'none':'block'"),("if(CFG.wisch===2&&dy<-20&&!S.grind)","if(CFG.wisch>=2&&dy<-20&&!S.grind)"),("if(typeof trickWisch==='function'&&trickWisch(","if(CFG.wisch===3&&!(OFFEN.an&&(OFFEN.W.surf||OFFEN.W.flieg||OFFEN.W.mx))){const d=Math.round(Math.atan2(dx,-dy)/(Math.PI/4)+8)%8;if(!SB()&&(d===2||d===6))handSpin(d===2?1:-1);else WI.flip(d);return}\n   if(typeof trickWisch==='function'&&trickWisch(")):
+ assert _p.count(_x)==1,_x;_p=_p.replace(_x,_y)
+_p=_p.replace("#handui .hw{position:fixed;","#handui .hw{z-index:-1;position:fixed;");open(P+'parks.js','w').write(_p)
+# Runde 87: ohne Netz spielbar. Eigene Module tragen den Stand im Namen, damit alte und neue Dateien sich nie mischen; sw.js legt alles ab
+import re,json
+from urllib.parse import quote
+_S=re.search(r'window\.STAND="([^"]+)"',open(P+'index.html').read()).group(1);_v='?v='+quote(_S,safe="!'()*-._~")
+for _n in ('r3.js','mensch.js','optik.js','stadtbild.js','logo.js'):
+ _t=open(P+_n).read();_t=re.sub(r"from '\./(mensch|optik|stadtbild|logo)\.js'",lambda m:"from './%s.js%s'"%(m.group(1),_v.replace("'","%27")),_t);open(P+_n,'w').write(_t)
+_L=sorted(os.path.relpath(os.path.join(d,f),P) for d,_,F in os.walk(P) for f in F if f!='sw.js')
+_s=open(E+'sw10.js').read().replace("/*STAND*/''",json.dumps(_S,ensure_ascii=False)).replace('/*DATEIEN*/[]',json.dumps(_L));open(P+'sw.js','w').write(_s)
+_i=open(P+'index.html').read();_z='</body></html>';assert _i.count(_z)==1
+_i=_i.replace(_z,"""<script>if('serviceWorker'in navigator&&/^https:|^http:\\/\\/localhost/.test(location.href)&&!window.MPFAD)addEventListener('load',()=>setTimeout(()=>{const da=()=>{const e=document.getElementById('stand');if(e&&!e.dataset.o){e.dataset.o=1;e.textContent+=' · ohne Netz spielbar'}};navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(da).catch(()=>{})},1500))</script>
+"""+_z);open(P+'index.html','w').write(_i)
 print('V10 gebaut:',STAND)

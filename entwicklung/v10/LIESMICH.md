@@ -593,6 +593,12 @@ Handysteuerung, Stillstand, Schneespur, Haltung, Wasserrichtung.
 - Zu Fuss: nach einer Sekunde nach vorn von selbst ins Rennen, auch ohne Brett an den Füssen im Schnee schneller (4,8 m/s).
 - Tests `park80.js`, `mitte10.js`.
 
+## Runde 87 und 88, 30.12.: ohne Netz, Steuerung in der Hand
+- `sw10.js` wird zu `sw.js`: legt beim ersten Laden alle Dateien ab, Seite zuerst aus dem Netz (höchstens 2,5 s), sonst aus dem Speicher. Eigene Module tragen den Stand in der Adresse, damit sich Fassungen nie mischen. Geprüft: Server aus, Spiel startet und fährt. Der Stand unten im Menü zeigt «ohne Netz spielbar».
+- `hand10.js`: Knöpfe und Stick hängen in `#root` und drehen sich mit dem Bild (`HXY` rechnet Zeiger in Spielkoordinaten); eigene Anordnung im Hochformat; Tricks in der Hand «Knöpfe und Wischen» (`WI`), Ruck mit dem Handy (`RUCKH`), Vibration (`vibr`).
+- Test `wisch10.py`: alle Richtungen, quer und mit gedrehtem Bild.
+- Schneestaub wird zwischen Kamera und Oberkörper dünn.
+
 ## Runde 85 und 86, 30.12.: Häuser, Wasser, Aarau, Betonoase
 - `r3haus.js`: `hausMat` rechnet Fassaden je Bildpunkt (Putz, Holz, Backstein, Beton; Fenster mit Laibung, Raum, Vorhang, Himmel im Glas, Licht bei Nacht). `hausBau` ersetzt die Schachteln aller Welten, `aarauHaeuser` die Häuser an der Aare (ein Netz je 200 m, Art und Höhe im Attribut `aX`). `fichte85` Sommerfichte. Hügel und ferner Alpenkamm in Sommerwelten (`kette`).
 - `r3wasser.js`: `spiegelBild` zeichnet die Umgebung jedes zweite Bild klein von unten (512 × 256, ohne Fahrer, nur Qualitätsstufe 0 und 1), `wasserNeu` mischt sie ins Wasser. `brueckenLicht`, `laternen`: Pont Neuf bei Nacht. `seilForm`: Zugseil mit Durchhang und Trägheit, nur fürs Auge.
