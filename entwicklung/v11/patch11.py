@@ -172,6 +172,18 @@ N('offen.js',[(" const waldD=(x,d)=>{const h=roh(x,d);if(h>2020||praepL(x,d)>.03
 # ---- Runde 26: Netze einer verlassenen Welt aus der Grafikkarte nehmen
 N('r3.js',[("for(const m of P.dinge.values())world.remove(m);P.dinge.clear();\n if(P.fest)world.remove(P.fest);","for(const m of P.dinge.values()){world.remove(m);weltFrei(m)}P.dinge.clear();\n if(P.fest){world.remove(P.fest);weltFrei(P.fest)}"),
  ("function weltNeu(){","function weltFrei(g){g.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose()})}\nfunction weltNeu(){")])
+# ---- Runde 27: Ski
+open(P+'rueck11.js','a').write(D('ski11.js')) # lädt als Letztes: braucht RIDER, TRL und die fertigen Funktionen
+N('mensch.js',[("m=gelenk(a,b,V(1,.3,.3*z),.9);leg(a,m,b,V(0,.12*z,1).normalize());bt.position","m=gelenk(a,b,V(1,.3,(o.knie===undefined?.3:o.knie)*z),.9);leg(a,m,b,V(0,.12*z,1).normalize());bt.position"),("kopf.quaternion.setFromEuler(E.set(0,tw*.5,-.1-.18*su,'YXZ'))","kopf.quaternion.setFromEuler(o.blick===undefined?E.set(0,tw*.5,-.1-.18*su,'YXZ'):E.set(0,o.blick,-(o.nick||0)*.15,'YXZ'))")])
+N('r3.js',[("const api={ok:false,",D('r3ski11.js')+"const api={ok:false,"),("if(mm)P.mensch.pose({fed:","SKB.st=st;SKB.S=S;SKB.yaw=yaw;SKB.cr=crouch;SKB.f=f;if(mm)P.mensch.pose({fed:"),
+ ("sport=S_&&(FUSS.sport()||!!S_.sw)","sport=S_&&(FUSS.sport()||!!S_.sw)&&!(SKI.an()&&!S_.zuFuss&&!(S_.be&&/^(anschn|abschn|absprung|auf)$/.test(S_.be.n)))"),
+ ("{const pu=!li&&S&&!FUSS.sport()","{const pu=!li&&!SKI.an()&&S&&!FUSS.sport()"),
+ ("window.brettKachel=(art,q)=>{","window.brettKachel=(art,q)=>{if(art==='ski')return skiKachel(q);")])
+N('offen.js',[("s&&s.fuss&&s.v>=FUSS.vGeh()?'Anschnallen':'Gehen'","s&&s.fuss&&s.v>=FUSS.vGeh()&&!(typeof SKI!=='undefined'&&SKI.an())?'Anschnallen':'Gehen'")])
+N('menu10.js',[("const auf=()=>{show('riderm');","const auf=()=>{bArt=D().ski?4:bArt===4?0:bArt;show('riderm');"),("['Surfbrett','surf',RIDER.SURFS,'bu',2,1]]","['Surfbrett','surf',RIDER.SURFS,'bu',2,1],['Ski','ski',RIDER.SKI||[],'bk',0,0]]"),("kl=[0,1,2,2][bArt]","kl=[0,1,2,2,0][bArt]"),("VS.surf=bArt===3?1:0;VS.kleid=kl","VS.surf=bArt===3?1:0;VS.ski=bArt===4?1:0;VS.kleid=kl"),("return[w,b,E('p',{},'Alle Bretter","return[bArt===0||bArt===4?E('div',{class:'wahlr',role:'group','aria-label':'Auf dem Schnee'},E('b',{},'Auf dem Schnee fahre ich'),...[['Snowboard',0],['Ski',1]].map(([n,k])=>E('button',{'aria-pressed':String(!!D().ski===!!k),onclick:()=>{SKI.setz(k);bArt=k?4:0;zeigB();mal()}},n))):'',w,b,E('p',{},'Alle Bretter"),
+ ("onclick:()=>{D()[a[3]]=i;RIDER.merk();mal()}});if(typeof brettKachel","onclick:()=>{D()[a[3]]=i;if(a[1]==='ski')D().ski=1;else if(a[1]==='snow')D().ski=0;RIDER.merk();mal()}});if(typeof brettKachel")])
+N('r3.js',[("const k=api2.kleid,ks=k+(api2.surf?9:0);if(ks!==kl){kl=ks;","const k=api2.kleid,ks=k+(api2.surf?9:0)+(api2.ski?20:0);skiSchau(M_,api2.zeig&&api2.ski,bz);if(ks!==kl){kl=ks;"),("M_.brett.visible=k===0;M_.wake.visible=k===2&&!api2.surf;","M_.brett.visible=k===0&&!api2.ski;M_.wake.visible=k===2&&!api2.surf;")])
+s_=open(P+'r3.js').read();assert s_.count('motoBild()')==2;i=s_.rindex('motoBild()');s_=s_[:i]+'motoBild();skiBild()'+s_[i+len('motoBild()'):];open(P+'r3.js','w').write(s_)
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

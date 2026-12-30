@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2030.12.%2017%3A44%20Schlank';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2030.12.%2017%3A44%20Schlank';
-import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2030.12.%2017%3A44%20Schlank';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2030.12.%2017%3A44%20Schlank';
+import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2030.12.%2018%3A28%20Ski';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2030.12.%2018%3A28%20Ski';
+import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2030.12.%2018%3A28%20Ski';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2030.12.%2018%3A28%20Ski';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten
@@ -647,7 +647,7 @@ function beinStell(S,sk){const s0=1,D=sk?.148:.115,F=sk?-.27:-.34,H=sk?.31:.34; 
  o2.h=[(.03+.05*c)*sd,o2.h[1]-(sk?.15:.12)*c,-.14+.1*t];o2.n=.2+(sk?.24:.16)*c;o2.fm=bm(o2.fm,zehe?0:30,bs(0,.14,p)*(1-bs(.85,1,p)));
  o2.hv=[-.38*s0,1.04+.06*t,.1-.42*t];o2.hh=[.4*s0,1.04+.08*(1-t),-.22+.42*t];
  return o2}
-function beinBild(li){const S_=S,M_=P.mensch,sport=S_&&(FUSS.sport()||!!S_.sw),an=!li&&sport&&M_&&M_.g.visible&&M_.poseMoto&&(mode==='play'||mode==='pause')&&(S_.zuFuss||S_.be||S_.fuss||S_.sw||S_.puP!==undefined)&&(!S_.air||S_.zuFuss)&&!S_.grind;
+function beinBild(li){const S_=S,M_=P.mensch,sport=S_&&(FUSS.sport()||!!S_.sw)&&!(SKI.an()&&!S_.zuFuss&&!(S_.be&&/^(anschn|abschn|absprung|auf)$/.test(S_.be.n))),an=!li&&sport&&M_&&M_.g.visible&&M_.poseMoto&&(mode==='play'||mode==='pause')&&(S_.zuFuss||S_.be||S_.fuss||S_.sw||S_.puP!==undefined)&&(!S_.air||S_.zuFuss)&&!S_.grind;
  const now=performance.now()/1000,dt=Math.min(.06,Math.max(.001,now-(BB.t||now)));BB.t=now;if(an)BB.nach=.2;else BB.nach=(BB.nach||0)-dt;
  const geht=an||(BB.an&&BB.nach>0&&sport&&!li&&!S_.air&&!S_.grind&&mode==='play');
  // alter Push der alten Welten: nur dort
@@ -687,7 +687,7 @@ function motoBild(){BU.uP.value=OFFEN.an&&OFFEN.W.oase?2:OFFEN.an||SK?1:0;SNA.va
  else if((!li||zi)&&P.liftSw!==undefined&&P.mensch){P.liftSw=undefined;P.liftSv=undefined;P.mensch.g.position.set(0,0,0)}
  beinBild(li&&!(zi&&!SK));
  // Pushen (Nero 28.12.): Snowboard mit gelöstem hinterem Fuss oder Skateboard beim Anschieben. Er schaut nach vorn, ein Fuss bleibt auf dem Brett, der andere stösst am Boden nach hinten ab
- {const pu=!li&&S&&!FUSS.sport()&&!S.zuFuss&&!S.air&&!S.grind&&(S.fuss||S.puT>0)&&P.mensch&&P.mensch.g.visible&&P.mensch.poseMoto&&!(OFFEN.an&&(OFFEN.W.mx||OFFEN.W.flieg||OFFEN.W.surf));
+ {const pu=!li&&!SKI.an()&&S&&!FUSS.sport()&&!S.zuFuss&&!S.air&&!S.grind&&(S.fuss||S.puT>0)&&P.mensch&&P.mensch.g.visible&&P.mensch.poseMoto&&!(OFFEN.an&&(OFFEN.W.mx||OFFEN.W.flieg||OFFEN.W.surf));
   if(pu){if(P.mgr0===undefined)P.mgr0=P.mensch.g.rotation.y;P.mensch.g.rotation.y=P.mgr0;P.pushAn=1;foxT.updateMatrixWorld(true);
    const pt=(x,y,z)=>P.mensch.g.worldToLocal(foxT.localToWorld(new T.Vector3(x,y,z))),ph=S.fuss?(S.fuP||0)/.8:1-Math.max(0,S.puT||0)/.5,k=Math.sin(Math.min(1,Math.max(0,ph))*Math.PI),z=-.32+.75*Math.min(1,Math.max(0,ph)),h=.02+.16*(1-k)*(ph>.75?1:0),sd=(S.fuss?-1:1)*(CFG.foot===1?1:-1); // Seite des Abstoss-Fusses: Snowboard hinter der Fersenkante, Skateboard vor der Zehenkante (Nero 28.12., 19:22)
    P.mensch.poseMoto({t:S.t,gL:pt(-.34,1.02,-.12-.1*k),gR:pt(.36,1.0,.1+.12*k),pL:pt(-.05*sd,.04,-.18),pR:pt(.32*sd,h-.06,z),sitz:pt(.04,.8-.06*k,.02),heck:pt(0,1,.7),steh:1,sup:0,nac:0,whip:0,wind:.15,lz:.1})}
@@ -1405,7 +1405,7 @@ const LABB={};function untenRecht(m,k){const g=m.geometry;if(g.userData.sp)retur
 function brettKleid(g,q,w,h,nurUnten,k){const L=g.children.filter(m=>m.isMesh).slice(0,2);untenRecht(L[1],k);if(!g.userData.m0){g.userData.m0=L.map(m=>m.material);g.userData.m1=L.map(m=>m.material.clone())}g.scale.set(q.b,1,q.l);L.forEach((m,i)=>{if(q.bild==='labor'||nurUnten&&!i){m.material=g.userData.m0[i];return}const n=g.userData.m1[i];n.onBeforeCompile=g.userData.m0[i].onBeforeCompile;n.customProgramCacheKey=g.userData.m0[i].customProgramCacheKey;n.map=kunstTex(q.bild,w,h,i);n.needsUpdate=true;m.material=n})}
 function bretterAn(M_,R_){const D=RIDER.d,W=(L,k)=>L[D[k]||0]||L[0];if(M_){untenRecht((M_.brett.userData.alt||M_.brett.children)[1],'snow');brettKleid(M_.wake,W(RIDER.WAKES,'bw'),1024,384,0,'wake');brettKleid(M_.surf,W(RIDER.SURFS,'bu'),1024,384,0,'surf')}if(R_)brettKleid(R_.g.children[0],W(RIDER.SKATES,'bs'),1024,256,1,'skate')}
 // Bildchen für die Auswahl: Umriss des Bretts mit seiner Grafik. art: snow, skate, wake, surf
-window.brettKachel=(art,q)=>{const c=document.createElement('canvas');c.width=520;c.height=150;const x=c.getContext('2d'),L=(art==='snow'?232+(q.l-155)*3:art==='skate'?190*q.l:art==='wake'?222*q.l:214*q.l),B=(art==='snow'?q.w/253*46:art==='skate'?52*q.b:art==='wake'?62*q.b:66*q.b),cx=260,cy=74,sp=art==='snow'&&q.x[0]||0,P=[];
+window.brettKachel=(art,q)=>{if(art==='ski')return skiKachel(q);const c=document.createElement('canvas');c.width=520;c.height=150;const x=c.getContext('2d'),L=(art==='snow'?232+(q.l-155)*3:art==='skate'?190*q.l:art==='wake'?222*q.l:214*q.l),B=(art==='snow'?q.w/253*46:art==='skate'?52*q.b:art==='wake'?62*q.b:66*q.b),cx=260,cy=74,sp=art==='snow'&&q.x[0]||0,P=[];
  const hw=t=>{const a=Math.abs(t);if(art==='surf'){const u=(t+1)/2;return Math.pow(Math.sin(Math.PI*Math.min(1,.02+u*.86)),.62)}if(art==='snow'){const e=.76;return a<e?.86+.14*(a/e)**2:Math.sqrt(Math.max(0,1-((a-e)/(1-e))**2.3))}const e=art==='skate'?.68:.7;return a<e?(art==='wake'?1-.08*(a/e)**2:1):(art==='wake'?.92:1)*Math.sqrt(Math.max(0,1-((a-e)/(1-e))**2.3))};
  for(let i=0;i<=80;i++){const t=-1+i/40;P.push([cx+t*L*(t<0?1+sp:1),B*hw(t)])}x.beginPath();P.forEach((p,i)=>i?x.lineTo(p[0],cy-p[1]):x.moveTo(p[0],cy-p[1]));if(art==='surf'||q.x&&q.x[1])x.lineTo(P[80][0]-34,cy);for(let i=80;i>=0;i--)x.lineTo(P[i][0],cy+P[i][1]);x.closePath();
  x.save();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=12;x.shadowOffsetY=6;x.fillStyle='#8a6a4a';x.fill();x.restore();x.save();x.clip();let im;if(q.bild==='labor'&&LABB[art])im=LABB[art];else if(q.bild==='labor'){im=document.createElement('canvas');im.width=1024;im.height=300;const y=im.getContext('2d');y.fillStyle='#e0d6bf';y.fillRect(0,0,1024,300);y.save();y.translate(512,150);y.transform(1,0,-.45,1,0,0);['#b5462c','#c98a1e','#1f3a3d'].forEach((f,i)=>{y.fillStyle=f;y.fillRect(-340+i*52,-170,34,340);y.fillRect(190+i*52,-170,34,340)});y.restore();wort(y,512-170,150-340*HOCH/2,340,DUNKEL,PETROL)}else im=brettKunst(q.bild,1024,art==='wake'||art==='surf'?384:256,1);x.drawImage(im,cx-L*(1+sp),cy-B,L*(2+sp),2*B);const g=x.createLinearGradient(0,cy-B,0,cy+B);g.addColorStop(0,'rgba(255,255,255,.32)');g.addColorStop(.35,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.28)');x.fillStyle=g;x.fillRect(0,0,520,150);x.restore();x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=1.5;x.stroke();return c};
@@ -1448,7 +1448,7 @@ function riderAn(M_){kopfNeu(M_);const D=RIDER.d,s=M_.stil,o=M_.g.userData.ko,f=
 function riderVorschau(cv){const r=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true}),sc=new T.Scene(),c=new T.PerspectiveCamera(28,1,.1,30);r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;const a=new T.HemisphereLight('#dfeaff','#6a5a48',1.5),b=new T.DirectionalLight('#fff1dc',2.2),d=new T.DirectionalLight('#9fc4ff',1.1);b.position.set(2.4,4,-3);d.position.set(-2,2,4);sc.add(a,b,d);
  const M_=menschBau(T,q=>q),R_=brettBau(T,q=>q);R_.g.children.forEach((q,i)=>{q.visible=i===0});sc.add(M_.g,R_.g);const RF=[],FB=window.RIDERFOTO=window.RIDERFOTO||{};let v=-1,an=1,w=0,nah=0,kl=-1,bz=0;const V=(x,y,z)=>new T.Vector3(x,y,z);
  const bild=t=>{if(!an)return;requestAnimationFrame(bild);const W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;while(RF.length&&FB[RF[0][0]]){const q=RF.shift();q[3](FB[q[0]])}if(RF.length)knips(RF.shift());const px=Math.min(2,window.devicePixelRatio||1);if(cv.width!==Math.round(W*px)||cv.height!==Math.round(H*px)){r.setPixelRatio(px);r.setSize(W,H,false)}
-  const k=api2.kleid,ks=k+(api2.surf?9:0);if(ks!==kl){kl=ks;M_.kleid(k);M_.brett.visible=k===0;M_.wake.visible=k===2&&!api2.surf;M_.surf.visible=k===2&&!!api2.surf;R_.g.visible=k===1;v=-1}if(v!==RIDER.v){v=RIDER.v;riderAn(M_);bretterAn(null,R_)}
+  const k=api2.kleid,ks=k+(api2.surf?9:0)+(api2.ski?20:0);skiSchau(M_,api2.zeig&&api2.ski,bz);if(ks!==kl){kl=ks;M_.kleid(k);M_.brett.visible=k===0&&!api2.ski;M_.wake.visible=k===2&&!api2.surf;M_.surf.visible=k===2&&!!api2.surf;R_.g.visible=k===1;v=-1}if(v!==RIDER.v){v=RIDER.v;riderAn(M_);bretterAn(null,R_)}
   // Brett zeigen: es liegt schräg vor der Kamera, die Unterseite dreht sich ins Bild
   {const z=api2.zeig?1:0;bz+=(z-bz)*.12;for(const q of [M_.brett,M_.wake,M_.surf,R_.g]){q.position.y=.95*bz;q.position.x=.55*bz;q.rotation.z=1.78*bz;q.rotation.x=0}M_.g.position.x=-.55*bz}
   const s=t/1000,h=Math.sin(s*1.6)*.012;M_.poseMoto({t:s,gL:V(.2,.86+h,-.42),gR:V(.16,.84+h,.42),pL:V(0,.1,-.34),pR:V(0,.1,.34),sitz:V(-.12,.56+h,0),heck:V(0,1,.7),steh:1,sup:0,nac:0,whip:0,wind:0,lz:.13});for(const q of M_.stiefel)q.visible=false;
@@ -1651,7 +1651,7 @@ function render(R,st,film){
  P.elF.position.set(eF[0],eF[1],eF[2]);P.elB.position.set(eB[0],eB[1],eB[2]);P.pawF.position.set(aF[0],aF[1],aF[2]);P.pawB.position.set(aB[0],aB[1],aB[2]);
  if(!P.mensch){P.mensch=menschBau(T,fill);foxT.add(P.mensch.g)}
  const gr=WE==='grotte'&&typeof RUECK!=='undefined'&&RUECK?RUECK:null,gSB=gr?!!gr.sb:SB(),gWA=gr?!!gr.wa:WA(),gSK=gr?!!gr.sk:SK,gAa=gr?gr.w==='aare':WE==='aare';const mm=!st.fig;P.mensch.g.visible=mm;P.up.visible=!mm;P.board.visible=!mm&&!gSB;{const wk=gWA;P.mensch.brett.visible=mm&&!gSK;P.mensch.wake.visible=mm&&wk&&!gAa&&!(OFFEN.an&&OFFEN.W.surf);P.mensch.surf.visible=mm&&(gAa||OFFEN.an&&!!OFFEN.W.surf);P.mensch.surf.rotation.z=P.board.rotation.z;P.mensch.brett.rotation.z=P.mensch.wake.rotation.z=P.board.rotation.z;if(wk&&!mm&&!P.wakeF){P.wakeF=P.mensch.wake.clone();P.wakeF.scale.set(.95,1,.95);foxT.add(P.wakeF)}if(P.wakeF){P.wakeF.visible=wk&&!mm;P.wakeF.rotation.z=P.board.rotation.z}if(wk)P.board.visible=false}if(!P.rollen){P.rollen=brettBau(T,fill);foxT.add(P.rollen.g)}P.rollen.g.visible=gSB;if(gSB)P.rollen.setz({st,S,R,uhr,edge:S.air||S.grind?0:(st.edge||0),mm});P.mensch.kleid(OFFEN.an&&OFFEN.W.mx?0:gWA?2:gSK?1:0);if(P.body)P.body.visible=!mm;
- {const vy=dtR>0?(R.y-(last.fy===undefined?R.y:last.fy))/Math.max(dtR,.004):0;last.fy=R.y;const an=!S.air&&!S.grind&&Math.abs(vy)<14;last.fv=(last.fv===undefined?vy:last.fv)+(vy-(last.fv===undefined?vy:last.fv))*Math.min(1,dtR*4);last.fh=klem(((last.fh||0)+(an?(vy-last.fv)*dtR*1.15:0))*Math.max(0,1-dtR*4.5),-.1,.26)}if(mm)P.mensch.pose({fed:last.fh||0,seil:WA()&&!f&&(WE!=='aare'||!!windeBei(R.d)),hang:last.hang||0,kante:last.kan||0,jubel:!S.air&&!S.grind&&!f&&R.trickS>=84&&R.trickT>.9,edge:st.edge||0,yaw,f,roll,prs,vxn,spinR,crouch,aUp,aTl,aOut,S,st,k,G,cl,spr,wind:Math.min(1,(R.v2||0)/22)});else if(P.sk)poseSkel({f,roll,prs,crouch,ux,uy,uz,vxn,spinR,aUp,aTl,aOut,sw,G,k,cl,spr,airK,S,st,wedel:S.t});
+ {const vy=dtR>0?(R.y-(last.fy===undefined?R.y:last.fy))/Math.max(dtR,.004):0;last.fy=R.y;const an=!S.air&&!S.grind&&Math.abs(vy)<14;last.fv=(last.fv===undefined?vy:last.fv)+(vy-(last.fv===undefined?vy:last.fv))*Math.min(1,dtR*4);last.fh=klem(((last.fh||0)+(an?(vy-last.fv)*dtR*1.15:0))*Math.max(0,1-dtR*4.5),-.1,.26)}SKB.st=st;SKB.S=S;SKB.yaw=yaw;SKB.cr=crouch;SKB.f=f;if(mm)P.mensch.pose({fed:last.fh||0,seil:WA()&&!f&&(WE!=='aare'||!!windeBei(R.d)),hang:last.hang||0,kante:last.kan||0,jubel:!S.air&&!S.grind&&!f&&R.trickS>=84&&R.trickT>.9,edge:st.edge||0,yaw,f,roll,prs,vxn,spinR,crouch,aUp,aTl,aOut,S,st,k,G,cl,spr,wind:Math.min(1,(R.v2||0)/22)});else if(P.sk)poseSkel({f,roll,prs,crouch,ux,uy,uz,vxn,spinR,aUp,aTl,aOut,sw,G,k,cl,spr,airK,S,st,wedel:S.t});
  seilBild(R,f,mm);handleBild(mode!=='end');
 
  // Spur im Schnee
@@ -1692,7 +1692,7 @@ function render(R,st,film){
   if(last.film!==film){last.film=film;const a=film[Math.floor(film.length*.6)].s,sd=a.x>8?-1:1,x=a.x+sd*15,d=a.d+3;C.fp=[x,surf(x,d)+3,d]}
   const q=C.fp;cam.position.set(q[0],q[1],-q[2]);cam.up.set(0,1,0);cam.lookAt(R.x,R.y+.25,-R.d);const ab=Math.hypot(q[0]-R.x,q[1]-R.y,q[2]-R.d);cam.fov=klem(2*Math.atan(3/ab)*57.3,14,62);cam.updateProjectionMatrix()}
  if(api.test){const q=api.test;cam.position.set(R.x+q[0],R.y+q[1],-R.d+q[2]);cam.lookAt(R.x,R.y+(q[4]||1),-R.d);cam.fov=q[3];cam.updateProjectionMatrix()}
- if(OFFEN.an){OFFEN.real(()=>{welt(OFFEN.pd,OFFEN.px,uhr);dinge(OFFEN.pd,R.weg,uhr,OFFEN.px)});P.himmel.position.set(R.x,cam.position.y,-R.d);P.rg.position.set(R.x,cam.position.y-150,-R.d);P.rgS.position.set(R.x,cam.position.y-60,-R.d);P.himmel.rotation.y=P.rg.rotation.y=P.rgS.rotation.y=OFFEN.th}else{welt(R.d,R.x,uhr);dinge(R.d,R.weg,uhr)}weltLage();motoBild();sonne(R.x,g,R.d);
+ if(OFFEN.an){OFFEN.real(()=>{welt(OFFEN.pd,OFFEN.px,uhr);dinge(OFFEN.pd,R.weg,uhr,OFFEN.px)});P.himmel.position.set(R.x,cam.position.y,-R.d);P.rg.position.set(R.x,cam.position.y-150,-R.d);P.rgS.position.set(R.x,cam.position.y-60,-R.d);P.himmel.rotation.y=P.rg.rotation.y=P.rgS.rotation.y=OFFEN.th}else{welt(R.d,R.x,uhr);dinge(R.d,R.weg,uhr)}weltLage();motoBild();skiBild();sonne(R.x,g,R.d);
  if(st.flash){P.hemi.color.setHSL((uhr*.11)%1,.8,.7);P.hemi.groundColor.setHSL((uhr*.11+.4)%1,.8,.7);scene.fog.color.setHSL((uhr*.11+.2)%1,.6,.8)}
  conBild();bippBild(Math.min(.1,dtR||0));fahrerBild(R,Math.min(.1,dtR||0));zuerichBild(Math.min(.1,dtR||0));homeBild(R,Math.min(.1,dtR||0));if(!api.leer)zeig()}
 // ===== Variante 11, Runde 2: Winden, Bediener, Leute am Ufer, Stirnlampe und Scheinwerfer an der Aare =====
@@ -2184,5 +2184,79 @@ function*ulBau(){const G=new T.Group(),ST={},Z=.62,C=l=>l.map(c=>{const q=new T.
  let n=0;for(const q of OW.laax.umHaus()){haus(...q,n++,1);if(n%50===0)yield}const D=ULX.d;for(let i=0;i+5<D.length;i+=6){if(i%600===594)yield;haus(D[i]/2,D[i+1]/2,D[i+2]/100,D[i+3]/10,D[i+4]/10,D[i+5]/10,n++,0)}
  for(const k in ST){yield;const s=ST[k],g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(s.p,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(s.n),4,true));g.setAttribute('color',new T.BufferAttribute(new Uint8Array(s.c),4,true));g.setAttribute('aW',new T.Float32BufferAttribute(s.w,3));g.setIndex(s.x);g.computeBoundingSphere();const m=new T.Mesh(g,ULX.m);m.renderOrder=-3;if(k[0]==='i')m.castShadow=m.receiveShadow=true;G.add(m)}return G}
 function umlandLaax(){ulHol();ULX.u.uLa.value=FERN.u.fWa.value;if(!ULX.d)return;bauTakt(ULX,FERN.m.uuid,ulBau,g=>{ULX.g=g;FERN.m.add(g)})}
+// ===== Runde 27: Ski, Stöcke, Haltung. Gezeichnet im Rahmen foxT (x rechts, y hoch, z nach hinten), die Figur schaut nach vorn =====
+const SKB={g:null,v:-1,an:0,st:null,S:null,yaw:0,cr:0,w:{}};
+// Bild eines Skis: eigene Muster, vier Arten
+function skiBildchen(q,unten){const c=document.createElement('canvas');c.width=1024;c.height=128;const x=c.getContext('2d'),[a,b,d]=q.c,r=zz(311+q.m*17);x.fillStyle=unten?'#20252b':a;x.fillRect(0,0,1024,128);
+ if(unten){x.fillStyle=d;x.font='900 74px system-ui,sans-serif';wort(x,330,36,340,'#ffffff',MINT)}
+ else if(q.m===0){x.fillStyle=b;for(let i=0;i<9;i++){x.save();x.translate(60+i*28,0);x.transform(1,0,-.5,1,0,0);x.fillRect(0,0,12,128);x.restore();x.save();x.translate(760+i*28,0);x.transform(1,0,-.5,1,0,0);x.fillRect(0,0,12,128);x.restore()}x.fillStyle=d;x.fillRect(380,0,14,128);x.fillRect(640,0,14,128)}
+ else if(q.m===1){x.fillStyle=b;x.beginPath();x.moveTo(0,128);x.lineTo(430,0);x.lineTo(560,0);x.lineTo(130,128);x.fill();x.fillStyle=d;x.beginPath();x.moveTo(600,128);x.lineTo(1024,0);x.lineTo(1024,128);x.fill()}
+ else if(q.m===2){for(let k=0;k<5;k++){x.fillStyle=[b,d,b,a,b][k];x.globalAlpha=[.9,.9,.5,1,.35][k];x.beginPath();x.moveTo(0,128);for(let i=0;i<=1024;i+=16)x.lineTo(i,28+k*20+Math.sin(i/110+k*1.3)*16);x.lineTo(1024,128);x.fill()}x.globalAlpha=1}
+ else{x.fillStyle=b;x.beginPath();x.moveTo(0,128);for(let i=0;i<=1024;i+=64)x.lineTo(i,(i/64)%2?26+r()*30:80+r()*24);x.lineTo(1024,128);x.fill();x.fillStyle=d;for(let i=0;i<26;i++){x.beginPath();x.arc(r()*1024,8+r()*36,2+r()*3,0,7);x.fill()}}
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
+// Ein Ski: Spitze bei -z, tailliert, vorn und je nach Art auch hinten hochgezogen, mit Bindung und Schuh
+function skiBau(q){const g=new T.Group(),L=q.l/171*.93,hinten=q.m===0?.13:q.m===2?.09:q.m===3?.05:.025,W=q.w/92*.056,hw=z=>{const t=z/L,a=Math.abs(t);return(W+.017*t*t*(t<0?1.25:1))*(a>.86?Math.sqrt(Math.max(0,1-((a-.86)/.14)**2))*.97+.03:1)},hy=z=>{const t=z/L,v=Math.max(0,-t-.74)/.26,h=Math.max(0,t-.8)/.2;return .012+.02*(1-t*t)*(q.m===2?0:1)+.17*v*v+hinten*h*h},M_=(f,o)=>new T.MeshStandardMaterial(Object.assign({color:f,roughness:.45},o||{}));
+ for(const oben of [1,0]){const p=[],uv=[],ix=[],n=44;for(let i=0;i<=n;i++){const z=-L+2*L*i/n,w=hw(z);for(const u of [-1,1]){p.push(u*w,hy(z)+(oben?.02:0),z);uv.push(i/n,.5+u*.5*w/.085)}if(i<n){const a=i*2;oben?ix.push(a,a+2,a+1,a+1,a+2,a+3):ix.push(a,a+1,a+2,a+1,a+3,a+2)}}const e=new T.BufferGeometry();e.setAttribute('position',new T.Float32BufferAttribute(p,3));e.setAttribute('uv',new T.Float32BufferAttribute(uv,2));e.setIndex(ix);e.computeVertexNormals();const m=new T.Mesh(e,M_('#ffffff',{map:skiBildchen(q,!oben),roughness:.3}));m.castShadow=!!oben;g.add(m)}
+ {const p=[],ix=[],n=44;for(const s of [-1,1])for(let i=0;i<=n;i++){const z=-L+2*L*i/n,w=hw(z)*s,b=p.length/3;p.push(w,hy(z),z,w,hy(z)+.02,z);if(i<n)ix.push(b,b+1,b+2,b+1,b+3,b+2)}const e=new T.BufferGeometry();e.setAttribute('position',new T.Float32BufferAttribute(p,3));e.setIndex(ix);e.computeVertexNormals();g.add(new T.Mesh(e,M_('#aab4c0',{metalness:.6,roughness:.35,side:T.DoubleSide})))}
+ const du=M_('#23282f'),sch=M_(q.c[1],{roughness:.5}),sch2=M_('#2a2f36',{roughness:.5}),ak=M_(q.c[2],{roughness:.5}),ad=(geo,m,x,y,z,rx)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);if(rx)o.rotation.x=rx;o.castShadow=true;g.add(o);return o};
+ ad(new T.BoxGeometry(.085,.035,.1),du,0,.058,-.17);ad(new T.BoxGeometry(.085,.05,.12),du,0,.066,.17);ad(new T.BoxGeometry(.05,.03,.05),ak,0,.09,-.19);ad(new T.BoxGeometry(.055,.04,.05),ak,0,.105,.2);
+ const vor=g.children.length;
+ // Schuh: Schale, Schaft leicht nach vorn, drei Schnallen
+ ad(new T.BoxGeometry(.1,.025,.3),du,0,.082,0);const fu=ad(new T.CapsuleGeometry(.056,.17,6,12),sch,0,.135,-.03,Math.PI/2);fu.scale.set(1,1,.95);ad(new T.CylinderGeometry(.075,.068,.2,14),sch,0,.235,.055,-.2);ad(new T.CylinderGeometry(.079,.079,.045,14),sch2,0,.335,.034,-.2);for(const [y,z,b] of [[.165,-.075,.09],[.22,-.01,.13],[.28,-.022,.14]])ad(new T.BoxGeometry(b,.016,.02),ak,.012,y,z);
+ g.userData.schuh=g.children.slice(vor);return g}
+function stockBau(q){const g=new T.Group(),m=(f,o)=>new T.MeshStandardMaterial(Object.assign({color:f,roughness:.5},o||{})),s=new T.Mesh(new T.CylinderGeometry(.0105,.007,.98,8),m(q.c[2],{metalness:.35}));s.position.y=-.47;const gr=new T.Mesh(new T.CylinderGeometry(.018,.016,.13,8),m('#191d24'));gr.position.y=.03;const t=new T.Mesh(new T.CylinderGeometry(.042,.042,.01,12),m('#23282f'));t.position.y=-.9;g.add(s,gr,t);for(const o of g.children)o.castShadow=true;return g}
+const skiWahl=()=>RIDER.SKI[(RIDER.d&&RIDER.d.bk)||0]||RIDER.SKI[0];
+function skiSatz(){const q=skiWahl(),g={ski:[skiBau(q),skiBau(q)],st:[stockBau(q),stockBau(q)],alle:null};g.alle=new T.Group();g.alle.add(...g.ski,...g.st);return g}
+function skiFrei(g){g.alle.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}});if(g.alle.parent)g.alle.parent.remove(g.alle)}
+// Die Haltung eines Bilds. o: w Abstand der Ski, y Höhe, sitz, Vorlage, Hände, Drehung der Ski
+const SQ=new T.Quaternion(),SV=(x,y,z)=>new T.Vector3(x,y,z);
+function skiBild(){const M_=P.mensch,s=S;if(!M_)return;const da=SKI.an()&&M_.g.visible&&!!s;
+ if(!da){if(SKB.an){SKB.an=0;if(SKB.g)SKB.g.alle.visible=false;M_.g.rotation.y=SKB.r0;M_.g.position.set(0,0,0);P.mgr0=undefined;for(const b of M_.stiefel)b.scale.setScalar(1)}return}
+ if(!SKB.g||SKB.v!==RIDER.v){if(SKB.wahl!==skiWahl()||!SKB.g){if(SKB.g)skiFrei(SKB.g);SKB.g=skiSatz();SKB.wahl=skiWahl();foxT.add(SKB.g.alle)}SKB.v=RIDER.v}
+ const G=SKB.g;if(!SKB.an){SKB.an=1;SKB.r0=M_.g.rotation.y;SKB.w={}}
+ M_.brett.visible=false;G.alle.visible=true;G.alle.position.set(0,0,0);for(const q of [...G.ski,...G.st])q.visible=true;
+ const lift=s.lift,art=lift?lift.L.art||'sechser':'',kab=art==='gondel'||art==='bahn',sessel=lift&&!kab&&art!=='schlepp',T_=performance.now()/1000,dt=Math.min(.06,Math.max(.001,T_-(SKB.t||T_)));SKB.t=T_;
+ const w=(k,z,r)=>{const a=SKB.w[k];return SKB.w[k]=a===undefined?z:a+(z-a)*(1-Math.exp(-dt*(r||11)))};
+ const schuhe=an=>{for(const k of G.ski)for(const m of k.userData.schuh)m.visible=an};
+ // Zu Fuss und beim An- und Abschnallen: Ski Sohle an Sohle in der Hand oder am Boden, wo sonst das Brett liegt
+ if(s.zuFuss||s.be&&(s.be.n==='anschn'||s.be.n==='abschn'||s.be.n==='absprung'||s.be.n==='auf')){foxT.updateMatrixWorld(true);const m=foxT.matrixWorld.clone().invert().multiply(M_.brett.matrixWorld),p=new T.Vector3(),q=new T.Quaternion(),c=new T.Vector3();m.decompose(p,q,c);G.ski.forEach((k,i)=>{k.position.copy(p).add(SV(0,i?.035:.03,0).applyQuaternion(q));k.quaternion.copy(q);if(!i)k.quaternion.multiply(SQ.setFromAxisAngle(SV(0,0,1),Math.PI))});schuhe(false);for(const b of M_.stiefel)for(const c of b.children)c.material.color.set(SKB.wahl.c[1]);for(const k of G.st)k.visible=false;return}
+ schuhe(true);
+ if(kab){for(const q of [...G.ski,...G.st])q.visible=false;return}
+ const st=SKB.st||{},R_=SKB.S||{},f=SKB.f,luft=!!s.air,gr=!!s.grind,kante=luft||gr||f?0:w('ka',klem(st.edge||0,-1,1),14);
+ let yaw=SKB.yaw||0;yaw-=6.28319*Math.round(yaw/6.28319);const fuss=st.foot||1,rueck=Math.abs(yaw)>1.95&&!luft;
+ const roll=klem(foxT.rotation.z,-.75,.75),cr=klem(SKB.cr||0,-.07,.42),tief=typeof praep==='function'?1-praep(s.x,s.d):0,brk=1-(R_.brk===undefined?1:R_.brk),quer=Math.abs(Math.sin(yaw));
+ // Pflug: langsam und gerade gebremst, die Spitzen zusammen, die Enden auseinander
+ const pfl=w('pf',!luft&&!gr&&!f&&brk>.12&&quer<.35&&(s.v2||0)<9||s.halt&&quer<.35?1:0,6);
+ const stoss=!luft&&!gr&&(s.puP!==undefined||s.fuss||s.puT>0),ph=s.puP!==undefined?s.puP:s.puT>0?1-klem(s.puT/.6,0,1):null;
+ const G_=luft&&!f?(last.gk>0?last.gl:null):null,gk=G_?last.gk:0,hocke=luft&&!f?Math.max(last.hang||0,.0):0;
+ const breit=w('br',sessel?.15:gr?(quer>.6?.23:.075):luft?(gk?.09:.1):f?.2:.105+.06*Math.abs(kante)-.035*tief+.05*Math.min(1,s.sq||0)+.13*pfl,9),heb=w('he',luft&&!f?.1*hocke+.3*gk:0,12);
+ const kreuz=gk*(/Mute|Melon|Method/.test(G_||'')?.34:0),hoch=G_==='Tailgrab'?.62*gk:G_==='Nosegrab'||G_==='Stalefish'?-.5*gk:0;
+ const tan=luft||gr||f?0:Math.tan(roll),F=[-1,1].map(i=>[i*breit,klem(-i*breit*tan,-.2,.24)+heb+(luft&&G_==='Tailgrab'?.1*gk:0),(luft||gr?0:-i*Math.sign(kante||1)*.06*Math.abs(kante))-.02]);
+ if(sessel){F[0]=[-.17,0,-.3];F[1]=[.17,0,-.3]}
+ const rock=(st.press||0)*(gr||!luft?.0:0);
+ G.ski.forEach((k,i)=>{const d=i?1:-1;k.position.set(F[i][0],F[i][1]-(luft||gr||sessel?0:.0),F[i][2]);k.rotation.set(sessel?.28:hoch+rock,(i?-1:1)*0+(d*-kreuz)+d*.17*pfl,luft||gr||f?0:-kante*.3-d*.16*pfl,'YXZ')});
+ // Oberkörper: bleibt zur Falllinie gedreht, während die Ski quer stehen; rückwärts schaut er über die Schulter
+ const zur=w('zu',f||luft||sessel||rueck?0:klem(-yaw,-1.5,1.5)*.55,9),hk=Math.min(1,s.tuck||0)*klem(((s.v2||0)-12)/10,0,1);
+ if(!sessel)M_.g.position.set(0,0,0);M_.g.rotation.y=SKB.r0+Math.PI/2+zur*fuss;foxT.updateMatrixWorld(true);
+ const pt=(x,y,z)=>M_.g.worldToLocal(foxT.localToWorld(SV(x,y,z))),ko=(x,z)=>{const c=Math.cos(zur*fuss),n=Math.sin(zur*fuss);return[x*c+z*n,-x*n+z*c]};
+ const C=w('cr',(f?.1:.07+cr*.95+.12*Math.abs(kante)*Math.abs(kante)+.05*brk+.1*pfl+(gr?.1:0)+.2*gk+.12*hocke+.16*hk),13);
+ // Hände vor dem Körper, Stöcke zeigen nach hinten unten; im Bogen setzt die innere Hand tiefer an
+ const wi=Math.min(1,Math.max(0,((s.v2||0)-3)/12)),H=[-1,1].map(i=>{const inn=Math.sign(kante)===i?Math.abs(kante):0;const [x,z]=ko(i*(.33+.05*(gr||luft?1.6:0)+.07*Math.abs(kante)),-.36+.1*(gr?1:0)+.1*hk*0);return[x,1.02-C*.72-.1*inn+.07*(Math.abs(kante)-inn)+(gr?.12:0)+(luft?.06:0)-.12*hk,z]});
+ let N=.3+.75*C+.5*hk,Z=[-1,1].map(i=>[i*(.12+(luft||gr?.16:0)),-1,.42+.55*wi+.5*hk+(luft?.25:0)]),blick=f?0:rueck?(yaw>0?-1:1)*1.35*fuss:-(zur*fuss)*0-klem(yaw,-1.2,1.2)*.35*fuss*(luft?0:1);
+ // Doppelstockschub im Flachen
+ if(stoss&&ph!==null&&!lift){const v=bs(0,.28,ph)*(1-bs(.3,.72,ph)),z=bs(.28,.72,ph)*(1-bs(.8,1,ph));for(const i of [0,1]){const d=i?1:-1;H[i]=[d*(.3+.04*z),bm(.98,1.16,v)-.5*z*.62,bm(-.3,-.5,v)+.72*z];Z[i]=[d*.05,-1,bm(.1,-.02,v)+.75*z]}N=.3+.55*z+.1*v}
+ if(lift&&art==='schlepp'){H[0]=[.02,1.2,-.24];Z[0]=[-.25,-1,.5];N=.05}
+ if(sessel){H[0]=[-.24,1.05,-.34];H[1]=[.24,1.05,-.34];Z[0]=[-.05,-1,-.15];Z[1]=[.05,-1,-.15]}
+ // Griffe: Safety gleiche Hand aussen neben der Bindung, Mute gegenüber vorn, Japan gegenüber hinter dem Bein, Tail und Nose an den Enden
+ if(gk>.01){const L=SKB.wahl.l/171*.93,Q={Indy:[1,F[1][0]+.1,F[1][1]+.06,.06],Mute:[0,F[1][0]+.05,F[1][1]+.07,-.34],Melon:[0,F[1][0]-.06,F[1][1]+.06,.2],Method:[0,F[1][0]-.02,F[1][1]+.1,.44],Tailgrab:[1,F[1][0]+.03,F[1][1]+.46,.6],Nosegrab:[1,F[1][0]-.04,F[1][1]+.44,-.62],Stalefish:[1,F[1][0]-.04,F[1][1]+.44,-.62]}[G_]||[1,F[1][0]+.1,F[1][1]+.06,.06],h=Q[0];H[h]=b3(H[h],[Q[1],Q[2],Q[3]],gk);if(G_==='Stalefish')H[0]=b3(H[0],[F[0][0]+.04,F[0][1]+.44,-.62],gk);else H[1-h]=b3(H[1-h],[(h?-1:1)*.6,1.05,-.1],gk*.8);N+=.55*gk;Z[h]=[Z[h][0]*2,-1,Z[h][2]+.9*gk]}
+ if(f){const k=f.wild===undefined?1:f.wild;H[0]=[-.5,1.1+.2*Math.sin(s.t*13)*k,-.2];H[1]=[.5,1.1+.2*Math.cos(s.t*12)*k,-.1]}
+ if(!sessel){const seit=luft||gr?0:-roll*3.6,hx=luft||gr||f?0:-tan*.16*0+kante*0,sz=ko(hx,.1+C*.34+.1*hk-.05*(gr?1:0)),sy=.66-C*.92+(heb*.35);
+  M_.poseMoto({t:s.t,gL:pt(...H[0]),gR:pt(...H[1]),pL:pt(F[0][0],F[0][1]+.05,F[0][2]+.03),pR:pt(F[1][0],F[1][1]+.05,F[1][2]+.03),sitz:pt(sz[0],sy,sz[1]),heck:pt(0,1,.7),steh:1,sup:0,nac:0,whip:seit,wind:wi,lz:N,blick:w('bl',blick,9),nick:N*.55,knie:pfl>.3?-.12:.03})}
+ for(const b of M_.stiefel)b.visible=false;
+ G.st.forEach((k,i)=>{const d=SV(-Z[i][0],-Z[i][1],-Z[i][2]).normalize();k.position.set(H[i][0],H[i][1]+.02,H[i][2]);k.quaternion.setFromUnitVectors(SV(0,1,0),d);k.visible=true})}
+// Kachel fürs Menü: das Paar von oben
+function skiKachel(q){const c=document.createElement('canvas');c.width=520;c.height=150;const x=c.getContext('2d'),im=skiBildchen(q,0).image,L=236*q.l/176,B=15*q.w/88;for(const s of [-1,1]){const y=75+s*30;x.save();x.beginPath();for(let k=0;k<=80;k++){const t=k/80,a=Math.abs(t*2-1),w=(B+4.5*(t*2-1)**2)*(a>.86?Math.sqrt(1-((a-.86)/.14)**2):1);x.lineTo(260-L+2*L*t,y-w)}for(let k=80;k>=0;k--){const t=k/80,a=Math.abs(t*2-1),w=(B+4.5*(t*2-1)**2)*(a>.86?Math.sqrt(1-((a-.86)/.14)**2):1);x.lineTo(260-L+2*L*t,y+w)}x.closePath();x.save();x.clip();x.drawImage(im,260-L,y-B-6,2*L,2*B+12);x.restore();x.strokeStyle='#9aa6b2';x.lineWidth=2;x.stroke();x.fillStyle='#23282f';x.fillRect(232,y-9,20,18);x.fillRect(276,y-9,22,18);x.restore()}return c}
+// Vorschau in «Mein Rider»: das Paar steht schräg neben ihm
+function skiSchau(M_,an,bz){let g=M_.g.userData.ski;const q=skiWahl();if(g&&(!an||g.q!==q)){skiFrei(g.s);M_.g.userData.ski=g=null}if(!an)return;if(!g){g={q,s:skiSatz()};M_.g.parent.add(g.s.alle);M_.g.userData.ski=g}const a=g.s;a.ski.forEach((k,i)=>{k.position.set(.75,.93,i?.13:-.13);k.rotation.set(Math.PI/2-.0,0,i?-.12:.12,'YXZ');k.rotation.set(1.5,Math.PI*.5+(i?.25:.25),0,'YXZ')});a.st.forEach((k,i)=>{k.position.set(.55,1.0,i?.42:-.42);k.rotation.set(i?.1:-.1,0,0)})}
 const api={ok:false,dinge:()=>P.dinge,figur:()=>P.mensch&&P.mensch.g,dbg:()=>({f:foxP.position.toArray(),c:cam.position.toArray(),v:foxG.visible,r:foxT.rotation.toArray(),gr:foxP.rotation.toArray(),h:P.sk&&P.sk.armF2.matrix.elements[12],b:P.sk&&P.sk.huefte.matrix.elements.slice(12)}),info:()=>api.zahl||rn.info.render,schaerfe,graf:0,ql:QL,ST:()=>ST.size,init,resize,render,menu,spur:()=>P.tr,wand:wandNah,wandBild,kam:()=>{const p=cam.position,q=OFFEN.an?OFFEN.v2r(p.x,-p.z):[p.x,-p.z];return[q[0],q[1],p.y]}};window.R3=api;
 if(window.R3wait)window.R3wait();

@@ -1,6 +1,6 @@
 // Mika, der menschliche Fahrer. Kleidung aus weichen Schläuchen, die jedes Bild neu durch Hüfte, Knie, Schulter und Ellbogen gelegt werden: so knicken Stoff und Gelenke ohne Nähte.
-import {oberfl} from './optik.js?v=V11%20%C2%B7%2030.12.%2017%3A44%20Schlank';
-import {wort,zeichen,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2030.12.%2017%3A44%20Schlank';
+import {oberfl} from './optik.js?v=V11%20%C2%B7%2030.12.%2018%3A28%20Ski';
+import {wort,zeichen,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2030.12.%2018%3A28%20Ski';
 export function menschBau(T,fill){
  const g=new T.Group(),V=(x,y,z)=>new T.Vector3(x,y,z);
  const M=(c,o)=>{const m=new T.MeshStandardMaterial(Object.assign({color:c,roughness:.92},o||{}));fill(m);return m};
@@ -138,9 +138,9 @@ export function menschBau(T,fill){
   for(const [leg,z,peg,bt] of [[bF,-1,o.pL,stiefel[0]],[bB,1,o.pR,stiefel[1]]]){const a=H.clone().add(V(0,-.03,.1*z)),b=peg.clone().add(V(-.03,.14,0));let fr=0;
    if(su>0){b.lerp(H.clone().add(V(-.84,-.04,.14*z)),su);fr=su}
    if(na&&Math.sign(na)===z){const k=Math.abs(na);b.lerp(o.heck.clone().add(V(-.12,.12,-z*.3)),k);fr=Math.max(fr,k)}
-   const m=gelenk(a,b,V(1,.3,.3*z),.9);leg(a,m,b,V(0,.12*z,1).normalize());bt.position.copy(b);bt.rotation.set(0,0,-1.3*fr)}
+   const m=gelenk(a,b,V(1,.3,(o.knie===undefined?.3:o.knie)*z),.9);leg(a,m,b,V(0,.12*z,1).normalize());bt.position.copy(b);bt.rotation.set(0,0,-1.3*fr)}
   for(const [arm,h,z,b0] of [[aF,hF,-1,o.gL],[aB,hB,1,o.gR]]){const a=an(-.004,.468,.158*z),b=b0.clone().add(V(-.01,.03,0)),m=gelenk(a,b,V(-.25,.4,.9*z),.66);arm(a,m,b,V(.3,1,0).normalize());h.position.copy(b);h.quaternion.setFromUnitVectors(V(0,-1,0),b.clone().sub(m).normalize())}
-  griff.visible=false;kopf.position.copy(an(.045,.738,0));kopf.quaternion.setFromEuler(E.set(0,tw*.5,-.1-.18*su,'YXZ'))}
+  griff.visible=false;kopf.position.copy(an(.045,.738,0));kopf.quaternion.setFromEuler(o.blick===undefined?E.set(0,tw*.5,-.1-.18*su,'YXZ'):E.set(0,o.blick,-(o.nick||0)*.15,'YXZ'))}
  let an_=-1;const kleid=k=>{if(k===an_)return;an_=k;for(const f of kleider)f(k);beckM.color.set(k===2?'#e2572b':k?'#8a7a5e':'#2c2f36');for(const o of handM)o.material=k?haut:schwarz;muetze.color.set(k?'#c98a1e':'#a33a2a');if(g.userData.nachKleid)g.userData.nachKleid(k)};kleid(0);
  return{g:g,pose:pose,poseMoto,stiefel,helmAuf:an=>g.userData.helm(an),brett:brett,wake,surf,griff,kleid,stil:{stilF,kleid:()=>an_,haut,haar,muetze,glas,beckM,hood:()=>ruecken.children[0],f:{JA,JB,JC,HO,HO2,PA,PB,PC,HJ,HJ2,NA,WV,WV2,WS,HA}}}}
 // ---- Skateboard und Schwebebrett, dazu die Turnschuhe. Sie gehören beiden Fahrern. Formen und Bilder sind eigene Entwürfe ----
