@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2030.12.%2021%3A20%20Drohne';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2030.12.%2021%3A20%20Drohne';
-import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2030.12.%2021%3A20%20Drohne';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2030.12.%2021%3A20%20Drohne';
+import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2030.12.%2021%3A37%20BMX';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2030.12.%2021%3A37%20BMX';
+import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2030.12.%2021%3A37%20BMX';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2030.12.%2021%3A37%20BMX';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten
@@ -2311,7 +2311,13 @@ INNEN11.erli11=erliBau;
 // ===== Variante 11, Runde 32: BMX. Gezeichnet im Rahmen foxT (x rechts, y hoch, −z nach vorn). Der Lenker und der Rahmen drehen je um das Steuerrohr =====
 const BXB={g:null,v:-1,an:0,w:{},rad:0,ku:0},BXM=new T.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:.35});
 const BXS=-.34; // Lage des Steuerrohrs
-function bmxBau(q){const [fr,re,gr]=q.c,alle=new T.Group(),ra=new T.Group(),le=new T.Group(),mesh=(t,p)=>{const m=new T.Mesh(t.fertig(),BXM);m.castShadow=m.receiveShadow=true;p.add(m);return m},st='#b9c0c8',du='#22262b',r=.255,VA=-.47,HA=.47,BB_=.29;ra.position.z=le.position.z=BXS;alle.add(ra,le);
+// Eigenes Design: je Rohr zwei halbe Hüllen, damit Schrift links und rechts richtig herum steht; dazu die Tafel am Lenker
+function bmxHuelle(a,b,r,m){const p=[],n=[],uv=[],ix=[],ty=b[1]-a[1],tz=b[2]-a[2],l=Math.hypot(ty,tz),uy=-tz/l*Math.sign(-tz),uz=ty/l*Math.sign(-tz),N=9;for(const s of [-1,1]){const o=p.length/3;for(let i=0;i<=N;i++){const f=i/N*Math.PI,c=Math.cos(f),q=Math.sin(f)*s;for(const e of [0,1]){p.push(q*r,a[1]+ty*e+c*uy*r,a[2]+tz*e+c*uz*r);n.push(q,c*uy,c*uz);uv.push(s<0?e:1-e,1-i/N)}if(i)ix.push(o+i*2-2,o+i*2-1,o+i*2,o+i*2-1,o+i*2+1,o+i*2)}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);const w=new T.Mesh(g,m);w.castShadow=true;return w}
+function bmxDesign(G,q){const id=q.bild.split(':')[2],tx=i=>{const t=new T.CanvasTexture(EIG.flaeche('bx',id,i));t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t},A=tx(0),B=tx(1),Z=z=>z-BXS,m=new T.MeshStandardMaterial({map:A,roughness:.38,metalness:.1,side:T.DoubleSide});
+ G.ra.add(bmxHuelle([0,.647,Z(-.31)],[0,.508,Z(.106)],.0205,m),bmxHuelle([0,.56,Z(-.334)],[0,.31,Z(.04)],.0245,m));
+ const b=.2,h=.17,f=new T.Shape(),r=.03,X=b/2,Y=h/2;f.moveTo(-X+r,-Y);f.lineTo(X-r,-Y);f.quadraticCurveTo(X,-Y,X,-Y+r);f.lineTo(X,Y-r);f.quadraticCurveTo(X,Y,X-r,Y);f.lineTo(-X+r,Y);f.quadraticCurveTo(-X,Y,-X,Y-r);f.lineTo(-X,-Y+r);f.quadraticCurveTo(-X,-Y,-X+r,-Y);const g=new T.ShapeGeometry(f,4),u=g.attributes.uv,a=g.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,.5+a.getX(i)/b*(256*1.17/1536),.5+a.getY(i)/h*.97);
+ const v=new T.Mesh(g,new T.MeshStandardMaterial({map:B,roughness:.5})),w=new T.Mesh(g,new T.MeshStandardMaterial({color:'#22262b',roughness:.7}));v.position.set(0,.845,Z(-.385));v.rotation.set(.12,Math.PI,0,'YXZ');w.position.set(0,.845,Z(-.383));w.rotation.x=-.12;v.castShadow=true;G.le.add(v,w);G.eig=[A,B,m,v.material,w.material]}
+function bmxBau(q){const E=q.eig&&EIG.st[q.bild.split(':')[2]],[fr,re,gr]=E?[E.p[0].a,q.c[1],q.c[2]]:q.c,alle=new T.Group(),ra=new T.Group(),le=new T.Group(),mesh=(t,p)=>{const m=new T.Mesh(t.fertig(),BXM);m.castShadow=m.receiveShadow=true;p.add(m);return m},st='#b9c0c8',du='#22262b',r=.255,VA=-.47,HA=.47,BB_=.29;ra.position.z=le.position.z=BXS;alle.add(ra,le);
  const Z=z=>z-BXS,t=new Teile();
  // Rahmen: Steuerrohr, Ober- und Unterrohr, Sitzrohr, Streben, Sattel, Pegs hinten
  t.stab([0,.56,Z(-.365)],[0,.68,Z(-.33)],.027,fr,10).stab([0,.655,Z(-.335)],[0,.5,Z(.13)],.019,fr,9).stab([0,.575,Z(-.355)],[0,BB_,Z(.07)],.023,fr,9).stab([0,BB_,Z(.07)],[0,.54,Z(.14)],.018,fr,9);for(const s of [-1,1])t.stab([s*.022,BB_,Z(.08)],[s*.062,r,Z(HA)],.011,fr,7).stab([s*.018,.5,Z(.13)],[s*.062,r,Z(HA)],.009,fr,7);
@@ -2325,9 +2331,9 @@ function bmxBau(q){const [fr,re,gr]=q.c,alle=new T.Group(),ra=new T.Group(),le=n
  for(const s of [-1,1]){t.rohr([[0,.725,Z(-.37)],[s*.07,.728,Z(-.37)],[s*.15,.9,Z(-.352)],[s*.2,.945,Z(-.34)],[s*.35,.95,Z(-.3)]],.0115,q.c[0]==='#16181c'?du:st,7).stab([s*.25,.948,Z(-.327)],[s*.365,.951,Z(-.296)],.017,gr,9);t.add(new T.CylinderGeometry(.026,.026,.006,10).rotateZ(Math.PI/2),gr,s*.25,.948,Z(-.327));t.add(new T.CylinderGeometry(.019,.019,.1,10).rotateZ(Math.PI/2),st,s*.12,r,Z(VA))}t.stab([-.125,.86,Z(-.356)],[.125,.86,Z(-.356)],.009,st,6);mesh(t,le);
  // Räder mit Speichen
  const rad=(p,z)=>{const g=new T.Group();g.position.set(0,r,Z(z));t.add(new T.TorusGeometry(r-.026,.027,8,34).rotateY(Math.PI/2),q.c[1]==='#3cb9a0'?re:'#1b1d20',0,0,0);t.add(new T.TorusGeometry(r-.056,.011,6,30).rotateY(Math.PI/2),re,0,0,0);t.add(new T.CylinderGeometry(.022,.022,.1,10).rotateZ(Math.PI/2),st,0,0,0);for(let i=0;i<18;i++){const a=i/18*6.2832,s=i%2?1:-1;t.stab([s*.035,Math.sin(a)*.018,Math.cos(a)*.018],[0,Math.sin(a+s*.25)*(r-.058),Math.cos(a+s*.25)*(r-.058)],.0022,'#d5dade',3)}mesh(t,g);p.add(g);return g};
- return{alle,ra,le,ku,pe,r:[rad(le,VA),rad(ra,HA)],q}}
-const bmxWahl=()=>RIDER.BMX[(RIDER.d&&RIDER.d.bx)||0]||RIDER.BMX[0];
-function bmxFrei(g){g.alle.traverse(o=>{if(o.geometry)o.geometry.dispose()});if(g.alle.parent)g.alle.parent.remove(g.alle)}
+ const G={alle,ra,le,ku,pe,r:[rad(le,VA),rad(ra,HA)],q};if(E)bmxDesign(G,q);return G}
+const bmxWahl=()=>EIG.q('bx',RIDER.BMX[(RIDER.d&&RIDER.d.bx)||0]||RIDER.BMX[0]);
+function bmxFrei(g){g.alle.traverse(o=>{if(o.geometry)o.geometry.dispose()});for(const m of g.eig||[])m.dispose();if(g.alle.parent)g.alle.parent.remove(g.alle)}
 const bmxGriff=(b,s)=>b.le.localToWorld(new T.Vector3(s*.3,.965,-.31-BXS));
 function bmxBild(){const M_=P.mensch,s=S;if(!M_)return;const da=BMX.an()&&M_.g.visible&&!!s;
  if(!da){if(BXB.an){BXB.an=0;if(BXB.g)BXB.g.alle.visible=false;M_.g.rotation.y=BXB.r0;M_.g.position.set(0,0,0);P.mgr0=undefined}return}

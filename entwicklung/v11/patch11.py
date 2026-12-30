@@ -238,6 +238,9 @@ open(P+'offen.js','a').write(D('drohne11.js'))
 N('offen.js',[("this.tk=e=>{if(!this.an)return;","this.tk=e=>{if(!this.an||DRO.taste(e))return;"),
  ("this.ton={s:s,m:a.m};if(OFFEN.an){","this.ton={s:s,m:a.m};if(DRO.an){let q=b.h-a.h;q-=Math.round(q/6.283185)*6.283185;const o=OFFEN.an;DRO.tick(o?mx(a.X[0],b.X[0]):s.x,o?mx(a.X[1],b.X[1]):s.d,s.y,o?a.h+q*u:0,this.lauf&&!this.zieht?dt*this.v:dt,this.lauf&&!this.zieht)}if(OFFEN.an){")])
 N('r3.js',[("cam.updateProjectionMatrix()}cam.lookAt(f.x,f.y+1,f.z)}","cam.updateProjectionMatrix()}if(F.dr){const R=F.dr,w=(x,d)=>OFFEN.an?OFFEN.r2v(x,d):[x,d],a=w(R.x,R.d),h=Math.cos(R.pi)*10,b=w(R.x+Math.sin(R.a)*h,R.d+Math.cos(R.a)*h);cam.position.set(a[0],R.y,-a[1]);cam.fov=52;cam.updateProjectionMatrix();cam.lookAt(b[0],R.y+Math.sin(R.pi)*10,-b[1]);cam.rotateZ(R.ro)}else cam.lookAt(f.x,f.y+1,f.z)}")])
+# ---- Runde 35: BMX mit eigenem Ton und eigenem Design
+open(P+'rueck11.js','a').write(D('bmxton11.js'))
+N('menu10.js',[("bArt===5?'':EIG.zeile(","EIG.zeile(")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

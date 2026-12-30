@@ -1,8 +1,8 @@
 // Kantenfuchs 9: was in der Hangstadt herumsteht. Häuser, Krane, Container, Laternen und Schilder werden je Geländestück zu wenigen Netzen verschmolzen.
 // Alle Namen, Schilder und Formen sind erfunden.
 import * as T from './three.module.min.js';
-import {canv,zz,fassadeTex,laubTex,oberfl} from './optik.js?v=V11%20%C2%B7%2030.12.%2021%3A20%20Drohne';
-import {schildGeo,schildMat,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2030.12.%2021%3A20%20Drohne';
+import {canv,zz,fassadeTex,laubTex,oberfl} from './optik.js?v=V11%20%C2%B7%2030.12.%2021%3A37%20BMX';
+import {schildGeo,schildMat,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2030.12.%2021%3A37%20BMX';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
 export function stadtTeile(q){const {M,MM,BET,BET2,CF,mat,box,zyl,LS,LK}=q,FM=[];
  const putz=i=>{if(!FM[i]){FM[i]=new T.MeshStandardMaterial({map:fassadeTex(i,0),emissiveMap:fassadeTex(i,1),emissive:'#ffffff',emissiveIntensity:0,vertexColors:true,roughness:.86});FM[i].userData.uv=1}return FM[i]};

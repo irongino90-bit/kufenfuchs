@@ -1,0 +1,11 @@
+
+// ===== Variante 11, Runde 35: Ton fürs BMX. Reifen statt Rollen, Freilauf klickt beim Rollen und schweigt beim Treten, Stahl auf Stahl auf den Pegs =====
+// Wer gerade zu hören ist: beim Fahren der Fahrer, in der Wiederholung der aufgenommene Zustand
+const TONQ=()=>{const q=typeof WIED!=='undefined'&&WIED.an&&WIED.ton;return q?{s:q.s,an:!!(WIED.lauf&&!WIED.zieht&&!q.m)}:{s:S,an:mode==='play'}};
+{const f0=sfx;sfx=function(k){if(!BMX.an()||!/^(pop|kick|land|jump)$/.test(k)||!SN||!CFG.snd||AC.state!=='running')return f0.apply(this,arguments);sfxMute=performance.now()+260; // wie sfx: so lange hört das Spiel nicht auf Klatschen
+  if(k==='pop'||k==='jump'){thump(620,.07,.3);thump(190,.12,.35)}else if(k==='kick'){thump(1500,.13,.16);thump(3600,.03,.1)}else{thump(190,.2,.8);thump(850,.07,.22);thump(4200,.05,.09)}}}
+if(typeof document!=='undefined'&&typeof addEventListener==='function')addEventListener('load',()=>{const s0=soundTick;soundTick=function(){s0();if(!SN||!AC)return;const {s,an:la}=TONQ(),an=CFG.snd&&la&&!!s&&BMX.an()&&!s.zuFuss&&!(s.count>0),t=AC.currentTime;let M=SN.bmx;if(!M){if(!an)return;
+   const mk=(f,q)=>{const r=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain();r.buffer=SN.noise;r.loop=true;b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.value=0;r.connect(b);b.connect(g);g.connect(SN.out);r.start(0,Math.random());return{b,g}},o=AC.createOscillator(),h=AC.createBiquadFilter(),k=AC.createGain();o.type='sawtooth';o.frequency.value=20;h.type='highpass';h.frequency.value=2800;k.gain.value=0;o.connect(h);h.connect(k);k.connect(SN.out);o.start();M=SN.bmx={r:mk(300,.8),p1:mk(2900,9),p2:mk(4700,12),o,k}}
+  const v=an?s.v2||0:0,l=an&&s.air,g=an&&!!s.grind,tr=an&&(s.puP!==undefined||s.puT>0),w=Math.min(1,v/9);
+  if(an)SN.carve.gain.setTargetAtTime(g?.04:l?.015:.02+.02*w,t,.05); // das Rollen des Skateboards tritt zurück
+  M.r.g.gain.setTargetAtTime(an&&!l&&!g?.07+.16*w:0,t,.07);M.r.b.frequency.setTargetAtTime(240+34*v,t,.1);M.o.frequency.setTargetAtTime(tr?38:5+v*13,t,.06);M.k.gain.setTargetAtTime(an&&v>.8?(tr?.008:l?.045:.03):0,t,.05);M.p1.g.gain.setTargetAtTime(g?.22:0,t,.03);M.p2.g.gain.setTargetAtTime(g?.12:0,t,.03);M.p1.b.frequency.setTargetAtTime(2600+60*v,t,.1)}});
