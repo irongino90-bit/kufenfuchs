@@ -45,6 +45,29 @@ open(P+'offen.js','a').write(D('zuerichosm11.js')+D('city11.js'))
 N('r3.js',[("const api={ok:false,",D('r3city11.js')+"const api={ok:false,"),("\n homeBild(R,Math.min(.1,dtR||0));","\n zuerichBild(Math.min(.1,dtR||0));homeBild(R,Math.min(.1,dtR||0));")])
 N('r3.js',[("sA:{value:0}}};","sA:{value:0},sB:{value:0}}};"),("uniform sampler2D sT;uniform float sA;","uniform sampler2D sT;uniform float sA,sB;"),("smoothstep(.45,.75,a)*.55+.22*cv);'","smoothstep(.45,.75,a)*.55+.22*cv);if(sB>.5){diffuseColor.rgb=mix(vec3(.015,.27,.5),vec3(.07,.55,.66),smoothstep(.3,.75,a)*.7+.3*cv);o_s=max(o_s*.8,smoothstep(-37.4,-34.6,vQ.y)*clamp(1.5*D.a+.7*C.a-.32,0.,.86));}'")])
 N('spots10.js',[("t:'Stadtwelle, frei erfunden'","t:'Die Stadtwelle bei der Hardbrücke'")])
+# ---- Runde 6: Parks in Laax mit Linien, Leute und Fahrer am Berg
+N('offen.js',[("{const D=LAAXDEM,MS=2,EM=2736000,NT=1195000,HB=995,LX=2750,LEN=4250;",D('park11.js')+"{const D=LAAXDEM,MS=2,EM=2736000,NT=1195000,HB=995,LX=2750,LEN=4250;"),
+ (" const ST={vorab:[2732857,"," PARK11.init(roh);const ST={vorab:[2732857,"),
+ (" const praepL=(x,d)=>{if(RPAD&&"," const praepL=(x,d)=>Math.max(praepA(x,d),PARK11.praep(x,d)),praepA=(x,d)=>{if(RPAD&&"),
+ ("  if(RPAD){const q=Math.hypot(x-RPAD[0],d-RPAD[1]);if(q<78)y+=","  y=PARK11.y(x,d,y,HB,MS);if(RPAD){const q=Math.hypot(x-RPAD[0],d-RPAD[1]);if(q<78)y+="),
+ ("for(const [nm,pipe,L] of OS.parks){if(pipe)continue;","PARK11.bau(H,PFK);for(const b of PARK11.B)for(let u=0;u<b.len;u+=20){const q=PARK11.ort(b,u);belegt.push([q.x,q.d,b.hw+4])}for(const [nm,pipe,L] of []){if(pipe)continue;"),
+ ("startOrt(e){const q=P(e.ab),fr=fallL","startOrt(e){if(e.park)return PARK11.start(e.park,2);const q=P(e.ab),fr=fallL"),
+ ("start(s){const o=this.startOrt(s.E),q=P(s.E.ab);s.x=o[0];s.d=o[1];s.y=surf(s.x,s.d);s.E.th=","start(s){const o=this.startOrt(s.E),q=P(s.E.ab);s.x=o[0];s.d=o[1];s.y=surf(s.x,s.d);s.E.th=s.E.park?o[2]*180/Math.PI:"),
+ ("{const fr=(x,d)=>!WELTEN.laax.pipes.some(","PARK11.warten(H,OW.laax.lifte);{const fr=(x,d)=>!PARK11.in(x,d,-1)&&!WELTEN.laax.pipes.some(")])
+open(P+'offen.js','a').write("""
+for(const b of PARK11.B){const p=PARK11.ort(b,30),m=PARK11.ort(b,b.len/2);for(const q of [p,m])WELTEN.laax.zonen.push({id:'l'+b.id,name:{p60:'Park Curnius',plauns:'Park Ils Plauns',anfang:'Erste Tricks'}[b.id],a:Math.round(q.h/10)*10,sub:'Snowpark',p:[q.x,q.d]})}
+PARKS.laax.ev.push({id:'lx5',name:'Park Curnius',sub:'Zuerst Jibs und mittlere Kicker, nach der Kurve links die Rails und rechts vier grosse Kicker. Mit dem Lift ab Curnius wieder hoch.',a:3346,x:193,ab:'csg',park:'p60',nach:'curnius',med:[2000,6000,12000]},{id:'lx6',name:'Park Ils Plauns',sub:'Mittel: vier Kicker und eine Linie Rails und Boxen. Der Schlepplift steht daneben.',a:3036,x:498,ab:'falera',park:'plauns',nach:'csg',med:[1200,3500,7000]},{id:'lx7',name:'Erste Tricks',sub:'Leicht: fünf niedrige Boxen und zwei kleine Kicker.',a:3180,x:284,ab:'csg',park:'anfang',nach:'csg',med:[500,1500,3500]});
+""")
+N('r3.js',[("const api={ok:false,",D('r3park11.js')+"const api={ok:false,"),("\n zuerichBild(","\n fahrerBild(R,Math.min(.1,dtR||0));zuerichBild(")])
+N('index.html',[(" wart:{l:'Winde',v:"," bleute:{l:'Leute am Berg in Laax',v:[['einige',0],['viele',1],['keine',2]]},\n wart:{l:'Winde',v:"),("'winch','wart'","'bleute','winch','wart'"),("const DESC={","const DESC={bleute:'Andere Fahrer auf den Pisten und in den Parks, Gruppen bei den Liften. Sie weichen dir aus.',")])
+N('r3.js',[("float sR=vSt>.86?0.:smoothstep(","float sR=vSt>.86?0.:(1.-smoothstep(.5,.8,vG))*smoothstep(")])
+N('berg.js',[("(GRAV===6.6?'':'g'+GRAV);if(key===BAU)return;","(GRAV===6.6?'':'g'+GRAV)+(CFG.bleute?'l'+CFG.bleute:'');if(key===BAU)return;")])
+N('menu10.js',[("'winch','wart'","'bleute','winch','wart'")])
+# ---- Runde 7: Kabelpark Estavayer-le-Lac nach Luftbild
+open(P+'offen.js','a').write(D('esta11.js'))
+N('r3.js',[("const api={ok:false,",D('r3esta11.js')+"const api={ok:false,"),("uv.push(WE==='aare'?X:x*.82,","uv.push(WE==='aare'||WE==='oesta'?X:x*.82,")])
+N('parks.js',[("Wakeboard:['osee',","Wakeboard:['osee','oesta',")])
+N('spots10.js',[("{id:'ebi',","{id:'esta',o:[6.845,46.856],n:'Estavayer',w:['oesta'],t:'Seilbahn auf dem Neuenburgersee'},{id:'ebi',")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

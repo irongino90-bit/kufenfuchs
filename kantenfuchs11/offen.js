@@ -240,10 +240,48 @@ function verkehr(X,a,b,n){const L=[];for(const sd of [-1,1])for(let i=0;i<n;i++)
 // ================= Laax: der ganze Berg (Snowboard) =================
 // Seit 28.12.2026 nach echten Höhen: Höhenmodell von swisstopo (laaxdem.js, Raster 50 m, über Neros Chrome geladen), Massstab 1:2 in Länge und Höhe, die Gefälle sind also echt.
 // x zeigt nach Westen, d nach Süden (so bleibt die Karte seitenrichtig). Stationen an ihren echten Orten. Pisten, Lifte und Parks aus OpenStreetMap (laaxosm.js).
+// ===== Variante 11, Runde 6 (Nero 30.12.: Park Curnius mit Lines, mehr Leute auf dem Berg) =====
+// Belegt (laax.com, 30.12.2026): Snowpark P60 = Curnius, rund 1000 m Piste, Rails, Boxen, Slides, Industry Pipes, dazu die Pro Kicker Line mit vier grossen Kickern. Ils Plauns: mittel, Rails, Boxen, Kicker-Lines. Beginner: leicht, zwischen Crap Sogn Gion und Alp Dado
+// Lage und Verlauf der Parks aus OpenStreetMap. Geschätzt: Reihenfolge und Platz jedes einzelnen Teils (der Park wird laufend umgebaut), Tischlängen. Die Hindernisse sind 1:1, der Berg 1:2
+const PARK11=globalThis.PARK11={B:[
+ {id:'p60',n:'PARK CURNIUS',hw:16,P:[[193,3346],[190,3400],[186,3460],[175,3512],[152,3557],[116,3602],[60,3640],[0,3672],[-70,3704],[-150,3728],[-215,3748],[-262,3782],[-290,3828]],
+  // Tische: u der Absprungkante, v quer (plus = rechts beim Hinunterfahren), Kicker, Tischlänge, Landung
+  J:[[52,7,'m',11,30],[118,7,'m',11,30],[184,7,'l',13,34],[350,6.5,'pro',18,45],[436,6.5,'pro',18,45],[522,6.5,'pro',18,45],[608,6.5,'pro',18,46]],
+  // Jibs: u, v, Länge, Art
+  R:[[20,-8,16,'rail'],[56,-8,18,'box'],[96,-8,20,'knick'],[138,-8,16,'rohr'],[176,-8,20,'dfd'],[222,-5,18,'box'],[222,5,18,'rail'],[262,0,20,'kanone'],[312,-9,18,'rohr'],[352,-9,20,'knick'],[396,-9,22,'dfd'],[442,-9,18,'box'],[482,-9,24,'rail'],[528,-9,16,'regen'],[570,-9,20,'kanone'],[614,-9,20,'dfd'],[690,-5,16,'box'],[690,5,16,'rail']]},
+ {id:'plauns',n:'ILS PLAUNS',hw:12,P:[[498,3036],[468,3094],[436,3158],[408,3214],[390,3254]],J:[[38,5.5,'s',9,22],[84,5.5,'m',11,26],[135,5.5,'m',11,26],[190,5.5,'l',12,28]],R:[[20,-6,16,'box'],[60,-6,16,'rail'],[100,-6,18,'box'],[142,-6,18,'rail'],[184,-6,18,'regen']]},
+ {id:'anfang',n:'ERSTE TRICKS',hw:8,P:[[284,3180],[306,3240],[329,3300],[347,3345]],J:[[60,4,'s',7,18],[112,4,'s',7,18]],R:[[18,-4,8,'flach'],[44,-4,10,'flach'],[74,-4,10,'flach'],[104,-4,12,'flach'],[134,-4,12,'flach']]}],
+ init(roh){for(const b of this.B){const S=[],P=b.P,n=P.length;let l=0,q=null;for(let i=0;i<n-1;i++){const a=P[Math.max(0,i-1)],c=P[i],e=P[i+1],f=P[Math.min(n-1,i+2)],m=Math.ceil(Math.hypot(e[0]-c[0],e[1]-c[1])/4);for(let k=0;k<m+(i===n-2?1:0);k++){const t=k/m,t2=t*t,t3=t2*t,k1=[0,1].map(z=>.5*(2*c[z]+(e[z]-a[z])*t+(2*a[z]-5*c[z]+4*e[z]-f[z])*t2+(3*c[z]-a[z]-3*e[z]+f[z])*t3));if(q)l+=Math.hypot(k1[0]-q[0],k1[1]-q[1]);S.push([k1[0],k1[1],l,roh(k1[0],k1[1])]);q=k1}}
+   // Höhe längs geglättet: ein geschobenes Bett ohne Buckel, das immer fällt
+   const H=S.map((p,i)=>{let s=0,w=0;for(let k=-9;k<=9;k++){const z=S[Math.max(0,Math.min(S.length-1,i+k))],g=10-Math.abs(k);s+=z[3]*g;w+=g}return s/w});for(let i=0;i<S.length;i++)S[i][3]=H[i];b.S=S;b.len=l;
+   b.bx=[Math.min(...S.map(p=>p[0]))-b.hw-16,Math.max(...S.map(p=>p[0]))+b.hw+16,Math.min(...S.map(p=>p[1]))-b.hw-16,Math.max(...S.map(p=>p[1]))+b.hw+16];
+   // Raster 12 m: nächster Stützpunkt
+   const g=b.g={nx:Math.ceil((b.bx[1]-b.bx[0])/12)+1,nd:Math.ceil((b.bx[3]-b.bx[2])/12)+1};g.i=new Int16Array(g.nx*g.nd);for(let j=0;j<g.nd;j++)for(let i=0;i<g.nx;i++){const x=b.bx[0]+i*12,d=b.bx[2]+j*12;let m=1e9,r=0;S.forEach((p,k)=>{const w=Math.hypot(p[0]-x,p[1]-d);if(w<m){m=w;r=k}});g.i[j*g.nx+i]=m<b.hw+36?r:-1}
+   b.J=b.J.map(q=>({u:q[0],v:q[1],k:q[2],L:q[3],LL:q[4],dep:KICK[q[2]].dep,h0:q[2]==='s'?.5:1.1,w:q[2]==='pro'?7.5:5}));for(const j of b.J){const a=this.ort(b,j.u-j.dep),e=this.ort(b,Math.min(b.len,j.u+j.L+j.LL));j.sl=Math.max(.05,(a.h-e.h)/(j.dep+j.L+j.LL))}}},
+ // Punkt auf der Mittellinie: Ort, Richtung (0 = nach d), Höhe
+ ort(b,u,v){const S=b.S;u=Math.max(0,Math.min(b.len,u));let i=Math.min(S.length-2,Math.floor(u/b.len*(S.length-1)));while(i>0&&S[i][2]>u)i--;while(i<S.length-2&&S[i+1][2]<u)i++;const a=S[i],e=S[i+1],t=(u-a[2])/(e[2]-a[2]||1),ro=Math.atan2(e[0]-a[0],e[1]-a[1]);return{x:a[0]+(e[0]-a[0])*t+(v||0)*Math.cos(ro),d:a[1]+(e[1]-a[1])*t-(v||0)*Math.sin(ro),ro,h:a[3]+(e[3]-a[3])*t}},
+ uv(b,x,d){if(b.cx===x&&b.cd===d)return b.cq;if(x<b.bx[0]||x>b.bx[1]||d<b.bx[2]||d>b.bx[3])return null;const g=b.g,i0=g.i[Math.round((d-b.bx[2])/12)*g.nx+Math.round((x-b.bx[0])/12)];b.cx=x;b.cd=d;b.cq=null;if(i0===undefined||i0<0)return null;const S=b.S;let m=1e18,j=i0;for(let i=Math.max(0,i0-4);i<Math.min(S.length,i0+5);i++){const p=S[i],q=(p[0]-x)*(p[0]-x)+(p[1]-d)*(p[1]-d);if(q<m){m=q;j=i}}m=1e18;let R=null;for(let i=Math.max(0,j-1);i<Math.min(S.length-1,j+1);i++){const a=S[i],e=S[i+1],ex=e[0]-a[0],ed=e[1]-a[1],ll=ex*ex+ed*ed,t0=((x-a[0])*ex+(d-a[1])*ed)/ll,t=t0<0?0:t0>1?1:t0,qx=x-a[0]-t*ex,qd=d-a[1]-t*ed,q=qx*qx+qd*qd;if(q<m){m=q;const l=Math.sqrt(ll);R=[a[2]+t*(e[2]-a[2]),((x-a[0])*ed-(d-a[1])*ex)/l,a[3]+t*(e[3]-a[3]),i===0&&t0<0?-t0*l:i===S.length-2&&t0>1?(t0-1)*l:0]}}return b.cq=R},
+ tisch(b,u,v){let r=0;for(const j of b.J){const a=u-j.u;if(a<-j.dep-16||a>j.L+j.LL+1)continue;const q=1-glatt((Math.abs(v-j.v)-j.w)/4);if(q<=0)continue;const top=j.h0+j.sl*.85*j.L,w=a<-j.dep?j.h0*glatt((a+j.dep+16)/16):a<0?j.h0:a<j.L?j.h0+j.sl*.85*a:top*(1-klem((a-j.L)/j.LL,0,1));r=Math.max(r,w*q)}return r},
+ grad(b,q){return(1-glatt((Math.abs(q[1])-b.hw)/15))*(1-glatt(q[3]/15))},
+ // Gelände: das Bett ersetzt das Naturgelände, am Rand läuft es weich aus (hb = Meereshöhe null im Spiel)
+ y(x,d,y,hb,ms){for(const b of this.B){const q=this.uv(b,x,d);if(!q)continue;const g=this.grad(b,q);if(g<=0)continue;const e=glatt(q[0]/22)*glatt((b.len-q[0])/22);y+=((q[2]-hb)/ms*1+this.tisch(b,q[0],q[1])-y)*g*(.0001+e)}return y},
+ praep(x,d){let r=0;for(const b of this.B){const q=this.uv(b,x,d);if(q)r=Math.max(r,(1-glatt((Math.abs(q[1])-b.hw-2)/6))*(1-glatt(q[3]/8)))}return r},
+ in(x,d,r){return this.B.some(b=>{const q=this.uv(b,x,d);return q&&Math.abs(q[1])<b.hw+(r||0)&&q[3]<(r||0)+4})},
+ start(id,u,v){const b=this.B.find(b=>b.id===id),p=this.ort(b,u,v);return[p.x,p.d,p.ro]},
+ bau(H,PFK){const {kick,rail,O,r}=H;for(const b of this.B){
+   for(const j of b.J){const p=this.ort(b,j.u-j.dep,j.v),e=this.ort(b,j.u,j.v),o=kick(j.k,p.x,p.d,j.w-.8,0,-1);o.ro=Math.atan2(e.x-p.x,e.d-p.d);o.p11=1}
+   b.R.forEach(([u,v,len,art],i)=>{const p=this.ort(b,u,v),e=this.ort(b,u+len,v),A={rail:{col:0,rh:.7},box:{box:1,rh:.55,col:2},flach:{box:1,rh:.32,col:i%2?3:1},knick:{col:1,pf:PFK.knick},dfd:{col:0,pf:PFK.dfd},kanone:{col:3,pf:PFK.kanone},rohr:{col:3,rh:.95},regen:{col:1,rb:1.6,rh:.6}}[art],o=rail(p.x,p.d,len,Object.assign({},A));o.ro=Math.atan2(e.x-p.x,e.d-p.d);o.p11=1});
+   // Eingang, Fahnen am Rand, Zuschauer am Tisch
+   {const p=this.ort(b,1);O({t:'park11',x:p.x,d:p.d,ro:p.ro,n:b.n,b:b.hw*2-6,w:1})}
+   for(const j of b.J)for(const s of [-1,1]){const p=this.ort(b,j.u,j.v+s*(j.w+1.2));O({t:'flagge11',x:p.x,d:p.d,ro:p.ro,k:j.k==='pro'?1:0,w:1})}}
+  if(CFG.bleute===2)return;const v=CFG.bleute===1?2:1,L=(x,d,n,k,ro,ab)=>O({t:'leute',x,d,n:Math.round(n*(v>1?1.6:1)),k,ab:ab||1.1,ro:ro||0});
+  for(const b of this.B){const a=this.ort(b,6,-b.hw+4);L(a.x,a.d,4,b.n.length,a.ro+.5);b.J.forEach((j,i)=>{if(j.k==='s'||i%2&&v<2&&j.k!=='pro')return;const p=this.ort(b,j.u+j.L*.6,b.hw+1.5);L(p.x,p.d,j.k==='pro'?5:3,i*7+3,p.ro,1.25)})}},
+ // Stationen: kleine Gruppen vor den Bahnen
+ warten(H,ST,Y){if(CFG.bleute===2)return;const v=CFG.bleute===1?2:1;ST.forEach((l,i)=>{for(const [q,s] of [[l.a,-1],[l.b,1]])for(let k=0;k<v;k++){const w=l.ro+Math.PI/2,a=9+k*4,x=q[0]+Math.sin(w)*a*(i%2?1:-1)+Math.sin(l.ro)*s*(4+3*k),d=q[1]+Math.cos(w)*a*(i%2?1:-1)+Math.cos(l.ro)*s*(4+3*k);if(!this.in(x,d,3))H.O({t:'leute',x,d,n:2+(i+k)%3,k:i*5+k*3+(s>0?2:0),ab:1.15,ro:l.ro+.4*s})}})}};
 {const D=LAAXDEM,MS=2,EM=2736000,NT=1195000,HB=995,LX=2750,LEN=4250;
  const g=(E,N)=>[(EM-E)/MS,(NT-N)/MS];
  const roh=(x,d)=>{const u=klem((EM-x*MS-D.e0)/D.de,0,D.nx-1.001),v=klem((NT-d*MS-D.n0)/D.dn,0,D.ny-1.001),i=Math.floor(u),j=Math.floor(v),fu=u-i,fv=v-j,o=j*D.nx+i,H=D.h;return((H[o]*(1-fu)+H[o+1]*fu)*(1-fv)+(H[o+D.nx]*(1-fu)+H[o+D.nx+1]*fu)*fv)/10};
- const ST={vorab:[2732857,1192817,'Vorab Gletscher',2570],masegn:[2732126,1190259,'Crap Masegn',2477],csg:[2735618,1188630,'Crap Sogn Gion',2228],nagens:[2736998,1191659,'Nagens',2127],grauberg:[2736938,1192629,'Grauberg',2228],startgels:[2738212,1191159,'Startgels',1590],foppa:[2739566,1190060,'Foppa',1420],curnius:[2736920,1187033,'Curnius',1644],laax:[2739230,1187060,'Laax Murschetg',1100],falera:[2735190,1188410,'Ils Plauns',2146],flims:[2740580,1188630,'Flims',1100],siala:[2734576,1193700,'La Siala',2810]};
+ PARK11.init(roh);const ST={vorab:[2732857,1192817,'Vorab Gletscher',2570],masegn:[2732126,1190259,'Crap Masegn',2477],csg:[2735618,1188630,'Crap Sogn Gion',2228],nagens:[2736998,1191659,'Nagens',2127],grauberg:[2736938,1192629,'Grauberg',2228],startgels:[2738212,1191159,'Startgels',1590],foppa:[2739566,1190060,'Foppa',1420],curnius:[2736920,1187033,'Curnius',1644],laax:[2739230,1187060,'Laax Murschetg',1100],falera:[2735190,1188410,'Ils Plauns',2146],flims:[2740580,1188630,'Flims',1100],siala:[2734576,1193700,'La Siala',2810]};
  const P=k=>g(ST[k][0],ST[k][1]),zw=(a,b,t,q)=>{const A=P(a),B=P(b);return[A[0]+(B[0]-A[0])*t+(q||0),A[1]+(B[1]-A[1])*t]};
  // Pisten aus OpenStreetMap (laaxosm.js): blau, rot, schwarz sind präpariert, Freeride-Routen nicht
  const OS=LAAXOSM,PIS=OS.pisten.filter(q=>q[0]<3).map(q=>[[20,18,15][q[0]],q[1],q[0]]);
@@ -254,14 +292,14 @@ function verkehr(X,a,b,n){const L=[];for(const sd of [-1,1])for(let i=0;i<n;i++)
   let RS=null,RG=null;const rilBau=()=>{RS=[];RG=new Int32Array(NX*ND).fill(-1);const Q=new Float32Array(NX*ND).fill(1e9);PIS.forEach(([w,L],pi)=>{let cu=0;for(let k=0;k<L.length-1;k++){const a=L[k],b=L[k+1],ex=b[0]-a[0],ed=b[1]-a[1],ll=ex*ex+ed*ed||1e-6,le=Math.sqrt(ll),id=RS.length;RS.push([a[0],a[1],ex,ed,ll,le,cu,pi]);cu+=le;const m=w+30;
     for(let j=Math.max(0,Math.floor((Math.min(a[1],b[1])-m)/GR));j<=Math.min(ND-1,Math.ceil((Math.max(a[1],b[1])+m)/GR));j++)for(let i=Math.max(0,Math.floor((Math.min(a[0],b[0])-m+LX)/GR));i<=Math.min(NX-1,Math.ceil((Math.max(a[0],b[0])+m+LX)/GR));i++){const x=i*GR-LX,d=j*GR,t=klem(((x-a[0])*ex+(d-a[1])*ed)/ll,0,1),q=Math.hypot(x-a[0]-t*ex,d-a[1]-t*ed);if(q<Q[j*NX+i]){Q[j*NX+i]=q;RG[j*NX+i]=id}}}})};
   const rilL=(x,d)=>{if(!RG)rilBau();const i=Math.round((x+LX)/GR),j=Math.round(d/GR);if(i<0||j<0||i>=NX||j>=ND)return null;const id=RG[j*NX+i];if(id<0)return null;let B=null,m=1e9;for(let e=-2;e<=2;e++){const s=RS[id+e];if(!s||s[7]!==RS[id][7])continue;const px=x-s[0],pd=d-s[1],t=klem((px*s[2]+pd*s[3])/s[4],0,1),q=Math.hypot(px-t*s[2],pd-t*s[3]);if(q<m-1e-4){m=q;B=[(px*s[3]-pd*s[2]>=0?1:-1)*q,s[6]+t*s[5]]}}return B};
-  const praepL=(x,d)=>{if(RPAD&&Math.hypot(x-RPAD[0],d-RPAD[1])<25)return 1;if(!PG)pgBau();const u=(x+LX)/GR,v=d/GR;if(u<0||v<0||u>=NX-1||v>=ND-1)return 0;const i=Math.floor(u),j=Math.floor(v),fu=u-i,fv=v-j,o=j*NX+i;return (PG[o]*(1-fu)+PG[o+1]*fu)*(1-fv)+(PG[o+NX]*(1-fu)+PG[o+NX+1]*fu)*fv};
+  const praepL=(x,d)=>Math.max(praepA(x,d),PARK11.praep(x,d)),praepA=(x,d)=>{if(RPAD&&Math.hypot(x-RPAD[0],d-RPAD[1])<25)return 1;if(!PG)pgBau();const u=(x+LX)/GR,v=d/GR;if(u<0||v<0||u>=NX-1||v>=ND-1)return 0;const i=Math.floor(u),j=Math.floor(v),fu=u-i,fv=v-j,o=j*NX+i;return (PG[o]*(1-fu)+PG[o+1]*fu)*(1-fv)+(PG[o+NX]*(1-fu)+PG[o+NX+1]*fu)*fv};
  // Bett der Pipe (Runde 62): gleichmässig geneigt vom Einstieg bis zum Auslauf, wie ein geschobenes Erdbett
  const bett=(p,d)=>{if(d<=p.a||d>=p.b)return roh(p.x,d);if(p.ha===undefined){p.ha=roh(p.x,p.a);p.hb=roh(p.x,p.b)}return p.ha+(p.hb-p.ha)*(d-p.a)/(p.b-p.a)};
  let RPAD=null; // ebener Platz des Resorts an der Talstation (Runde 89)
  const mue=(x,d)=>roh(x,d),Y=(x,d,ohne)=>{const pr=praepL(x,d),r=1-pr;let y=(roh(x,d)-HB)/MS;if(r>.01)y+=r*((vnoise(x/34+7,d/52)-.5)*3+(vnoise(x/11+3,d/17+9)-.5)*.8+(vnoise(x/4.3,d/5.1)-.5)*.16);
   // Halfpipes brauchen ein Bett ohne Quergefälle: rund um jede Pipe gilt die Höhe ihrer Mittellinie
   for(const p of WELTEN.laax.pipes)if(d>p.a-30&&d<p.b+30){const ax=Math.abs(x-p.x);if(ax<p.R+24){const g=(1-glatt((ax-p.R-9)/15))*glatt((d-p.a+30)/30)*(1-glatt((d-p.b)/30));y+=((bett(p,d)-HB)/MS-y)*g}}
-  if(RPAD){const q=Math.hypot(x-RPAD[0],d-RPAD[1]);if(q<78)y+=(RPAD[2]-y)*(1-glatt((q-43)/35))}
+  y=PARK11.y(x,d,y,HB,MS);if(RPAD){const q=Math.hypot(x-RPAD[0],d-RPAD[1]);if(q<78)y+=(RPAD[2]-y)*(1-glatt((q-43)/35))}
   y+=formY(x,d);if(!ohne){const sv=PIPES;if(OFFEN.PIR)PIPES=OFFEN.PIR;y+=pipeY(x,d);PIPES=sv}return y};
  const fallL=(x,d)=>Math.atan2(roh(x-20,d)-roh(x+20,d),roh(x,d-20)-roh(x,d+20)); // Richtung der Falllinie
  const waldD=(x,d)=>{const h=roh(x,d);if(h>2020||praepL(x,d)>.03)return 0;const sx=(roh(x+8,d)-roh(x-8,d))/16/MS,sd=(roh(x,d+8)-roh(x,d-8))/16/MS;return glatt((2020-h)/160)*(.3+.7*glatt((vnoise(x/95+11,d/120+4)-.4)*4))*(1-glatt((Math.hypot(sx,sd)-.75)*4))};
@@ -278,14 +316,14 @@ function verkehr(X,a,b,n){const L=[];for(const sd of [-1,1])for(let i=0;i<n;i++)
   fernWald:(x,d)=>.85*waldD(x,d),flug:t=>{const a=P('vorab'),b=P('laax'),q=(t*.012)%1;return[a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q]},
   radarZ(G,f,k){G.lineJoin='round';for(const [w,L,st] of PIS){G.strokeStyle=['rgba(40,110,220,.8)','rgba(220,50,50,.8)','rgba(20,20,20,.8)'][st];G.lineWidth=4*k;G.beginPath();L.forEach((p,i)=>{const q=f(p[0],p[1]);if(i)G.lineTo(q[0],q[1]);else G.moveTo(q[0],q[1])});G.stroke()}G.strokeStyle='rgba(60,60,60,.6)';G.lineWidth=1.2*k;for(const l of OS.lifte){const a=f(l[1][0][0],l[1][0][1]),b=f(l[1][1][0],l[1][1][1]);G.beginPath();G.moveTo(a[0],a[1]);G.lineTo(b[0],b[1]);G.stroke()}},
   // Start (Nero 28.12.): direkt vor der Bergstation, auf der Talseite vor der Terrasse
-  orte:Object.keys(ST).map(k=>[ST[k][2]].concat(P(k))),plan:1,planR:25,planOrte:PO,planH:(x,d)=>(roh(x,d)-HB)/MS,planM:(x,d)=>Math.round(mue(x,d)),pisten:LPI,startOrt(e){const q=P(e.ab),fr=fallL(q[0],q[1]);const ab=e.ab==='csg'?40:32;return[q[0]+Math.sin(fr)*ab,q[1]+Math.cos(fr)*ab]},
-  start(s){const o=this.startOrt(s.E),q=P(s.E.ab);s.x=o[0];s.d=o[1];s.y=surf(s.x,s.d);s.E.th=fallL(q[0],q[1])*180/Math.PI},
+  orte:Object.keys(ST).map(k=>[ST[k][2]].concat(P(k))),plan:1,planR:25,planOrte:PO,planH:(x,d)=>(roh(x,d)-HB)/MS,planM:(x,d)=>Math.round(mue(x,d)),pisten:LPI,startOrt(e){if(e.park)return PARK11.start(e.park,2);const q=P(e.ab),fr=fallL(q[0],q[1]);const ab=e.ab==='csg'?40:32;return[q[0]+Math.sin(fr)*ab,q[1]+Math.cos(fr)*ab]},
+  start(s){const o=this.startOrt(s.E),q=P(s.E.ab);s.x=o[0];s.d=o[1];s.y=surf(s.x,s.d);s.E.th=s.E.park?o[2]*180/Math.PI:fallL(q[0],q[1])*180/Math.PI},
   bau(H){const {kick,rail,O,r}=H,fall=(x,d)=>Math.atan2(-(Y(x+6,d,1)-Y(x-6,d,1)),-(Y(x,d+6,1)-Y(x,d-6,1)));
    // Parks an ihren echten Orten (Snowpark Curnius, Ils Plauns; Superpipe und MiniPipe stehen als echte Halfpipes in welten10.js): Kicker und Rails in Falllinie
    // Park-Setup (Nero 28.12.): Linien in Falllinie nebeneinander, 15 m Abstand. Jede Linie hat ihren eigenen Takt: nach jedem Kicker kommt Platz für Flug, Landung und Anlauf, nach jedem Rail ein Auslauf. Nichts steht im Flug oder in der Landung eines anderen Teils.
    // Linien: Jibs (gerades Rail, Kink, Box, Cannon Rail, Down-Flat-Down, Rainbow), Kicker (s bis xl, steigend), aussen Sidehits (schräg nach aussen gestellt)
    const PFK={knick:[[0,1.15],[.42,1.15],[.58,.55],[1,.55]],dfd:[[0,1.35],[.3,.95],[.7,.95],[1,.45]],kanone:[[0,.3],[1,1.75]]},LANG={s:42,m:58,l:68,xl:86,pop:38},belegt=[],frei2=(x,d,r)=>!WELTEN.laax.pipes.some(p=>Math.abs(x-p.x)<p.R+7&&d>p.a-24&&d<p.b+20)&&belegt.every(q=>Math.hypot(q[0]-x,q[1]-d)>r+q[2]);
-   for(const [nm,pipe,L] of OS.parks){if(pipe)continue;let cx=0,cd=0;for(const p of L){cx+=p[0];cd+=p[1]}cx/=L.length;cd/=L.length;const fr=fallL(cx,cd),fx=Math.sin(fr),fd=Math.cos(fr),nx=Math.cos(fr),nd=-Math.sin(fr);
+   PARK11.bau(H,PFK);for(const b of PARK11.B)for(let u=0;u<b.len;u+=20){const q=PARK11.ort(b,u);belegt.push([q.x,q.d,b.hw+4])}for(const [nm,pipe,L] of []){if(pipe)continue;let cx=0,cd=0;for(const p of L){cx+=p[0];cd+=p[1]}cx/=L.length;cd/=L.length;const fr=fallL(cx,cd),fx=Math.sin(fr),fd=Math.cos(fr),nx=Math.cos(fr),nd=-Math.sin(fr);
     let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(const p of L){const u=(p[0]-cx)*fx+(p[1]-cd)*fd,v=(p[0]-cx)*nx+(p[1]-cd)*nd;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}
     const nl=Math.max(2,Math.min(4,Math.round(Math.max(v1-v0,30)/16))),vm=(v0+v1)/2;
     for(let li=0;li<nl;li++){const v=vm+(li-(nl-1)/2)*15,art=li===0?1:(nl>=3&&li===nl-1)?2:0,aus=Math.sign(li-(nl-1)/2)||1;let u=u0+12+li*9,i=li;
@@ -304,7 +342,7 @@ function verkehr(X,a,b,n){const L=[];for(const sd of [-1,1])for(let i=0;i<n;i++)
    OW.laax.lifte=[];for(const l of OS.lifte){const p=l[1][0],q=l[1][1],unten=Y(p[0],p[1],1)<Y(q[0],q[1],1)?p:q,oben=unten===p?q:p,len=Math.hypot(q[0]-p[0],q[1]-p[1]),ro=Math.atan2(oben[0]-unten[0],oben[1]-unten[1]);
     if(len<120||Math.abs(unten[0])>LX-40||unten[1]<30||unten[1]>LEN-30||Math.abs(oben[0])>LX-40||oben[1]<30)continue;OW.laax.lifte.push(bahnBau({n:l[0]||'Lift',a:unten,b:oben,len:len,ro:ro,art:bahnArt(l[0]||'Laax-Larnags 2')},Y,(x,d)=>WELTEN.laax.pipes.some(p=>Math.abs(x-p.x)<p.R+6&&d>p.a-25&&d<p.b+25)?2:praepL(x,d)>.3?1:0))}
    for(const l of OW.laax.lifte)for(const m of l.masten)O({t:'mast',x:m.x,d:m.d,w:1,leer:1});
-   {const fr=(x,d)=>!WELTEN.laax.pipes.some(p=>Math.abs(x-p.x)<p.R+3&&d>p.a-6&&d<p.b+6)&&Object.keys(ST).every(k=>{const q=P(k);return Math.hypot(q[0]-x,q[1]-d)>24});OW.laax.stangen=pisteStangen(LPI,26,fr);OW.laax.tafeln=pisteTafeln(LPI,PO.slice(0,-1),fr)}
+   PARK11.warten(H,OW.laax.lifte);{const fr=(x,d)=>!PARK11.in(x,d,-1)&&!WELTEN.laax.pipes.some(p=>Math.abs(x-p.x)<p.R+3&&d>p.a-6&&d<p.b+6)&&Object.keys(ST).every(k=>{const q=P(k);return Math.hypot(q[0]-x,q[1]-d)>24});OW.laax.stangen=pisteStangen(LPI,26,fr);OW.laax.tafeln=pisteTafeln(LPI,PO.slice(0,-1),fr)}
    // Stationen an beiden Enden jedes Lifts (Lage und Richtung aus der Karte); Gondeln und Seilbahnen bekommen oben die grosse Bergstation
    {const da=[],frei=(x,d,r)=>da.every(q=>Math.hypot(q[0]-x,q[1]-d)>r);for(const k of Object.keys(ST)){let q=P(k);
      // Runde 62: zwei Stationen standen mitten im Seil einer durchlaufenden Bahn. Nur das Gebäude rückt 24 m zur Seite, Start und Bahn bleiben
@@ -1941,3 +1979,36 @@ const ZHOSM={"h":[[-204.0,311.3,35.2,26.9,27.2,-1.297,"",""],[266.9,77.0,169.6,8
  W.Y=(x,d)=>{if(d>DU-1&&d<DO+1&&Math.abs(x)<5.9)return Y0(0,Math.max(DU,Math.min(DO,d)))-.5;const p=platt(x,d);return BO+(1.7-BO)*p};
  W.boden=()=>[0,1,0,0];W.wasserM=(x,d)=>drin(d)?m0(x,d):-30;W.wasser=(x,d)=>drin(d)?w0(x,d):-1e9;W.flug=t=>[9*Math.sin(t*.12),30+14*Math.sin(t*.09)];
  PARKS.osurf3.unter='Stadtwelle Zürich, bei der Hardbrücke. Das Becken steht auf einer Plattform neben dem Gleisfeld, vor dir die Terrasse, hinter dir fahren die Züge. Nach Karte und Fotos gebaut, Höhen geschätzt. Du bleibst auf der Welle stehen: links und rechts lehnen fährt Bögen, nach vorn rutschst du ins Tal, nach hinten hoch zur Lippe.'}
+
+for(const b of PARK11.B){const p=PARK11.ort(b,30),m=PARK11.ort(b,b.len/2);for(const q of [p,m])WELTEN.laax.zonen.push({id:'l'+b.id,name:{p60:'Park Curnius',plauns:'Park Ils Plauns',anfang:'Erste Tricks'}[b.id],a:Math.round(q.h/10)*10,sub:'Snowpark',p:[q.x,q.d]})}
+PARKS.laax.ev.push({id:'lx5',name:'Park Curnius',sub:'Zuerst Jibs und mittlere Kicker, nach der Kurve links die Rails und rechts vier grosse Kicker. Mit dem Lift ab Curnius wieder hoch.',a:3346,x:193,ab:'csg',park:'p60',nach:'curnius',med:[2000,6000,12000]},{id:'lx6',name:'Park Ils Plauns',sub:'Mittel: vier Kicker und eine Linie Rails und Boxen. Der Schlepplift steht daneben.',a:3036,x:498,ab:'falera',park:'plauns',nach:'csg',med:[1200,3500,7000]},{id:'lx7',name:'Erste Tricks',sub:'Leicht: fünf niedrige Boxen und zwei kleine Kicker.',a:3180,x:284,ab:'csg',park:'anfang',nach:'csg',med:[500,1500,3500]});
+
+// ===== Variante 11, Runde 7 (Nero 30.12.: Kabelpark, Vorbild Estavayer-le-Lac) =====
+// Abgelesen im Luftbild (© swisstopo, 30.12.2026), 1:1, d zeigt nach Norden, Nullpunkt LV95 2554860 / 1189597: fünf Masten, Startplattform, Stege, Steindamm, Palisade, Uferlinie, zwei Slider und drei Kicker auf der Hinfahrt. Die Runde misst damit 848 m, laut Tourismusbüro sind es 800 m
+// Geschätzt: alle Höhen, Form und Farbe der Bauten. Erfunden, weil im Luftbild auf der Rückfahrt nichts steht: ein Kicker und ein Rail (x unter -50)
+{const ECK=[[-12,160],[82,459],[28,511],[-45,489],[-81,178]],
+ UF=[[-1400,-500],[-300,-120],[-120,-30],[-61,25],[-43,59],[-18,76],[10,91],[33,108],[50,118],[68,108],[81,84],[112,81],[149,83],[179,95],[207,112],[229,124],[266,139],[290,170],[318,213],[358,257],[383,294],[470,350],[600,460],[1400,900]];
+ // Abstand zum Ufer, plus = Land
+ const ab=(x,d)=>{let m=1e18,s=1;for(let i=1;i<UF.length;i++){const a=UF[i-1],b=UF[i],ex=b[0]-a[0],ed=b[1]-a[1],px=x-a[0],pd=d-a[1],t=klem((px*ex+pd*ed)/(ex*ex+ed*ed),0,1),q=(px-t*ex)**2+(pd-t*ed)**2;if(q<m)m=q;if(x>=a[0]&&x<b[0])s=d<a[1]+ed*(x-a[0])/ex?1:-1}return s*Math.sqrt(m)};
+ const bau1=(x,d)=>Math.hypot(x-12,d-152)<12||Math.hypot(x-20,d-177)<7.5||Math.abs(x-54.5)<4&&d<152||x>-29&&x<20&&d>120&&d<135+.25*(x+29);
+ const sand=(x,d)=>glatt((x-72)/10)*(1-glatt((x-188)/14));
+ OW.oesta={ECK,grund:()=>0,grenze:[-230,330,20,640],saum:260,kacheln:2,vmin:6,dreh:1.5,radar:130,sicht:420,mitte:[0,330],
+  Y:(x,d)=>{const o=ab(x,d);return o>0?Math.min(o,8)*.11+Math.max(0,o-8)*.012+(vnoise(x/13,d/17)-.5)*.5*Math.min(1,o/14):formY(x,d)*(1-glatt((o+6)/6))},
+  boden:(x,d)=>{const o=ab(x,d),g=glatt((o-(2+16*sand(x,d)))/2.5);return[g,0,0,1-g]},wasser:(x,d)=>ab(x,d)<0?.05:-1e9,ufer:d=>760,uferAb:ab,UF,
+  innen:(x,d)=>x>-225&&x<325&&d<635&&ab(x,d)<-2.5&&!bau1(x,d),flug:t=>[60*Math.sin(t*.17),300+130*Math.sin(t*.11)],
+  radarZ(G,f,k){G.strokeStyle='rgba(30,40,50,.75)';G.lineWidth=1.3*k;G.beginPath();ECK.forEach((p,i)=>{const q=f(p[0],p[1]);if(i)G.lineTo(q[0],q[1]);else G.moveTo(q[0],q[1])});G.closePath();G.stroke();G.strokeStyle='rgba(214,196,140,.95)';G.lineWidth=2.2*k;G.beginPath();UF.forEach((p,i)=>{const q=f(p[0],p[1]);if(i)G.lineTo(q[0],q[1]);else G.moveTo(q[0],q[1])});G.stroke()},
+  bau(H){const {kick,rail,O,r}=H,g=Math.PI/180;ECK.forEach((A,i)=>{const B=ECK[(i+1)%5];O({t:'mast',x:A[0],d:A[1],w:1});O({t:'kabel',x:A[0],d:A[1],len:Math.hypot(B[0]-A[0],B[1]-A[1]),h:11.2,ro:Math.atan2(B[0]-A[0],B[1]-A[1])})});
+   const K=(k,x,d,w,ro)=>{kick(k,x,d,w,0,-1).ro=ro*g},R=(x,d,l,ro,o)=>{rail(x,d,l,o).ro=ro*g};
+   K('s',-3,218,2.6,5);K('m',9,204,2.8,25);R(15,274,17,20,{box:1,rh:.75,col:0});R(28,266,17,16,{box:1,rh:.9,col:2});K('m',50,345,3,20);
+   K('m',-57,392,4,-173.4);R(-66,310,20,-173.4,{rh:.8,col:1});
+   O({t:'esta11',x:12,d:152,w:1});
+   // Strandbad: Restaurant mit roten Schirmen, langes Garderobengebäude, Hütten, Wohnwagen
+   O({t:'bau',x:50,d:56,b:23,tf:17,h:4.2,k:2,ro:.45,f:'#d9d6cf',dach:'#8d9196'});O({t:'bau',x:139,d:41,b:62,tf:9,h:3.6,k:3,ro:66*g,f:'#e3ded2',dach:'#b9bdc0'});O({t:'bau',x:212,d:86,b:9,tf:6,h:3,k:5,ro:.9,f:'#8a5a40'});O({t:'bau',x:200,d:74,b:9,tf:6,h:3,k:7,ro:.9,f:'#8a5a40'});
+   for(let i=0;i<5;i++)for(let j=0;j<7;j++){if(r()<.25)continue;const x=-52+i*13+j*4,d=-8+j*9-i*2;if(ab(x,d)>14&&d>-40)O({t:'bau',x,d,b:5.4,tf:2.3,h:1.9,k:i*7+j,ro:.5+(j%2)*1.57,f:['#f1efe8','#e6e8ea','#efe6d4'][(i+j)%3],dach:'#dfe2e4',blind:(i+j)%2})}
+   for(const [x,d,n,k] of [[88,96,4,2],[104,92,3,5],[122,94,5,8],[143,95,4,11],[166,100,4,14],[36,88,3,17],[14,72,3,20],[60,92,2,23],[196,108,3,26]])if(ab(x,d)>1)O({t:'leute',x,d,n,k,ab:1.5,ro:r()*3});O({t:'leute',x:14,d:157,n:5,k:31,ab:1,hy:2.2,ro:1.2});O({t:'leute',x:20,d:176,n:3,k:36,ab:1.4,hy:1.05,ro:.3});
+   // Bäume: am Kap, hinter dem Strand, Auenwald nach Osten
+   for(const [x,d,s] of [[38,98,1.2],[46,104,1.4],[58,104,1.3],[64,96,1.2],[72,84,1.1],[126,72,1.2],[134,70,1.3],[-10,58,1],[-24,48,1.1],[4,66,1],[24,80,1.1]])O({t:'baum',x,d,s,k:1});
+   for(let i=0;i<620;i++){const x=205+r()*330,d=20+r()*400,o=ab(x,d);if(o>6&&(o<46||r()<.35)&&vnoise(x/34,d/34)>.36)O({t:'baum',x,d,s:.8+r()*.9,k:Math.floor(r()*3)})}for(let i=0;i<260;i++){const x=-260+r()*440,d=-190+r()*180;if(ab(x,d)>18)O({t:'baum',x,d,s:.9+r()*.8,k:Math.floor(r()*3)})}}};
+ PARKS.oesta={name:'Estavayer-le-Lac',sport:'Wakeboard',unter:'Estavayer-le-Lac. Die Seilbahn auf dem Neuenburgersee: fünf Masten, rund 800 Meter Runde. Masten, Plattform, Stege und die Hindernisse der Hinfahrt stehen nach dem Luftbild, Höhen geschätzt.',licht:SOMMER};WAW.oesta=1;TUNNEL.oesta=[];
+ WELTEN.oesta={len:900,rand:770,ufer:760,oben:430,zonen:[{id:'oes',name:'Estavayer-le-Lac',a:0,b:1e9,sub:'Seilbahn auf dem Neuenburgersee'}],gef:[[-80,0],[9300,0]],pipes:[{x:0,a:-900,b:-880,R:1,flach:.5,tief:1}]};
+ PARKS.oesta.ev=[{id:'oesf',name:'Freie Fahrt',sub:'Ohne Uhr und ohne Ziel. Aufhören über die Pause.',a:176,x:-6,th:16},{id:'oesj',name:'Session: 3 Minuten',sub:'Drei Minuten, alles zählt.',a:176,x:-6,th:16,zeitO:180,med:[1500,4000,8000]}];PARKS.oesta.sp=[]}

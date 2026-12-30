@@ -83,7 +83,7 @@ let GRAV=6.6; // etwas leichter als echt, damit das Brett auf dem Board Zeit zum
 let BAU='';
 const STRASSE={c:6012,hb:4.6}; // Forststrasse, über die der Gap geht
 function bergBauen(vnom){
- const key=vnom+(WE==='stadt'?'s':WE==='schnee'?'':WE)+(GRAV===6.6?'':'g'+GRAV);if(key===BAU)return;BAU=key;
+ const key=vnom+(WE==='stadt'?'s':WE==='schnee'?'':WE)+(GRAV===6.6?'':'g'+GRAV)+(CFG.bleute?'l'+CFG.bleute:'');if(key===BAU)return;BAU=key;
  VNOM=vnom;FORM=[];OBJ=[];KICKS=[];PLATT=[];const r=zufall(414),F=o=>{FORM.push(Object.assign({rd:9},o))},O=o=>{OBJ.push(o);return o},frei=[];
  const kick=(kind,x,d,hw,nat,ab)=>{const K=KICK[kind],L=d+K.dep,k=VNOM*flugT(kind,0)*.82,o=O({t:'kick',kind:kind,x:x,d:d,hw:hw,nat:!!nat});KICKS.push(o);
   if(ab!==-1){const v=ab||0;F({t:'landung',x:x,a:L+v,b:L+v+k*2,k:k,hw:hw+3,h:kind==='xl'?4.4:kind==='m'?2.4:1.2})}frei.push([x,d-45,L+VNOM*1.65*flugT(kind,1)+35,hw+5]);return o};
