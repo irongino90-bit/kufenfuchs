@@ -114,6 +114,15 @@ open(P+'offen.js','a').write(D('ton11.js')+D('saison11.js'))
 open(P+'offen.js','a').write(D('spray11.js'))
 N('r3.js',[("let SPM=null;function sprayZeig(){",D('r3wand11.js')+"let SPM=null;function sprayZeig(){"),("sprayBau(g,{x:0,d:0},0);world.add(g)})","wandNeu();sprayBau(g,{x:0,d:0},0);world.add(g);if(typeof SPRAY!=='undefined')SPRAY.laden()})"),
  ("const tx=-nd,td=nx,V=[[-w/2,0]","wandMerk(x,d,y,w,h,nx,nd);const tx=-nd,td=nx,V=[[-w/2,0]"),("spur:()=>P.tr,","spur:()=>P.tr,wand:wandNah,wandBild,")])
+# ---- Runde 16: weniger Zeichenaufrufe
+N('r3.js',[("const api={ok:false,",D('r3bund11.js')+"const api={ok:false,dinge:()=>P.dinge,"),(" if(o.t==='bau')return hausBau(o);"," if(o.t==='bau')return buendeln(hausBau(o));"),
+ ("if(!m){m=o.ro?OFFEN.lokal(o,()=>dingBau(o)):dingBau(o);","if(!m){m=o.ro?OFFEN.lokal(o,()=>dingBau(o)):dingBau(o);if(BUNDT.has(o.t))m=buendeln(m);"),
+ (" for(const [o,m] of P.dinge)if(!seen.has(o)&&!o.tor){"," muenzSerie();for(const [o,m] of P.dinge)if(!seen.has(o)&&!o.tor){")])
+# Eingänge der Lifte: nur die Dinge in der Nähe prüfen (vorher jeder Baum für jeden der 72 Plätze). Ergebnis gleich, Laax lädt schneller
+N('offen.js',[("let best=null,bw=1e9;\n  const h=(a,b)=>W.Y(a,b,1);","let best=null,bw=1e9;const NAH=OBJ.filter(o=>o.t!=='baum'&&o.t!=='fels'&&Math.abs(o.x-L.a[0])<=101&&Math.abs(o.d-L.a[1])<=101);\n  const h=(a,b)=>W.Y(a,b,1);"),
+ ("for(const o of OBJ){const X=o.x-x,D=o.d-d;if(Math.abs(X)>70||Math.abs(D)>70||o.t==='baum'","for(const o of NAH){const X=o.x-x,D=o.d-d;if(Math.abs(X)>70||Math.abs(D)>70||o.t==='baum'")])
+# Bergkette rundum statt nur 225 Grad: beim Umdrehen brach sie senkrecht ab. Vorne steht genau dieselbe Kette, hinten läuft sie in ein Tal aus
+N('r3.js',[("const nx=560,ny=46","const nx=720,ny=46"),("a=(i/nx-.5)*Math.PI*1.25,t=j/ny,b=Math.max(0,1-Math.pow(Math.abs(t*2-1),1.35))","a=(i/nx-.5)*Math.PI*2,t=j/ny,b=Math.max(0,1-Math.pow(Math.abs(t*2-1),1.35))*(.02+.98*glatt(Math.min(i,nx-i)/nx/.07))")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

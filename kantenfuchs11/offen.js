@@ -850,12 +850,12 @@ const poolFlip=()=>{if(!poolHoch()||S.flips||S.bf)return false;const p=CFG.hand?
 function liftAus(L){let ue=1-Math.min(.3,18/L.len);for(let k=0;k<12;k++){const ex=L.a[0]+(L.b[0]-L.a[0])*ue,ed=L.a[1]+(L.b[1]-L.a[1])*ue;if(OBJ.every(o=>o.t!=='bergst'||Math.hypot(o.x-ex,o.d-ed)>(o.art==='csg'?50:o.art==='nagens'?72:o.g>=2?34:14)))break;ue-=7/L.len}return Math.max(.5,ue)}
 // Eingänge der Lifte: ein Tor mit Zaun auf beiden Seiten, neben der Talstation, in Falllinie offen. b halbe Breite, l Länge
 const TOR={b:2.6,l:13};
-function liftTore(){const W=OW[WE];if(!W||!W.lifte)return;for(const L of W.lifte){L.tor=null;if(W.innen&&!W.innen(L.a[0],L.a[1]))continue;let best=null,bw=1e9;
+function liftTore(){const W=OW[WE];if(!W||!W.lifte)return;for(const L of W.lifte){L.tor=null;if(W.innen&&!W.innen(L.a[0],L.a[1]))continue;let best=null,bw=1e9;const NAH=OBJ.filter(o=>o.t!=='baum'&&o.t!=='fels'&&Math.abs(o.x-L.a[0])<=101&&Math.abs(o.d-L.a[1])<=101);
   const h=(a,b)=>W.Y(a,b,1);
   for(const rx of [11,14,17,21,25,30])for(let k=0;k<12;k++){const wi=k*Math.PI/6,x=L.a[0]+Math.sin(wi)*rx,d=L.a[1]+Math.cos(wi)*rx;let gx=h(x-5,d)-h(x+5,d),gd=h(x,d-5)-h(x,d+5);const g=Math.hypot(gx,gd)/10,ro=g>.03?Math.atan2(gx,gd):0,sr=Math.sin(ro),cr=Math.cos(ro);if(W.innen&&(!W.innen(x+sr*6,d+cr*6)||!W.innen(x-sr*26,d-cr*26)))continue; // offen zum Hang hin, man kommt in der Falllinie an
    let w=rx+Math.abs(g-.1)*70;for(let u=-26;u<=8;u+=4){const X=x+sr*u,D=d+cr*u;w+=Math.max(0,Math.abs(h(X+cr*3,D-sr*3)-h(X-cr*3,D+sr*3))/6-.12)*14;for(const p of PIPES)if(Math.abs(X-p.x)<p.R+5&&D>p.a-10&&D<p.b+12)w+=200}
    w+=Math.max(0,h(x-sr*4,d-cr*4)*2-h(x-sr*26,d-cr*26)-h(x+sr*8,d+cr*8))*2;if(h(x-sr*24,d-cr*24)<h(x,d)-.5)w+=40;
-   for(const o of OBJ){const X=o.x-x,D=o.d-d;if(Math.abs(X)>70||Math.abs(D)>70||o.t==='baum'||o.t==='fels')continue;const a=Math.abs(X*cr-D*sr),c=X*sr+D*cr,r=o.t==='bergst'?(o.art==='csg'?34:o.art==='nagens'?46:o.g>=2?22:9.5):o.t==='bau'?Math.hypot(o.b||6,o.tf||6)/2+1:o.t==='mast'?2:o.t==='leute'||o.t==='huette'?5:o.t==='kick'||o.t==='rail'?3:0;if(r&&a<r+TOR.b&&c>-28-r&&c<7+r)w+=o.t==='bau'||o.t==='bergst'?200:80}
+   for(const o of NAH){const X=o.x-x,D=o.d-d;if(Math.abs(X)>70||Math.abs(D)>70||o.t==='baum'||o.t==='fels')continue;const a=Math.abs(X*cr-D*sr),c=X*sr+D*cr,r=o.t==='bergst'?(o.art==='csg'?34:o.art==='nagens'?46:o.g>=2?22:9.5):o.t==='bau'?Math.hypot(o.b||6,o.tf||6)/2+1:o.t==='mast'?2:o.t==='leute'||o.t==='huette'?5:o.t==='kick'||o.t==='rail'?3:0;if(r&&a<r+TOR.b&&c>-28-r&&c<7+r)w+=o.t==='bau'||o.t==='bergst'?200:80}
    for(const q of W.moebel||[]){const X=q.x-x,D=q.d-d;if(Math.abs(X*cr-D*sr)<TOR.b+3&&X*sr+D*cr>-28&&X*sr+D*cr<9)w+=60}
    for(const l of W.lifte)if(l!==L&&l.tor&&Math.hypot(l.tor.x-x,l.tor.d-d)<18)w+=150;
    if(w<bw){bw=w;best=[x,d,ro,sr,cr]}}
