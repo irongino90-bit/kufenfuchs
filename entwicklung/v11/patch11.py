@@ -151,6 +151,8 @@ N('r3.js',[("new T.CircleGeometry(1400,48)","new T.CircleGeometry(330,48)"),("if
 N('r3.js',[("function bergeNeu(){","function bergeNeu(){if(alpen())return;"),
  ("scene.fog.far=WE==='grotte'?230:SK?2300:1500;","scene.fog.far=WE==='grotte'?230:SK?2300:FERN.an?3600:1500;"),
  ("far=Math.min(q.n>.01?w(1500,380):1500,q.f>.01?1500*Math.pow(78/1500,q.f):1500,q.w>.01&&q.n>.01?1500*Math.pow(150/1500,q.w*q.n):1500)","F0=scene.fog.far,far=Math.min(q.n>.01?w(F0,380):F0,q.f>.01?F0*Math.pow(78/F0,q.f):F0,q.w>.01&&q.n>.01?F0*Math.pow(150/F0,q.w*q.n):F0)")])
+# ---- Runde 23: echtes Umland an der Aare (Häuser, Strassen, Wald)
+N('r3.js',[("const api={ok:false,",D('r3umland11.js')+"const api={ok:false,"),("pos.push(x,yf-(in_?(OFFEN.an?1.6:14):.5),-d)","pos.push(x,yf-(in_?(OFFEN.an?1.6:FERNR()&&Math.abs(x)>BERG.rand+92?2.5:14):.5),-d)"),("stadtM=stadtMat();","stadtM=umNah(stadtMat());"),("P.fernM=oberfl(new T.MeshStandardMaterial({vertexColors:true,roughness:1}),SK?'wald':'schneewald')","P.fernM=umNah(oberfl(new T.MeshStandardMaterial({vertexColors:true,roughness:1}),SK?'wald':'schneewald'))")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

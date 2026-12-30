@@ -1,5 +1,5 @@
 // ===== Variante 11, Runde 17: das echte Panorama von Laax. Statt einer erfundenen Bergkette steht das wirkliche Gelände bis 28 km rundherum am richtigen Platz im Spiel (Höhen © swisstopo). Vier Netze, ein Material =====
-const FERN={m:null,ort:'',u:{fA:{value:new T.Vector4(1,0,0,0)},fR:{value:new T.Vector4()},fM:{value:0},fK:{value:new T.Vector4()},fY:{value:0},fO:{value:1},fL:{value:0},fV:{value:[]}}};
+const FERN={m:null,ort:'',u:{fA:{value:new T.Vector4(1,0,0,0)},fR:{value:new T.Vector4()},fM:{value:0},fK:{value:new T.Vector4()},fY:{value:0},fO:{value:1},fB:{value:null},fBa:{value:0},fL:{value:0},fV:{value:[]}}};
 // Sommer im Jura und im Aaretal: Wald an den Hängen, Wiesen und Felder unten, Kalkfelsen, Dächer in den Dörfern
 const FERNS=`{float w=smoothstep(.47,.55,fn(fP.xz*.0033+5.)*.6+fn(fP.xz*.013)*.22+(1.-ny)*2.1+smoothstep(470.,640.,mu)*.16-.02),n4=fn(fP.xz*.14)*(1.-smoothstep(1500.,6000.,D));
 vec2 fe2=mat2(.86,.5,-.5,.86)*fP.xz*vec2(.0062,.0105);float fq=fh(floor(fe2)+7.);vec3 wi=mix(vec3(.17,.27,.075),fq<.45?vec3(.23,.33,.1):fq<.75?vec3(.36,.36,.16):vec3(.29,.24,.15),1.-smoothstep(470.,560.,mu))*(.66+.24*n2);
@@ -36,7 +36,7 @@ function fernNetz(ort,grob){const O=FERNO[ort],vz=ort==='laax'?-1:1;const D=LAAX
    // Tiefe ohne hintere Grenze: bis 2 km wie die Kamera des Spiels, dahinter gestaucht
    .replace('#include <fog_vertex>','#include <fog_vertex>\n{float w=gl_Position.w;if(w>0.)gl_Position.z=w*(w<2000.?1.00014-.6/w:1.-.32/w);}');
   q.fragmentShader=q.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 fP,fN,fX,fZ;uniform vec4 fR,fA;uniform float fO,fL;uniform vec3 fV[12];float fS;float fW=0.;
+varying vec3 fP,fN,fX,fZ;uniform vec4 fR,fA;uniform float fO,fL,fBa;uniform sampler2D fB;uniform vec3 fV[12];float fS;float fW=0.;
 float fh(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y);}
 float fn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fh(i),fh(i+vec2(1,0)),f.x),mix(fh(i+vec2(0,1)),fh(i+vec2(1,1)),f.x),f.y);}
 float fr(vec2 p){float s=0.,k=.55;for(int i=0;i<4;i++){float v=1.-abs(fn(p)*2.-1.);s+=v*v*k;k*=.5;p=mat2(1.62,1.22,-1.22,1.62)*p+3.7;}return s;}`)
@@ -51,7 +51,7 @@ vec3 c=mix(fe,vec3(.93,.95,.99)*(.95+.06*n1),fS);
 float wg=1950.+(n3-.5)*320.+(n2-.5)*120.,wa=(1.-smoothstep(wg-110.,wg+40.,mu))*smoothstep(.44,.56,fn(fP.xz*.009+11.)*.55+n2*.2+(1.-ny)*.85+.14)*smoothstep(.45,.6,ny)*smoothstep(.0,.35,(1.-ny)*6.+smoothstep(590.,760.,mu)+(n2-.62)*2.);
 float n4=fn(fP.xz*.16)*(1.-smoothstep(1500.,6000.,D));c=mix(c,vec3(.045,.07,.055)*(.55+.7*n2+.9*n4),wa*(.95-.18*n4));
 // Felder und Hecken im Talboden, dazwischen der Rhein
-float tb=(1.-smoothstep(760.,900.,mu))*(1.-wa);c*=1.-tb*(.1+.22*step(.55,fn(floor(fP.xz*.018)+.5))*fn(fP.xz*.05)+.3*smoothstep(.62,.7,fn(fP.xz*.05+31.)));fS*=1.-wa;${O.so?FERNS:''}${O.see?`if(mu<${(O.see+.35).toFixed(2)}&&mu>${(O.see-.5).toFixed(2)}&&fP.y+${((O.H0-O.see)/O.MS).toFixed(2)}<.5&&ny>.9995${O.seeN?`&&fP.z>${((O.N0-O.seeN)/O.MS).toFixed(1)}`:''}){c=vec3(.045,.115,.155)*(.9+.2*n3);fS=1.1;fW=1.;}`:''}diffuseColor.rgb=c;diffuseColor.a=mix(1.,fO,smoothstep(-10.,90.,fP.y-cameraPosition.y));}`)
+float tb=(1.-smoothstep(760.,900.,mu))*(1.-wa);c*=1.-tb*(.1+.22*step(.55,fn(floor(fP.xz*.018)+.5))*fn(fP.xz*.05)+.3*smoothstep(.62,.7,fn(fP.xz*.05+31.)));fS*=1.-wa;${O.so?FERNS:''}${O.see?`if(mu<${(O.see+.35).toFixed(2)}&&mu>${(O.see-.5).toFixed(2)}&&fP.y+${((O.H0-O.see)/O.MS).toFixed(2)}<.5&&ny>.9995${O.seeN?`&&fP.z>${((O.N0-O.seeN)/O.MS).toFixed(1)}`:''}){c=vec3(.045,.115,.155)*(.9+.2*n3);fS=1.1;fW=1.;}`:''}${ort==='aarau'?`if(fBa>.5){vec2 bu=vec2((fP.x+2160.)/4220.,(1690.-fP.z)/2870.);if(bu.x>0.&&bu.x<1.&&bu.y>0.&&bu.y<1.){vec4 b=texture2D(fB,bu);float wd=1.-smoothstep(.035,.075,b.g),wb=smoothstep(.02,.08,b.b-b.g*.9)*step(b.r,b.g*.5);c=mix(c,b.rgb*mix(.86+.2*n2,.55+.5*n1+.5*n4,wd),b.a);fS=mix(fS,mix(1.06,.45,wd),b.a);fW=wb*b.a;}}`:''}diffuseColor.rgb=c;diffuseColor.a=mix(1.,fO,smoothstep(-10.,90.,fP.y-cameraPosition.y));}`)
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 {float D=length(vViewPosition),e=clamp(D*.004,2.,30.),k=24.*(1.-.86*fS)*(1.-smoothstep(3000.,14000.,D)*.6);vec2 q=fP.xz*.011;float h0=fr(q);normal=normalize(normal*sign(dot(normal,fX)+2.)-((fr(q+vec2(e*.011,0.))-h0)*normalize(fX)+(fr(q+vec2(0.,e*.011))-h0)*normalize(fZ))*k/e);}`)
   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.16,fW);')
@@ -68,7 +68,7 @@ function alpenBild(a){if(FERN.ort!=='alpen'){if(FERN.m){world.remove(FERN.m);for
  const M=FERN.m,U=FERN.u,sy=1.4;if(M.parent!==world)world.add(M);P.rg.visible=false;M.visible=true;const q=WETTER.w,g=Math.max(q.f*.95,q.n*.8,q.w*.6);U.fO.value=klem(1-g*1.7,0,1);U.fL.value=P.nacht>.02?P.nacht:0;
  const [x,d]=OFFEN.an?OFFEN.v2r(cam.position.x,-cam.position.z):[cam.position.x,-cam.position.z],w=a[3]*Math.PI/180,c=Math.cos(w),n=Math.sin(w),X=(2736000-a[0])/2,Z=-(1195000-a[1])/2,h=a[2]+420*klem(1-d/4200,0,1);
  M.scale.y=sy;M.rotation.y=w;M.position.set(x-(X*c+Z*n),cam.position.y-(h-995)/2*sy,-d-(-X*n+Z*c));U.fA.value.set(c,n,M.position.x,M.position.z);U.fM.value=0;U.fR.value.set(x-ALR,x+ALR,d-ALR,d+ALR);U.fK.value.set(X,Z,ALR*1.1,ALR*2.6);U.fY.value=(h-995)/2}
-function fernLaax(){{const a=alpen();if(a){FERN.an=true;alpenBild(a);return}FERN.u.fK.value.w=0;if(FERN.m)FERN.m.scale.y=1}let ort=fernOrt();if(ort&&FERNO[ort].bin&&!FERNO[ort].d){fernHol(ort);ort=''}FERN.an=!!ort;if(!ort){if(FERN.m)FERN.m.visible=false;return}
+function fernLaax(){UML.u.uNa.value=0;if(UML.gn)UML.gn.visible=false;{const a=alpen();if(a){FERN.an=true;alpenBild(a);return}FERN.u.fK.value.w=0;if(FERN.m)FERN.m.scale.y=1}let ort=fernOrt();if(ort&&FERNO[ort].bin&&!FERNO[ort].d){fernHol(ort);ort=''}FERN.an=!!ort;if(!ort){if(FERN.m)FERN.m.visible=false;return}
  if(FERN.ort!==ort){if(FERN.m){world.remove(FERN.m);for(const m of FERN.m.children)m.geometry.dispose();FERN.m.children[0].material.dispose()}FERN.u.fV.value=FERNO[ort].V();FERN.m=fernNetz(ort);FERN.ort=ort}
  if(FERN.m.parent!==world)world.add(FERN.m);P.rg.visible=false;const U=FERN.u,M=FERN.m;
  const q=WETTER.w,g=Math.max(q.f*.95,q.n*.8,q.w*.6);U.fO.value=klem(1-g*1.7,0,1);M.visible=true;U.fL.value=P.nacht>.02?P.nacht:0;
@@ -80,8 +80,8 @@ function fernLaax(){{const a=alpen();if(a){FERN.an=true;alpenBild(a);return}FERN
   const W=OFFEN.W,N=Math.max(1,(W.kacheln||2)-(QL.lv>=3?1:0)),kd=Math.floor(OFFEN.pd/CL),kx=Math.floor(OFFEN.px/CL),G=W.grenze,sm=W.saum||60,f=v=>Math.floor(v/CL),m=70;U.fM.value=m-6;
   if(WE==='osurf3')U.fR.value.set(-230,230,-190,270);else U.fR.value.set(Math.max(kx-N,f(G[0]-sm))*CL+m,(Math.min(kx+N,f(G[1]+sm))+1)*CL-m,Math.max(kd-N,f(G[2]-sm))*CL+m,(Math.min(kd+N,f(G[3]+sm))+1)*CL-m);return}
  // Betonoase: x nach Westen, d nach Süden, Mitte (0, 82) = 2647064 / 1249264, Boden rund 382 m
- if(OFFEN.an){lage(Math.PI,2647064-O.E0,-382.6,-82-(1249264-O.N0));U.fM.value=130;U.fR.value.set(-370,370,-250,410);return}
+ if(OFFEN.an){lage(Math.PI,2647064-O.E0,-382.6,-82-(1249264-O.N0));U.fM.value=130;U.fR.value.set(-370,370,-250,410);umland(0);return}
  // Aare: die Welt ist entlang des Flusses gestreckt. Das Umland dreht mit, damit es an jeder Stelle in der richtigen Richtung steht
  const dk=klem(-cam.position.z,-150,3050),u=klem((AL-dk+150)/50,0,ACHSE.length-1.001),i=Math.floor(u),f=u-i,a=ACHSE[i],b=ACHSE[i+1],m=k=>a[k]+(b[k]-a[k])*f,h=m(2),tx=Math.sin(h),ty=Math.cos(h),w=Math.atan2(-tx,-ty),X=m(0)-O.E0,Z=O.N0-m(1),c=Math.cos(w),n=Math.sin(w),H=370.5-5.9*glatt((KW+30-dk)/60);
- lage(w,-(X*c+Z*n),grundY(dk)-H,-dk-(-X*n+Z*c));U.fM.value=170;U.fR.value.set(170-FERNX,FERNX-170,55,AL+FERNZ-170)}
+ lage(w,-(X*c+Z*n),grundY(dk)-H,-dk-(-X*n+Z*c));U.fM.value=170;U.fR.value.set(170-FERNX,FERNX-170,55,AL+FERNZ-170);umland(1)}
 const FERNX=345,FERNZ=600,FERNR=()=>!OFFEN.an&&WE==='aare'; // hier endet das gebaute Land: der Rand fällt ab, das echte Umland schliesst an
