@@ -111,7 +111,7 @@ button.wahl{outline:4px solid #ffd24a;outline-offset:3px}
 <div class="row"><button id="next2">Weiter</button><button class="sec" id="again2">Nochmal</button><button class="sec" id="tomenu2">Menü</button></div></div>
 <div id="kl">Klatschen: 1× nächster, 2× wählen, 3× zurück</div>
 </div>
-<script>window.STAND="V11 · 30.12. 21:37 BMX";document.write(['berg.js','stadt.js','wild.js','form.js','aare.js','aarekarte.js','wake.js','fortschritt.js','spiel.js','parks.js','laaxdem.js','laaxosm.js','bahn10.js','offen.js','rider10.js','ruf.js','sinn.js','karte.js','kommentar.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
+<script>window.STAND="V11 · 30.12. 21:58 Clips";document.write(['berg.js','stadt.js','wild.js','form.js','aare.js','aarekarte.js','wake.js','fortschritt.js','spiel.js','parks.js','laaxdem.js','laaxosm.js','bahn10.js','offen.js','rider10.js','ruf.js','sinn.js','karte.js','kommentar.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
 <script>
 // ---- Stellschrauben ----
 const CLAP_MIN=0.07; // Grundschwelle fürs Klatschen im hohen Tonbereich (höher = unempfindlicher)
@@ -385,7 +385,7 @@ function soundTick(){if(!SN)return;const s=S,on=CFG.snd&&mode==='play'&&s;let gv
  if(mode!==SN.mode){if(mode==='fall')sfx('crash');SN.mode=mode}}
 // Musik: ruhiger Beat mit Bass und Akkorden, alles unter 700 Hz gefiltert, damit die Klatsch-Erkennung frei bleibt
 let MU=null;
-function musik(){if(!AC||!SN||AC.state!=='running')return;const an=CFG.mus&&CFG.jump===0&&(mode==='play'||mode==='fall');
+function musik(){if(!AC||!SN||AC.state!=='running')return;const an=window.CLIPM?!!(CLIP.an&&WIED.lauf):CFG.mus&&CFG.jump===0&&(mode==='play'||mode==='fall');
  if(!MU){const f=AC.createBiquadFilter(),v=AC.createGain();f.type='lowpass';f.frequency.value=700;v.gain.value=0;f.connect(v);v.connect(AC.destination);MU={f:f,v:v,n:0,t:AC.currentTime+.1}}
  MU.v.gain.setTargetAtTime(an?(rufT>100?.05:.32):0,AC.currentTime,rufT>100?.05:.4);if(!an){MU.t=Math.max(MU.t,AC.currentTime+.05);return}
  const sp=60/84/2,ton=(f,t,d,v,ty)=>{const o=AC.createOscillator(),q=AC.createGain();o.type=ty;o.frequency.value=f;q.gain.setValueAtTime(0,t);q.gain.linearRampToValueAtTime(v,t+.02);q.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(q);q.connect(MU.f);o.start(t);o.stop(t+d+.05)};

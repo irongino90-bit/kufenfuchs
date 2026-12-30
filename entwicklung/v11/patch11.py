@@ -241,6 +241,16 @@ N('r3.js',[("cam.updateProjectionMatrix()}cam.lookAt(f.x,f.y+1,f.z)}","cam.updat
 # ---- Runde 35: BMX mit eigenem Ton und eigenem Design
 open(P+'rueck11.js','a').write(D('bmxton11.js'))
 N('menu10.js',[("bArt===5?'':EIG.zeile(","EIG.zeile(")])
+# ---- Runde 36: Clip machen
+open(P+'offen.js','a').write(D('clip11.js'))
+N('offen.js',[("zeig(r0,z){const L=this.R,","zeig(r0,z){CLIP.vor();const L=this.R,"),("pressDeg=p0;this.leiste()}}","pressDeg=p0;this.leiste();CLIP.bild()}}"),
+ ("this.tk=e=>{if(!this.an||DRO.taste(e))return;","this.tk=e=>{if(!this.an||/INPUT/.test((e.target||{}).tagName)||DRO.taste(e))return;"),
+ ("const gl=[...document.querySelectorAll('canvas')].find(c=>c.id!=='c'&&c.width>200&&!c.dataset.pip),b=document.getElementById('wclip');","const gl=this.quelle||[...document.querySelectorAll('canvas')].find(c=>c.id!=='c'&&c.width>200&&!c.dataset.pip),b=CLIP.an?null:document.getElementById('wclip');"),
+ ("const q=document.getElementById('wclip');if(q)q.textContent='Clip speichern'","const q=document.getElementById('wclip');if(q)q.textContent='Clip machen'"),
+ ("this.text();if(b)b.textContent='Aufnahme beenden'}","this.text();if(b)b.textContent='Aufnahme beenden';return true}"),
+ ("fertig(bl,n){const d=FOTO.d;","fertig(bl,n){if(CLIP.an){CLIP.da(bl,n);return}const d=FOTO.d;"),
+ ("SN.out.connect(g);g.connect(k)","SN.out.connect(g);const mu=window.CLIPM&&MU?MU.v:null;if(mu)mu.connect(k);g.connect(k)"),("SN.out.disconnect(g)}catch(e){}","SN.out.disconnect(g);if(mu)mu.disconnect(k)}catch(e){}")])
+N('index.html',[("const an=CFG.mus&&CFG.jump===0&&(mode==='play'||mode==='fall');","const an=window.CLIPM?!!(CLIP.an&&WIED.lauf):CFG.mus&&CFG.jump===0&&(mode==='play'||mode==='fall');")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
