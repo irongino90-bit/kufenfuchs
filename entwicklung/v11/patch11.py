@@ -97,6 +97,10 @@ N('r3.js',[("const api={ok:false,",D('r3eis11.js')+"const api={ok:false,"),("WE=
  ("mix(.3,1.,smoothstep(-24.,-17.,vQ.x));diffuseColor.rgb=mix(vec3(.035,.13,.1),vec3(.12,.27,.2),smoothstep(.3,.75,a)*.6+.3*cv);","(sB<.35?1.:mix(.3,1.,smoothstep(-24.,-17.,vQ.x)));diffuseColor.rgb=mix(sB<.35?vec3(.03,.085,.06):vec3(.035,.13,.1),sB<.35?vec3(.13,.24,.16):vec3(.12,.27,.2),smoothstep(.3,.75,a)*.6+.3*cv);"),
  ("clamp(2.3*D.a+1.5*C.a-1.95+.6*S.a,0.,.8)","(sB<.35?1.-smoothstep(-26.,4.,vQ.y):1.)*clamp(2.3*D.a+1.5*C.a-(sB<.35?1.6:1.95)+.6*S.a,0.,.85)"),
  ("[kette(2000,fix?430:","[kette(2000,WE==='osurf2'?75:fix?430:"),("kette(1450,fix?210:","kette(1450,WE==='osurf2'?42:fix?210:")])
+# ---- Runde 12: Wiederholung mit freier Kamera
+open(P+'offen.js','a').write(D('wied11.js'))
+N('r3.js',[("cam.lookAt(f.x,f.y+1,f.z)}","if(F.steh){const q=OFFEN.an?OFFEN.r2v(F.steh[0],F.steh[1]):F.steh;cam.position.set(q[0],F.steh[2],-q[1]);cam.fov=klem(2*Math.atan(F.r*.42/Math.max(1,cam.position.distanceTo(f)))*57.3,9,70);cam.updateProjectionMatrix()}cam.lookAt(f.x,f.y+1,f.z)}"),
+ ("spur:()=>P.tr};","spur:()=>P.tr,kam:()=>{const p=cam.position,q=OFFEN.an?OFFEN.v2r(p.x,-p.z):[p.x,-p.z];return[q[0],q[1],p.y]}};")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

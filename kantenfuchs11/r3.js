@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2030.12.%2011%3A07%20Eisbach';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2030.12.%2011%3A07%20Eisbach';
-import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2030.12.%2011%3A07%20Eisbach';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2030.12.%2011%3A07%20Eisbach';
+import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2030.12.%2011%3A42%20Wiederholung';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2030.12.%2011%3A42%20Wiederholung';
+import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2030.12.%2011%3A42%20Wiederholung';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2030.12.%2011%3A42%20Wiederholung';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten
@@ -676,7 +676,7 @@ function motoBild(){BU.uP.value=OFFEN.an&&OFFEN.W.oase?2:OFFEN.an||SK?1:0;SNA.va
  // Foto-Modus: Kamera frei um den Fahrer
  // Runde 74: auf der Flusswelle schaut die Kamera von oben über den Kamm, damit man die Flanke mit dem Brett sieht
  if(!li&&!window.FOTOK&&S&&S.sf&&OFFEN.an&&OFFEN.W.surf&&!(typeof FOTO!=='undefined'&&FOTO.an)){const f=foxP.position,Q=OFFEN.W.surf,cx=P.scx=(P.scx===undefined||Math.abs(P.scx-f.x)>9?f.x:P.scx+(f.x*.72-P.scx)*.07);cam.position.set(cx,Math.max(OFFEN.W.grund(Q.DC)+3.3,f.y+3.1),-Q.DC+3.4);cam.lookAt(cx*.4+f.x*.6,f.y+.35,f.z-1.2)}
- if((!li||zi)&&window.FOTOK){const F=window.FOTOK,f=foxP.position,ce=Math.cos(F.e);cam.position.set(f.x+F.r*Math.sin(F.a)*ce,f.y+1+F.r*Math.sin(F.e),f.z+F.r*Math.cos(F.a)*ce);if(OFFEN.an)cam.position.y=Math.max(cam.position.y,bergY(cam.position.x,-cam.position.z)+.5);cam.lookAt(f.x,f.y+1,f.z)}
+ if((!li||zi)&&window.FOTOK){const F=window.FOTOK,f=foxP.position,ce=Math.cos(F.e);cam.position.set(f.x+F.r*Math.sin(F.a)*ce,f.y+1+F.r*Math.sin(F.e),f.z+F.r*Math.cos(F.a)*ce);if(OFFEN.an)cam.position.y=Math.max(cam.position.y,bergY(cam.position.x,-cam.position.z)+.5);if(F.steh){const q=OFFEN.an?OFFEN.r2v(F.steh[0],F.steh[1]):F.steh;cam.position.set(q[0],F.steh[2],-q[1]);cam.fov=klem(2*Math.atan(F.r*.42/Math.max(1,cam.position.distanceTo(f)))*57.3,9,70);cam.updateProjectionMatrix()}cam.lookAt(f.x,f.y+1,f.z)}
  // Im Lift (Nero 28.12., 13:08): er sitzt auf dem Sessel oder steht in der Gondel und dreht sich nicht mehr mit dem Brett. Kippen lässt Sessel oder Gondel schaukeln
  if(zi){const Z=P.kabE[art],L=S.lift.L,q=S.lift.bg||{x:0};if(Z.userData.H)Z.userData.H((L.seil(S.lift.u*L.len)-S.y)/1.25,-q.x/1.25)} // am Bügel steht er wie beim Fahren: das Brett längs, Kanten und Drehen wirken
  if(li&&!zi&&P.mensch&&P.mensch.g.visible&&P.mensch.poseMoto){const sw=klem(tiltSm*(CFG.hand?1:CFG.inv)+keyTilt,-1,1)*.42+.06*Math.sin(S.t*1.3)+.03*Math.sin(S.t*2.17+1),sv=klem(pressDeg()/14,-1,1)*.3+.045*Math.sin(S.t*.9+.6),Z=P.kabE[art],HG=zi?0:BAHNART[art].hg;P.liftSw=(P.liftSw||0)+(sw*(art==='bahn'?.4:zi?0:1)-(P.liftSw||0))*.07;P.liftSv=(P.liftSv||0)+(sv*(art==='bahn'?.4:zi?0:1)-(P.liftSv||0))*.06;Z.rotation.z=P.liftSw;Z.rotation.x=P.liftSv;
@@ -1943,5 +1943,5 @@ INNEN11.eis11=o=>{const g=new T.Group(),A=new T.Group(),t=new Teile(),y0=bergY(o
  for(let i=0;i<420;i++){const x=(r()<.6?1:-1)*(7+r()*13),d=22+r()*24,a=W.ab(x,d);if(a>-1.4||W.ST(x,d)>-1.4)continue;const G=new T.CircleGeometry(.09+.12*r(),5);G.rotateX(-Math.PI/2);t.add(G,['#8a5a32','#a87238','#6f4a2c','#b98a45','#77603a'][i%5],x,W.Y(x,d)+.03,-d,(r()-.5)*.5,r()*6)}
  for(const [x,d] of [[14.5,33],[15.4,24.2],[9.2,2.4],[9.2,-9]]){const y=W.Y(x,d);B(.45,.1,1.9,'#7a6249',x,y+.45,d,.1);for(const s of [-.7,.7])B(.4,.42,.12,'#8f8a7d',x,y+.2,d+s,.1)}
  const m=new T.Mesh(t.fertig(),BKUN);m.castShadow=m.receiveShadow=true;A.add(m);return g};
-const api={ok:false,figur:()=>P.mensch&&P.mensch.g,dbg:()=>({f:foxP.position.toArray(),c:cam.position.toArray(),v:foxG.visible,r:foxT.rotation.toArray(),gr:foxP.rotation.toArray(),h:P.sk&&P.sk.armF2.matrix.elements[12],b:P.sk&&P.sk.huefte.matrix.elements.slice(12)}),info:()=>api.zahl||rn.info.render,schaerfe,graf:0,ql:QL,ST:()=>ST.size,init,resize,render,menu,spur:()=>P.tr};window.R3=api;
+const api={ok:false,figur:()=>P.mensch&&P.mensch.g,dbg:()=>({f:foxP.position.toArray(),c:cam.position.toArray(),v:foxG.visible,r:foxT.rotation.toArray(),gr:foxP.rotation.toArray(),h:P.sk&&P.sk.armF2.matrix.elements[12],b:P.sk&&P.sk.huefte.matrix.elements.slice(12)}),info:()=>api.zahl||rn.info.render,schaerfe,graf:0,ql:QL,ST:()=>ST.size,init,resize,render,menu,spur:()=>P.tr,kam:()=>{const p=cam.position,q=OFFEN.an?OFFEN.v2r(p.x,-p.z):[p.x,-p.z];return[q[0],q[1],p.y]}};window.R3=api;
 if(window.R3wait)window.R3wait();
