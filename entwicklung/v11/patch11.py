@@ -68,6 +68,16 @@ open(P+'offen.js','a').write(D('esta11.js'))
 N('r3.js',[("const api={ok:false,",D('r3esta11.js')+"const api={ok:false,"),("uv.push(WE==='aare'?X:x*.82,","uv.push(WE==='aare'||WE==='oesta'?X:x*.82,")])
 N('parks.js',[("Wakeboard:['osee',","Wakeboard:['osee','oesta',")])
 N('spots10.js',[("{id:'ebi',","{id:'esta',o:[6.845,46.856],n:'Estavayer',w:['oesta'],t:'Seilbahn auf dem Neuenburgersee'},{id:'ebi',")])
+# ---- Runde 8: Motocross Niederbipp nach Luftbild und Höhenmodell
+open(P+'offen.js','a').write(D('bippdaten11.js')+D('mx11.js'))
+N('offen.js',[("if(!gas)s.v=Math.max(3,s.v-2.2*dt)}","if(!gas)s.v=Math.max(3,s.v-2.2*dt);if(W.tempo&&W.mx&&!s.air){const z=W.tempo(O.px,O.pd,O.th);if(s.v>z)s.v=Math.max(z,s.v-11*dt)}}")])
+N('r3.js',[("const api={ok:false,",D('r3mx11.js')+"const api={ok:false,"),("\n fahrerBild(R,","\n bippBild(Math.min(.1,dtR||0));fahrerBild(R,")])
+N('r3.js',[("ag.push(.6);","ag.push(1);"),("/^(obeton|laax|osurf\\d|gracht)$/.test(WE)?1:0","/^(obeton|laax|osurf\\d|gracht|omx2?|obipp)$/.test(WE)?1:0")])
+N('optik.js',[("h+=b.w*(-.005*smoothstep(","h+=b.w*(-.005*step(uE,.5)*smoothstep("),("be*=1.-.45*cr;","be*=1.-.45*cr*step(uE,.5);"),("be*=1.+(h-.5)*.16*mi;","be*=1.+(h-.5)*.16*mi*step(uE,.5);")])
+N('parks.js',[("{x:152,a:3222,b:3402,R:11,flach:4.4,tief:6.6}","{x:152,a:3222,b:3442,R:11,flach:4.4,tief:7}")])
+N('stadtbild.js',[("if(WA()||OFFEN.an&&OFFEN.W.oase)return","if(WA()||OFFEN.an&&(OFFEN.W.oase||OFFEN.W.mx))return")])
+N('parks.js',[("Motocross:['omx',","Motocross:['obipp','omx',")])
+N('spots10.js',[("{id:'esta',","{id:'bipp',o:[7.715,47.273],n:'Niederbipp',w:['obipp'],t:'Motocross in der alten Grube',a:'end'},{id:'esta',")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

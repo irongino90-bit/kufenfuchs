@@ -1,0 +1,47 @@
+
+// ===== Variante 11, Runde 8 (Nero, Nachtliste: Motocross Niederbipp als echter Spot) =====
+// Aus Luftbild und Höhenmodell (© swisstopo): Verlauf der ganzen Runde, die 16 m tiefe Grube mit allen Hängen, Zufahrt, Vorplatz, Clubhaus, Autobahn. Vergrössert im Massstab 1,4:1 in Länge und Höhe, die Gefälle sind also echt: im Original messen die engsten Kehren rund 4 m Radius, das lässt sich mit dem Brett nicht fahren
+// Sprünge: sieben Stellen sind im Höhenmodell als Buckel zu erkennen (echt:1), Form und Höhe geschätzt; vier weitere sind erfunden. Fahrtrichtung und Startplatz sind geschätzt
+{const M=1.4,HB=15,D0=40,P=BIPP.P.map(p=>[(p[0]-130)*M,p[1]*M+D0]),N=P.length,U=[0];for(let i=1;i<=N;i++)U.push(U[i-1]+Math.hypot(P[i%N][0]-P[i-1][0],P[i%N][1]-P[i-1][1]));const LG=U[N],BR=4.6;
+ const roh=Uint8Array.from(atob(BIPP.H),c=>c.charCodeAt(0)),h0=(i,j)=>roh[Math.max(0,Math.min(135,j))*131+Math.max(0,Math.min(130,i))]/10;
+ // Raster auf 1 m verfeinert, weich gerechnet
+ let FG=null;const FX=261,FD=271,fein=()=>{FG=new Float32Array(FX*FD);const cr=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);for(let j=0;j<FD;j++)for(let i=0;i<FX;i++){const u=i/2,v=j/2,a=Math.floor(u),b=Math.floor(v),z=[-1,0,1,2].map(k=>cr(h0(a-1,b+k),h0(a,b+k),h0(a+1,b+k),h0(a+2,b+k),u-a));FG[j*FX+i]=cr(z[0],z[1],z[2],z[3],v-b)}};
+ const dem=(x,d)=>{if(!FG)fein();const u=klem(x/M+130,0,FX-1.001),v=klem((d-D0)/M,0,FD-1.001),i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,o=j*FX+i;return((FG[o]*(1-a)+FG[o+1]*a)*(1-b)+(FG[o+FX]*(1-a)+FG[o+FX+1]*a)*b-HB)*M};
+ // Mittellinie: Höhe geglättet, Radius
+ let HP=null;const RA=[],KS=[];for(let i=0;i<N;i++){const k=3,a=P[(i-k+N)%N],b=P[i],c=P[(i+k)%N],f=((b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]))/2;KS.push(Math.sign(f));RA.push(Math.min(400,Math.hypot(b[0]-a[0],b[1]-a[1])*Math.hypot(c[0]-b[0],c[1]-b[1])*Math.hypot(c[0]-a[0],c[1]-a[1])/(4*Math.abs(f)+1e-6)))}
+ const hp=()=>{const R=P.map(p=>dem(p[0],p[1]));HP=R.map((_,i)=>{let s=0,w=0;for(let k=-3;k<=3;k++){const g=4-Math.abs(k);s+=R[(i+k+N)%N]*g;w+=g}return s/w})};
+ // Raster 6 m: nächster Stützpunkt, -1 weit weg
+ const GX=68,GD=68,G0=-200,G1=30,GI=new Int16Array(GX*GD);for(let j=0;j<GD;j++)for(let i=0;i<GX;i++){const x=G0+i*6,d=G1+j*6;let m=1e9,r=0;for(let k=0;k<N;k++){const q=(P[k][0]-x)**2+(P[k][1]-d)**2;if(q<m){m=q;r=k}}GI[j*GX+i]=m<40*40?r:-1}
+ const L=[1e9,1e9,null],an=(x,d)=>{if(L[0]===x&&L[1]===d)return L[2];L[0]=x;L[1]=d;L[2]=null;const gi=Math.round((x-G0)/6),gj=Math.round((d-G1)/6);if(gi<0||gj<0||gi>=GX||gj>=GD)return null;let c=GI[gj*GX+gi];if(c<0)return null;
+  // Stützpunkte der Nachbarzellen: wo zwei Bahnen nahe liegen, gewinnt die nähere
+  let m=1e18,b=c;for(let q=0;q<5;q++){const z=q===0?c:GI[klem(gj+(q===1?1:q===2?-1:0),0,GD-1)*GX+klem(gi+(q===3?1:q===4?-1:0),0,GX-1)];if(z<0)continue;for(let k=-4;k<=4;k++){const i=(z+k+N)%N,w=(P[i][0]-x)**2+(P[i][1]-d)**2;if(w<m){m=w;b=i}}}
+  m=1e18;let R=null;for(const i of [(b-1+N)%N,b]){const a=P[i],e=P[(i+1)%N],ex=e[0]-a[0],ed=e[1]-a[1],ll=ex*ex+ed*ed,t=klem(((x-a[0])*ex+(d-a[1])*ed)/ll,0,1),qx=x-a[0]-t*ex,qd=d-a[1]-t*ed,w=qx*qx+qd*qd;if(w<m){m=w;R=[0,U[i]+t*(U[i+1]-U[i]),(ex*qd-ed*qx)/Math.sqrt(ll),i,t]}}R[0]=Math.sqrt(m);return L[2]=R};
+ const F=[['table',60,0],['double',192,0],['table',288,0],['table',398,1],['table',566,1],['double',674,1],['table',741,1],['table',936,0],['wellen',1034,0],['table',1230,1],['double',1407,1],['table',1534,1]].map(q=>({k:q[0],u:q[1]*M,echt:q[2],a:q[0]==='double'?7:8,L:q[0]==='wellen'?44:q[0]==='double'?9:10,h:q[0]==='wellen'?.42:q[0]==='double'?1.5:q[1]===398?1.1:1.7}));
+ const lip=x=>Math.pow(klem(x,0,1),1.6),prof=(f,w)=>{const h=f.h,a=f.a,L=f.L;if(w<-a)return 0;if(f.k==='table')return w<0?h*lip(1+w/a):w<L?h:h*(1-glatt((w-L)/(a*1.5)));if(f.k==='double')return w<0?h*lip(1+w/a):w<1.2?h*(1-glatt(w/1.2)):w<L-2.5?0:w<L?.85*h*glatt((w-L+2.5)/2.5):.85*h*(1-glatt((w-L)/(a*1.6)));return w<0||w>L?0:h*(.5-.5*Math.cos(w/5.5*6.2832))*glatt(w/4)*glatt((L-w)/4)};
+ // Vorplatz und Zufahrt: Kies
+ const sg=(x,d,a,b)=>{const ex=b[0]-a[0],ed=b[1]-a[1],t=klem(((x-a[0])*ex+(d-a[1])*ed)/(ex*ex+ed*ed),0,1);return Math.hypot(x-a[0]-t*ex,d-a[1]-t*ed)},E=(px,py)=>[(2620890+(px-715)*.1923-2620890)*M,(1235877-(py-352)*.1923-1235680)*M+D0];
+ const PL=[[E(450,395),E(840,110),15],[E(690,360),E(700,365),17],[E(800,75),E(810,80),13],[E(850,130),E(1010,195),6],[E(0,272),E(200,272),4],[E(200,272),E(330,350),4],[E(330,350),E(450,395),5]],kies=(x,d)=>{let r=0;for(const p of PL)r=Math.max(r,1-glatt((sg(x,d,p[0],p[1])-p[2])/3));return r};
+ // Ackerwege und Strasse nach Luftbild
+ const SR=[[E(-1000,-760),E(270,695)],[E(270,695),E(555,1005)],[E(555,1005),E(905,1355)]],weg=(x,d)=>{let r=0;for(const p of SR)r=Math.max(r,1-glatt((sg(x,d,p[0],p[1])-3)/1.5));return r};
+ const Y=(x,d)=>{let y=dem(x,d);const q=an(x,d);if(!q)return y+formY(x,d);if(!HP)hp();const t=1-glatt((q[0]-BR+.8)/4.6);if(t>0){const i=q[3],hc=HP[i]*(1-q[4])+HP[(i+1)%N]*q[4],R=RA[i],s=q[2]*KS[i];let b=hc*.66+y*.34;
+   // Anlieger: in engen Kurven steigt die Aussenseite
+   if(R<26){const st=glatt((26-R)/14);b+=1.7*st*glatt((-s-.5)/(BR))}for(const f of F){const w=q[1]-f.u;if(w>-f.a&&w<70)b+=prof(f,w)*(1-glatt((q[0]-BR+.6)/2))}y=y*(1-t)+b*t}return y+formY(x,d)};
+ const bahn=u=>{u=((u%LG)+LG)%LG;let a=0,b=N;while(b-a>1){const m=(a+b)>>1;if(U[m]<=u)a=m;else b=m}const p=P[a],e=P[(a+1)%N],t=(u-U[a])/(U[a+1]-U[a]);return[p[0]+(e[0]-p[0])*t,p[1]+(e[1]-p[1])*t]};
+ // Tempo vor Kurven: so schnell, dass die Bahn mit dem Brett zu halten ist. Neben der Bahn fährt er gemütlich
+ const tempo=(x,d,th)=>{const q=an(x,d);if(!q||q[0]>BR+5)return 11;const a=P[q[3]],e=P[(q[3]+1)%N],r=Math.sin(th)*(e[0]-a[0])+Math.cos(th)*(e[1]-a[1])>=0?1:-1;let v=17.5;for(let k=0;k<13;k++){const i=(q[3]+r*k+N*2)%N,w=Math.abs(U[i]-U[q[3]]),z=w>LG/2?LG-w:w;v=Math.min(v,Math.sqrt(RA[i]*7.2+2*5.5*Math.max(0,z-4)))}return Math.max(6.2,v)};
+ const W=OW.obipp={mx:1,erde:1,Y,grenze:[-182,182,42,416],saum:240,kacheln:2,vmin:3,schubA:7,dreh:1.75,radar:95,sicht:420,mitte:[0,220],bahn,LG,F,an,kies,tempo,M,ED:E,dem,
+  boden:(x,d)=>{const q=an(x,d),t=q?1-glatt((q[0]-BR-.2)/2.2):0,k=Math.max(kies(x,d),weg(x,d)),e=(dem(x+2,d)-dem(x-2,d))/4,f=(dem(x,d+2)-dem(x,d-2))/4,h=glatt((Math.hypot(e,f)-.45)*3)*glatt((vnoise(x/9,d/9)-.35)*3)*.8,z=Math.max(t,k,h);return[1-z,0,0,z]},
+  innen:(x,d)=>x>-180&&x<181&&d>44&&d<414&&x<ab(d)-16,flug:t=>[70*Math.sin(t*.13),215+90*Math.sin(t*.09)],
+  radarZ(G,f,k){G.strokeStyle='rgba(120,90,50,.8)';G.lineWidth=4.5*k;G.lineJoin='round';G.beginPath();for(let i=0;i<N;i+=2){const q=f(P[i][0],P[i][1]);if(i)G.lineTo(q[0],q[1]);else G.moveTo(q[0],q[1])}G.closePath();G.stroke();G.strokeStyle='rgba(90,95,100,.8)';G.lineWidth=5*k;G.beginPath();for(const d of [0,460]){const q=f(ab(d)+14,d);if(d)G.lineTo(q[0],q[1]);else G.moveTo(q[0],q[1])}G.stroke()},
+  bau(H){const {O,r}=H;O({t:'bipp11',x:0,d:220,w:1});
+   {const c=E(408,360),y=Y(c[0],c[1]);O({t:'bau',x:c[0],d:c[1],b:17,tf:9,h:4.4,k:3,ro:.62*1.57,f:'#6e6a62',dach:'#4b4e52',giebel:1});const e=E(452,310);O({t:'bau',x:e[0],d:e[1],b:7,tf:6,h:3,k:5,ro:.62*1.57,f:'#8b8f94',dach:'#a9adb1',blind:1})}
+   for(const [px,py,n] of [[470,385,4],[620,330,5],[700,400,3],[450,430,3],[760,240,3],[640,425,4]]){const c=E(px,py);{const q=an(c[0],c[1]);if(!q||q[0]>BR+6)O({t:'leute',x:c[0],d:c[1],n,k:px%9,ab:1.3,ro:r()*3})}}
+   for(const f of F)if(f.k==='table'&&f.echt){const p=bahn(f.u+6),e=bahn(f.u+8),l=Math.hypot(e[0]-p[0],e[1]-p[1]);for(const s of [1,-1]){const x=p[0]+(e[1]-p[1])/l*s*(BR+6.5),d=p[1]-(e[0]-p[0])/l*s*(BR+6.5),q=an(x,d);if(q&&q[0]>BR+5.5){O({t:'leute',x,d,n:3,k:Math.floor(f.u)%7,ro:Math.atan2(e[0]-p[0],e[1]-p[1])});break}}}
+   // Gehölz: Streifen an der Strasse und an der Autobahn, Inseln in der Grube
+   for(let i=0;i<2600;i++){const x=-182+r()*364,d=44+r()*372,q=an(x,d);if(!q||q[0]<BR+3.4||kies(x,d)>.05||weg(x,d)>.05||x>ab(d)-12)continue;let nahStr=1e9;for(const p of SR)nahStr=Math.min(nahStr,sg(x,d,p[0],p[1]));const rand=nahStr<30||x>ab(d)-46;if(q[0]>26&&!rand)continue;if(rand?r()<.42&&nahStr>5:vnoise(x/13+5,d/13)>.6&&r()<.4)O({t:'baum',x,d,s:.32+r()*(rand?.42:.34),k:Math.floor(r()*3)})}
+   for(const [px,py,b,tf,ro] of [[2420,-190,30,24,.9],[2300,180,22,15,.95],[2750,330,38,26,.95],[2560,480,14,11,.95],[2560,640,16,10,.95]]){const c=E(px,py);O({t:'bau',x:c[0],d:c[1],b:b*M,tf:tf*M,h:7*M,k:px%7,ro,giebel:1})}}};
+ const ab=d=>((2620967.5+((d-D0)/M+1235680-1235641.5)*(107.5/352.5)-2620890)*M);W.ab=ab;
+ Object.defineProperty(W,'schub',{get(){return OFFEN.W===W?tempo(OFFEN.px,OFFEN.pd,OFFEN.th):15}});
+ PARKS.obipp={name:'Niederbipp',sport:'Motocross',unter:'Motocross Niederbipp. Die Piste in der alten Grube neben der Autobahn: Verlauf und Gelände nach Luftbild und Höhenmodell, 1,4-mal so gross wie in echt, damit die engen Kehren auf dem Brett fahrbar sind. Vor Kurven nimmt er von selbst Tempo weg. Sprünge geschätzt.',licht:SOMMER};TUNNEL.obipp=[];SKW.obipp=(x,d)=>[1,0,0,0];
+ WELTEN.obipp={len:460,rand:182,oben:456,zonen:[{id:'obi',name:'Niederbipp',a:0,b:1e9,sub:'Die Runde in der Grube'}],gef:[[-80,0],[9300,0]],pipes:[{x:0,a:-900,b:-880,R:1,flach:.5,tief:1}]};
+ const s=bahn(30*M),z=bahn(33*M),th=Math.atan2(z[0]-s[0],z[1]-s[1])*180/Math.PI;PARKS.obipp.ev=[{id:'obif',name:'Freie Fahrt',sub:'Ohne Uhr und ohne Ziel. Aufhören über die Pause.',a:s[1],x:s[0],th},{id:'obij',name:'Session: 3 Minuten',sub:'Drei Minuten, alles zählt.',a:s[1],x:s[0],th,zeitO:180,med:[2000,5000,10000]}];PARKS.obipp.sp=[]}

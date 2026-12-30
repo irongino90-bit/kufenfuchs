@@ -22,8 +22,8 @@ const PARK11=globalThis.PARK11={B:[
  tisch(b,u,v){let r=0;for(const j of b.J){const a=u-j.u;if(a<-j.dep-16||a>j.L+j.LL+1)continue;const q=1-glatt((Math.abs(v-j.v)-j.w)/4);if(q<=0)continue;const top=j.h0+j.sl*.85*j.L,w=a<-j.dep?j.h0*glatt((a+j.dep+16)/16):a<0?j.h0:a<j.L?j.h0+j.sl*.85*a:top*(1-klem((a-j.L)/j.LL,0,1));r=Math.max(r,w*q)}return r},
  grad(b,q){return(1-glatt((Math.abs(q[1])-b.hw)/15))*(1-glatt(q[3]/15))},
  // Gelände: das Bett ersetzt das Naturgelände, am Rand läuft es weich aus (hb = Meereshöhe null im Spiel)
- y(x,d,y,hb,ms){for(const b of this.B){const q=this.uv(b,x,d);if(!q)continue;const g=this.grad(b,q);if(g<=0)continue;const e=glatt(q[0]/22)*glatt((b.len-q[0])/22);y+=((q[2]-hb)/ms*1+this.tisch(b,q[0],q[1])-y)*g*(.0001+e)}return y},
- praep(x,d){let r=0;for(const b of this.B){const q=this.uv(b,x,d);if(q)r=Math.max(r,(1-glatt((Math.abs(q[1])-b.hw-2)/6))*(1-glatt(q[3]/8)))}return r},
+ y(x,d,y,hb,ms){for(const b of this.B){const q=this.uv(b,x,d);if(!q)continue;let g=this.grad(b,q);if(b.id==='p60'&&d<3470)g*=1-(1-glatt((x-169)/6))*(1-glatt((d-3452)/16));if(g<=0)continue;const e=glatt(q[0]/22)*glatt((b.len-q[0])/22);y+=((q[2]-hb)/ms*1+this.tisch(b,q[0],q[1])-y)*g*(.0001+e)}return y},
+ praep(x,d){let r=0;for(const p of WELTEN.laax.pipes)if(d>p.a-22&&d<p.b+24){const q=Math.abs(x-p.x)-p.R;if(q<14)r=Math.max(r,(1-glatt((q-8)/6))*glatt((d-p.a+22)/8)*glatt((p.b+24-d)/8))}for(const b of this.B){const q=this.uv(b,x,d);if(q)r=Math.max(r,(1-glatt((Math.abs(q[1])-b.hw-2)/6))*(1-glatt(q[3]/8)))}return r},
  in(x,d,r){return this.B.some(b=>{const q=this.uv(b,x,d);return q&&Math.abs(q[1])<b.hw+(r||0)&&q[3]<(r||0)+4})},
  start(id,u,v){const b=this.B.find(b=>b.id===id),p=this.ort(b,u,v);return[p.x,p.d,p.ro]},
  bau(H,PFK){const {kick,rail,O,r}=H;for(const b of this.B){
