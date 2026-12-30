@@ -655,3 +655,8 @@ Handysteuerung, Stillstand, Schneespur, Haltung, Wasserrichtung.
 ## Runde 93, 30.12., 03:55 (Stand «Winde»)
 - `WST` in `offen.js`, Haltungen und Handle in `r3winde.js`: an der Winde (Welt `aare`, ohne Session) gibt es Wasserstart, Landstart vom Ufer und Seil selber ausziehen (über den Damm rennen, nach vorn lehnen rafft die Zeit). Nach dem Sturz zum Handle paddeln oder ans Ufer schwimmen und dort neu starten. Solange `s.sw` steht, rechnet nur `WST.upd`.
 - Einstellungen `wstart`, `seill` (250 bis 1000 m), `wfall`. Knöpfe `#wstk`; der erste Knopf liegt auch auf Klatschen. Alles überspringbar. Test `winde10.js`.
+
+## Runden 94 und 95, 30.12., 04:30 (Stand «Lawine»)
+- Stationen in Laax: senkrechte, verwitterte Holzschalung statt Rot (Stoffart 10 in `SMAT.matt`), Farbe je Station verschieden.
+- `r3spray.js`: Graffiti in der Betonoase, eigene Bilder und Wörter, im Browser gemalt (`sprayTex`), als ein Netz auf Container, Hütten und Mauern gelegt.
+- `LAWI` in `offen.js`: abseits der Piste über 32 Grad Warnung, danach möglicher Lawinenabgang; zur Seite, ins Flache oder abhängen. Neuschnee und Wind erhöhen die Gefahr. Einstellung `lawi`. Bild `lawBild`, `lawBloecke` in `r3wetter.js`. Test `lawi10.js`.

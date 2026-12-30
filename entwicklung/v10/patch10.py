@@ -52,7 +52,7 @@ N('spiel.js',[
 ])
 N('r3.js',[
  ("world=scene;","world=new T.Group();scene.add(world);"),
- ("function welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}",open(E+'r3zusatz.js').read()+'\n'+open(E+'r3bahn.js').read()+'\n'+open(E+'r3welt.js').read()+open(E+'r3berg.js').read()+open(E+'r3haus.js').read()+open(E+'r3wasser.js').read()+open(E+'r3wetter.js').read()+open(E+'r3winde.js').read()+open(E+'r3kopf.js').read()+open(E+'r3rider.js').read()+open(E+'r3laax.js').read()+"\nfunction welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}if(OFFEN.an)return weltO(d,x,t);"),
+ ("function welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}",open(E+'r3zusatz.js').read()+'\n'+open(E+'r3bahn.js').read()+'\n'+open(E+'r3welt.js').read()+open(E+'r3berg.js').read()+open(E+'r3haus.js').read()+open(E+'r3wasser.js').read()+open(E+'r3wetter.js').read()+open(E+'r3winde.js').read()+open(E+'r3spray.js').read()+open(E+'r3kopf.js').read()+open(E+'r3rider.js').read()+open(E+'r3laax.js').read()+"\nfunction welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}if(OFFEN.an)return weltO(d,x,t);"),
  ("if(o.t==='baum'&&o.d>=k*CL&&o.d<(k+1)*CL)L[o.k].push(o);","if(o.t==='baum'&&o.d>=k*CL&&o.d<(k+1)*CL&&(TKX===null||o.x>=TKX*CL&&o.x<(TKX+1)*CL))L[o.k].push(o);"),
  ("if(SK){const t=teile().stueckTeile(k*CL,(k+1)*CL);G.add(t)}","if(SK&&(TKX===null||TKX===0)){const t=teile().stueckTeile(k*CL,(k+1)*CL);G.add(t)}"),
  ("for(let x=-960;x<=960;x+=30)xs.push(x);","if(OFFEN.an){const G=OFFEN.W.grenze,st=Math.max(30,(G[1]-G[0]+400)/64);for(let x=G[0]-200;x<=G[1]+200;x+=st)xs.push(x)}else for(let x=-960;x<=960;x+=30)xs.push(x);"),
@@ -456,6 +456,9 @@ N('r3.js',[("sport=S_&&FUSS.sport(),an=!li&&sport","sport=S_&&(FUSS.sport()||!!S
  ("P.pawF.getWorldPosition(a);const b=w?","P.pawF.getWorldPosition(a);swHand(R,a);const b=w?"),
  ("foxP.rotation.set(gp,0,f?0:","foxP.rotation.set(R.sw?0:gp,R.sw?-(last.swr=(last.swr||0)+(R.sw.th-(last.swr||0))*Math.min(1,dtR*5)):(last.swr=0),f||R.sw?0:"),
  (" let w=C.h,di=6.9+C.k*.72,"," C.sw=(C.sw||0)+((R.sw?R.sw.cam||0:0)-(C.sw||0))*(1-Math.exp(-dtR*2.6));let w=C.h+C.sw,di=6.9+C.k*.72,")])
+# Runde 95: Lawine im offenen Gelände
+N('r3.js',[("P.law.visible=R.law!==undefined;if(P.law.visible){","P.law.visible=R.law!==undefined||!!R.lw;lawBloecke(R);if(R.lw)lawBild(R);else if(P.law.visible){")])
+N('index.html',[(" wstart:{l:"," lawi:{l:'Lawinen abseits der Piste',v:[['Warnung und Lawine',1],['aus',0]]},\n wstart:{l:"),("const DESC={","const DESC={lawi:'Im steilen Hang abseits der Piste warnt das Spiel, danach kann es losgehen. Zur Seite oder ins Flache kommst du weg. Auf dem echten Berg zuerst das Bulletin auf slf.ch lesen.',"),("'wett','aufg'","'wett','lawi','aufg'")])
 # Runde 77: in der Rampe und im Becken kein ungewolltes Abheben von der Wand
 N('spiel.js',[("if(!can||s.grind||!haveYaw)s.bu=null","if(!can||s.grind||s.ra||!haveYaw)s.bu=null"),("if(s.prT>.4)punkte(","if(s.prT>.4&&!s.ra)punkte("),("if(!imPipe&&!kante&&!(s.pf>6)","if(!imPipe&&!kante&&!(s.ra&&s.ra.L)&&!(s.pf>6)")])
 # Runde 63 (Nero 29.12., 11:57): Knopf Dreh macht auch in der Luft Vierteldrehungen, die stehen bleiben. Erst kurz vor der Landung dreht das Brett von selbst gerade. Wischen und Trick-Plätze geben weiter 360. Knopf Mitte richtet auch das Brett aus
