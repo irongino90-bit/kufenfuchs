@@ -110,6 +110,10 @@ N('r3.js',[("const api={ok:false,",D('r3con11.js')+"const api={ok:false,"),("\n 
 N('spots10.js',[("fertig()","filterNeu()",3)])
 # ---- Runde 14: Ton in der Wiederholung, Saison
 open(P+'offen.js','a').write(D('ton11.js')+D('saison11.js'))
+# ---- Runde 15: selber sprayen
+open(P+'offen.js','a').write(D('spray11.js'))
+N('r3.js',[("let SPM=null;function sprayZeig(){",D('r3wand11.js')+"let SPM=null;function sprayZeig(){"),("sprayBau(g,{x:0,d:0},0);world.add(g)})","wandNeu();sprayBau(g,{x:0,d:0},0);world.add(g);if(typeof SPRAY!=='undefined')SPRAY.laden()})"),
+ ("const tx=-nd,td=nx,V=[[-w/2,0]","wandMerk(x,d,y,w,h,nx,nd);const tx=-nd,td=nx,V=[[-w/2,0]"),("spur:()=>P.tr,","spur:()=>P.tr,wand:wandNah,wandBild,")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

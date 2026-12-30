@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2030.12.%2012%3A20%20Saison';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2030.12.%2012%3A20%20Saison';
-import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2030.12.%2012%3A20%20Saison';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2030.12.%2012%3A20%20Saison';
+import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2030.12.%2012%3A43%20Spray';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2030.12.%2012%3A43%20Spray';
+import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2030.12.%2012%3A43%20Spray';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2030.12.%2012%3A43%20Spray';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten
@@ -1310,8 +1310,16 @@ let SPT=null;function sprayTex(){if(SPT)return SPT;const c=document.createElemen
  {// Flächenbild: Kreise und Bänder, ruhig
   const x=1024,y=1536;g.save();g.beginPath();g.rect(x+14,y+40,996,440);g.clip();g.fillStyle='#f0e4cd';g.fillRect(x,y,1024,512);const K=['#e8553a','#f2b83a','#1f8a8c','#243a63','#f0e4cd'];for(let i=0;i<7;i++)for(let j=4;j>=0;j--){g.fillStyle=K[(i+j)%5];g.beginPath();g.arc(x+90+i*150,y+(i%2?160:380),36+j*34,0,7);g.fill()}g.globalAlpha=.12;for(let i=0;i<900;i++){g.fillStyle=r()<.5?'#000':'#fff';g.fillRect(x+r()*1024,y+r()*512,2+5*r(),2+5*r())}g.restore()}
  SPT=new T.CanvasTexture(c);SPT.colorSpace=T.SRGBColorSpace;SPT.anisotropy=8;return SPT}
-let SPM=null;function sprayZeig(){const an=OFFEN.an&&!!OFFEN.W.oase;if(P.spB!==(an?BAU:'')){P.spB=an?BAU:'';if(P.spG){world.remove(P.spG);P.spG.traverse(m=>m.geometry&&m.geometry.dispose());P.spG=null}if(an)OFFEN.real(()=>{const g=P.spG=new T.Group();sprayBau(g,{x:0,d:0},0);world.add(g)})}}
-function sprayBau(g,o,oy){const pos=[],uv=[],no=[],ix=[];let n=0;const q=(k,x,d,y,w,h,nx,nd)=>{const tx=-nd,td=nx,V=[[-w/2,0],[w/2,0],[w/2,h],[-w/2,h]],u0=(k%2)*.5,v0=1-(Math.floor(k/2)+1)*.25;V.forEach(([a,b],i)=>{pos.push(x+tx*a+nx*.035-o.x,y+b-oy,-(d+td*a+nd*.035)+o.d);no.push(nx,0,-nd);uv.push(u0+(i===1||i===2?.498:.002),v0+(i>1?.248:.002))});ix.push(n,n+1,n+2,n,n+2,n+3);n+=4};
+// ===== Variante 11, Runde 15: eigene Bilder auf den Wänden. Jede Wandfläche aus Runde 94 hat einen festen Schlüssel aus Welt und Ort =====
+const WAND={L:[],M:new Map()};
+function wandNeu(){WAND.L=[];for(const m of WAND.M.values()){m.material.map.dispose();m.material.dispose();m.geometry.dispose()}WAND.M.clear()}
+function wandMerk(x,d,y,w,h,nx,nd){WAND.L.push({k:WE+'|'+Math.round(x*2)+'|'+Math.round(d*2)+'|'+Math.round(nx*9)+'|'+Math.round(nd*9),x,d,y,w,h,nx,nd})}
+// nächste Fläche, deren Vorderseite man sieht
+function wandNah(x,d,r){let b=null,m=r;for(const q of WAND.L){const a=x-q.x,c=d-q.d,v=a*q.nx+c*q.nd;if(v<.1)continue;const l=Math.max(0,Math.abs(a*-q.nd+c*q.nx)-q.w/2),e=Math.hypot(l,v);if(e<m){m=e;b=q}}return b}
+function wandBild(k,c){const q=WAND.L.find(q=>q.k===k),a=WAND.M.get(k);if(a){a.parent&&a.parent.remove(a);a.material.map.dispose();a.material.dispose();a.geometry.dispose();WAND.M.delete(k)}if(!q||!c||!P.spG)return;const e=document.createElement('canvas');e.width=c.width;e.height=c.height;e.getContext('2d').drawImage(c,0,0);const t=new T.CanvasTexture(e);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;
+ const m=new T.Mesh(new T.PlaneGeometry(q.w,q.h),new T.MeshStandardMaterial({map:t,roughness:.85,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-5}));m.position.set(q.x+q.nx*.05,q.y+q.h/2,-(q.d+q.nd*.05));m.rotation.y=Math.atan2(q.nx,-q.nd);m.receiveShadow=true;P.spG.add(m);WAND.M.set(k,m)}
+let SPM=null;function sprayZeig(){const an=OFFEN.an&&!!OFFEN.W.oase;if(P.spB!==(an?BAU:'')){P.spB=an?BAU:'';if(P.spG){world.remove(P.spG);P.spG.traverse(m=>m.geometry&&m.geometry.dispose());P.spG=null}if(an)OFFEN.real(()=>{const g=P.spG=new T.Group();wandNeu();sprayBau(g,{x:0,d:0},0);world.add(g);if(typeof SPRAY!=='undefined')SPRAY.laden()})}}
+function sprayBau(g,o,oy){const pos=[],uv=[],no=[],ix=[];let n=0;const q=(k,x,d,y,w,h,nx,nd)=>{wandMerk(x,d,y,w,h,nx,nd);const tx=-nd,td=nx,V=[[-w/2,0],[w/2,0],[w/2,h],[-w/2,h]],u0=(k%2)*.5,v0=1-(Math.floor(k/2)+1)*.25;V.forEach(([a,b],i)=>{pos.push(x+tx*a+nx*.035-o.x,y+b-oy,-(d+td*a+nd*.035)+o.d);no.push(nx,0,-nd);uv.push(u0+(i===1||i===2?.498:.002),v0+(i>1?.248:.002))});ix.push(n,n+1,n+2,n,n+2,n+3);n+=4};
  let k=0;for(const b of OBJ){if(b.t!=='bau'||b.t==='bau'&&b.h>5)continue;const ro=b.leer?-(b.ro||0):b.ro||0,lang=b.b>=b.tf?0:1,L=Math.max(b.b,b.tf),D=Math.min(b.b,b.tf),ax=lang?[Math.cos(ro),-Math.sin(ro)]:[Math.sin(ro),Math.cos(ro)],nr=[ax[1],-ax[0]];
   for(const s of [1,-1]){const nx=nr[0]*s,nd=nr[1]*s,h=b.h*(L>20?.94:.86),w=Math.min(h*2.6,L*.92),N=L>20?Math.floor(L/(w*1.45)):1;for(let i=0;i<N;i++){if(L>20&&(i*7+(s>0?1:0))%4===3){k++;continue}const a=(i-(N-1)/2)*(L/N),x=b.x+ax[0]*a+nx*(D/2+(b.leer?.1:0)),d=b.d+ax[1]*a+nd*(D/2+(b.leer?.1:0));q((k++*3+1)%8,x,d,bergY(x,d)+b.h*.03,w,h,nx,nd)}}}
  const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(pos,3));G.setAttribute('normal',new T.Float32BufferAttribute(no,3));G.setAttribute('uv',new T.Float32BufferAttribute(uv,2));G.setIndex(ix);
@@ -1954,5 +1962,5 @@ function conBau(){const g=new T.Group(),t=new Teile(),r=zz(271),Y=(x,d)=>OFFEN.a
  else if(WE==='aare'){for(let d=HSTEG-440;d<HSTEG-20;d+=38)for(const s of [-1,1]){const x=s*(aareUfer(d,s)+3.4);menge(x,d,s>0?0:Math.PI,3+Math.floor(r()*4),.9)}const d=HSTEG-70,x=aareUfer(d,1)+4;tisch(x,d,-Math.PI/2);const x2=-(aareUfer(HSTEG-30,-1)+4.5);tafel(x2,HSTEG-30,9,.6,'HOMESPOT CONTEST')}
  const M=t.L.length?new T.Mesh(t.fertig(),BKUN):null;if(M){M.castShadow=M.receiveShadow=true;g.add(M)}if(L.length){const q=new T.Mesh(mergeGeometries(L),SMAT.matt);q.castShadow=q.receiveShadow=true;q.frustumCulled=false;g.add(q)}return g}
 function conBild(){const k=typeof CON!=='undefined'&&CON.an()&&mode!=='menu'?WE:'';if(k!==CONB.k||k&&CONB.w!==world){if(CONB.g&&CONB.g.parent)CONB.g.parent.remove(CONB.g);CONB.g=null;CONB.k=k;CONB.w=world;if(k)try{CONB.g=conBau();world.add(CONB.g)}catch(e){console.error('Contest',e)}}}
-const api={ok:false,figur:()=>P.mensch&&P.mensch.g,dbg:()=>({f:foxP.position.toArray(),c:cam.position.toArray(),v:foxG.visible,r:foxT.rotation.toArray(),gr:foxP.rotation.toArray(),h:P.sk&&P.sk.armF2.matrix.elements[12],b:P.sk&&P.sk.huefte.matrix.elements.slice(12)}),info:()=>api.zahl||rn.info.render,schaerfe,graf:0,ql:QL,ST:()=>ST.size,init,resize,render,menu,spur:()=>P.tr,kam:()=>{const p=cam.position,q=OFFEN.an?OFFEN.v2r(p.x,-p.z):[p.x,-p.z];return[q[0],q[1],p.y]}};window.R3=api;
+const api={ok:false,figur:()=>P.mensch&&P.mensch.g,dbg:()=>({f:foxP.position.toArray(),c:cam.position.toArray(),v:foxG.visible,r:foxT.rotation.toArray(),gr:foxP.rotation.toArray(),h:P.sk&&P.sk.armF2.matrix.elements[12],b:P.sk&&P.sk.huefte.matrix.elements.slice(12)}),info:()=>api.zahl||rn.info.render,schaerfe,graf:0,ql:QL,ST:()=>ST.size,init,resize,render,menu,spur:()=>P.tr,wand:wandNah,wandBild,kam:()=>{const p=cam.position,q=OFFEN.an?OFFEN.v2r(p.x,-p.z):[p.x,-p.z];return[q[0],q[1],p.y]}};window.R3=api;
 if(window.R3wait)window.R3wait();
