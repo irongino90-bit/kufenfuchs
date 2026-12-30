@@ -1,7 +1,7 @@
 
 // ===== Variante 11, Runde 8 (Nero, Nachtliste: Motocross Niederbipp als echter Spot) =====
 // Aus Luftbild und Höhenmodell (© swisstopo): Verlauf der ganzen Runde, die 16 m tiefe Grube mit allen Hängen, Zufahrt, Vorplatz, Clubhaus, Autobahn. Vergrössert im Massstab 1,4:1 in Länge und Höhe, die Gefälle sind also echt: im Original messen die engsten Kehren rund 4 m Radius, das lässt sich mit dem Brett nicht fahren
-// Sprünge: sieben Stellen sind im Höhenmodell als Buckel zu erkennen (echt:1), Form und Höhe geschätzt; vier weitere sind erfunden. Fahrtrichtung und Startplatz sind geschätzt
+// Sprünge: sieben Stellen sind im Höhenmodell als Buckel zu erkennen (echt:1), Form und Höhe geschätzt; fünf weitere sind erfunden. Fahrtrichtung und Startplatz sind geschätzt
 {const M=1.4,HB=15,D0=40,P=BIPP.P.map(p=>[(p[0]-130)*M,p[1]*M+D0]),N=P.length,U=[0];for(let i=1;i<=N;i++)U.push(U[i-1]+Math.hypot(P[i%N][0]-P[i-1][0],P[i%N][1]-P[i-1][1]));const LG=U[N],BR=4.6;
  const roh=Uint8Array.from(atob(BIPP.H),c=>c.charCodeAt(0)),h0=(i,j)=>roh[Math.max(0,Math.min(135,j))*131+Math.max(0,Math.min(130,i))]/10;
  // Raster auf 1 m verfeinert, weich gerechnet

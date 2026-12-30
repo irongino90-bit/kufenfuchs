@@ -1,3 +1,4 @@
 app/spiel/
 app/*.xcodeproj/
 aus/
+__pycache__/

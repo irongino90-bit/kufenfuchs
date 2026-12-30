@@ -78,6 +78,11 @@ N('parks.js',[("{x:152,a:3222,b:3402,R:11,flach:4.4,tief:6.6}","{x:152,a:3222,b:
 N('stadtbild.js',[("if(WA()||OFFEN.an&&OFFEN.W.oase)return","if(WA()||OFFEN.an&&(OFFEN.W.oase||OFFEN.W.mx))return")])
 N('parks.js',[("Motocross:['omx',","Motocross:['obipp','omx',")])
 N('spots10.js',[("{id:'esta',","{id:'bipp',o:[7.715,47.273],n:'Niederbipp',w:['obipp'],t:'Motocross in der alten Grube',a:'end'},{id:'esta',")])
+# ---- Runde 9: Bremgarten nach Luftbild und Höhen, Fussgängerbrücken am Kanal auf echte Höhe
+open(P+'offen.js','a').write(D('bremdaten11.js')+D('reuss11.js'))
+N('r3.js',[("const api={ok:false,",D('r3reuss11.js')+"const api={ok:false,"),("const u=uferX(d,x),X=x/33*(u+1);","const u=uferX(d,x),X=OFFEN.an&&OFFEN.W.wx?OFFEN.W.wx(x):x/33*(u+1);"),("uv.push(WE==='aare'||WE==='oesta'?X","uv.push(WE==='aare'||WE==='oesta'||WE==='osurf1'?X"),("let r=0;for(let d=-60;d<=BERG.len+(WE","let r=0;for(let d=OFFEN.an&&OFFEN.W.wd0||-60;d<=BERG.len+(WE"),
+ ("SPW.u.sB.value=WE==='osurf3'||WE==='osurf4'?1:0;","SPW.u.sB.value=WE==='osurf3'||WE==='osurf4'?1:WE==='osurf1'?.4:0;"),
+ ("if(sB>.5){diffuseColor.rgb=mix(vec3(.015,.27,.5)","if(sB>.2&&sB<.5){float sw=smoothstep(-37.4,-33.5,vQ.y)*(1.-.9*smoothstep(-30.,34.,vQ.y))*mix(.3,1.,smoothstep(-24.,-17.,vQ.x));diffuseColor.rgb=mix(vec3(.035,.13,.1),vec3(.12,.27,.2),smoothstep(.3,.75,a)*.6+.3*cv);o_s=max(o_s*.35,sw*clamp(2.3*D.a+1.5*C.a-1.95+.6*S.a,0.,.8));}if(sB>.5){diffuseColor.rgb=mix(vec3(.015,.27,.5)")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
