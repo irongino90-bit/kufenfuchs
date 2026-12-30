@@ -52,7 +52,7 @@ N('spiel.js',[
 ])
 N('r3.js',[
  ("world=scene;","world=new T.Group();scene.add(world);"),
- ("function welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}",open(E+'r3zusatz.js').read()+'\n'+open(E+'r3bahn.js').read()+'\n'+open(E+'r3welt.js').read()+open(E+'r3kopf.js').read()+open(E+'r3rider.js').read()+open(E+'r3laax.js').read()+"\nfunction welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}if(OFFEN.an)return weltO(d,x,t);"),
+ ("function welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}",open(E+'r3zusatz.js').read()+'\n'+open(E+'r3bahn.js').read()+'\n'+open(E+'r3welt.js').read()+open(E+'r3berg.js').read()+open(E+'r3kopf.js').read()+open(E+'r3rider.js').read()+open(E+'r3laax.js').read()+"\nfunction welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}if(OFFEN.an)return weltO(d,x,t);"),
  ("if(o.t==='baum'&&o.d>=k*CL&&o.d<(k+1)*CL)L[o.k].push(o);","if(o.t==='baum'&&o.d>=k*CL&&o.d<(k+1)*CL&&(TKX===null||o.x>=TKX*CL&&o.x<(TKX+1)*CL))L[o.k].push(o);"),
  ("if(SK){const t=teile().stueckTeile(k*CL,(k+1)*CL);G.add(t)}","if(SK&&(TKX===null||TKX===0)){const t=teile().stueckTeile(k*CL,(k+1)*CL);G.add(t)}"),
  ("for(let x=-960;x<=960;x+=30)xs.push(x);","if(OFFEN.an){const G=OFFEN.W.grenze,st=Math.max(30,(G[1]-G[0]+400)/64);for(let x=G[0]-200;x<=G[1]+200;x+=st)xs.push(x)}else for(let x=-960;x<=960;x+=30)xs.push(x);"),
@@ -60,7 +60,7 @@ N('r3.js',[
  ("const a=o.d-d;if(a<-22-(o.len||0)","const a=OFFEN.an?0:o.d-d;if(a<-22-(o.len||0)"),
  ("if(!m){m=dingBau(o);const y=bergY(o.x,o.d);","if(!m){m=o.ro?OFFEN.lokal(o,()=>dingBau(o)):dingBau(o);if(o.ro)m.rotation.y=-o.ro;const y=bergY(o.x,o.d);"),
  (" for(let k=Math.max(0,Math.floor((d-60)/FZ)+2);k<=Math.floor((d+330)/FZ)+2;k++)if(OB[k])OB[k].forEach(f);"," if(OFFEN.an)OFFEN.sichtBau(x0d===undefined?0:x0d,d).forEach(f);else for(let k=Math.max(0,Math.floor((d-60)/FZ)+2);k<=Math.floor((d+330)/FZ)+2;k++)if(OB[k])OB[k].forEach(f);"),
- ("q.copy(w).lerp(gr,SK?glatt(","q.copy(w).lerp(gr,OFFEN.an&&OFFEN.W.fernWald?OFFEN.W.fernWald(x,d):SK?glatt("),
+ ("q.copy(w).lerp(gr,SK?glatt(","q.copy(w).lerp(gr,OFFEN.an&&OFFEN.W.fernWald?.3*OFFEN.W.fernWald(x,d):SK?glatt("),
  ("function dinge(d,weg,t){","function dinge(d,weg,t,x0d){"),
  ("function dingBau(o){","function dingBau(o){{const z=zusatzBau(o);if(z)return z}if(o.t==='ring'){const g=new T.Group(),m=new T.Mesh(new T.TorusGeometry(10.5,.45,8,32),M('#ffb020',{emissive:'#a85a00',roughness:.5}));m.position.y=o.hy-bergY(o.x,o.d);g.add(m);return g}if(o.t==='thermik'){const g=new T.Group(),w=M('#ffffff',{transparent:true,opacity:.8,roughness:1}),h=520;for(let i=0;i<7;i++){const q=new T.Mesh(new T.SphereGeometry(16+((i*37)%14),8,6),w);q.position.set(((i*53)%60)-30,h+((i*17)%14),((i*29)%50)-25);q.scale.y=.45;g.add(q)}for(let i=0;i<10;i++){const q=new T.Mesh(new T.SphereGeometry(1.1,6,5),w),a=i*1.3;q.position.set(Math.cos(a)*o.R*.35,40+i*45,Math.sin(a)*o.R*.35);g.add(q)}return g}if(o.t==='kabel'){const g=new T.Group(),m=new T.Mesh(new T.BoxGeometry(.07,.07,o.len),MM.stahl);m.position.set(0,o.h,-o.len/2);g.add(m);return g}"),
  (" welt(R.d,R.x,uhr);dinge(R.d,R.weg,uhr);sonne(R.x,g,R.d);"," if(OFFEN.an){OFFEN.real(()=>{welt(OFFEN.pd,OFFEN.px,uhr);dinge(OFFEN.pd,R.weg,uhr,OFFEN.px)});P.himmel.position.set(R.x,cam.position.y,-R.d);P.rg.position.set(R.x,cam.position.y-150,-R.d);P.rgS.position.set(R.x,cam.position.y-60,-R.d);P.himmel.rotation.y=P.rg.rotation.y=P.rgS.rotation.y=OFFEN.th}else{welt(R.d,R.x,uhr);dinge(R.d,R.weg,uhr)}weltLage();motoBild();sonne(R.x,g,R.d);"),
@@ -222,6 +222,8 @@ float riff(vec2 p){vec2 q=vec2(p.x*.42+p.y*.16,p.y*1.15-p.x*.3);q.y+=vn(q*vec2(.
  if(na>.01)c*=1.-na*(.2*sG*max(spur(vSn,3.1,1.),spur(vSn.xy+vec2(1.3,0.),4.7,2.))+.24*(1.-sG)*spur(vSn,17.,3.));
  if(na>.01&&sG<.95)c*=mix(vec3(1.),vec3(.8,.87,.97),(1.-sG)*na*.55*smoothstep(.45,.9,riff(vSn)));diffuseColor.rgb=c;}
 float sR=smoothstep(.74,.6,vSt"""),
+ ("float sR=smoothstep(.74,.6,vSt+.1*(vn(vSn*vec2(.7,.25))-.5));vec3 rk=mix(vec3(.17,.19,.25),vec3(.34,.36,.43),vn(vSn*vec2(.9,.35))*.6+vn(vSn*vec2(3.1,1.3))*.4);",
+  "float rA=vn(vSn*.09)*.5+vn(vSn*.31)*.3+vn(vSn*1.3)*.2,rB=abs(vn(vSn*.23+4.)*2.-1.),rC=vn(vSn*3.7),rD=vn(vSn*11.);float sR=vSt>.86?0.:smoothstep(-.015,.035,.735-vSt+(rA-.55)*.42-(1.-rB)*.05+(rC-.5)*.05);vec3 rk=mix(vec3(.2,.195,.21),vec3(.47,.43,.39),vn(vec2(vSn.x*.16+vSn.y*.09+rA*3.,vSt*46.))*.7+.3*rC)*(.58+.42*rB+.3*(rD-.5));"),
  ("normal=normalize(normal+ax*gx+az*gz);}`)","""if(uS>.5){float nk=1.-smoothstep(18.,60.,sD);if(nk>.02){float e3=.05;
  if(sG<.95){float r0=riff(vSn);gx-=(riff(vSn+vec2(e3,0.))-r0)/e3*.17*nk*(1.-sG);gz-=(riff(vSn+vec2(0.,e3))-r0)/e3*.17*nk*(1.-sG);}
  float t0=max(spur(vSn,3.1,1.),spur(vSn+vec2(1.3,0.),4.7,2.))*sG+spur(vSn,17.,3.)*(1.-sG)*1.6,t1=max(spur(vSn+vec2(.04,0.),3.1,1.),spur(vSn+vec2(1.34,0.),4.7,2.))*sG+spur(vSn+vec2(.04,0.),17.,3.)*(1.-sG)*1.6;gx+=clamp((t1-t0)*.5,-.4,.4)*nk;gx+=cos(vSn.x*15.)*.16*fa*sG;}}
@@ -390,6 +392,29 @@ N('mensch.js',[("[.68,.2,.27],[.84,.165,.235],[.94,.11,.135],[1,.085,.09]]","[.6
  ("kopf.position.copy(an(.045,.775,0));const want","kopf.position.copy(an(.045,.738,0));const want"),
  ("griff.visible=false;kopf.position.copy(an(.045,.775,0))","griff.visible=false;kopf.position.copy(an(.045,.738,0))"),
  ("const a=an(0,.47,.185*z),b=b0.clone()","const a=an(-.004,.468,.158*z),b=b0.clone()")])
+# Runde 84: Laax-Grafik. Berge, Tannen, feine Rillen in Pistenrichtung, Unebenheiten richtig beleuchtet
+N('r3.js',[("function kette(R,H,sd,fels,schnee,dunst){const nx=220","function ketteAlt(R,H,sd,fels,schnee,dunst){const nx=220"),
+ ("if(!astM.map)astM.map=astTex(1);","if(!astM.map){astM.map=tannenTex();astM.vertexColors=true}"),
+ ("if(!treeG[q])treeG[q]=treeGeo(q+1);","if(!treeG[q])treeG[q]=tanneGeo(q+1);const fb=fernBild();"),
+ ("mk(fernG(),treeM,l.filter(o=>Math.abs(o.x)>=R),nah,false);mk(fernG(),treeM,l,fern,false)});","mk(fb,fernM,l.filter(o=>Math.abs(o.x)>=R),nah,false);mk(fb,fernM,l,fern,false)});"),
+ ("ag=new Float32Array(nr*nx),","ag=new Float32Array(nr*nx),ar=new Float32Array(nr*nx*2),RI=OFFEN.an&&OFFEN.W.rille,"),
+ ("ag[o]=praep(x,d)*(1-","{const q=RI?RI(x,d):null;ar[o*2]=q?q[0]:x;ar[o*2+1]=q?q[1]:d}ag[o]=praep(x,d)*(1-"),
+ ("g.setAttribute('aG',new T.BufferAttribute(ag,1));","g.setAttribute('aG',new T.BufferAttribute(ag,1));g.setAttribute('aR',new T.BufferAttribute(ar,2));"),
+ ("varying vec2 vSn;attribute float aG;","varying vec2 vSn;varying vec2 vRi;attribute vec2 aR;attribute float aG;"),
+ ("\\nvSn=uv;vG=aG;","\\nvSn=uv;vRi=aR;vG=aG;"),
+ ("varying vec2 vSn;varying float vG,vSt;","varying vec2 vSn;varying vec2 vRi;varying float vG,vSt;"),
+ ("sin(vSn.y*.5236)","sin(vRi.y*.21)"),
+ ("float b=vSn.x/5.2,k=floor(b)","float b=vRi.x/5.2,k=floor(b)"),
+ ("fwidth(vSn.x)*.3,min(f,1.-f)))*(1.-smoothstep(.2,.9,fwidth(vSn.x)))","fwidth(vRi.x)*.3,min(f,1.-f)))*(1.-smoothstep(.2,.9,fwidth(vRi.x)))"),
+ (".2*sG*max(spur(vSn,3.1,1.),spur(vSn.xy+vec2(1.3,0.),4.7,2.))",".2*sG*max(spur(vRi,3.1,1.),spur(vRi+vec2(1.3,0.),4.7,2.))"),
+ ("{vec3 ax=normalize((viewMatrix*vec4(1.,0.,0.,0.)).xyz),az=normalize((viewMatrix*vec4(0.,-.2,-1.,0.)).xyz);\nfloat fa=1.-smoothstep(.6,2.2,fwidth(vSn.x)*15.);\nfloat gx=cos(vSn.x*15.)*.2*fa*sG,gz=0.;",
+  "{vec3 sX=dFdx(-vViewPosition),sY=dFdy(-vViewPosition),R1=cross(sY,normal),R2=cross(normal,sX);float dt=dot(sX,R1),di=1./(abs(dt)+1e-7)*sign(dt);\nvec3 ax=(R1*dFdx(vSn.x)+R2*dFdy(vSn.x))*di,az=(R1*dFdx(vSn.y)+R2*dFdy(vSn.y))*di,ar=(R1*dFdx(vRi.x)+R2*dFdy(vRi.x))*di;\nfloat fw=fwidth(vRi.x),fa=1.-smoothstep(.5,2.,fw*58.),gr=cos(vRi.x*58.+.35*sin(vRi.y*.9))*.32*fa*sG;gr+=(vn(vec2(vRi.x*2.3,vRi.y*.05))-.5)*.12*sG*(1.-smoothstep(.3,1.4,fw*2.3));if(fw>.6)gr=0.;\nfloat gx=0.,gz=0.;"),
+ ("float t0=max(spur(vSn,3.1,1.),spur(vSn+vec2(1.3,0.),4.7,2.))*sG+spur(vSn,17.,3.)*(1.-sG)*1.6,t1=max(spur(vSn+vec2(.04,0.),3.1,1.),spur(vSn+vec2(1.34,0.),4.7,2.))*sG+spur(vSn+vec2(.04,0.),17.,3.)*(1.-sG)*1.6;gx+=clamp((t1-t0)*.5,-.4,.4)*nk;gx+=cos(vSn.x*15.)*.16*fa*sG;}}",
+  "float t0=max(spur(vRi,3.1,1.),spur(vRi+vec2(1.3,0.),4.7,2.))*sG,t1=max(spur(vRi+vec2(.04,0.),3.1,1.),spur(vRi+vec2(1.34,0.),4.7,2.))*sG,t2=spur(vSn,17.,3.),t3=spur(vSn+vec2(.04,0.),17.,3.);gr+=clamp((t1-t0)*.5,-.4,.4)*nk;gx+=clamp((t3-t2)*.8*(1.-sG),-.4,.4)*nk;}}"),
+ ("normal=normalize(normal+ax*gx+az*gz);}`)","normal=normalize(normal+ax*gx+az*gz+ar*gr);}`)"),
+ ("float a=vA*(1.-smoothstep(.2,1.,r+(n-.4)*wo));","float a=vA*(1.-.36*wo)*(1.-smoothstep(.2,1.,r+(n-.4)*wo));"),
+ ("al=i<P.tr.length?q.al*Math.min(1,(NTR-i)/40)*","al=i<P.tr.length?q.al*Math.min(1,(NTR-i)/40)*(OFFEN.an&&!SK?Math.min(1,(P.tr.length-1-i)/9):1)*"),
+ ("for(let i=0;i<NTR;i++){const q=P.tr[Math.min(i,P.tr.length-1)]","for(let i=1;i<Math.min(4,P.tr.length);i++){const a=P.tr[i-1],b=P.tr[i];if(Math.abs(a.y[2]-b.y[2])>4||Math.hypot(a.x-b.x,a.d-b.d)>18){P.tr.length=i;break}}for(let i=0;i<NTR;i++){const q=P.tr[Math.min(i,P.tr.length-1)]")])
 # Runde 77: in der Rampe und im Becken kein ungewolltes Abheben von der Wand
 N('spiel.js',[("if(!can||s.grind||!haveYaw)s.bu=null","if(!can||s.grind||s.ra||!haveYaw)s.bu=null"),("if(s.prT>.4)punkte(","if(s.prT>.4&&!s.ra)punkte("),("if(!imPipe&&!kante&&!(s.pf>6)","if(!imPipe&&!kante&&!(s.ra&&s.ra.L)&&!(s.pf>6)")])
 # Runde 63 (Nero 29.12., 11:57): Knopf Dreh macht auch in der Luft Vierteldrehungen, die stehen bleiben. Erst kurz vor der Landung dreht das Brett von selbst gerade. Wischen und Trick-Plätze geben weiter 360. Knopf Mitte richtet auch das Brett aus

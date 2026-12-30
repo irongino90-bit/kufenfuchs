@@ -593,6 +593,13 @@ Handysteuerung, Stillstand, Schneespur, Haltung, Wasserrichtung.
 - Zu Fuss: nach einer Sekunde nach vorn von selbst ins Rennen, auch ohne Brett an den Füssen im Schnee schneller (4,8 m/s).
 - Tests `park80.js`, `mitte10.js`.
 
+## Runde 84, 30.12.: Laax-Grafik
+- `r3berg.js`: `kette` (Bergketten aus Gratrauschen, `bergMat` rechnet Fels, Gesteinsbänder und Schnee je Bildpunkt), `tannenTex`/`tanneGeo` (neue Tanne), `fernBild` (die nahe Tanne wird einmal fotografiert, ferne Tannen sind zwei gekreuzte Bilder), `fernWald84` (ganzer Wald der Welt in einem Stück, unsichtbar, wo Kacheln stehen).
+- Pistenrillen: `W.rille(x,d)` liefert Abstand quer und Weg längs zur nächsten Piste, Attribut `aR`. Rillen 11 cm. Unebenheiten werden über Bildschirmableitungen beleuchtet und stimmen damit auch in gedrehten Welten.
+- Fels im Steilen mit klarer Kante und Bändern. Wald in Laax rund 1,8-mal so dicht.
+- Fehler behoben: Nach einem Ortswechsel stand die alte Spur als weisse Wand im Bild.
+- Dreiecke in Laax vorher 0,47 Mio., jetzt 0,58 bis 0,70 Mio.; Zeichenaufrufe gleich.
+
 ## Runde 83, 30.12.: Charaktere und Outfits mit Bild
 - `RIDER.CHARS`: acht erfundene Leute. `f` ändert Nase, Kiefer, Lippen, Brauen, Bartschatten (`formNeu` in r3kopf.js), `h` Haare, `vb` Vollbart, `g` Kopfmass. Gewählt mit `RIDER.char(k)`, gespeichert in `c`; das Selfie bleibt erhalten.
 - Bildchen: `riderVorschau().foto(...)` fotografiert denselben Rider, ein Bild je Frame, Ablage in `RIDERFOTO`.
