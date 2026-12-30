@@ -651,3 +651,7 @@ Handysteuerung, Stillstand, Schneespur, Haltung, Wasserrichtung.
 ## Runde 92, 30.12., 03:45 (Stand «Speichern»)
 - `profil10.js`: `PUNKT` merkt alle vier Sekunden und beim Schliessen den Ort (`kf10_letzt`), im Menü «Weiterfahren»; in der Pause «Punkt hier setzen» und «Zu meinem Punkt» je offene Welt (`kf10_punkte`). Nicht auf Wasser, im Flug, im Lift.
 - `SPIELER`: mehrere Spieler auf einem Gerät. Beim Wechsel wandern alle Einträge `kf…` in `kfp_<id>`, danach lädt die Seite neu. Neue Spieler bekommen nur Steuerung und Regler mit. Vor dem Wechsel weg von einem Gast mit Selfie fragt das Spiel, ob es bleibt.
+
+## Runde 93, 30.12., 03:55 (Stand «Winde»)
+- `WST` in `offen.js`, Haltungen und Handle in `r3winde.js`: an der Winde (Welt `aare`, ohne Session) gibt es Wasserstart, Landstart vom Ufer und Seil selber ausziehen (über den Damm rennen, nach vorn lehnen rafft die Zeit). Nach dem Sturz zum Handle paddeln oder ans Ufer schwimmen und dort neu starten. Solange `s.sw` steht, rechnet nur `WST.upd`.
+- Einstellungen `wstart`, `seill` (250 bis 1000 m), `wfall`. Knöpfe `#wstk`; der erste Knopf liegt auch auf Klatschen. Alles überspringbar. Test `winde10.js`.

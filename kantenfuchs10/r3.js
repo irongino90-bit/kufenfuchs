@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js?v=V10%20%C2%B7%2030.12.%2003%3A38%20Speichern';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V10%20%C2%B7%2030.12.%2003%3A38%20Speichern';
-import {stadtTeile} from './stadtbild.js?v=V10%20%C2%B7%2030.12.%2003%3A38%20Speichern';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V10%20%C2%B7%2030.12.%2003%3A38%20Speichern';
+import {menschBau,brettBau} from './mensch.js?v=V10%20%C2%B7%2030.12.%2003%3A46%20Winde';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V10%20%C2%B7%2030.12.%2003%3A46%20Winde';
+import {stadtTeile} from './stadtbild.js?v=V10%20%C2%B7%2030.12.%2003%3A46%20Winde';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V10%20%C2%B7%2030.12.%2003%3A46%20Winde';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten
@@ -492,7 +492,7 @@ function aareFest(){const E=d=>AL-d,G=e=>grundY(AL-e),TY=e=>tiefY(AL-e),bY=(xe,e
  // Seilwinden: Rahmen, Motor und Trommel
  for(const [x,d] of WINDEN){const W=new Bau(),y=x?bergY(x,d)+.05:grundY(d)+STEGH+.02;W.add(box(1.5,.12,2.2),mat.gog,0,.1,0);for(const s of [-.6,.6]){W.add(box(.1,1.5,.1),MM.farbe[1],s,.8,.7);W.add(box(.1,.1,1.7),MM.farbe[1],s,1.45,0)}W.add(zyl(.5,.5,.12,22),MM.stahl,-.42,1.25,.3,0,0,Math.PI/2);W.add(zyl(.5,.5,.12,22),MM.stahl,.42,1.25,.3,0,0,Math.PI/2);W.add(zyl(.36,.36,.8,18),MM.weiss,0,1.25,.3,0,0,Math.PI/2);W.add(box(.8,.7,.8),MM.farbe[0],0,.6,-.6);W.add(zyl(.09,.09,.6,8),MM.stahl,.5,1,-.8);const g=W.fertig();g.scale.setScalar(1.25);g.position.set(x,y,-d);P.fest.add(g)}}
 // Das Zugseil: von den Händen schräg nach vorn hinauf zur Seilbahn
-let seilM=null;function seilBild(R,f,mm){const an=WA()&&!f&&R.d<BERG.len;if(!seilM){if(!an)return;seilM=new T.Mesh(new T.CylinderGeometry(.022,.022,1,5).rotateX(Math.PI/2),M('#f4efe2',{roughness:.6}));seilM.frustumCulled=false;scene.add(seilM)}seilM.visible=an&&!(OFFEN.an&&OFFEN.W.ohneSeil);if(!seilM.visible)return;if(!an)return;const a=new T.Vector3(R.x+.15,R.y+1.15,-R.d-.45);if(mm){foxP.updateMatrixWorld(true);P.mensch.griff.getWorldPosition(a)}const w=WE==='aare'?windeBei(R.d):null;if(WE==='aare'&&!w){seilM.visible=false;return}if(!mm&&P.foxGriff&&P.foxGriff.visible){foxP.updateMatrixWorld(true);P.foxGriff.getWorldPosition(a)}else if(!mm&&P.pawF)P.pawF.getWorldPosition(a);const b=w?new T.Vector3(w[0],grundY(w[1])+(w[0]?2.4:STEGH+1.5),-w[1]):new T.Vector3(R.x*.25,grundY(R.d+17)+10.8,-R.d-17);seilForm(a,b);seilM.scale.setScalar(.001);SLB.an=1}
+let seilM=null;function seilBild(R,f,mm){const an=WA()&&!f&&R.d<BERG.len;if(!seilM){if(!an)return;seilM=new T.Mesh(new T.CylinderGeometry(.022,.022,1,5).rotateX(Math.PI/2),M('#f4efe2',{roughness:.6}));seilM.frustumCulled=false;scene.add(seilM)}seilM.visible=an&&!(OFFEN.an&&OFFEN.W.ohneSeil);if(!seilM.visible)return;if(!an)return;const a=new T.Vector3(R.x+.15,R.y+1.15,-R.d-.45);if(mm){foxP.updateMatrixWorld(true);P.mensch.griff.getWorldPosition(a)}const w=WE==='aare'?windeBei(R.d):null;if(WE==='aare'&&!w){seilM.visible=false;return}if(!mm&&P.foxGriff&&P.foxGriff.visible){foxP.updateMatrixWorld(true);P.foxGriff.getWorldPosition(a)}else if(!mm&&P.pawF)P.pawF.getWorldPosition(a);swHand(R,a);const b=w?new T.Vector3(w[0],grundY(w[1])+(w[0]?2.4:STEGH+1.5),-w[1]):new T.Vector3(R.x*.25,grundY(R.d+17)+10.8,-R.d-17);seilForm(a,b);seilM.scale.setScalar(.001);SLB.an=1}
 // Kristallgrotte: Gewölbe, leuchtende Kristalle an den Wänden, Licht am Ende
 const KRM=[['#59d8ff','#1fa8ff'],['#c08bff','#8a3cff'],['#7dffd8','#18c99a']].map(q=>M(q[0],{roughness:.15,metalness:.05,emissive:q[1],emissiveIntensity:1.9})),KRG=(()=>{const g=new T.CylinderGeometry(.0,.34,1.5,6,1);g.translate(0,1.05,0);const h=new T.CylinderGeometry(.34,.18,.35,6,1);h.translate(0,.13,0);const m=mergeGeometries([g.toNonIndexed(),h.toNonIndexed()]);m.computeVertexNormals();return m})();
 function grotteFest(){const L=BERG.len+40,nx=22,p=[],c=[],ix=[];let r=0;for(let d=-40;d<=L;d+=6,r++)for(let i=0;i<=nx;i++){const a=Math.PI*i/nx,x=-19*Math.cos(a),n=vnoise(i*.9+3,d/7)-.5,y=grundY(d)+3.2+13.5*Math.sin(a)+n*3.4;p.push(x*(1+n*.12),y,-d);const v=.5+.6*vnoise(i*.7,d/11);c.push(.16*v,.34*v,.6*v);if(r&&i){const o=r*(nx+1)+i;ix.push(o-nx-2,o-1,o-nx-1,o-nx-1,o-1,o)}}
@@ -629,6 +629,7 @@ function beinStell(S,sk){const s0=1,D=sk?.148:.115,F=sk?-.27:-.34,H=sk?.31:.34; 
  if(be&&be.n==='absprung'){const u=be.t/be.D,q=misch(fahr,lauf(),bs(.1,1,u));q.h[1]+=.08*Math.sin(u*Math.PI);return q}
  if(be&&be.n==='auf'){const u=be.t/be.D,a=lauf(),q=misch(a,fahr,bs(.25,.85,u)); // Brett fällt flach vor die Füsse, er springt mit beiden Füssen darauf
   const k=bs(0,.45,u),A=a.br;q.br=[bm(A[0],0,k),bm(A[1],0,k*k),bm(A[2],-.16*(1-bs(.5,1,u)),k),bm(A[3],0,k),bm(A[4],0,k),bm(A[5],0,k)];const j=Math.sin(Math.min(1,Math.max(0,(u-.15)/.7))*Math.PI);q.h[1]+=.2*j-.12*bs(.85,1,u);q.v[1]+=.26*j;q.m[1]+=.3*j;q.hv[1]+=.15*j;q.hh[1]+=.2*j;return q}
+ if(S.sw)return swStell(S,lauf);
  if(S.zuFuss)return lauf();
  // Am Bügel (DSLV-Lehrplan): Brett längs, hinterer Fuss frei auf dem Pad vor der Bindung, Bügel hinter dem vorderen Oberschenkel, vordere Hand an der Stange, hinterer Arm locker, Blick nach vorn
  if(S.lift){const l=klem(S.lean||0,-1,1)*.1,w=Math.sin((S.t||0)*2.3)*.012;return{v:[0,D,F],m:[0,D,.17],h:[l*.5,.97+w,.03],hv:[.03,1.36+w,-.2],hh:[.44+l,1.0+w*2,.2],phi:46,n:-.02,fv:58,fm:76,br:null}}
@@ -644,12 +645,12 @@ function beinStell(S,sk){const s0=1,D=sk?.148:.115,F=sk?-.27:-.34,H=sk?.31:.34; 
  o2.h=[(.03+.05*c)*sd,o2.h[1]-(sk?.15:.12)*c,-.14+.1*t];o2.n=.2+(sk?.24:.16)*c;o2.fm=bm(o2.fm,zehe?0:30,bs(0,.14,p)*(1-bs(.85,1,p)));
  o2.hv=[-.38*s0,1.04+.06*t,.1-.42*t];o2.hh=[.4*s0,1.04+.08*(1-t),-.22+.42*t];
  return o2}
-function beinBild(li){const S_=S,M_=P.mensch,sport=S_&&FUSS.sport(),an=!li&&sport&&M_&&M_.g.visible&&M_.poseMoto&&(mode==='play'||mode==='pause')&&(S_.zuFuss||S_.be||S_.fuss||S_.puP!==undefined)&&(!S_.air||S_.zuFuss)&&!S_.grind;
+function beinBild(li){const S_=S,M_=P.mensch,sport=S_&&(FUSS.sport()||!!S_.sw),an=!li&&sport&&M_&&M_.g.visible&&M_.poseMoto&&(mode==='play'||mode==='pause')&&(S_.zuFuss||S_.be||S_.fuss||S_.sw||S_.puP!==undefined)&&(!S_.air||S_.zuFuss)&&!S_.grind;
  const now=performance.now()/1000,dt=Math.min(.06,Math.max(.001,now-(BB.t||now)));BB.t=now;if(an)BB.nach=.2;else BB.nach=(BB.nach||0)-dt;
  const geht=an||(BB.an&&BB.nach>0&&sport&&!li&&!S_.air&&!S_.grind&&mode==='play');
  // alter Push der alten Welten: nur dort
  if(!geht){if(BB.an){BB.an=0;BB.z=null;M_.g.quaternion.copy(BB.q0);M_.g.position.copy(BB.p0);if(BB.b){BB.b.position.copy(BB.bp);BB.b.quaternion.copy(BB.bq)}for(const l of M_.brett.userData.sh||[])for(const m of l)m.visible=true;for(const b of M_.stiefel)b.visible=false}return}
- const sk=SK,br=sk?P.rollen&&P.rollen.g:M_.brett;if(!br)return;
+ const swj=!!S_.sw||BB.sw&&WA(),sk=SK&&!WA(),br=swj?(M_.surf.visible?M_.surf:M_.wake):sk?P.rollen&&P.rollen.g:M_.brett;BB.sw=swj;if(!br)return;
  if(!BB.an){BB.an=1;BB.q0=M_.g.quaternion.clone();BB.p0=M_.g.position.clone();BB.b=br;BB.bp=br.position.clone();BB.bq=br.quaternion.clone();BB.z=null}
  let z=an?beinStell(S_,sk):beinStell({v:S_.v,puSd:1},sk);if(!an){const s0=1;z.phi=86;z.fm=95;z.fv=62;z.m=[0,sk?.148:.115,sk?.31:.34];z.h=[-.1*s0,.86,0]}
  // Weich: Hüfte, Hände und Blick ziehen nach, die Füsse fast sofort
@@ -666,7 +667,7 @@ function beinBild(li){const S_=S,M_=P.mensch,sport=S_&&FUSS.sport(),an=!li&&spor
  const f=[[L,li_?z.fv:z.fm],[R,li_?z.fm:z.fv]];
  if(sk){for(const b of M_.stiefel)b.visible=false;const sh=P.rollen.schuhe;if(sh)f.forEach(([p,g],i)=>lage(sh[i],[p[0],p[1],p[2]],dreh(g)))}
  else{const zf=!!S_.zuFuss,be=S_.be,u=be&&(be.n==='anschn'||be.n==='abschn')?(be.n==='anschn'?be.t/be.D:1-be.t/be.D):0,fest=!zf||u>.2,hint=an&&(S_.fuss||S_.puP!==undefined)&&!(be&&(be.n==='loesen'&&be.t<be.D*.5||be.n==='zu'&&be.t>be.D*.15)),vI=li_?0:1;
-  M_.stiefel.forEach((b,i)=>{const vorn=i===vI;b.visible=vorn?!fest:!fest||hint;const c=b.children[0].material;c.color.set('#8a5f38');if(b.visible)lage(b,[f[i][0][0],f[i][0][1]+.15,f[i][0][2]],dreh(f[i][1]))});
+  M_.stiefel.forEach((b,i)=>{const vorn=i===vI;b.visible=vorn?!fest:!fest||hint;if(S_.sw)b.visible=true;const c=b.children[0].material;c.color.set(S_.sw?'#1c2128':'#8a5f38');if(b.visible)lage(b,[f[i][0][0],f[i][0][1]+.15,f[i][0][2]],dreh(f[i][1]))});
   (M_.brett.userData.sh||[]).forEach((l,i)=>{for(const m of l)m.visible=i===0?fest:fest&&!hint})}}
 function motoBild(){BU.uP.value=OFFEN.an&&OFFEN.W.oase?2:OFFEN.an||SK?1:0;SNA.value=P.nacht>.02?.4+.6*P.nacht:0;HWN.value=SNA.value;lichtBild();SU.uS.value=(OFFEN.an||WE!=='grotte')&&QL.lv<2&&!window.OHNES?1:0;BU.uK.value=SK&&!WA()&&!/^(obeton|laax|osurf\d|gracht)$/.test(WE)?1:0;if(S)streuBild();if(P.mensch&&typeof RIDER!=="undefined"&&P.riV!==RIDER.v){P.riV=RIDER.v;riderAn(P.mensch)}if(P.rollen&&typeof RIDER!=="undefined"&&P.riR!==RIDER.v){P.riR=RIDER.v;bretterAn(null,P.rollen)}for(const h of P.rgF||[])h.visible=!!window.FOTOK;lampenNacht();window.QBL=(window.QBL||0)+((S&&S.qb>.25&&!S.air?1:0)-(window.QBL||0))*.12;stadtSerien();bahnBild(OFFEN.px,OFFEN.pd,S&&S.lift);{const li=!!(S&&S.lift),art=li?S.lift.L.art||'sechser':'',go=art==='gondel'||art==='bahn',zi=art==='schlepp';P.kabE=P.kabE||{};if(li&&!P.kabE[art]){const g=P.kabE[art]=kabineEinzeln(art);g.position.set(0,zi?0:BAHNART[art].hg,0);foxT.add(g)}for(const k in P.kabE)P.kabE[k].visible=k===art
  // Liftfahrt: Kamera seitlich hinter dem Fahrer, damit das Seil nicht durchs Bild läuft
@@ -1268,6 +1269,19 @@ function flocken(dt){const q=WETTER.w,n=WETTER.hier()?q.n:0;if(n<.02&&q.w<.02||!
  const s=S,lv=QL.lv>=3?.45:QL.lv===2?.7:1;u.uL.value.copy(v);if(s&&mode==='play'){u.uL.value.z+=(s.v2||0)*.8}u.uL.value.multiplyScalar(re?.035:.028);
  const nt=P.nacht||0;u.uF.value.copy(re?WTT.setRGB(.62,.7,.8):WTT.setRGB(1,1,1)).multiplyScalar(1-.62*nt);u.uS.value=rn.domElement.height;u.uA.value=re?.0:.9;FLO.l.material.uniforms.uA.value=re?.42*n:.34*klem(q.w+(s?(s.v2||0)/40:0)-.15,0,1);
  FLO.p.visible=!re;FLO.p.geometry.setDrawRange(0,Math.round(4200*lv*klem(n*(1+.6*q.w),0,1)));FLO.l.visible=re||q.w>.1||s&&s.v2>10;FLO.l.geometry.setDrawRange(0,2*Math.round(1100*lv*n))}
+// ===== Runde 93: Figur an der Winde. Gleiche Knochenrechnung wie beim Gehen (beinBild), eigene Haltungen =====
+function swStell(S,lauf){const q=S.sw,ph=S.gehPh||0,p=q.p;
+ if(p==='lauf'||p==='bereit'||p==='anlauf'){const o=lauf();o.br=[.4,.98,.02,.05,0,1.45];o.hh=[.44,.82,-.02];const z=p==='anlauf'?Math.min(1,q.t/.35):p==='bereit'?.55:0;o.hv=b3(p==='lauf'?[-.3,.95,.34]:o.hv,[-.12,1.12,-.55],z||(p==='lauf'?0:.3));o.n+=.12*z;return o}
+ if(p==='wasser'){const u=q.zieh?Math.min(1,(q.z||0)/1.25):0,k=u*u*(3-2*u),w=Math.sin((S.t||0)*2.1)*.02*(1-u);
+  return{v:[bm(-.32,-.05,k),bm(.02,.12,k)+w,bm(-.52,-.34,k)],m:[bm(.32,.05,k),bm(.02,.12,k)+w,bm(-.52,.34,k)],h:[0,bm(-.12,.72,k)+w,bm(.1,.02,k)],hv:[-.09,bm(.36,1.05,k),bm(-.62,-.55,k)],hh:[.09,bm(.36,1.05,k),bm(-.62,-.55,k)],phi:bm(0,70,k),n:bm(-.12,.12,k),fv:bm(10,80,k),fm:bm(-10,95,k),br:[0,bm(-.06,0,k)+w,bm(-.58,0,k),bm(.9,0,k),bm(Math.PI/2,0,k),0]}}
+ // Paddeln: flach auf dem Brett, die Arme ziehen abwechselnd
+ const a=ph,b=ph+Math.PI,h=x=>[0,.16+.2*Math.max(0,Math.sin(x)),-.42-.46*Math.cos(x)],A=h(a),B=h(b),w=Math.sin((S.t||0)*2.4)*.02;
+ return{v:[-.1,.2+w,1.02],m:[.1,.2+w,1.02],h:[0,.24+w,.3],hv:[-.36,A[1]+w,A[2]],hh:[.36,B[1]+w,B[2]],phi:0,n:1.32,fv:0,fm:0,br:[0,.06+w,.1,0,0,0]}}
+// Handle und Schwimmer auf dem Wasser
+const HGR={};function handleBild(an){const q=S&&S.sw,z=!!(an&&q&&(q.p==='paddel'||q.p==='schwimm'));if(!HGR.g){if(!z)return;const g=new T.Group(),m=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.6},o||{})),a=new T.Mesh(new T.CylinderGeometry(.022,.022,.36,10).rotateZ(Math.PI/2),m('#1c1f24')),r=new T.CylinderGeometry(.007,.007,.42,5);for(const s of [-1,1]){const l=new T.Mesh(r,m('#f4efe2'));l.position.set(s*.085,.01,-.19);l.rotation.set(Math.PI/2,0,s*.42);g.add(l)}const f=new T.Mesh(new T.SphereGeometry(.085,14,10),m('#ff6a1f',{roughness:.45}));f.position.z=-.4;f.castShadow=true;g.add(a,f);HGR.g=g;scene.add(g)}
+ HGR.g.visible=z;if(z){const t=S.t;HGR.g.position.set(q.hx,wasserY(q.hx,q.hd)+.05+.03*Math.sin(t*2.7),-q.hd);HGR.g.rotation.set(.05*Math.sin(t*2.1),.2*Math.sin(t*.7),.07*Math.sin(t*1.7))}}
+// Wo das Seil beginnt: am Handle im Wasser oder in seinen Händen
+function swHand(R,a){const q=R.sw;if(!q)return;if(q.p==='paddel'||q.p==='schwimm'){a.set(q.hx,wasserY(q.hx,q.hd)+.06,-q.hd-.45);return}if(BB.z&&P.mensch&&P.mensch.g.visible){const h=BB.z.hv,g=foxG.scale.x;a.set(h[0]*(CFG.foot===1?g:-g),h[1]*g,h[2]*g).applyAxisAngle(new T.Vector3(0,1,0),foxP.rotation.y).add(foxP.position)}}
 // ===== Runde 82 (Nero 30.12., 00:49: «Goggle finde ich ganz schlimm, dann hat er irgend so etwas wie einen Hals … bessere Grafik auch von den Riders»): Kopf, Hals, Brille, Mütze neu =====
 // Der Kopf schaut nach +x, y nach oben, z seitlich. Alles gerechnet, keine fremden Modelle
 function kopfNeu(M_){const o=M_.g.userData.ko;if(o.neu)return;o.neu=1;const K=o.kopf,s=M_.stil,ga=(x,b)=>Math.exp(-(x*x)/(b*b)),kl=(x,a,b)=>Math.max(a,Math.min(b,x)),gl=x=>{x=kl(x,0,1);return x*x*(3-2*x)};
@@ -1550,7 +1564,7 @@ function render(R,st,film){
  P.up.position.z=-prs*.24;
  // das Brett liegt auf dem Gelände: über Wellen und im Landehang neigt es sich mit
  const gy=S.air?S.imPipe?-1.1:cl(Math.atan2(G0.vy,Math.max(6,G0.v2))*.6,-.55,.5):S.grind?Math.atan((Hr(G0,.7)-Hr(G0,-.7))/1.4):Math.atan((surf(G0.x,G0.d+.9)-surf(G0.x,G0.d-.9))/1.8),qx=S.air?(S.imPipe?S.imPipe*1.0*Math.min(1,S.airT*2):0):Math.atan((surf(G0.x+.6,G0.d)-surf(G0.x-.6,G0.d))/1.2);
- const gp=f?0:spr('gp',S.imPipe?.12:gy,130,16);foxP.rotation.set(gp,0,f?0:spr('gq',cl(qx,-1.2,1.2),110,15));
+ const gp=f?0:spr('gp',S.imPipe?.12:gy,130,16);foxP.rotation.set(R.sw?0:gp,R.sw?-(last.swr=(last.swr||0)+(R.sw.th-(last.swr||0))*Math.min(1,dtR*5)):(last.swr=0),f||R.sw?0:spr('gq',cl(qx,-1.2,1.2),110,15));
  if(S.grindDreh)yaw+=0;
  if(st.grab==='Method'){roll-=.55*st.foot*Math.min(1,S.airT*2);pitch+=.25}else if(st.grab==='Nosegrab')pitch-=.32;else if(st.grab==='Tailgrab')pitch+=.32;else if(st.grab)roll+=(st.grab==='Indy'||st.grab==='Mute'?.18:-.18)*st.foot;
  foxG.rotation.set(0,yaw,0);foxT.rotation.set(pitch,0,roll);
@@ -1595,7 +1609,7 @@ function render(R,st,film){
  if(!P.mensch){P.mensch=menschBau(T,fill);foxT.add(P.mensch.g)}
  const gr=WE==='grotte'&&typeof RUECK!=='undefined'&&RUECK?RUECK:null,gSB=gr?!!gr.sb:SB(),gWA=gr?!!gr.wa:WA(),gSK=gr?!!gr.sk:SK,gAa=gr?gr.w==='aare':WE==='aare';const mm=!st.fig;P.mensch.g.visible=mm;P.up.visible=!mm;P.board.visible=!mm&&!gSB;{const wk=gWA;P.mensch.brett.visible=mm&&!gSK;P.mensch.wake.visible=mm&&wk&&!gAa&&!(OFFEN.an&&OFFEN.W.surf);P.mensch.surf.visible=mm&&(gAa||OFFEN.an&&!!OFFEN.W.surf);P.mensch.surf.rotation.z=P.board.rotation.z;P.mensch.brett.rotation.z=P.mensch.wake.rotation.z=P.board.rotation.z;if(wk&&!mm&&!P.wakeF){P.wakeF=P.mensch.wake.clone();P.wakeF.scale.set(.95,1,.95);foxT.add(P.wakeF)}if(P.wakeF){P.wakeF.visible=wk&&!mm;P.wakeF.rotation.z=P.board.rotation.z}if(wk)P.board.visible=false}if(!P.rollen){P.rollen=brettBau(T,fill);foxT.add(P.rollen.g)}P.rollen.g.visible=gSB;if(gSB)P.rollen.setz({st,S,R,uhr,edge:S.air||S.grind?0:(st.edge||0),mm});P.mensch.kleid(OFFEN.an&&OFFEN.W.mx?0:gWA?2:gSK?1:0);if(P.body)P.body.visible=!mm;
  {const vy=dtR>0?(R.y-(last.fy===undefined?R.y:last.fy))/Math.max(dtR,.004):0;last.fy=R.y;const an=!S.air&&!S.grind&&Math.abs(vy)<14;last.fv=(last.fv===undefined?vy:last.fv)+(vy-(last.fv===undefined?vy:last.fv))*Math.min(1,dtR*4);last.fh=klem(((last.fh||0)+(an?(vy-last.fv)*dtR*1.15:0))*Math.max(0,1-dtR*4.5),-.1,.26)}if(mm)P.mensch.pose({fed:last.fh||0,seil:WA()&&!f&&(WE!=='aare'||!!windeBei(R.d)),hang:last.hang||0,kante:last.kan||0,jubel:!S.air&&!S.grind&&!f&&R.trickS>=84&&R.trickT>.9,edge:st.edge||0,yaw,f,roll,prs,vxn,spinR,crouch,aUp,aTl,aOut,S,st,k,G,cl,spr,wind:Math.min(1,(R.v2||0)/22)});else if(P.sk)poseSkel({f,roll,prs,crouch,ux,uy,uz,vxn,spinR,aUp,aTl,aOut,sw,G,k,cl,spr,airK,S,st,wedel:S.t});
- seilBild(R,f,mm);
+ seilBild(R,f,mm);handleBild(mode!=='end');
 
  // Spur im Schnee
  const nassJ=SK&&wasserY(R.x,R.d)>bergY(R.x,R.d),driftJ=(1-S.brk)+(R.slash>0?.6:0);
@@ -1624,7 +1638,7 @@ function render(R,st,film){
  // ---- Kamera: hinter dem Fuchs, dreht leicht in die Fahrtrichtung, geht bei hohen Sprüngen zurück ----
  const C=last.cam||(last.cam={h:0,g:g,x:R.x,k:0,f:0,r:0}),kd=1-Math.exp(-dtR*3.2),hoch=Math.max(0,R.y-g);
  C.h+=(klem(Math.atan2(R.vx,Math.max(9,v2)),-.8,.8)*.5-C.h)*kd*.8;C.g=C.g+(g-C.g)*(1-Math.exp(-dtR*9));C.k+=((S.air?Math.min(9,hoch):0)-C.k)*(1-Math.exp(-dtR*3));C.f+=((klem(v2/(V0*1.2)-1,0,.7)*10+(S.air?1.5:0))-C.f)*kd;{let j=0;if(!S.air&&!S.grind)for(const o of KICKS)if(o.d+14>R.d&&o.d-R.d<34&&Math.abs(o.x-R.x)<o.hw+3)j=1;if(S.air&&R.from!=='pipe'&&R.from!=='rail')j=Math.max(j,.8);C.j=(C.j||0)+(j-(C.j||0))*(1-Math.exp(-dtR*2.4))}C.r+=((S.air?0:-R.vx*.0066)-C.r)*kd*2;
- let w=C.h,di=6.9+C.k*.72,ho=2.35+C.k*.3+C.j*1.5;di+=C.j*.9;
+ C.sw=(C.sw||0)+((R.sw?R.sw.cam||0:0)-(C.sw||0))*(1-Math.exp(-dtR*2.6));let w=C.h+C.sw,di=6.9+C.k*.72,ho=2.35+C.k*.3+C.j*1.5;di+=C.j*.9;
  if(R.count>0&&R.law===undefined){const q=glatt(R.count/1.6);w+=q*1.9;di-=q*2.2;ho-=q*.9}else if(R.count>1.1&&R.law!==undefined){w=0;di=-9;ho=3.4} // Startfahrt um den Fuchs; bei der Lawine erst ein Blick den Hang hinauf
  {let e=0;inDerNaehe(R.d-6,o=>{if(o.t==='baum'&&o.d<R.d-1.5&&o.d>R.d-di-2.5&&Math.abs(o.x-(R.x-Math.sin(w)*(R.d-o.d)))<2.2)e=1});C.b=(C.b||0)+(e-(C.b||0))*kd*2.5;di-=C.b*(di-3.8);ho-=C.b*.35}
  const cx=R.x-Math.sin(w)*di,cd=R.d-Math.cos(w)*di,yb=C.g+(R.y-C.g)*.62,cy=Math.max(yb+ho,surf(OFFEN.an?cx:klem(cx,-BERG.rand,BERG.rand),cd)+1.25);

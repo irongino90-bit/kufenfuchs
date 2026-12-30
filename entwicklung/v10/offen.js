@@ -1774,3 +1774,47 @@ if(typeof document!=='undefined'&&document.getElementById&&typeof addEventListen
  setInterval(()=>{const t=mode==='play'&&AUFG.an()?AUFG.text():null;k.style.display=t?'grid':'none';if(!t)return;if(a.textContent!==t[0])a.textContent=t[0];if(b.textContent!==t[1])b.textContent=t[1];u.style.transform='scaleX('+Math.min(1,t[2]).toFixed(3)+')';k.classList.toggle('ok',!!AUFG.akt.fertig)},120);
  // Umschalten direkt im Hauptmenü und in der Pause
  const l=()=>{for(const id of ['aufgm','aufgp']){const q=document.getElementById(id);if(q)q.textContent=CFG.aufg===1?'Mit Aufgaben ('+AUFG.gesamt()+' geschafft)':'Frei fahren, ohne Aufgaben'}},mk=(id,vor)=>{const v=document.getElementById(vor);if(!v||!v.parentNode)return;const q=document.createElement('button');q.className='sec';q.id=id;q.onclick=()=>{IDX.aufg=1-IDX.aufg;CFG.aufg=OPT.aufg.v[IDX.aufg][1];try{localStorage.setItem('kf91_aufg',String(IDX.aufg))}catch(e){}l()};v.parentNode.insertBefore(q,v)};mk('aufgm','tagb');mk('aufgp','recal');l();setInterval(()=>{if(mode!=='play')l()},900)}catch(e){console.error(e)}});
+
+// ===== Runde 93 (Nero 30.12., 01:35): an der Winde wie in echt. Drei Starts, das Seil selber ausziehen, nach dem Sturz zum Handle paddeln oder ans Ufer. Alles überspringbar =====
+// s.sw = {p, t, th, cam, hx, hd, hy, x0, d0}: p = lauf (Seil ausziehen) | bereit (am Ufer, Handle in der Hand) | anlauf (Landstart) | paddel | schwimm | wasser (Wasserstart). Solange s.sw steht, rechnet nur WST; die normale Fahrt wartet
+var WST={
+ an(){return WE==='aare'&&!!S&&!S.E.session},
+ ufer(d,sd){return sd*(aareUfer(d,sd)+2.6)},
+ // Mitteldamm: links im Bild, wenn man zur Winde schaut (rechtes Ufer flussabwärts). Oberhalb des Kraftwerks der Damm zwischen Kanal und Seitenkanal
+ sd(d){const y=s=>{const x=this.ufer(d,s);return bergY(x,d,1)-wasserY(0,d)};const a=y(-1),b=y(1);return a>.1&&a<3.2?-1:b>.1&&b<3.2?1:a<b?-1:1},
+ los(p,z){const s=S;s.sw=Object.assign({p:p,t:0,th:0,cam:0,hx:s.x,hd:s.d+2,hy:0,sd:this.sd(s.d),v:0},z||{});s.air=false;s.grind=null;s.vy=s.vx=0;s.v=s.v2=0;s.edge=0;s.lean=0;s.count=0;s.safe=0;return s.sw},
+ // Start: je nach Einstellung am Ufer, im Wasser oder ganz oben bei der Winde mit dem Handle in der Hand
+ start(){const s=S;if(!this.an()||!CFG.wstart)return;const w=windeBei(s.d);if(!w)return;if(s.E.id==='bhome'||s.d>STEG){s.d=Math.max(1866,HSTEG-(CFG.seill||1000));s.d0=s.d}
+  if(CFG.wstart===3){s.d=w[1]-16;s.x=this.ufer(s.d,this.sd(s.d));this.los('lauf',{th:Math.PI,cam:Math.PI,ziel:s.E.id==='bhome'?Math.max(1866,HSTEG-(CFG.seill||1000)):Math.max(24,s.d0)});}
+  else if(CFG.wstart===2){this.anUfer()}else this.wasser();s.y=this.boden(s)},
+ anUfer(){const s=S,sd=this.sd(s.d);s.x=this.ufer(s.d,sd);this.los('bereit',{sd:sd});s.y=this.boden(s)},
+ wasser(){const s=S;s.x=klem(s.x,-randAn(s.d,-1)*.6,randAn(s.d,1)*.6);this.los('wasser')},
+ boden(s){return s.sw&&/lauf|bereit|anlauf/.test(s.sw.p)?Math.max(bergY(s.x,s.d,1),wasserY(s.x,s.d)+.05):wasserY(s.x,s.d)},
+ // nach dem Sturz: das Handle zieht noch ein Stück davon, dann stoppt die Winde
+ sturz(){const s=S;if(!this.an()||CFG.wfall===1||!windeBei(s.d)||Math.abs(s.x)>randAn(s.d,s.x))return false;const w=windeBei(s.d),n=Math.min(13,Math.max(5,w[1]-s.d-14));this.los('paddel',{hx:s.x*.8+(Math.random()-.5)*3,hd:s.d+4,he:s.d+n});return true},
+ fahr(v,txt,p){const s=S;s.sw=null;s.v=s.v2=v;s.vx=0;s.safe=1.4;s.sq=.35;s.gv=undefined;last=performance.now();if(txt){toast(txt);if(p)punkte(p,txt)}sfx('kick');return true},
+ // Knöpfe je Lage: [Text, Tat]. Der erste ist auch Klatschen und der Knopf Sprung
+ wahl(){const s=S,q=s&&s.sw;if(!q||mode!=='play')return[];const hier=['Hier starten',()=>this.anUfer()];
+  return{lauf:[hier,['Ganz ausziehen',()=>{s.d=q.ziel;this.anUfer()}],['Überspringen',()=>this.weiter()]],bereit:[['Los, Winde zieht',()=>{q.p='anlauf';q.t=0}],['Ins Wasser',()=>this.wasser()],['Überspringen',()=>this.weiter()]],anlauf:[],
+   paddel:[['Kräftig paddeln',()=>{q.v=Math.min(6,q.v+1.5);sfx('kick')}],['Ans Ufer',()=>{q.p='schwimm';q.t=0;q.sd=Math.abs(s.x)>1?Math.sign(s.x):this.sd(s.d)}],['Überspringen',()=>this.weiter()]],schwimm:[['Überspringen',()=>this.weiter()]],wasser:[['Los, Winde zieht',()=>{q.zieh=1}]]}[q.p]||[]},
+ weiter(){const s=S;s.x=klem(s.x,-randAn(s.d,-1)*.5,randAn(s.d,1)*.5);s.y=wasserY(s.x,s.d);this.fahr(7,'')},
+ tu(i){const L=this.wahl();if(L[i||0]){L[i||0][1]();return true}return false},
+ upd(dt){const s=S,q=s.sw;q.t+=dt;s.t+=dt;WETTER.tick(dt);const lenk=klem(CFG.hand===1?HAND.w/30:CFG.hand?HAND.jx||0:keyTilt||steerDeg()*CFG.inv/14,-1,1),vor=klem(CFG.hand===2?-(HAND.jy||0):pressDeg()/12,-1,1);
+  if(q.p==='lauf'){ // er rennt von selbst; nach vorn lehnen rafft die Zeit
+   q.v+=((vor>.3?30:5.2)-q.v)*Math.min(1,dt*2.5);s.d-=q.v*dt;s.v=Math.min(5.4,q.v);s.gehPh=(s.gehPh||0)+s.v*1.55*dt;const x=this.ufer(s.d,q.sd);s.x+=(x-s.x)*Math.min(1,dt*3);if(s.d<=q.ziel){this.anUfer();return}}
+  else if(q.p==='bereit'){s.v=0;q.th=0}
+  else if(q.p==='anlauf'){ // Landstart: das Seil spannt sich, drei Schritte, Sprung aufs Wasser
+   const T=1.15,u=klem(q.t/T,0,1);q.v=1.5+6.5*u*u;s.v=Math.min(5.4,q.v);s.gehPh=(s.gehPh||0)+s.v*1.5*dt;s.d+=q.v*dt;const ein=q.sd*(aareUfer(s.d,q.sd)-3.2);s.x+=(ein-s.x)*Math.min(1,dt*(.4+3.6*u*u));
+   if(u>=1){const y=s.y;s.x=klem(s.x,-randAn(s.d,-1)+.4,randAn(s.d,1)-.4);this.fahr(8.2,'Landstart',30);s.y=Math.max(y,wasserY(s.x,s.d)+.25);hebAb('roll',1.5);s.sprung='';s.safe=1.6;return}}
+  else if(q.p==='paddel'){q.hd=Math.min(q.he,q.hd+5*Math.max(0,1-q.t/2.2)*dt);if(q.t>.9){q.v+=(2.7-q.v)*Math.min(1,dt*1.3);const dx=q.hx-s.x,dd=q.hd-s.d,w=Math.hypot(dx,dd);q.th=Math.atan2(dx,dd);const v=q.v*(vor>.3?1.5:1);s.x+=(dx/(w||1)*v+lenk*.8)*dt;s.d+=dd/(w||1)*v*dt;s.v=v;s.gehPh=(s.gehPh||0)+v*1.9*dt;if(w<1.1){this.wasser();return}}}
+  else if(q.p==='schwimm'){const x=this.ufer(s.d,q.sd),dx=x-s.x;q.th=Math.sign(dx)*1.25;q.v+=(3.1-q.v)*Math.min(1,dt*2);s.x+=Math.sign(dx)*q.v*dt;s.d+=.6*dt;s.v=q.v;s.gehPh=(s.gehPh||0)+q.v*1.9*dt;if(Math.abs(dx)<.6||Math.abs(s.x)>aareUfer(s.d,q.sd)-.3){this.anUfer();return}}
+  else if(q.p==='wasser'){ // Brett quer vor sich, die Winde zieht an und hebt ihn aus dem Wasser
+   if(q.t>1.1)q.zieh=1;if(q.zieh){q.z=(q.z||0)+dt;const u=klem(q.z/1.25,0,1);q.v=7.2*u*u;s.d+=q.v*dt;s.x+=lenk*u*dt;s.v=q.v;if(u>=1){this.fahr(7.4,'Wasserstart',20);return}}}
+  s.v2=s.v;s.y=this.boden(s)}};
+{const st0=start;start=function(){const r=st0.apply(this,arguments);try{WST.start()}catch(e){console.error(e);if(S)S.sw=null}return r};
+ const u0=upd;upd=function(dt){if(S&&S.sw&&mode==='play'){WST.upd(dt);return}u0(dt)};
+ const ce=crashEnd;crashEnd=function(){const r=ce.apply(this,arguments);if(mode==='play'&&S)WST.sturz();return r};
+ const c0=clap;clap=function(){if(mode==='play'&&S&&S.sw){const n=performance.now();if(n-lastClap<190)return;lastClap=n;WST.tu(0);return}return c0.apply(this,arguments)}}
+if(typeof document!=='undefined'&&document.getElementById&&typeof addEventListener==='function')addEventListener('load',()=>{const R=document.getElementById('root'),st=document.createElement('style');st.textContent='#wstk{position:absolute;z-index:6;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);display:none;gap:8px;max-width:94%}#wstk button{font:650 15.5px system-ui,sans-serif;min-height:52px;padding:8px 16px;border-radius:13px;border:0;background:rgba(12,24,40,.78);color:#fff}#wstk button:first-child{background:#e8a23a;color:#14202e}#root[data-hoch] #wstk{flex-wrap:wrap;justify-content:center;width:94%}#root.wst #handui{visibility:hidden}';document.head.append(st);const D=document.createElement('div');D.id='wstk';R.append(D);let k='';for(const n of ['touchstart','pointerdown'])D.addEventListener(n,e=>e.stopPropagation(),{passive:true});
+ setInterval(()=>{const L=WST.wahl(),t=L.map(q=>q[0]).join('|');R.classList.toggle('wst',L.length>0);if(t===k)return;k=t;D.style.display=t?'flex':'none';D.replaceChildren(...L.map((q,i)=>{const b=document.createElement('button');b.textContent=q[0];b.onclick=()=>WST.tu(i);return b}))},100);
+ try{if(!localStorage.getItem('kf10_h93')){localStorage.setItem('kf10_h93','1');IDX.wstart=2;CFG.wstart=OPT.wstart.v[2][1];localStorage.setItem('kf91_wstart','2')}}catch(e){}});
