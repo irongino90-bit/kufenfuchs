@@ -251,6 +251,15 @@ N('offen.js',[("zeig(r0,z){const L=this.R,","zeig(r0,z){CLIP.vor();const L=this.
  ("fertig(bl,n){const d=FOTO.d;","fertig(bl,n){if(CLIP.an){CLIP.da(bl,n);return}const d=FOTO.d;"),
  ("SN.out.connect(g);g.connect(k)","SN.out.connect(g);const mu=window.CLIPM&&MU?MU.v:null;if(mu)mu.connect(k);g.connect(k)"),("SN.out.disconnect(g)}catch(e){}","SN.out.disconnect(g);if(mu)mu.disconnect(k)}catch(e){}")])
 N('index.html',[("const an=CFG.mus&&CFG.jump===0&&(mode==='play'||mode==='fall');","const an=window.CLIPM?!!(CLIP.an&&WIED.lauf):CFG.mus&&CFG.jump===0&&(mode==='play'||mode==='fall');")])
+# ---- Runde 37: Aarau am Stück
+open(P+'offen.js','a').write(D('aaraudaten11.js')+D('aarau11.js'))
+N('offen.js',[("const TUER={von:null,rein(w){const O=OFFEN;this.von=[O.px,O.pd,S.ev];","const TUER={von:null,vw:'laax',rein(w){const O=OFFEN;this.von=[O.px,O.pd,S.ev];this.vw=WE;"),("S=null;weltStart('laax');start(v?v[2]:0);","S=null;weltStart(this.vw);start(v?v[2]:0);"),
+ ("r=OW.laax.resort,th=r&&r.c?","r=OW[this.vw].resort||{c:OW[this.vw].tuerBlick},th=r&&r.c?"),(" nah(){const r=WE==='laax'"," nah(){if(OFFEN.an&&OFFEN.W.tueren&&S&&mode==='play'&&!S.air&&S.v<7)for(const q of OFFEN.W.tueren)if(Math.hypot(OFFEN.px-q.x,OFFEN.pd-q.d)<q.r)return[q.w,q.t];const r=WE==='laax'"),
+ ("z.style.display=TUER.von&&(WE==='oacad'||WE==='oclub')?'':'none'","z.textContent=TUER.vw==='oaarau'?'Zurück nach Aarau':'Zurück nach Laax';z.style.display=TUER.von&&(TUER.vw==='oaarau'?WE==='obeton':WE==='oacad'||WE==='oclub')?'':'none'")])
+N('r3.js',[("OFFEN.sichtBau(x0d===undefined?0:x0d,d).forEach(f);","{OFFEN.sichtBau(x0d===undefined?0:x0d,d).forEach(f);if(OFFEN.W.immer)OFFEN.W.immer.forEach(f)}"),("const api={ok:false,",D('r3aarau11.js')+"const api={ok:false,"),("oerli|orunca)$/.test(WE)?1:0","oerli|orunca|oaarau)$/.test(WE)?1:0")])
+N('r3.js',[("if(WE!=='osurf3'&&WE!=='obeton'||!ZUR.z.length)return;","if(WE!=='osurf3'&&WE!=='obeton'&&WE!=='oaarau'||!ZUR.z.length)return;")])
+N('parks.js',[("'obeton','oerli',","'obeton','oaarau','oerli',")])
+N('spots10.js',[("w:['obeton','aare','oerli'],t:'Betonoase, zwei Spots an der Aare und der Shop in Erlinsbach'","w:['obeton','oaarau','aare','oerli'],t:'Die Stadt am Stück, Betonoase, zwei Spots an der Aare und der Shop in Erlinsbach'")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
