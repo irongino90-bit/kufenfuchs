@@ -40,6 +40,11 @@ N('offen.js',[("if(Math.abs(P[0])>LX-30||P[1]<15||P[1]>LEN-30){const w=Math.atan
 open(P+'offen.js','a').write(D('flug11.js')+D('foto11.js'))
 N('parks.js',[("Gleitschirm:['oflug']","Gleitschirm:['oflug','olaaxf']")])
 N('spots10.js',[("w:['laax','oacad'],t:'Der Berg und die Freestyle Academy'","w:['laax','oacad','olaaxf'],t:'Der Berg, die Freestyle Academy und Gleitschirm'")])
+# ---- Runde 5: Stadtwelle Zürich nach Karte und Fotos
+open(P+'offen.js','a').write(D('zuerichosm11.js')+D('city11.js'))
+N('r3.js',[("const api={ok:false,",D('r3city11.js')+"const api={ok:false,"),("\n homeBild(R,Math.min(.1,dtR||0));","\n zuerichBild(Math.min(.1,dtR||0));homeBild(R,Math.min(.1,dtR||0));")])
+N('r3.js',[("sA:{value:0}}};","sA:{value:0},sB:{value:0}}};"),("uniform sampler2D sT;uniform float sA;","uniform sampler2D sT;uniform float sA,sB;"),("smoothstep(.45,.75,a)*.55+.22*cv);'","smoothstep(.45,.75,a)*.55+.22*cv);if(sB>.5){diffuseColor.rgb=mix(vec3(.015,.27,.5),vec3(.07,.55,.66),smoothstep(.3,.75,a)*.7+.3*cv);o_s=max(o_s*.8,smoothstep(-37.4,-34.6,vQ.y)*clamp(1.5*D.a+.7*C.a-.32,0.,.86));}'")])
+N('spots10.js',[("t:'Stadtwelle, frei erfunden'","t:'Die Stadtwelle bei der Hardbrücke'")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
