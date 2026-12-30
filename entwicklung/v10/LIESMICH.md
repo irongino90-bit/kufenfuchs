@@ -636,3 +636,10 @@ Handysteuerung, Stillstand, Schneespur, Haltung, Wasserrichtung.
 - Sturz (`STURZ`): Überschlag und Rutschen nach Hangkraft und Reibung, an festen Dingen abprallen. Schlechte Landungen werden gezählt (schräg, hart, schnell, zweiter Fehler kurz danach); darunter wackelt er nur.
 - Schnee: harte Piste wirft kurze Körner, Pulver staubt hoch und lang.
 - Tests `schnitt10.js`, `sturz10.js`, Bilder `haltung10.py`.
+
+## Runde 90, 30.12., 03:30 (Stand «Wetter»)
+- `WETTER` in `offen.js`: `w.n` Schnee oder Regen, `w.f` Nebel, `w.w` Wind, `w.e` Eis, alle 0 bis 1 und weich gewechselt. Einstellung `wett`, dazu zwei Knöpfe in der Pause (Zeit und Wetter wechseln sofort). Nur in offenen Welten, nicht in Hallen. Bei «schön» ist alles 0 und die Fahrt unverändert (`wetter10.js` prüft es).
+- Fahrt: Neuschnee zieht `praep` um bis zu 0,55 herunter und bremst; Eis nimmt 42 Prozent vom Halt der Kante, nasser Beton 30 Prozent; Böen wirken längs auf das Tempo und in der Luft seitlich.
+- `r3wetter.js`: `TAGL` sind die Lichter des Tages (Stunde in `z`), `tagLicht()` mischt sie. `zeit` 4 = ein Tag in rund zehn Minuten, 5 = echte Uhrzeit. `wetterBild(nt)` legt Dunst über Himmel, Sonne und Bergkette. `flocken(dt)`: Punkte und Striche in einem Kasten um die Kamera, gerechnet im Shader, je Bild ändert sich nur ein Versatz.
+- Nasser Boden: `BU.uW` im Strassenbelag (dunkler, glatter, Pfützen).
+- Ton: Wind, Regen; das Fahrgeräusch folgt dem Schnee (tief und leise im Tiefschnee, hell und kratzend auf Eis).

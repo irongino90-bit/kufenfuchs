@@ -92,8 +92,8 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
  dth*=KANTE.eng(s);
  // Brett auf der Kante (Runde 81, Nero 30.12., 00:45: «sehr realistisches Rutschen und Steuern und Carven … und Driften»). Vorher war der Drift ein Effekt auf der Kurve. Jetzt hat das Brett eine eigene Richtung: s.sa = Winkel zwischen Brett und Fahrt
  // Die Kante gibt Seitenkraft quer zum Brett: klein beim kleinen Winkel (Schnitt), Höchstwert bei rund 4 Grad, danach reisst sie ab und gleitet mit weniger Halt. Der Anteil quer zur Fahrt macht den Bogen, der Anteil gegen die Fahrt bremst. Darum: leicht kippen = Schnitt ohne Bremsen, zu viel für das Tempo = das Heck kommt, der Bogen wird weiter und er verliert Tempo, zurücknehmen = die Kante greift wieder und zieht in Brettrichtung
- if(!s.air&&!s.grind&&!s.pipe&&!(O.wend>0)&&dt>0&&!W.mx&&!W.flieg&&!W.surf&&(CFG.grip||1)<50){const pr=klem(praep(s.x,s.d),0,1),nk=klem(1+s.v*s.v*(bergY(s.x,s.d+1.6,1)-2*bergY(s.x,s.d,1)+bergY(s.x,s.d-1.6,1))/2.56/9.81,.4,1.7); // nk: Anpressdruck. In der Mulde hält die Kante mehr, über der Kuppe wird er leicht und rutscht eher (Runde 60)
-  const C=(SK?.6+.4*pr:WA()?.7:.62+.68*pr)*(CFG.grip||1)*(CFG.phys===0?1:nk)*9.81,v=Math.max(s.v,2.5);
+ if(!s.air&&!s.grind&&!s.pipe&&!(O.wend>0)&&dt>0&&!W.mx&&!W.flieg&&!W.surf&&(CFG.grip||1)<50){const pr=klem(praep(s.x,s.d)-WETTER.neuschnee(),0,1),nk=klem(1+s.v*s.v*(bergY(s.x,s.d+1.6,1)-2*bergY(s.x,s.d,1)+bergY(s.x,s.d-1.6,1))/2.56/9.81,.4,1.7); // nk: Anpressdruck. In der Mulde hält die Kante mehr, über der Kuppe wird er leicht und rutscht eher (Runde 60)
+  const C=(SK?.6+.4*pr:WA()?.7:.62+.68*pr)*(CFG.grip||1)*WETTER.halt()*(CFG.phys===0?1:nk)*9.81,v=Math.max(s.v,2.5);
   if(CFG.phys===0||WA()||s.bt||s.ra){const m=C/v*dt;if(Math.abs(dth)>m)dth=Math.sign(dth)*m;s.sa=(s.sa||0)*Math.max(0,1-6*dt)}
   else{// Kantenwechsel (Runde 48): die Kante baut sich nicht schlagartig auf, Snowboard langsamer als Skateboard
    let w=dth/dt;{const q=(SK?11:3.8+2.6*pr)*dt,o=O.dr===undefined?w:O.dr;O.dr=w=o+klem(w-o,-q,q)}
@@ -1283,7 +1283,7 @@ if(typeof document!=='undefined'&&document.getElementById){try{const r=document.
 {const u0=upd;upd=function(dt){u0(dt);const s=S,O=OFFEN;if(!s||mode!=='play'||!O.an){if(s)s.halt=0;return}const W=O.W;
  if(WA()||W.mx||W.flieg||W.surf||s.air||s.grind||s.pipe||s.lift||s.zuFuss||O.wend>0||s.bt||Math.abs(s.pr||0)>.35){s.halt=0;return} // Runde 64: auch der Daumen am Anschlag bremst wieder bis zum Stillstand (Nero 29.12., 12:56)
  const lo=AUS.an()?40:50,ae=Math.abs(offDeg()),f=klem((ae-lo)/(AUS.an()?22:30),0,1);if(f<=0){s.halt=0;return}
- const g0=-(bergY(s.x,s.d+2.5,1)-bergY(s.x,s.d-2.5,1))/5,pr=klem(praep(s.x,s.d),0,1),reib=SK?5.9:3.4+1.6*(1-pr); // m/s²: Rollen quer auf Asphalt bzw. Kante im Schnee, im Tiefschnee mehr
+ const g0=-(bergY(s.x,s.d+2.5,1)-bergY(s.x,s.d-2.5,1))/5,pr=klem(praep(s.x,s.d)-WETTER.neuschnee(),0,1),reib=WETTER.halt()*(SK?5.9:3.4+1.6*(1-pr)); // m/s²: Rollen quer auf Asphalt bzw. Kante im Schnee, im Tiefschnee mehr
  s.halt=f>.5?1:0;s.v=Math.max(0,s.v-f*(reib+Math.max(0,11*klem(g0,-.25,.75)))*dt);if(s.v<.25&&s.halt){s.v=0;s.vx=0;if(!s.haltT){s.haltT=1;toast('Steht')}}else s.haltT=0}}
 
 // ===== Runde 47 (Nero 28.12., 20:23 «Weiter»): Geister-Duell in den offenen Welten =====
@@ -1714,3 +1714,30 @@ const STURZ={
  const u0=upd;upd=function(dt){u0(dt);if(S&&S.wob>0)S.wob=Math.max(0,S.wob-dt*1.15);
   // Seitenkraft im Bogen in g, für die Neigung des Körpers: er liegt so weit im Bogen, wie die Kraft es braucht
   if(S&&BRETT()&&dt>0){const w=S._th===undefined?0:OFFEN.th-S._th;S._th=OFFEN.th;const g=S.air||S.grind||Math.abs(w)>.2||OFFEN.wend>0?0:w/dt*(S.v2||0)/9.81;S.gq=(S.gq||0)+(klem(g,-1.5,1.5)-(S.gq||0))*Math.min(1,dt*9)}else if(S)S.gq=0}}
+
+// ===== Runde 90 (Nero 30.12., Nacht): Wetter, das auch die Fahrt verändert, und ein Tag, der schneller vergeht =====
+// w: n = Schnee oder Regen, f = Nebel, w = Wind, e = Eis, alle 0 bis 1 und weich gewechselt. Grundwert überall 0, dann fährt es sich genau wie vorher
+var WETTER={w:{n:0,f:0,w:0,e:0},wind:{x:0,d:0},t:0,nass:0,ri:.7,zp:null,zt:0,
+ ZIEL:{0:[0,0,0,0],1:[1,.12,.1,0],2:[0,1,0,0],3:[.95,.25,1,0],4:[0,0,.12,1]},
+ hier(){return OFFEN.an&&WE!=='osurf4'&&WE!=='grotte'},
+ regen(){return !!(SK||WA()||OFFEN.W&&(OFFEN.W.erde||OFFEN.W.mx||OFFEN.W.flieg||OFFEN.W.surf))},
+ art(){const a=CFG.wett||0;if(a!==5)return a;return[0,1,2,0,3,4][Math.floor(this.t/150)%6]},
+ // Uhrzeit im Spiel, 0 bis 24. Ein ganzer Tag dauert zehn Minuten, die Nacht geht doppelt so schnell vorbei
+ uhr(){if(CFG.zeit===5){const d=new Date();return d.getHours()+d.getMinutes()/60}if(this.h===undefined)this.h=9.5;return this.h},
+ tick(dt){if(CFG.zeit===4&&mode==='play'){const h=this.uhr();this.h=(h+dt*(h>19.5||h<6.5?.08:.034))%24}
+  const an=this.hier(),z=an?this.ZIEL[this.art()]:this.ZIEL[0],k=this.neu?1:1-Math.exp(-dt/3.2);this.neu=0;this.t+=dt;['n','f','w','e'].forEach((q,i)=>{this.w[q]+=(z[i]-this.w[q])*k;if(Math.abs(this.w[q]-z[i])<.002)this.w[q]=z[i]});
+  const W=this.w.w,b=Math.max(0,Math.sin(this.t*.7)+.6*Math.sin(this.t*1.9+1)+.35*Math.sin(this.t*4.3))/1.95;this.boe=W*b;const v=W*(5+10*b)+(this.w.n>.05?.5:0),r=this.ri+.35*Math.sin(this.t*.05);this.wind.x=Math.sin(r)*v;this.wind.d=-Math.cos(r)*v;
+  const nz=an&&this.regen()?Math.max(this.w.n,this.w.w*this.w.n):0;this.nass+=(nz-this.nass)*Math.min(1,dt/(nz>this.nass?5:14))},
+ // Neuschnee deckt die Piste zu: sie fährt sich wie halb weicher Schnee. Auf Eis und nassem Boden hält die Kante weniger
+ neuschnee(){return this.hier()&&!this.regen()?.55*this.w.n:0},
+ halt(){return this.hier()?(1-.42*this.w.e)*(1-(SK?.3:0)*this.nass):1},
+ fahrt(s,dt){if(!this.hier()||s.grind||s.lift||s.zuFuss||s.halt||WA())return;const w=this.w;if(s.air){if(w.w>.05){const O=OFFEN,q=this.wind.x*Math.cos(O.th)-this.wind.d*Math.sin(O.th);s.vx+=klem(q*.13,-1.7,1.7)*dt}return}
+  if(s.v>2.2){s.v=Math.max(2,s.v-this.neuschnee()*.055*s.v*dt);if(w.w>.05){const O=OFFEN,g=this.wind.x*Math.sin(O.th)+this.wind.d*Math.cos(O.th);s.v=Math.max(2,s.v+klem(g*.07,-1,1)*dt)}if(w.e>.05&&!SK&&s.v<24)s.v+=.22*w.e*dt}}};
+{const u0=upd;upd=function(dt){WETTER.tick(dt);u0(dt);const s=S;if(s&&mode==='play'&&!s.fall&&BRETT())WETTER.fahrt(s,dt)};const st0=start;start=function(){WETTER.neu=1;return st0.apply(this,arguments)}}
+if(typeof document!=='undefined'&&document.getElementById&&typeof addEventListener==='function')addEventListener('load',()=>{try{const r=document.getElementById('recal');if(r&&r.parentNode&&!document.getElementById('wettb')){const K=(id,k)=>{const b=document.createElement('button');b.className='sec';b.id=id;const l=()=>{b.textContent=OPT[k].l+': '+OPT[k].v[IDX[k]][0]};b.onclick=()=>{IDX[k]=(IDX[k]+1)%OPT[k].v.length;CFG[k]=OPT[k].v[IDX[k]][1];try{localStorage.setItem('kf91_'+k,String(IDX[k]))}catch(e){}l()};l();r.parentNode.insertBefore(b,r);return l},a=K('wettb','wett'),b=K('zeitb','zeit');new MutationObserver(()=>{a();b();document.getElementById('wettb').style.display=WETTER.hier()?'':'none'}).observe(document.getElementById('pausem'),{attributes:true})}}catch(e){}});
+// Ton: Wind und Regen liegen unter der Fahrt; der Schnee klingt je nach Belag anders
+if(typeof document!=='undefined'&&typeof addEventListener==='function')addEventListener('load',()=>{const so0=soundTick;soundTick=function(){so0();const s=S;if(!SN||!OFFEN.an)return;const t=AC.currentTime;if(!SN.wind){const mk=(ty,f,q)=>{const r=AC.createBufferSource();r.buffer=SN.noise;r.loop=true;const b=AC.createBiquadFilter();b.type=ty;b.frequency.value=f;b.Q.value=q;const g=AC.createGain();g.gain.value=0;r.connect(b);b.connect(g);g.connect(SN.out);r.start(0,Math.random());return{b,g}};SN.wind=mk('bandpass',420,.9);SN.reg=mk('highpass',3200,.3)}
+  const an=CFG.snd&&mode==='play'&&s,W=WETTER.w,h=WETTER.hier();SN.wind.g.gain.setTargetAtTime(an&&h?.02*W.n+.34*W.w*(.35+.65*Math.min(1,(WETTER.boe||0)*1.6)):0,t,.35);SN.wind.b.frequency.setTargetAtTime(300+520*(WETTER.boe||0),t,.3);SN.reg.g.gain.setTargetAtTime(an&&h&&WETTER.regen()?.075*W.n:0,t,.4);
+  if(an&&!SK&&!WA()&&!OFFEN.W.flieg&&!OFFEN.W.mx&&!s.air&&!s.grind){const pr=klem(praep(s.x,s.d)-WETTER.neuschnee(),0,1),e=h?W.e:0,k=Math.min(1,(s.v2||0)/14),df=s.df||0;
+   // Tiefschnee dumpf und leise, Piste ein Rauschen, Eis hell und kratzend; auf der Kante und im Rutschen lauter
+   SN.cf.frequency.setTargetAtTime((520+880*pr+1500*e)*(1+.18*df)+260*k,t,.08);SN.cf.Q.setTargetAtTime(.7+.9*pr+2*e,t,.1);SN.carve.gain.setTargetAtTime(k*(.035+.075*pr+.07*e+(.09+.1*e)*Math.min(1,Math.abs(s.lean||0))+(.1+.14*e)*df),t,.07)}else SN.cf.Q.setTargetAtTime(1.6,t,.1)}});

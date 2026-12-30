@@ -52,7 +52,7 @@ N('spiel.js',[
 ])
 N('r3.js',[
  ("world=scene;","world=new T.Group();scene.add(world);"),
- ("function welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}",open(E+'r3zusatz.js').read()+'\n'+open(E+'r3bahn.js').read()+'\n'+open(E+'r3welt.js').read()+open(E+'r3berg.js').read()+open(E+'r3haus.js').read()+open(E+'r3wasser.js').read()+open(E+'r3kopf.js').read()+open(E+'r3rider.js').read()+open(E+'r3laax.js').read()+"\nfunction welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}if(OFFEN.an)return weltO(d,x,t);"),
+ ("function welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}",open(E+'r3zusatz.js').read()+'\n'+open(E+'r3bahn.js').read()+'\n'+open(E+'r3welt.js').read()+open(E+'r3berg.js').read()+open(E+'r3haus.js').read()+open(E+'r3wasser.js').read()+open(E+'r3wetter.js').read()+open(E+'r3kopf.js').read()+open(E+'r3rider.js').read()+open(E+'r3laax.js').read()+"\nfunction welt(d,x,t){if(WK!==BAU){WK=BAU;weltNeu()}if(OFFEN.an)return weltO(d,x,t);"),
  ("if(o.t==='baum'&&o.d>=k*CL&&o.d<(k+1)*CL)L[o.k].push(o);","if(o.t==='baum'&&o.d>=k*CL&&o.d<(k+1)*CL&&(TKX===null||o.x>=TKX*CL&&o.x<(TKX+1)*CL))L[o.k].push(o);"),
  ("if(SK){const t=teile().stueckTeile(k*CL,(k+1)*CL);G.add(t)}","if(SK&&(TKX===null||TKX===0)){const t=teile().stueckTeile(k*CL,(k+1)*CL);G.add(t)}"),
  ("for(let x=-960;x<=960;x+=30)xs.push(x);","if(OFFEN.an){const G=OFFEN.W.grenze,st=Math.max(30,(G[1]-G[0]+400)/64);for(let x=G[0]-200;x<=G[1]+200;x+=st)xs.push(x)}else for(let x=-960;x<=960;x+=30)xs.push(x);"),
@@ -434,6 +434,15 @@ N('parks.js',[("const U=document.createElement('div');U.id='handui';","const U=d
 N('r3.js',[("function updSpray(dt){const a=P.sprayP.userData;","function updSpray(dt){const a=P.sprayP.userData,cx=cam.position.x,cy=cam.position.y,cz=cam.position.z,ex=foxP.position.x-cx,ey=foxP.position.y+1-cy,ez=foxP.position.z-cz,el=ex*ex+ey*ey+ez*ez||1;"),
  ("a.o[i]=(q.k?.2:.6)*(1-t)*Math.min(1,t*9)}else a.o[i]=0}","a.o[i]=(q.k?.2:.6)*(1-t)*Math.min(1,t*9);{const px=q.x-cx,py=q.y-cy,pz=-q.d-cz,u=(px*ex+py*ey+pz*ez)/el;if(u>.05&&u<1.12){const w=Math.hypot(px-u*ex,py-u*ey,pz-u*ez);if(w<1.5)a.o[i]*=.14+.86*w*w/2.25}}}else a.o[i]=0}"),
  ("cS.setScalar(1).lerp(P.himmel.material.uniforms.s.value,.5)","cS.setRGB(.97,.99,1.03).lerp(P.himmel.material.uniforms.s.value,.26)")])
+# Runde 90: Wetter und laufender Tag
+N('r3.js',[("const LICHT=CFG.zeit&&WE!=='grotte'?(","const LICHT=CFG.zeit>3&&WE!=='grotte'?tagLicht():CFG.zeit&&WE!=='grotte'?("),
+ ("LS.emissiveIntensity=SK?.6+9*nt:3.4+3*nt;umwelt(d)}","LS.emissiveIntensity=SK?.6+9*nt:3.4+3*nt;wetterBild(nt);umwelt(d)}"),
+ ("const k=WE+Math.round(d/600);if(P.envK===k","const k=WE+Math.round(d/600)+(CFG.zeit>3?'t'+Math.round(WETTER.uhr()*2):CFG.zeit||'')+'w'+Math.round(2*Math.max(WETTER.w.n,WETTER.w.f));if(P.envK===k"),
+ ("q.needsUpdate=true;P.fall.visible=!SK&&QL.lv<3;","q.needsUpdate=true;P.fall.visible=!SK&&QL.lv<3&&WETTER.w.n<.05;flocken(dtR);")])
+N('optik.js',[("uniform float uN;uniform float uE;","uniform float uN;uniform float uW;uniform float uE;"),
+ ("diffuseColor.rgb=g1*b.x+as*b.y+pf*b.z+be*b.w;o_r=-.12*b.w-.1*b.y*smoothstep(.55,.75,o_f(p*.15));","diffuseColor.rgb=g1*b.x+as*b.y+pf*b.z+be*b.w;o_r=-.12*b.w-.1*b.y*smoothstep(.55,.75,o_f(p*.15));\n if(uW>.01){float pfu=smoothstep(.5,.62,o_f(p*.16+31.))*(1.-steil)*(1.-b.x);diffuseColor.rgb*=1.-uW*(.34+.2*pfu)*(1.-.5*b.x);o_r-=uW*(.32+.52*pfu)*(1.-.7*b.x);}")])
+N('index.html',[("['Nacht mit Vollmond',3]]}","['Nacht mit Vollmond',3],['der Tag läuft',4],['wie auf der Uhr',5]]},\n wett:{l:'Wetter',v:[['schön',0],['Schneefall oder Regen',1],['Nebel',2],['Sturm',3],['eisig',4],['wechselt',5]]}"),
+ ("'graf','zeit','kart'","'graf','zeit','wett','kart'"),("const DESC={","const DESC={wett:'Gilt in den offenen Welten. Neuschnee bremst und ist weicher, Eis und nasser Beton halten weniger, im Sturm drücken dich die Böen.',"),("«Wie die Welt» lässt jede Welt ihre eigene Stimmung.'","«Wie die Welt» lässt jede Welt ihre eigene Stimmung. «Der Tag läuft» bringt einen ganzen Tag in gut zehn Minuten.'")])
 # Runde 77: in der Rampe und im Becken kein ungewolltes Abheben von der Wand
 N('spiel.js',[("if(!can||s.grind||!haveYaw)s.bu=null","if(!can||s.grind||s.ra||!haveYaw)s.bu=null"),("if(s.prT>.4)punkte(","if(s.prT>.4&&!s.ra)punkte("),("if(!imPipe&&!kante&&!(s.pf>6)","if(!imPipe&&!kante&&!(s.ra&&s.ra.L)&&!(s.pf>6)")])
 # Runde 63 (Nero 29.12., 11:57): Knopf Dreh macht auch in der Luft Vierteldrehungen, die stehen bleiben. Erst kurz vor der Landung dreht das Brett von selbst gerade. Wischen und Trick-Plätze geben weiter 360. Knopf Mitte richtet auch das Brett aus

@@ -36,7 +36,7 @@ export const BU={uN:{value:0},uW:{value:0},uE:{value:0},uP:{value:0},uK:{value:0
 export function stadtMat(){const m=new T.MeshStandardMaterial({color:'#ffffff',roughness:.92});
  m.onBeforeCompile=q=>{Object.assign(q.uniforms,BU);
   q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aB;varying vec4 vB;varying vec2 vQ;varying float vSt;').replace('#include <begin_vertex>','#include <begin_vertex>\nvB=aB;vQ=uv;vSt=normal.y;');
-  q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vB;varying vec2 vQ;varying float vSt;uniform float uN;uniform float uE;uniform float uP;uniform float uK;float o_r=0.;vec3 o_g=vec3(0.);'+RAUSCH+`
+  q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vB;varying vec2 vQ;varying float vSt;uniform float uN;uniform float uW;uniform float uE;uniform float uP;uniform float uK;float o_r=0.;vec3 o_g=vec3(0.);'+RAUSCH+`
 float hoch(vec2 p,vec4 b,float na){float h=0.,fw=fwidth(vQ.x)+fwidth(vQ.y),fs=uP>.5?1.-smoothstep(.02,.07,fw):1.,fg=uP>.5?1.-smoothstep(.02,.09,fw):1.;
  h+=b.y*(o_n(p*24.)*.0035+o_n(p*57.)*.0016);
  {vec2 c=p/(uP>.5?vec2(.24,.15):vec2(.42,.26));c.x+=step(1.,mod(c.y,2.))*.5;vec2 f=abs(fract(c)-.5);h+=b.z*fs*(uP>.5?.33:1.)*(.028*(1.-smoothstep(.36,.5,max(f.x,f.y)))+.01*o_h(floor(c)));}
@@ -60,6 +60,7 @@ float hoch(vec2 p,vec4 b,float na){float h=0.,fw=fwidth(vQ.x)+fwidth(vQ.y),fs=uP
    float ab=(.5+.42*smoothstep(.3,.62,o_f(p*.7+4.)))*(.8+.2*o_n(p*19.))*(1.-smoothstep(120.,330.,d));as=mix(mix(as,k1,m*ab),k2,m2*ab);be=mix(mix(be,k1*(.8+.3*o_f(p*.17)),m*ab),k2,m2*ab);}}
  vec3 g1=mix(vec3(.055,.12,.028),vec3(.16,.22,.06),o_f(p*.24));g1*=.7+.6*mix(.5,o_n(p*13.)*.6+o_n(p*31.)*.4,na);g1=mix(g1,vec3(.24,.2,.11),smoothstep(.68,.8,o_f(p*.11+5.))*.5);
  diffuseColor.rgb=g1*b.x+as*b.y+pf*b.z+be*b.w;o_r=-.12*b.w-.1*b.y*smoothstep(.55,.75,o_f(p*.15));
+ if(uW>.01){float pfu=smoothstep(.5,.62,o_f(p*.16+31.))*(1.-steil)*(1.-b.x);diffuseColor.rgb*=1.-uW*(.34+.2*pfu)*(1.-.5*b.x);o_r-=uW*(.32+.52*pfu)*(1.-.7*b.x);}
  if(uN>.01){float li=0.;float i0=floor((p.y-2270.)/24.+.5);for(float j=-2.;j<=2.;j+=1.){float i=i0+j,sd=mod(i,2.)<.5?-1.:1.;if(i>=0.&&i<26.){vec2 q=(p-vec2(sd*27.,2270.+i*24.))/vec2(30.,17.);li+=exp(-dot(q,q)*1.4);}}diffuseColor.rgb*=mix(vec3(1.),vec3(.4,.46,.66)+vec3(1.9,1.55,1.05)*min(li,1.1),uN);}
  if(na>.02){float e=.012,h0=hoch(p,b,na),hx=hoch(p+vec2(e,0.),b,na),hy=hoch(p+vec2(0.,e),b,na);o_g=((viewMatrix*vec4(1.,0.,0.,0.)).xyz*(hx-h0)+(viewMatrix*vec4(0.,0.,-1.,0.)).xyz*(hy-h0))/e*na*1.1;}}`)
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+o_r,.05,1.);')
