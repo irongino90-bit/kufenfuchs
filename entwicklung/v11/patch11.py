@@ -147,6 +147,10 @@ N('optik.js',[("vec3 k=min(texture2D(a,v+o).rgb,vec3(14.));","vec3 k=texture2D(a
 # ---- Runde 21: echtes Umland in Bremgarten, Zürich, Estavayer, Niederbipp
 _sh.copytree(os.path.dirname(os.path.abspath(__file__))+'/fern',P+'fern',dirs_exist_ok=True)
 N('r3.js',[("new T.CircleGeometry(1400,48)","new T.CircleGeometry(330,48)"),("if(WE!=='aare')P.fest.add(see)}","if(WE!=='aare'&&!fernLeer())P.fest.add(see)}"),("see.position.set(0,y,-3690-1300);P.fest.add(see)}","see.position.set(0,y,-3690-1300);if(!fernLeer())P.fest.add(see)}")])
+# ---- Runde 22: echte Alpen am Horizont der erfundenen Schneewelten
+N('r3.js',[("function bergeNeu(){","function bergeNeu(){if(alpen())return;"),
+ ("scene.fog.far=WE==='grotte'?230:SK?2300:1500;","scene.fog.far=WE==='grotte'?230:SK?2300:FERN.an?3600:1500;"),
+ ("far=Math.min(q.n>.01?w(1500,380):1500,q.f>.01?1500*Math.pow(78/1500,q.f):1500,q.w>.01&&q.n>.01?1500*Math.pow(150/1500,q.w*q.n):1500)","F0=scene.fog.far,far=Math.min(q.n>.01?w(F0,380):F0,q.f>.01?F0*Math.pow(78/F0,q.f):F0,q.w>.01&&q.n>.01?F0*Math.pow(150/F0,q.w*q.n):F0)")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

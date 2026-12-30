@@ -1,5 +1,5 @@
 // ===== Variante 11, Runde 17: das echte Panorama von Laax. Statt einer erfundenen Bergkette steht das wirkliche Gelände bis 28 km rundherum am richtigen Platz im Spiel (Höhen © swisstopo). Vier Netze, ein Material =====
-const FERN={m:null,ort:'',u:{fA:{value:new T.Vector4(1,0,0,0)},fR:{value:new T.Vector4()},fM:{value:0},fO:{value:1},fL:{value:0},fV:{value:[]}}};
+const FERN={m:null,ort:'',u:{fA:{value:new T.Vector4(1,0,0,0)},fR:{value:new T.Vector4()},fM:{value:0},fK:{value:new T.Vector4()},fY:{value:0},fO:{value:1},fL:{value:0},fV:{value:[]}}};
 // Sommer im Jura und im Aaretal: Wald an den Hängen, Wiesen und Felder unten, Kalkfelsen, Dächer in den Dörfern
 const FERNS=`{float w=smoothstep(.47,.55,fn(fP.xz*.0033+5.)*.6+fn(fP.xz*.013)*.22+(1.-ny)*2.1+smoothstep(470.,640.,mu)*.16-.02),n4=fn(fP.xz*.14)*(1.-smoothstep(1500.,6000.,D));
 vec2 fe2=mat2(.86,.5,-.5,.86)*fP.xz*vec2(.0062,.0105);float fq=fh(floor(fe2)+7.);vec3 wi=mix(vec3(.17,.27,.075),fq<.45?vec3(.23,.33,.1):fq<.75?vec3(.36,.36,.16):vec3(.29,.24,.15),1.-smoothstep(470.,560.,mu))*(.66+.24*n2);
@@ -20,8 +20,8 @@ const FERNW={laax:'laax',olaaxf:'laax',obeton:'aarau',osurf1:'bremgarten',osurf3
 // Holt die Höhen eines Orts. Klappt es nicht, kommt das alte Umland zurück
 function fernHol(ort){const O=FERNO[ort];if(!O||!O.bin||O.d||O.lauf)return;O.lauf=1;fetch('fern/'+ort+'.bin?v='+encodeURIComponent(window.STAND||'')).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>{const h=new Uint16Array(b),n=161;O.d=O.g.map((d,i)=>({e0:Math.round(O.E0-80*d),n0:Math.round(O.N0-80*d),de:d,dn:d,nx:n,ny:n,k:.1,h:h.subarray(i*n*n,(i+1)*n*n)}))}).catch(e=>{O.lauf=0;O.weg=1;if(fernOrt()===ort&&P.fest)P.fest.add(fernBau())})}
 const fernLeer=()=>{const o=fernOrt();if(!o||WE==='aare')return false;fernHol(o);return !FERNO[o].weg};
-function fernNetz(ort){const O=FERNO[ort],vz=ort==='laax'?-1:1;const D=LAAXDEM,pos=[],nor=[],IX=[[],[],[],[]];const R=ort==='laax'?[{e0:D.e0,n0:D.n0,de:D.de,dn:D.dn,nx:D.nx,ny:D.ny,h:D.h,k:.1,ab:3}]:[];
- if(O.bin)for(const g of O.d)R.push(Object.assign({},g,{ab:R.length?40:14}));else for(const g of ort==='laax'?FERND:FERNA){const b=atob(g.s),h=new Uint16Array(b.length/2);for(let i=0;i<h.length;i++)h[i]=b.charCodeAt(2*i)|b.charCodeAt(2*i+1)<<8;R.push(Object.assign({},g,{h,ab:R.length<2?14:40}))}
+function fernNetz(ort,grob){const O=FERNO[ort],vz=ort==='laax'?-1:1;const D=LAAXDEM,pos=[],nor=[],IX=[[],[],[],[]];const R=ort==='laax'&&!grob?[{e0:D.e0,n0:D.n0,de:D.de,dn:D.dn,nx:D.nx,ny:D.ny,h:D.h,k:.1,ab:3}]:[];
+ if(O.bin)for(const g of O.d)R.push(Object.assign({},g,{ab:R.length?40:14}));else for(const g of ort==='laax'?FERND:FERNA){const b=atob(g.s),h=new Uint16Array(b.length/2);for(let i=0;i<h.length;i++)h[i]=b.charCodeAt(2*i)|b.charCodeAt(2*i+1)<<8;R.push(Object.assign({},g,{h,ab:R.length<2&&!grob?14:40}))}
  R.forEach((g,q)=>{const v=R[q-1],b=pos.length/3,H=(i,j)=>g.h[Math.max(0,Math.min(g.ny-1,j))*g.nx+Math.max(0,Math.min(g.nx-1,i))]*g.k;
   // Loch für das feinere Raster, eine Zelle Überlappung
   const drin=(i,j)=>{if(!v)return false;const e=g.e0+i*g.de,n=g.n0+j*g.dn;return e>=v.e0+g.de*.2&&e+g.de<=v.e0+(v.nx-1)*v.de-g.de*.2&&n>=v.n0+g.dn*.2&&n+g.dn<=v.n0+(v.ny-1)*v.dn-g.dn*.2};
@@ -32,7 +32,7 @@ function fernNetz(ort){const O=FERNO[ort],vz=ort==='laax'?-1:1;const D=LAAXDEM,p
    if(Math.abs(H(i,j)-H(i+1,j+1))<Math.abs(H(i+1,j)-H(i,j+1)))ix.push(a,c,f,a,f,d);else ix.push(a,c,d,c,f,d)}});
  const aP=new T.Float32BufferAttribute(pos,3),aN=new T.Float32BufferAttribute(nor,3);
  const m=new T.MeshStandardMaterial({color:'#ffffff',roughness:1,transparent:true,side:T.DoubleSide});m.onBeforeCompile=q=>{Object.assign(q.uniforms,FERN.u);
-  q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 fP,fN,fX,fZ;uniform vec4 fR,fA;uniform float fM;').replace('#include <begin_vertex>','#include <begin_vertex>\n{vec2 q=vec2(position.x*fA.x+position.z*fA.y+fA.z,-position.x*fA.y+position.z*fA.x+fA.w);float t=min(min(q.x-fR.x,fR.y-q.x),min(-q.y-fR.z,fR.w+q.y))+fM;if(fM>0.)transformed.y-=16.*smoothstep(0.,80.,t);}fP=position;fN=normal;fX=normalMatrix*vec3(1.,0.,0.);fZ=normalMatrix*vec3(0.,0.,1.);')
+  q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 fP,fN,fX,fZ;uniform vec4 fR,fA,fK;uniform float fM,fY;').replace('#include <begin_vertex>','#include <begin_vertex>\n{vec2 q=vec2(position.x*fA.x+position.z*fA.y+fA.z,-position.x*fA.y+position.z*fA.x+fA.w);float t=min(min(q.x-fR.x,fR.y-q.x),min(-q.y-fR.z,fR.w+q.y))+fM;if(fM>0.)transformed.y-=16.*smoothstep(0.,80.,t);if(fK.w>0.){float l=length(position.xz-fK.xy),t=smoothstep(fK.z,fK.w,l);transformed.y=mix(min(transformed.y,fY-l*.55),transformed.y,t);}}fP=position;fN=normal;fX=normalMatrix*vec3(1.,0.,0.);fZ=normalMatrix*vec3(0.,0.,1.);')
    // Tiefe ohne hintere Grenze: bis 2 km wie die Kamera des Spiels, dahinter gestaucht
    .replace('#include <fog_vertex>','#include <fog_vertex>\n{float w=gl_Position.w;if(w>0.)gl_Position.z=w*(w<2000.?1.00014-.6/w:1.-.32/w);}');
   q.fragmentShader=q.fragmentShader.replace('#include <common>',`#include <common>
@@ -62,7 +62,13 @@ if(fL>.01){float v=0.;for(int i=0;i<12;i++){float d=length(fP.xz-fV[i].xy)/fV[i]
  m.customProgramCacheKey=()=>'fern11'+ort;
  // vier Viertel, damit wegfällt, was hinter der Kamera liegt
  const Gr=new T.Group();for(const ix of IX){const G=new T.BufferGeometry();G.setAttribute('position',aP);G.setAttribute('normal',aN);G.setIndex(ix);let a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(const i of ix)for(let k=0;k<3;k++){const v=pos[i*3+k];if(v<a[k])a[k]=v;if(v>b[k])b[k]=v}G.boundingBox=new T.Box3(new T.Vector3(...a),new T.Vector3(...b));G.boundingSphere=G.boundingBox.getBoundingSphere(new T.Sphere());const n=new T.Mesh(G,m);n.renderOrder=-4;Gr.add(n)}return Gr}
-function fernLaax(){let ort=fernOrt();if(ort&&FERNO[ort].bin&&!FERNO[ort].d){fernHol(ort);ort=''}FERN.an=!!ort;if(!ort){if(FERN.m)FERN.m.visible=false;return}
+// Runde 22: Horizont der erfundenen Schneewelten. Statt gezackter Ketten stehen dort echte Bündner und Glarner Alpen (dasselbe Netz wie in Laax, 28 km), je Welt von einem anderen Punkt aus und gedreht, 1,25-mal überhöht. Punkt in LV95, Meereshöhe des Betrachters, Drehung in Grad
+const ALPEN={schnee:[2734800,1196900,2550,200],oshred:[2727500,1191500,2600,75],okar:[2739900,1196200,2500,310],spitz:[2729200,1195800,2650,150],horn:[2742800,1194800,2500,255],linie:[2726500,1196800,2500,20],kar:[2737300,1199600,2450,115],form:[2731600,1200300,2350,345],arena:[2744500,1191400,2300,60],mond:[2733600,1193900,2750,285],welle:[2736500,1174500,2350,0],kurve:[2728500,1176000,2300,335],zwerg:[2743900,1177200,2300,30],wild:[2724800,1190200,2550,235]},ALR=1050,alpen=()=>!SK&&!WA()?ALPEN[WE]:null;
+function alpenBild(a){if(FERN.ort!=='alpen'){if(FERN.m){world.remove(FERN.m);for(const m of FERN.m.children)m.geometry.dispose();FERN.m.children[0].material.dispose()}FERN.u.fV.value=FERNO.laax.V();FERN.m=fernNetz('laax',1);FERN.ort='alpen'}
+ const M=FERN.m,U=FERN.u,sy=1.4;if(M.parent!==world)world.add(M);P.rg.visible=false;M.visible=true;const q=WETTER.w,g=Math.max(q.f*.95,q.n*.8,q.w*.6);U.fO.value=klem(1-g*1.7,0,1);U.fL.value=P.nacht>.02?P.nacht:0;
+ const [x,d]=OFFEN.an?OFFEN.v2r(cam.position.x,-cam.position.z):[cam.position.x,-cam.position.z],w=a[3]*Math.PI/180,c=Math.cos(w),n=Math.sin(w),X=(2736000-a[0])/2,Z=-(1195000-a[1])/2,h=a[2]+420*klem(1-d/4200,0,1);
+ M.scale.y=sy;M.rotation.y=w;M.position.set(x-(X*c+Z*n),cam.position.y-(h-995)/2*sy,-d-(-X*n+Z*c));U.fA.value.set(c,n,M.position.x,M.position.z);U.fM.value=0;U.fR.value.set(x-ALR,x+ALR,d-ALR,d+ALR);U.fK.value.set(X,Z,ALR*1.1,ALR*2.6);U.fY.value=(h-995)/2}
+function fernLaax(){{const a=alpen();if(a){FERN.an=true;alpenBild(a);return}FERN.u.fK.value.w=0;if(FERN.m)FERN.m.scale.y=1}let ort=fernOrt();if(ort&&FERNO[ort].bin&&!FERNO[ort].d){fernHol(ort);ort=''}FERN.an=!!ort;if(!ort){if(FERN.m)FERN.m.visible=false;return}
  if(FERN.ort!==ort){if(FERN.m){world.remove(FERN.m);for(const m of FERN.m.children)m.geometry.dispose();FERN.m.children[0].material.dispose()}FERN.u.fV.value=FERNO[ort].V();FERN.m=fernNetz(ort);FERN.ort=ort}
  if(FERN.m.parent!==world)world.add(FERN.m);P.rg.visible=false;const U=FERN.u,M=FERN.m;
  const q=WETTER.w,g=Math.max(q.f*.95,q.n*.8,q.w*.6);U.fO.value=klem(1-g*1.7,0,1);M.visible=true;U.fL.value=P.nacht>.02?P.nacht:0;
