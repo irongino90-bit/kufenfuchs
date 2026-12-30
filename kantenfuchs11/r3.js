@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2030.12.%2022%3A31%20Aarau';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2030.12.%2022%3A31%20Aarau';
-import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2030.12.%2022%3A31%20Aarau';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2030.12.%2022%3A31%20Aarau';
+import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2030.12.%2023%3A02%20Verkehr';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2030.12.%2023%3A02%20Verkehr';
+import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2030.12.%2023%3A02%20Verkehr';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2030.12.%2023%3A02%20Verkehr';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten
@@ -1695,7 +1695,7 @@ function render(R,st,film){
  if(api.test){const q=api.test;cam.position.set(R.x+q[0],R.y+q[1],-R.d+q[2]);cam.lookAt(R.x,R.y+(q[4]||1),-R.d);cam.fov=q[3];cam.updateProjectionMatrix()}
  if(OFFEN.an){OFFEN.real(()=>{welt(OFFEN.pd,OFFEN.px,uhr);dinge(OFFEN.pd,R.weg,uhr,OFFEN.px)});P.himmel.position.set(R.x,cam.position.y,-R.d);P.rg.position.set(R.x,cam.position.y-150,-R.d);P.rgS.position.set(R.x,cam.position.y-60,-R.d);P.himmel.rotation.y=P.rg.rotation.y=P.rgS.rotation.y=OFFEN.th}else{welt(R.d,R.x,uhr);dinge(R.d,R.weg,uhr)}weltLage();motoBild();skiBild();bmxBild();sonne(R.x,g,R.d);
  if(st.flash){P.hemi.color.setHSL((uhr*.11)%1,.8,.7);P.hemi.groundColor.setHSL((uhr*.11+.4)%1,.8,.7);scene.fog.color.setHSL((uhr*.11+.2)%1,.6,.8)}
- conBild();bippBild(Math.min(.1,dtR||0));fahrerBild(R,Math.min(.1,dtR||0));zuerichBild(Math.min(.1,dtR||0));homeBild(R,Math.min(.1,dtR||0));if(!api.leer)zeig()}
+ conBild();bippBild(Math.min(.1,dtR||0));stadtLeben();fahrerBild(R,Math.min(.1,dtR||0));zuerichBild(Math.min(.1,dtR||0));homeBild(R,Math.min(.1,dtR||0));if(!api.leer)zeig()}
 // ===== Variante 11, Runde 2: Winden, Bediener, Leute am Ufer, Stirnlampe und Scheinwerfer an der Aare =====
 const HOM={w:[],p:[],s:[]};
 // Scheinwerfer am Ufer vom Homespot: vereinzelt, abwechselnd links und rechts
@@ -2471,7 +2471,27 @@ function aarauStadt(o){const g=new T.Group(),W=OFFEN.W,Y=(x,d)=>W.Y(x,d);const A
   for(const s of [-1,1])t.stab([q.x+1,y-.3,-(q.d+s*4)],[q.x+1,y+4.6,-(q.d+s*4)],.12,'#8b95a0',8);const x=halleTex(1024,150,(c,w,h)=>{c.fillStyle='#14202e';c.fillRect(0,0,w,h);c.fillStyle='#ffd23e';c.font='900 100px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('BETONOASE',w/2,h/2+6)}),b=new T.Mesh(new T.PlaneGeometry(8.2,1.2),new T.MeshStandardMaterial({map:x,roughness:.8,side:T.DoubleSide}));b.position.set(q.x+1,y+4.1,-q.d);b.rotation.y=-Math.PI/2;A.add(b)}
  const m=new T.Mesh(t.fertig(),BKUN);m.castShadow=m.receiveShadow=true;A.add(m);
  {const Z=GL.filter(p=>{let l=0;for(let i=1;i<p.length;i++)l+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return l>420}).slice(0,2);W.zug=Z.length;if(Z.length)zuegeBau(A,Z,p=>Y(p[0],p[1])+.12)}
+ ladenBau(A,Y);
  return g}
 INNEN11.aarau11=aarauStadt;
+// ===== Variante 11, Runde 38: fahrende Autos (verkehr11.js) und Läden im Erdgeschoss der Altstadt =====
+const VBI={M:null,la:null};
+function stadtLeben(){const an=VERK.an()&&VERK.L.length;if(!an){if(VBI.M)for(const q of VBI.M)for(const m of q.ms)m.visible=false;return}if(VBI.la)VBI.la.emissiveIntensity=P.nacht>.02?.95:.12;if(!VBI.M){if(!serie('auto').g||!serie('lieferwagen').g)return;VBI.M=['auto','lieferwagen'].map(n=>({n,ms:Object.keys(SERIE[n].g).map(k=>{const m=new T.InstancedMesh(SERIE[n].g[k],SMAT[k],40);m.castShadow=k==='matt';m.receiveShadow=k==='matt';m.frustumCulled=false;if(k==='matt')m.setColorAt(0,new T.Color('#fff'));m.userData.k=k;return m})}))}
+ const M4=new T.Matrix4(),Q=new T.Quaternion(),Y=new T.Vector3(0,1,0),p=new T.Vector3(),s=new T.Vector3(1,1,1),c=new T.Color(),E=new T.Euler();
+ for(const q of VBI.M){const l=VERK.L.filter(o=>o.m===q.n&&o.i!==undefined);for(const m of q.ms){if(m.parent!==world)world.add(m);m.visible=l.length>0;m.count=l.length}
+  l.forEach((o,i)=>{const hx=Math.sin(o.h),hd=Math.cos(o.h),y1=AAR.y(o.x+hx*1.3,o.d+hd*1.3),y2=AAR.y(o.x-hx*1.3,o.d-hd*1.3);E.set(Math.atan2(y1-y2,2.6),-o.h,0,'YXZ');M4.compose(p.set(o.x,(y1+y2)/2+.07,-o.d),Q.setFromEuler(E),s);for(const m of q.ms){m.setMatrixAt(i,M4);if(m.userData.k==='matt')m.setColorAt(i,c.set(o.f))}});for(const m of q.ms){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}}}
+// Zwölf erfundene Läden ohne echte Namen, ein gemeinsames Bild
+const LADEN=[['Café','#6b3f2a','#e9dfca'],['Bäckerei','#c98a1e','#ffffff'],['Bücher','#1f3a3d','#e9dfca'],['Velos','#2f6d8c','#ffffff'],['Blumen','#3f6b3a','#ffffff'],['Käse','#b8862b','#ffffff'],['Schuhe','#5a2f3a','#f2e6d8'],['Brillen','#23272f','#ffffff'],['Coiffeur','#7a2f2f','#ffffff'],['Papeterie','#35506b','#ffffff'],['Schallplatten','#2b2433','#e0c22a'],['Spielwaren','#a8402e','#ffffff']];
+function ladenBau(A,Y){const r=zz(3838),tx=halleTex(2048,1536,(x,W,H)=>{const w=512,h=512;LADEN.forEach(([n,f,t],i)=>{const X=(i%4)*w,Z=Math.floor(i/4)*h;x.fillStyle=f;x.fillRect(X,Z,w,h);x.fillStyle=t;x.textAlign='center';x.textBaseline='middle';x.font='700 '+(n.length>9?56:66)+'px '+(i%3?'system-ui,sans-serif':'Georgia,serif');x.fillText(n,X+w/2,Z+52);
+   for(const [a,b] of [[22,190],[322,490]]){const g=x.createLinearGradient(0,Z+104,0,Z+452);g.addColorStop(0,'#ffe7b8');g.addColorStop(.5,'#c99d62');g.addColorStop(1,'#4a3524');x.fillStyle=g;x.fillRect(X+a,Z+104,b-a,348);const F=['#c23a2c','#e9dfca','#2f6d8c','#3cb9a0','#e8a23a','#5a4632','#f4efe2','#7a2f4a'];for(let q=0;q<3;q++){const yy=Z+210+q*92;x.fillStyle='rgba(60,40,24,.9)';x.fillRect(X+a+8,yy,b-a-16,7);for(let u=a+14;u<b-30;){const bw=12+r()*24,bh=18+r()*48;x.fillStyle=F[Math.floor(r()*8)];if(i===4||i===5&&q<2){x.beginPath();x.arc(X+u+bw/2,yy-bw/2-2,bw/2+4,0,7);x.fill()}else x.fillRect(X+u,yy-bh,bw,bh);u+=bw+6+r()*8}}x.fillStyle='rgba(190,220,235,.13)';x.beginPath();x.moveTo(X+a,Z+300);x.lineTo(X+b,Z+120);x.lineTo(X+b,Z+200);x.lineTo(X+a,Z+390);x.fill();x.strokeStyle='#1c2023';x.lineWidth=9;x.strokeRect(X+a,Z+104,b-a,348)}
+   x.fillStyle='#2a3034';x.fillRect(X+208,Z+104,96,400);x.fillStyle='#e6c88e';x.fillRect(X+220,Z+118,72,250);x.fillStyle='#c9ced2';x.fillRect(X+284,Z+300,7,52);x.fillStyle='rgba(0,0,0,.28)';x.fillRect(X,Z+468,w,44);x.fillStyle='#2a3034';x.fillRect(X+208,Z+452,96,60)})});
+ const L=[],U=[],N=[],m=VBI.la=new T.MeshStandardMaterial({map:tx,emissive:'#ffffff',emissiveMap:tx,emissiveIntensity:.12,roughness:.55}),t=new Teile(),V=AAR.st.filter(s=>s.a===3||s.r&&s.b>=7.4),nah=(x,d)=>{for(const s of V)for(let i=1;i<s.p.length;i++){const a=s.p[i-1],b=s.p[i];if(x<Math.min(a[0],b[0])-9||x>Math.max(a[0],b[0])+9||d<Math.min(a[1],b[1])-9||d>Math.max(a[1],b[1])+9)continue;const ex=b[0]-a[0],ed=b[1]-a[1],k=klem(((x-a[0])*ex+(d-a[1])*ed)/(ex*ex+ed*ed||1),0,1);if(Math.hypot(x-a[0]-k*ex,d-a[1]-k*ed)<s.b/2+4)return true}return false};let n=0,j=Math.floor(r()*12);
+ for(const h of AAR.P){if(h.n===AARI.turm||h.h<7||h.b[1]<-560||h.b[0]>120||h.b[2]>470||h.b[3]<60)continue;if(!h.alt&&h.b[0]>-60&&r()<.35)continue;h.p.forEach((a,i)=>{const b=h.p[(i+1)%h.p.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<4.4)return;const ux=(b[0]-a[0])/l,ud=(b[1]-a[1])/l,nx=ud,nd=-ux,z=Math.floor(l/5.6)||1;for(let q=0;q<z;q++){if(r()<.18)continue;const B=Math.min(4.9,l/z-.35),u=(q+.5)*l/z,x=a[0]+ux*u+nx*.07,d=a[1]+ud*u+nd*.07;if(!nah(x+nx*2,d+nd*2)||AAR.haus(x+nx*1.2,d+nd*1.2,.2)||AAR.gang(x,d,3.4))continue;const y0=Y(x-ux*B/2+nx,d-ud*B/2+nd),y1=Y(x+ux*B/2+nx,d+ud*B/2+nd);if(Math.abs(y0-y1)>.9)continue;const y=Math.min(y0,y1)-.05,k=j++%12,cx=(k%4)/4,cy=1-Math.floor(k/4)/3,Hh=3.25;n++;
+    // von aussen gesehen: links ist Punkt a
+    const P0=[x-ux*B/2,y,-(d-ud*B/2)],P1=[x+ux*B/2,y,-(d+ud*B/2)],e=.002;for(const [p,uu,vv,hh] of [[P0,0,0,0],[P1,1,0,0],[P1,1,1,Hh],[P0,0,0,0],[P1,1,1,Hh],[P0,0,1,Hh]]){L.push(p[0],p[1]+hh,p[2]);U.push(cx+e+uu*(.25-2*e),cy-1/3+e+vv*(1/3-2*e));N.push(nx,0,-nd)}
+    // Markise und beim Café Tische
+    const ro=Math.atan2(nx,-nd);if(r()<.55){const g=new T.BoxGeometry(B-.2,.05,1.25);g.rotateX(.42);g.translate(0,2.72,.6);t.add(g,LADEN[k][1]==='#23272f'?'#8a2f2f':LADEN[k][1],x,y,-d,0,ro,0);const w=new T.BoxGeometry(B-.2,.2,.03);w.translate(0,2.38,1.18);t.add(w,LADEN[k][2],x,y,-d,0,ro,0)}
+    if(k===0&&B>3.4)for(const s of [-1,1]){const X=x+nx*1.9+ux*s*1.15,D_=d+nd*1.9+ud*s*1.15,yy=Y(X,D_);if(AAR.haus(X,D_,.8))continue;t.add(new T.CylinderGeometry(.36,.36,.04,14),'#d9d2c2',X,yy+.74,-D_).add(new T.CylinderGeometry(.03,.03,.72,6),'#3a3f44',X,yy+.37,-D_).add(new T.CylinderGeometry(.2,.22,.03,10),'#3a3f44',X,yy+.03,-D_);for(const o of [-1,1]){const q_=[X+ux*o*.62,D_+ud*o*.62];t.add(new T.BoxGeometry(.4,.04,.4),'#8a5a34',q_[0],yy+.46,-q_[1],0,ro,0).add(new T.BoxGeometry(.36,.44,.36),'#4a3a2c',q_[0],yy+.23,-q_[1],0,ro,0)}}}})}
+ AAR.laeden=n;if(!n)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(L,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));const e=new T.Mesh(g,m);e.receiveShadow=true;A.add(e);const w=new T.Mesh(t.fertig(),BKUN);w.castShadow=w.receiveShadow=true;A.add(w)}
 const api={ok:false,dinge:()=>P.dinge,figur:()=>P.mensch&&P.mensch.g,dbg:()=>({f:foxP.position.toArray(),c:cam.position.toArray(),v:foxG.visible,r:foxT.rotation.toArray(),gr:foxP.rotation.toArray(),h:P.sk&&P.sk.armF2.matrix.elements[12],b:P.sk&&P.sk.huefte.matrix.elements.slice(12)}),info:()=>api.zahl||rn.info.render,schaerfe,graf:0,ql:QL,ST:()=>ST.size,init,resize,render,menu,spur:()=>P.tr,wand:wandNah,wandBild,kam:()=>{const p=cam.position,q=OFFEN.an?OFFEN.v2r(p.x,-p.z):[p.x,-p.z];return[q[0],q[1],p.y]}};window.R3=api;
 if(window.R3wait)window.R3wait();

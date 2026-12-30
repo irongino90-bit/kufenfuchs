@@ -25,7 +25,7 @@ const ERL=(()=>{let H=null,K=null;const G=ERLI.G,NX=G[1]-G[0],ND=G[3]-G[2],hol=(
   bau(H){const {rail,O,r}=H;O({t:'erli11',x:0,d:145,w:1});this.moebel=[];const M=this.moebel,F=['#f2f2f0','#2b2f36','#9aa3ab','#7f1d1d','#1f3a5f','#5b6168'];
    // parkierte Autos: eine Reihe entlang der langen Seite jedes Parkplatzes
    for(const p of ERLI.p){const Q=[];for(let i=0;i<p.length;i+=2)Q.push([p[i]/10,p[i+1]/10]);let m=null;Q.forEach((a,i)=>{const b=Q[(i+1)%Q.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!m||l>m.l)m={a,b,l}});const ux=(m.b[0]-m.a[0])/m.l,ud=(m.b[1]-m.a[1])/m.l;let cx=0,cd=0;for(const q of Q){cx+=q[0]/Q.length;cd+=q[1]/Q.length}let nx=-ud,nd=ux;if((cx-m.a[0])*nx+(cd-m.a[1])*nd<0){nx=-nx;nd=-nd}
-    for(let u=2;u<m.l-1.6;u+=2.7)if(r()<.5){const x=m.a[0]+ux*u+nx*2.9,d=m.a[1]+ud*u+nd*2.9;if(!ERL.haus(x,d,2.6))M.push({m:r()<.12?'lieferwagen':'auto',x,d,ro:Math.atan2(nx,nd)+(r()<.3?Math.PI:0),f:F[Math.floor(r()*6)]})}}
+    for(let u=2;u<m.l-1.6;u+=2.7)if(r()<.5){const x=m.a[0]+ux*u+nx*2.9,d=m.a[1]+ud*u+nd*2.9;if(!ERL.haus(x,d,2.6))M.push({m:r()<.12?'lieferwagen':'auto',x,d,ro:-Math.atan2(nx,nd)+(r()<.3?Math.PI:0),f:F[Math.floor(r()*6)]})}}
    // Velos und Bank vor dem Shop
    M.push({m:'velos',x:-6,d:135.5,ro:0,f:'#ffffff',s:1},{m:'bank',x:-1,d:139.4,ro:0,f:'#ffffff',s:1},{m:'kuebel',x:1.6,d:139.2,ro:0,f:'#ffffff',s:1});
    O({t:'leute',x:-3.4,d:133.6,n:2,k:4,ab:1,ro:.4});

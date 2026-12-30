@@ -77,6 +77,21 @@ for t,g in W:
         if a=='steps':
             l=sum(math.dist(p,q) for p,q in zip(g,g[1:]))
             if 3<l<16:tr.append([round(v*10) for p in (g[0],g[-1]) for v in p])
+# Verkehr (Runde 38): Strassenstücke zwischen Kreuzungen, geteilt an gemeinsamen Punkten der Wege
+VA=('primary','secondary','tertiary','residential','unclassified');kn={};vw=[]
+for t,g in WI.values():
+    if t.get('highway') in VA and t.get('tunnel') not in('yes','building_passage') and not t.get('layer','0').startswith('-') and not('bridge' in t and t.get('layer','0')>'0' and t['highway']!='residential') and nahe(g):
+        P=[(round(x*10),round(y*10)) for x,y in g];vw.append((BR[t['highway']],P))
+        for i,p in enumerate(P):kn[p]=kn.get(p,0)+(2 if i in(0,len(P)-1) else 1)
+vk=[]
+for b,P in vw:
+    a=[P[0]]
+    for i,p in enumerate(P[1:],1):
+        a.append(p)
+        if kn[p]>1 or i==len(P)-1:
+            q=dpp([(x/10,y/10) for x,y in a],.25)
+            if nahe(q) and sum(math.dist(u,v) for u,v in zip(q,q[1:]))>.5:vk.append([round(b*10)]+[round(v*10) for c in q for v in c])
+            a=[p]
 gl=[[round(v*10) for p in dpp(g,.15) for v in p] for t,g in W if t.get('railway')=='rail' and 'tunnel' not in t and nahe(g)]
 # Boden, Raster 2 m: 0 Grün, 1 Belag, 2 Wald, 3 Pflaster und Vorplatz, 4 Wasser, 5 Schotter
 S=4;Z=2;q_=S//1;w,h=(G[1]-G[0])*S//2,(G[3]-G[2])*S//2;k2=S/2;px=lambda P:[((x-G[0])*k2,(y-G[2])*k2) for x,y in P];K=Image.new('L',(w,h),0);dr=ImageDraw.Draw(K);zu=lambda g:math.dist(g[0],g[-1])<.6 and len(g)>3
@@ -110,8 +125,8 @@ while i<len(kl):
 zz_=gaussian_filter(hh,.45,mode='nearest');z=np.round((zz_-360)*50).astype(np.uint16);b64=base64.b64encode(z.astype('<u2').tobytes()).decode()
 baum=[b for b in B if G[0]<b[0]<G[1] and G[2]<b[1]<G[3]]
 js=lambda o:json.dumps(o,separators=(',',':'))
-open(H+'/aaraudaten11.js','w').write("// Aarau, Altstadt bis Torfeld: Karte © OpenStreetMap-Mitwirkende (ODbL), Höhen © swisstopo, geladen am 30.12.2026, erzeugt von aarau11.py. x = Ost - 2646050, d = Nord - 1249000, in Dezimetern\nconst AARI={G:%s,turm:%d,h:%s,st:%s,gl:%s,tr:%s,pas:%s,b:%s,kl:'%s',hx:%d,hd:%d,hnx:%d,hny:%d,H:'%s'};\n"%(js(G),turm,js(haus),js(st),js(gl),js(tr),js(pas),js(baum),rle,HD['e0']-E0,HD['n0']-N0,HD['nx'],HD['ny'],b64))
-print('Häuser',len(haus),'Turm',turm,'Wege',len(st),'Gleise',len(gl),'Treppen',len(tr),'Durchgänge',len(pas),'Bäume',len(baum),'Dach',np.bincount([q[1] for q in haus]),'Bytes',os.path.getsize(H+'/aaraudaten11.js'),'RLE',len(rle))
+open(H+'/aaraudaten11.js','w').write("// Aarau, Altstadt bis Torfeld: Karte © OpenStreetMap-Mitwirkende (ODbL), Höhen © swisstopo, geladen am 30.12.2026, erzeugt von aarau11.py. x = Ost - 2646050, d = Nord - 1249000, in Dezimetern\nconst AARI={G:%s,turm:%d,h:%s,st:%s,gl:%s,tr:%s,vk:%s,pas:%s,b:%s,kl:'%s',hx:%d,hd:%d,hnx:%d,hny:%d,H:'%s'};\n"%(js(G),turm,js(haus),js(st),js(gl),js(tr),js(vk),js(pas),js(baum),rle,HD['e0']-E0,HD['n0']-N0,HD['nx'],HD['ny'],b64))
+print('Häuser',len(haus),'Turm',turm,'Wege',len(st),'Gleise',len(gl),'Treppen',len(tr),'Strassenstücke',len(vk),'Durchgänge',len(pas),'Bäume',len(baum),'Dach',np.bincount([q[1] for q in haus]),'Bytes',os.path.getsize(H+'/aaraudaten11.js'),'RLE',len(rle))
 F=L('aarau-fern');q=[round(v*10) for r in F for z_ in r['h'] for v in z_];print([(r['e0'],r['n0'],r['d'],r['n']) for r in F]);open(H+'/fern/aaraustadt.bin','wb').write(struct.pack('<%dH'%len(q),*q))
 FA=np.array([[120,160,90],[95,95,100],[50,90,50],[200,185,160],[60,120,190],[150,130,110]],np.uint8);C=Image.fromarray(FA[A][::-1]).resize((nx*2,ny*2),0);c=ImageDraw.Draw(C);p2=lambda P:[(x-G[0],G[3]-y) for x,y in P]
 for i,q in enumerate(haus):c.polygon(p2([(a/10,b/10) for a,b in zip(q[4::2],q[5::2])]),fill='#ff2020' if i==turm else ['#777777','#b07050','#c08050','#804030'][q[1]])
