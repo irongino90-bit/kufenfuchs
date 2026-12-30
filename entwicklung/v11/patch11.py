@@ -187,6 +187,16 @@ s_=open(P+'r3.js').read();assert s_.count('motoBild()')==2;i=s_.rindex('motoBild
 # ---- Runde 28: Titel, Vitrine, Aufgabe der Woche; Ski in der Trickliste
 open(P+'rueck11.js','a').write(D('titel11.js'))
 N('tricks10.js',[("const N=Object.keys(SPORTW).filter(n=>TRL.liste[n])","const N=Object.keys(SPORTW).flatMap(n=>n==='Snowboard'?[n,'Ski']:[n]).filter(n=>TRL.liste[n])"),("if(sport==='Snowboard'||sport==='Skateboard')K.push","if(sport==='Snowboard'||sport==='Ski'||sport==='Skateboard')K.push")])
+# ---- Runde 29: Wetter und Tageszeit wie jetzt am Ort, Spot-Bericht
+open(P+'rueck11.js','a').write(D('echt11.js'))
+N('index.html',[(" aufg:{l:'Aufgaben beim Fahren'"," jetzt:{l:'Wetter wie jetzt am Ort',v:[['aus',0],['an, fragt im Netz nach',1]]},\n aufg:{l:'Aufgaben beim Fahren'"),("wett:'Gilt in den","jetzt:'An den echten Spots schneit, regnet und dunkelt es wie gerade dort. Fragt alle 30 Minuten Open-Meteo.com (Modell, CC BY 4.0) und das BAFU ab, nur nach den Spots, nie nach deinem Standort. Ohne Netz gilt das gewählte Wetter.',wett:'Gilt in den")])
+N('menu10.js',[("'zeit','wett',","'zeit','wett','jetzt',"),("BILD.wett=v=>","BILD.jetzt=v=>v?BILD.wett(1):BILD.zeit(1);BILD.wett=v=>")])
+N('spots10.js',[("a:'end',dy:21","a:'end',dy:46"),("E('p',{},o.t),","E('p',{},o.t),typeof ECHT!=='undefined'?ECHT.bericht(o.id):'',")])
+N('offen.js',[("z=an?this.ZIEL[this.art()]:this.ZIEL[0]","ec=an?this.echt():null,z=ec||(an?this.ZIEL[this.art()]:this.ZIEL[0])"),("['n','f','w','e'].forEach((q,i)=>{this.w[q]+=(z[i]-this.w[q])*k;if(Math.abs(this.w[q]-z[i])<.002)this.w[q]=z[i]})","this.wg=.6;if(ec)this.wg=.6*(ec[4]||0);['n','f','w','e','b'].forEach((q,i)=>{const y=z[i]||0;this.w[q]+=(y-this.w[q])*k;if(Math.abs(this.w[q]-y)<.002)this.w[q]=y})"),
+ ("var WETTER={w:{n:0,f:0,w:0,e:0},","var WETTER={w:{n:0,f:0,w:0,e:0,b:0},wg:.6,echt(){return null},tag(){return false},"),
+ ("hier(){return OFFEN.an&&!OFFEN.W.halle&&","hier(){return (OFFEN.an&&!OFFEN.W.halle||WE==='aare')&&"),("if(!SN||!OFFEN.an)return;const t=AC","if(!SN||!OFFEN.an&&!WETTER.hier())return;const t=AC")])
+N('r3.js',[("CFG.zeit>3","(CFG.zeit>3||WETTER.tag())",2),("q.w*.6","q.w*WETTER.wg",3),(" if(g<.01)return;WTG.setRGB"," const gs=g;g=Math.max(g,q.b*.72);if(g<.01)return;WTG.setRGB"),("function wetterBild(nt){sprayZeig();const q=WETTER.w,g=Math.max(q.f*.95,q.n*.8,q.w*WETTER.wg),","function wetterBild(nt){sprayZeig();let g=0;const q=WETTER.w,"),(" BU.uW.value=WETTER.nass||0;"," g=Math.max(q.f*.95,q.n*.8,q.w*WETTER.wg);BU.uW.value=WETTER.nass||0;"),
+ ("const w=(a,b)=>a+(b-a)*g,F0=scene.fog.far,","const w=(a,b)=>a+(b-a)*gs,F0=scene.fog.far,"),("scene.fog.near=Math.min(scene.fog.near,far*.05)}","if(gs>.01)scene.fog.near=Math.min(scene.fog.near,far*.05)}"),("Math.round(2*Math.max(WETTER.w.n,WETTER.w.f))","Math.round(2*Math.max(WETTER.w.n,WETTER.w.f,WETTER.w.b))")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

@@ -1763,15 +1763,15 @@ const STURZ={
 
 // ===== Runde 90 (Nero 30.12., Nacht): Wetter, das auch die Fahrt verändert, und ein Tag, der schneller vergeht =====
 // w: n = Schnee oder Regen, f = Nebel, w = Wind, e = Eis, alle 0 bis 1 und weich gewechselt. Grundwert überall 0, dann fährt es sich genau wie vorher
-var WETTER={w:{n:0,f:0,w:0,e:0},wind:{x:0,d:0},t:0,nass:0,ri:.7,zp:null,zt:0,
+var WETTER={w:{n:0,f:0,w:0,e:0,b:0},wg:.6,echt(){return null},tag(){return false},wind:{x:0,d:0},t:0,nass:0,ri:.7,zp:null,zt:0,
  ZIEL:{0:[0,0,0,0],1:[1,.12,.1,0],2:[0,1,0,0],3:[.95,.25,1,0],4:[0,0,.12,1]},
- hier(){return OFFEN.an&&!OFFEN.W.halle&&WE!=='osurf4'&&WE!=='grotte'},
+ hier(){return (OFFEN.an&&!OFFEN.W.halle||WE==='aare')&&WE!=='osurf4'&&WE!=='grotte'},
  regen(){return !!(SK||WA()||OFFEN.W&&(OFFEN.W.erde||OFFEN.W.mx||OFFEN.W.flieg&&SK||OFFEN.W.surf))},
  art(){const a=CFG.wett||0;if(a!==5)return a;return[0,1,2,0,3,4][Math.floor(this.t/150)%6]},
  // Uhrzeit im Spiel, 0 bis 24. Ein ganzer Tag dauert zehn Minuten, die Nacht geht doppelt so schnell vorbei
  uhr(){if(CFG.zeit===5){const d=new Date();return d.getHours()+d.getMinutes()/60}if(this.h===undefined)this.h=9.5;return this.h},
  tick(dt){if(CFG.zeit===4&&mode==='play'){const h=this.uhr();this.h=(h+dt*(h>19.5||h<6.5?.08:.034))%24}
-  const an=this.hier(),z=an?this.ZIEL[this.art()]:this.ZIEL[0],k=this.neu?1:1-Math.exp(-dt/3.2);this.neu=0;this.t+=dt;['n','f','w','e'].forEach((q,i)=>{this.w[q]+=(z[i]-this.w[q])*k;if(Math.abs(this.w[q]-z[i])<.002)this.w[q]=z[i]});
+  const an=this.hier(),ec=an?this.echt():null,z=ec||(an?this.ZIEL[this.art()]:this.ZIEL[0]),k=this.neu?1:1-Math.exp(-dt/3.2);this.neu=0;this.t+=dt;this.wg=.6;if(ec)this.wg=.6*(ec[4]||0);['n','f','w','e','b'].forEach((q,i)=>{const y=z[i]||0;this.w[q]+=(y-this.w[q])*k;if(Math.abs(this.w[q]-y)<.002)this.w[q]=y});
   const W=this.w.w,b=Math.max(0,Math.sin(this.t*.7)+.6*Math.sin(this.t*1.9+1)+.35*Math.sin(this.t*4.3))/1.95;this.boe=W*b;const v=W*(5+10*b)+(this.w.n>.05?.5:0),r=this.ri+.35*Math.sin(this.t*.05);this.wind.x=Math.sin(r)*v;this.wind.d=-Math.cos(r)*v;
   const nz=an&&this.regen()?Math.max(this.w.n,this.w.w*this.w.n):0;this.nass+=(nz-this.nass)*Math.min(1,dt/(nz>this.nass?5:14))},
  // Neuschnee deckt die Piste zu: sie fährt sich wie halb weicher Schnee. Auf Eis und nassem Boden hält die Kante weniger
@@ -1782,7 +1782,7 @@ var WETTER={w:{n:0,f:0,w:0,e:0},wind:{x:0,d:0},t:0,nass:0,ri:.7,zp:null,zt:0,
 {const u0=upd;upd=function(dt){WETTER.tick(dt);u0(dt);const s=S;if(s&&mode==='play'&&!s.fall&&BRETT())WETTER.fahrt(s,dt)};const st0=start;start=function(){WETTER.neu=1;return st0.apply(this,arguments)}}
 if(typeof document!=='undefined'&&document.getElementById&&typeof addEventListener==='function')addEventListener('load',()=>{try{const r=document.getElementById('recal');if(r&&r.parentNode&&!document.getElementById('wettb')){const K=(id,k)=>{const b=document.createElement('button');b.className='sec';b.id=id;const l=()=>{b.textContent=OPT[k].l+': '+OPT[k].v[IDX[k]][0]};b.onclick=()=>{IDX[k]=(IDX[k]+1)%OPT[k].v.length;CFG[k]=OPT[k].v[IDX[k]][1];try{localStorage.setItem('kf91_'+k,String(IDX[k]))}catch(e){}l()};l();r.parentNode.insertBefore(b,r);return l},a=K('wettb','wett'),b=K('zeitb','zeit');new MutationObserver(()=>{a();b();document.getElementById('wettb').style.display=WETTER.hier()?'':'none'}).observe(document.getElementById('pausem'),{attributes:true})}}catch(e){}});
 // Ton: Wind und Regen liegen unter der Fahrt; der Schnee klingt je nach Belag anders
-if(typeof document!=='undefined'&&typeof addEventListener==='function')addEventListener('load',()=>{const so0=soundTick;soundTick=function(){so0();const s=S;if(!SN||!OFFEN.an)return;const t=AC.currentTime;if(!SN.wind){const mk=(ty,f,q)=>{const r=AC.createBufferSource();r.buffer=SN.noise;r.loop=true;const b=AC.createBiquadFilter();b.type=ty;b.frequency.value=f;b.Q.value=q;const g=AC.createGain();g.gain.value=0;r.connect(b);b.connect(g);g.connect(SN.out);r.start(0,Math.random());return{b,g}};SN.wind=mk('bandpass',420,.9);SN.reg=mk('highpass',3200,.3)}
+if(typeof document!=='undefined'&&typeof addEventListener==='function')addEventListener('load',()=>{const so0=soundTick;soundTick=function(){so0();const s=S;if(!SN||!OFFEN.an&&!WETTER.hier())return;const t=AC.currentTime;if(!SN.wind){const mk=(ty,f,q)=>{const r=AC.createBufferSource();r.buffer=SN.noise;r.loop=true;const b=AC.createBiquadFilter();b.type=ty;b.frequency.value=f;b.Q.value=q;const g=AC.createGain();g.gain.value=0;r.connect(b);b.connect(g);g.connect(SN.out);r.start(0,Math.random());return{b,g}};SN.wind=mk('bandpass',420,.9);SN.reg=mk('highpass',3200,.3)}
   const an=CFG.snd&&mode==='play'&&s,W=WETTER.w,h=WETTER.hier();SN.wind.g.gain.setTargetAtTime(an&&h?.02*W.n+.34*W.w*(.35+.65*Math.min(1,(WETTER.boe||0)*1.6)):0,t,.35);SN.wind.b.frequency.setTargetAtTime(300+520*(WETTER.boe||0),t,.3);SN.reg.g.gain.setTargetAtTime(an&&h&&WETTER.regen()?.075*W.n:0,t,.4);
   if(an&&!SK&&!WA()&&!OFFEN.W.flieg&&!OFFEN.W.mx&&!s.air&&!s.grind){const pr=klem(praep(s.x,s.d)-WETTER.neuschnee(),0,1),e=h?W.e:0,k=Math.min(1,(s.v2||0)/14),df=s.df||0;
    // Tiefschnee dumpf und leise, Piste ein Rauschen, Eis hell und kratzend; auf der Kante und im Rutschen lauter
