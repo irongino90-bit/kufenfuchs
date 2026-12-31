@@ -280,6 +280,25 @@ N('r3.js',[("const api={ok:false,",D('r3unter11.js')+"const api={ok:false,"),("O
  ("for(let i=0;i<Q.length-1;i++){if(!drin(Q[i]))continue;feld(","for(let i=0;i<Q.length-1;i++){if(!drin(Q[i])||UNT.loch(Q[i],Q[i+1]))continue;feld("),
  ("y1=AAR.y(o.x+hx*1.3,o.d+hd*1.3),y2=AAR.y(o.x-hx*1.3,o.d-hd*1.3)","y1=UNT.auto(o,o.x+hx*1.3,o.d+hd*1.3),y2=UNT.auto(o,o.x-hx*1.3,o.d-hd*1.3)"),
  ("const cx=R.x-Math.sin(w)*di,cd=","{const q=typeof UNT!=='undefined'&&UNT.kam(R,w,di,ho,C.g+(R.y-C.g)*.62);if(q){di=q[0];ho=q[1];if(cam.near>.1){UNT.na=cam.near;cam.near=.1}}else if(typeof UNT!=='undefined'&&UNT.na){cam.near=UNT.na;UNT.na=0}}const cx=R.x-Math.sin(w)*di,cd="),("cd)+1.25);\n const zd=","cd)+1.25);if(typeof UNT!=='undefined')UNT.tief=0;\n const zd=")])
+# ---- Runde 41: Jahreszeiten
+open(P+'offen.js','a').write(D('jahr11.js'))
+N('index.html',[(" jetzt:{l:'Wetter wie jetzt am Ort'"," jahr:{l:'Jahreszeit',v:[['Sommer',0],['Frühling',1],['Herbst',2],['Winter',3],['nach dem Kalender',4]]},\n jetzt:{l:'Wetter wie jetzt am Ort'"),
+ ("stim:'Im Menü und in der Pause","jahr:'Gilt vorerst in Aarau, Erlinsbach und der Betonoase. Im Winter liegt Schnee auf Dächern und Wiesen, Strassen und Park sind geräumt. Das Fahren bleibt gleich.',stim:'Im Menü und in der Pause")])
+N('menu10.js',[("'zeit','wett','jetzt'","'zeit','jahr','wett','jetzt'")])
+N('offen.js',[("b=K('zeitb','zeit');new MutationObserver(()=>{a();b();","b=K('zeitb','zeit'),c=K('jahrb','jahr');new MutationObserver(()=>{a();b();c();document.getElementById('jahrb').style.display=JAHR.gilt()?'':'none';")])
+N('rueck11.js',[("  if(hat(/ (schneit|schneefall","  if(kurz&&hat(/ (winter|herbst|fruehling|sommer) /))return this.stell('jahr',new RegExp(' '+n.match(/winter|herbst|fruehling|sommer/)[0]+' '));\n  if(hat(/ (schneit|schneefall")])
+N('r3.js',[("const api={ok:false,",D('r3jahr11.js')+"const api={jahrT,ok:false,"),("stadtLeben();fahrerBild(","stadtLeben();jahrBild();fahrerBild("),
+ ("an:()=>SK,s:(x,d,r)=>{const b=sk(x,d);return b[0]>.7&&","an:()=>SK&&JAHR.j()!==3,s:(x,d,r)=>{const b=sk(x,d);return b[0]>.7&&"),
+ ("return b[1]+b[2]+b[3]>.6&&r>.55&&","return b[1]+b[2]+b[3]>.6&&r>(JAHR.j()===2?.12:JAHR.j()?.97:.55)&&"),
+ ("a.m=new T.InstancedMesh(a.geo(),streuM(M*a.c*.5,a.wind||0),n);","a.m=new T.InstancedMesh(a.geo(),streuM(M*a.c*.5,a.wind||0),n);if(a.n==='gras'||a.n==='schilf')a.m.material.userData.jahr='halm';"),
+ ("m=[0,1,2,3].map(i=>new T.MeshStandardMaterial({map:t,vertexColors:true,roughness:.92,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2-2.5*i,polygonOffsetUnits:-8-60*i}))","m=[0,1,2,3].map(i=>jt(new T.MeshStandardMaterial({map:t,vertexColors:true,roughness:.92,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2-2.5*i,polygonOffsetUnits:-8-60*i}),'boden'))"),
+ ("color:'#f3e6d0',roughness:.93,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),F=new Map();","color:'#f3e6d0',roughness:.93,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),F=new Map();jt(m,'boden');"),
+ ("new T.MeshStandardMaterial({map:t,vertexColors:true,roughness:.92,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})","jt(new T.MeshStandardMaterial({map:t,vertexColors:true,roughness:.92,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),'boden')"),
+ ("const m=new T.Mesh(G,new T.MeshStandardMaterial({map:t,vertexColors:true,roughness:1}));","const m=new T.Mesh(G,jt(new T.MeshStandardMaterial({map:t,vertexColors:true,roughness:1}),'boden'));"),
+ ("const m=bandNetz(L,new T.MeshStandardMaterial({vertexColors:true,roughness:.95}));m.geometry","const m=bandNetz(L,jt(new T.MeshStandardMaterial({vertexColors:true,roughness:.95}),'boden'));m.geometry"),
+ ("function umStoff(baum){const m=new T.MeshStandardMaterial({vertexColors:!baum,roughness:.92,color:'#ffffff'});","function umStoff(baum){const m=jt(new T.MeshStandardMaterial({vertexColors:!baum,roughness:.92,color:'#ffffff'}),baum?'fernbaum':'fern');"),
+ ("function ulStoff(){const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.9});","function ulStoff(){const m=jt(new T.MeshStandardMaterial({vertexColors:true,roughness:.9}),'fern');"),
+ (" const m=new T.MeshStandardMaterial({color:'#ffffff',roughness:1,transparent:true,side:T.DoubleSide});m.onBeforeCompile=q=>{Object.assign(q.uniforms,FERN.u);"," const m=jt(new T.MeshStandardMaterial({color:'#ffffff',roughness:1,transparent:true,side:T.DoubleSide}),'fern');m.onBeforeCompile=q=>{Object.assign(q.uniforms,FERN.u);")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
