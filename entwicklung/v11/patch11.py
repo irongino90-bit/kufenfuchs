@@ -395,6 +395,8 @@ N('index.html',[(" stim:{l:'Menü per Stimme'"," gest:{l:'Menü per Hand',v:[['a
 N('menu10.js',[("'ruf','stim'","'ruf','stim','gest'")])
 # ---- Runde 61: Auto steht am Spot, Ladung am Auto (braucht FAHR, REISE, PACK)
 open(P+'rueck11.js','a').write(D('parkt11.js'))
+# ---- Runde 63: Rangliste auf dem Gerät, Hinweis vor dem Brett (lädt zuletzt, umschliesst start)
+open(P+'rueck11.js','a').write(D('rang11.js'))
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
