@@ -299,6 +299,9 @@ N('r3.js',[("const api={ok:false,",D('r3jahr11.js')+"const api={jahrT,ok:false,"
  ("function umStoff(baum){const m=new T.MeshStandardMaterial({vertexColors:!baum,roughness:.92,color:'#ffffff'});","function umStoff(baum){const m=jt(new T.MeshStandardMaterial({vertexColors:!baum,roughness:.92,color:'#ffffff'}),baum?'fernbaum':'fern');"),
  ("function ulStoff(){const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.9});","function ulStoff(){const m=jt(new T.MeshStandardMaterial({vertexColors:true,roughness:.9}),'fern');"),
  (" const m=new T.MeshStandardMaterial({color:'#ffffff',roughness:1,transparent:true,side:T.DoubleSide});m.onBeforeCompile=q=>{Object.assign(q.uniforms,FERN.u);"," const m=jt(new T.MeshStandardMaterial({color:'#ffffff',roughness:1,transparent:true,side:T.DoubleSide}),'fern');m.onBeforeCompile=q=>{Object.assign(q.uniforms,FERN.u);")])
+# ---- Runde 42: Hinfahrt von Spot zu Spot
+open(P+'rueck11.js','a').write(D('reisedaten11.js')+D('reise11.js'))
+N('spots10.js',[("const los=(w,i)=>{","const los=(w,i)=>{if(typeof REISE==='undefined'||!REISE.vor(w,()=>los2(w,i)))los2(w,i)},los2=(w,i)=>{"),("typeof ECHT!=='undefined'?ECHT.bericht(o.id):'',","typeof REISE!=='undefined'?REISE.knopf(o,mal):'',typeof ECHT!=='undefined'?ECHT.bericht(o.id):'',")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

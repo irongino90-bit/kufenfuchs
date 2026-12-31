@@ -26,10 +26,10 @@ const kopf=E('div',{class:'kopf'},E('button',{class:'zur',onclick:()=>show('menu
 const pk=s=>{const i=E('i',{class:'pk'});i.style.background=F[s];return i};
 const evs=w=>PARKS[w]?PARKS[w].ev:w==='form'?EV_FORM:w==='aare'?EV_AARE:w==='wake'?EV_WAKE:w==='stadt'?EV_STADT:w==='wild'?EV_WILD:EV_SCHNEE;
 // Welt laden und das Level so starten, wie es der Knopf im Hauptmenü tut (Bewegungsdaten freigeben, Session, Startort)
-const los=(w,i)=>{if(WELT!==w){S=null;weltStart(w)}const b=G('levels').children[i];show('menu');if(b)b.click()};
+const los=(w,i)=>{if(typeof REISE==='undefined'||!REISE.vor(w,()=>los2(w,i)))los2(w,i)},los2=(w,i)=>{if(WELT!==w){S=null;weltStart(w)}const b=G('levels').children[i];show('menu');if(b)b.click()};
 const karteWelt=w=>{const s=SPORTVON[w],d=E('div',{class:'welt3'},E('b',{},name(w)),E('span',{class:'s'},pk(s),s),E('p',{},text(w))),l=E('div',{class:'lv'});evs(w).forEach((e,i)=>l.append(E('button',{onclick:()=>los(w,i)},e.name)));d.append(l);return d};
 function liste(){L.scrollTop=0;const o=wahl&&ORTE.find(q=>q.id===wahl);
- if(o)return L.replaceChildren(E('button',{class:'auf',onclick:()=>{wahl=null;mal()}},'‹ Alle Spots'),E('h3',{},o.n),E('p',{},o.t),typeof ECHT!=='undefined'?ECHT.bericht(o.id):'',...o.w.filter(zeigt).map(karteWelt));
+ if(o)return L.replaceChildren(E('button',{class:'auf',onclick:()=>{wahl=null;mal()}},'‹ Alle Spots'),E('h3',{},o.n),E('p',{},o.t),typeof REISE!=='undefined'?REISE.knopf(o,mal):'',typeof ECHT!=='undefined'?ECHT.bericht(o.id):'',...o.w.filter(zeigt).map(karteWelt));
  if(wahl)return L.replaceChildren(E('button',{class:'auf',onclick:()=>{wahl=null;mal()}},'‹ Alle Spots'),karteWelt(wahl));
  const f=FAN.filter(zeigt),n=ORTE.filter(q=>q.w.some(zeigt)).length,g=E('div',{class:'fan'});f.forEach(w=>g.append(E('button',{onclick:()=>{wahl=w;mal()}},pk(SPORTVON[w]),name(w))));
  L.replaceChildren(E('h3',{},n?'Tippe auf einen Spot':'Hier gibt es noch keinen echten Spot'),E('p',{},!f.length?'Antippen zeigt, was du dort fahren kannst.':n?'Oder wähl unten eine Fantasiewelt.':'Wähl unten eine Fantasiewelt oder ändere den Filter.'),f.length?E('h3',{},'Fantasiewelten'):'',f.length?g:'')}
