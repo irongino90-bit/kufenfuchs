@@ -222,7 +222,7 @@ N('menu10.js',[("['Ski','ski',RIDER.SKI||[],'bk',0,0]]","['Ski','ski',RIDER.SKI|
 N('offen.js',[("SK?'Aufs Brett':'Anschnallen'","SK?typeof BMX!=='undefined'&&BMX.an()?'Aufs Rad':'Aufs Brett':'Anschnallen'")])
 N('tricks10.js',[("n==='Snowboard'?[n,'Ski']:[n]","n==='Snowboard'?[n,'Ski']:n==='Skateboard'?[n,'BMX']:[n]")])
 # ---- Runde 33: Mountainbike auf dem Runca-Trail in Flims
-open(P+'offen.js','a').write(D('runcadaten11.js')+D('neverenddaten11.js')+D('mtb11.js'))
+open(P+'offen.js','a').write(D('runcadaten11.js')+D('neverenddaten11.js')+D('nagensdaten11.js')+D('mtb11.js'))
 N('offen.js',[("mxTon(s&&mode==='play'&&MX()?s:null)","mxTon(s&&mode==='play'&&MX()&&!OFFEN.W.mtb?s:null)")])
 N('index.html',[(" jetzt:{l:'Wetter wie jetzt am Ort'"," spurh:{l:'Spurhilfe beim Mountainbike',v:[['normal',1],['schwach',.5],['aus',0]]},\n jetzt:{l:'Wetter wie jetzt am Ort'"),("jetzt:'An den echten","spurh:'Der Runca-Trail ist schmal. Die Hilfe zieht dich sanft auf den Weg, solange du nicht selber stark lenkst. Vor engen Kurven bremst er immer von selbst.',jetzt:'An den echten")])
 N('menu10.js',[("'mxan','mxgas','vario'","'mxan','mxgas','spurh','vario'")])
@@ -356,6 +356,10 @@ N('r3.js',[("oerli|orunca|oaarau)$/","oerli|orunca|onever|oaarau)$/")])
 open(P+'rueck11.js','a').write(D('sbahn11.js'))
 N('r3.js',[("LI=W&&W.lifte&&W.lifte[0]&&W.lifte[0].seil?W.lifte:null","LI=W&&W.lifte&&W.lifte[0]&&W.lifte[0].seil?W.lifte:W&&W.bahnen||null"),("BP.t=t;for(const [L,u0] of nahL){","BP.t=t;for(const [L,u0] of nahL){if(L.still)continue;"),
  ("function toeffBild(){if(OFFEN.an&&OFFEN.W.mtb){","function toeffBild(){if(OFFEN.an&&OFFEN.W.mtb&&S&&S.lift){if(P.moto)P.moto.visible=false;if(MTR.g)MTR.g.G.visible=false;return}if(OFFEN.an&&OFFEN.W.mtb){")])
+# ---- Runde 55: Nagens Trail (Daten nagensdaten11.js, Welt in mtb11.js, Gondel und Übergang in sbahn11.js)
+N('parks.js',[("Mountainbike:['onever','orunca']","Mountainbike:['onever','onagens','orunca']")])
+N('spots10.js',[("'onever','orunca'],t:","'onever','onagens','orunca'],t:"),("Never End Trail und Runca-Trail in Flims","Never End Trail, Nagens Trail und Runca-Trail bis Flims")])
+N('r3.js',[("oerli|orunca|onever|oaarau)$/","oerli|orunca|onever|onagens|oaarau)$/")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

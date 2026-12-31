@@ -52,3 +52,10 @@ INNEN11.csg11=o=>{const g=new T.Group(),h=csgHaus(),s=1.4/.85,ro=41.6*Math.PI/18
  h.scale.set(-s,s,s);h.rotation.y=ro;const a=9*s,b=-22*s;h.position.set(o.p[0]-o.x-(a*Math.cos(ro)+b*Math.sin(ro)),1,-(o.p[1]-o.d)-(-a*Math.sin(ro)+b*Math.cos(ro)));g.add(h);
  // Hangar neben dem Start: Umriss OpenStreetMap, Höhe, Tore und Farben geschätzt
  const k=new Haus(81),G=o.h.map(p=>[p[0]-o.x,p[1]-o.d]),m=G.reduce((a,p)=>[a[0]+p[0]/G.length,a[1]+p[1]/G.length],[0,0]),y=bergY(m[0]+o.x,m[1]+o.d)-bergY(o.x,o.d);k.koerper(G,y-9,y+8.6,'#b9bdbd',3,'#8f8f89',3);for(let i=0;i<G.length;i++){const l=k.lang(G,i);if(l<20)continue;const n=Math.floor(l/7.4);for(let j=0;j<n;j++){const a=(l-n*7.4)/2+j*7.4+.7;k.wand(G,i,a,a+6,y-2,y+5,.08,i===0?'#7d868c':'#cfd3d3',3);if(i!==0)k.wand(G,i,a+.8,a+5.2,y+2.2,y+4.4,.14,0,'g')}}g.add(k.fertig());return g};
+
+// Runde 55: Berghaus Nagens an der echten Stelle, wie INNEN11.csg11 ohne Schnee. Lage und Richtung nach dem Umriss von OpenStreetMap
+INNEN11.nag11=o=>{const g=new T.Group(),h=nagensHaus(),s=1.4/.85,ro=24.8*Math.PI/180,c=new T.Color('#6f6a62');h.traverse(m=>{if(!m.isMesh)return;const A=m.geometry.attributes.aM,C=m.geometry.attributes.color;if(!A||!C)return;for(let i=0;i<A.count;i++)if(A.array[i]===4){A.array[i]=3;C.setXYZ(i,c.r,c.g,c.b)}});
+ h.scale.set(-s,s,s);h.rotation.y=ro;const a=28.3*s,b=-9.5*s;h.position.set(1262.1-o.x-(a*Math.cos(ro)+b*Math.sin(ro)),1,-(867.1-o.d)-(-a*Math.sin(ro)+b*Math.cos(ro)));g.add(h);
+ // Station Scansinas: Umriss OpenStreetMap, Höhe, Tore und Farben geschätzt. An den Schmalseiten offen für die Kabinen
+ const k=new Haus(82),G=o.h.map(p=>[p[0]-o.x,p[1]-o.d]),m=G.reduce((a,p)=>[a[0]+p[0]/G.length,a[1]+p[1]/G.length],[0,0]),y=bergY(m[0]+o.x,m[1]+o.d)-bergY(o.x,o.d);k.koerper(G,y-8,y+8.8,'#c4c8c8',3,'#7f8484',3);const n=G.length;for(let i=0;i<n;i++){const l=k.lang(G,i),q=G[i],e=G[(i+1)%n],stirn=Math.abs(q[1]-e[1])<Math.abs(q[0]-e[0]);if(l<14)continue;if(stirn)k.wand(G,i,1.6,l-1.6,y+1.2,y+7.4,.09,'#15191d',0);else k.band(G,i,y+4.6,y+6.8,Math.floor(l/4),2.4,'#8f9698')}
+ g.add(k.fertig());return g};

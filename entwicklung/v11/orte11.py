@@ -4,14 +4,14 @@ import json,math,os,random,array
 import numpy as np
 from PIL import Image,ImageDraw,ImageFilter
 Image.MAX_IMAGE_PIXELS=None
-H=os.path.dirname(os.path.abspath(__file__));Z=H+'/fern/';ALLE=json.load(open(H+'/../karte/kufenfuchs-orte-umland.json'));ALLE['erlinsbach']=json.load(open(H+'/../karte/kufenfuchs-erlinsbach.json'))['osm'];ALLE['aaraustadt']=(lambda A:list({(e.get('i'),e.get('r'),str(e['g'][0]) if 'b' in e else 0):e for e in A}.values()))(json.load(open(H+'/../karte/kufenfuchs-aarau-umland.json'))+json.load(open(H+'/../karte/kufenfuchs-torfeld.json')));ALLE['runca']=json.load(open(H+'/../karte/kufenfuchs-laax-umland.json'));ALLE['neverend']=ALLE['runca'] # Runde 31, 33, 53
+H=os.path.dirname(os.path.abspath(__file__));Z=H+'/fern/';ALLE=json.load(open(H+'/../karte/kufenfuchs-orte-umland.json'));ALLE['erlinsbach']=json.load(open(H+'/../karte/kufenfuchs-erlinsbach.json'))['osm'];ALLE['aaraustadt']=(lambda A:list({(e.get('i'),e.get('r'),str(e['g'][0]) if 'b' in e else 0):e for e in A}.values()))(json.load(open(H+'/../karte/kufenfuchs-aarau-umland.json'))+json.load(open(H+'/../karte/kufenfuchs-torfeld.json')));ALLE['runca']=json.load(open(H+'/../karte/kufenfuchs-laax-umland.json'));ALLE['neverend']=ALLE['nagens']=ALLE['runca'] # Runde 31, 33, 53
 RINGE=json.load(open(H+'/../karte/kufenfuchs-ringe.json')) # fehlende Stücke grosser Flächen, einzeln nachgeladen
 def lv(q):
     la,lo=q;p=(la*3600-169028.66)/1e4;l=(lo*3600-26782.5)/1e4
     return 2600072.37+211455.93*l-10938.51*l*p-.36*l*p*p-44.54*l**3,1200147.07+308807.95*p+3745.25*l*l+76.63*p*p-194.56*l*l*p+119.79*p**3
 tg=lambda t:dict(x.split('=',1) for x in t.split(';') if '=' in x)
 # Ort: Nullpunkt in LV95 (wie FERNO), Mitte und halbe Breite des Ausschnitts, kleinste Hausfläche nah und fern
-ORT={'bremgarten':(2668144,1245403,2668144,1245403,1750,40,70),'zuerich':(2681640,1248800,2681637,1248787,2000,90,330),'estavayer':(2554860,1189900,2554860,1189597,1900,40,60),'niederbipp':(2620890,1235800,2620890,1235680,1900,40,60),'erlinsbach':(2643000,1249940,2643000,1249940,1750,40,60),'aaraustadt':(2645500,1249300,2646100,1249300,1900,40,60),'runca':(2739300,1189550,2739300,1189550,1900,40,60),'neverend':(2736800,1188250,2736800,1188250,1900,40,60)}
+ORT={'bremgarten':(2668144,1245403,2668144,1245403,1750,40,70),'zuerich':(2681640,1248800,2681637,1248787,2000,90,330),'estavayer':(2554860,1189900,2554860,1189597,1900,40,60),'niederbipp':(2620890,1235800,2620890,1235680,1900,40,60),'erlinsbach':(2643000,1249940,2643000,1249940,1750,40,60),'aaraustadt':(2645500,1249300,2646100,1249300,1900,40,60),'runca':(2739300,1189550,2739300,1189550,1900,40,60),'neverend':(2736800,1188250,2736800,1188250,1900,40,60),'nagens':(2737760,1190570,2737760,1190570,1900,40,60)}
 import sys
 if len(sys.argv)>1:ORT={k:v for k,v in ORT.items() if k in sys.argv[1:]}
 M=.7
@@ -129,7 +129,7 @@ for ort,(E0,N0,CE,CN,RR,fnah,fweit) in ORT.items():
         x=X0+30
         while x<X1-30:
             u,v=x+r.uniform(-5,5),y+r.uniform(-5,5)
-            if WLD[min(h-1,int((Y1-v)/M)),min(w-1,int((u-X0)/M))] and math.dist((u,v),(CE,CN))<(1900 if ort in('runca','neverend') else 1250):BM.append((u,v))
+            if WLD[min(h-1,int((Y1-v)/M)),min(w-1,int((u-X0)/M))] and math.dist((u,v),(CE,CN))<(1900 if ort in('runca','neverend','nagens') else 1250):BM.append((u,v))
             x+=14
         y+=14
     r.shuffle(BM);BM=BM[:5200];wn=len(BM);r.shuffle(B);BM+=[q for q in B if math.dist(q,(CE,CN))<900][:1500];r.shuffle(BM)
