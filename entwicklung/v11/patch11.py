@@ -307,6 +307,25 @@ open(P+'rueck11.js','a').write(D('tage11.js'))
 # Bei langsamem Laden liefen zwei Zeitgeber los, bevor das Hauptskript da war
 N('offen.js',[("setInterval(()=>{if(mode!=='play'||!kamGilt()&&!TVK.an()){","setInterval(()=>{if(document.readyState==='loading')return;if(mode!=='play'||!kamGilt()&&!TVK.an()){")])
 N('parks.js',[("setInterval(()=>{const k=SPORTVON[typeof WELT","setInterval(()=>{if(document.readyState==='loading')return;const k=SPORTVON[typeof WELT")])
+# ---- Runde 45: Kleider nach Sport und Jahreszeit
+open(P+'rueck11.js','a').write(D('kleid11.js'))
+N('mensch.js',[(" const kleider=[],stilF=[];"," const kleider=[],stilF=[],ANZ={art:0,warm(){return this.art===2||this.art===4}};"),
+ ("stilF.push(()=>{for(const q of [0,1,2])for(let i=0;i<=N;i++)","let schn=0;stilF.push(()=>{if(schn!==ANZ.art){schn=ANZ.art;for(const q of [1,2])for(let i=0,c=0;i<=N;i++)for(let k=0;k<=K;k++,c+=2){const t=i/N,w=k/K*6.2832,p=r(t,q,w),rand=Math.min(1,Math.min(t,1-t)*8),f=1+falten*(Math.sin(t*31+Math.cos(w*2)*2.2)*.55+Math.sin(w*5+t*17)*.3+Math.sin(t*63+w*3)*.22)*rand;RK[q][c]=Math.cos(w)*p[0]*f;RK[q][c+1]=Math.sin(w)*p[1]*f}}for(const q of [0,1,2])for(let i=0;i<=N;i++)"),
+ ("const q=k?PP(t):PR(t),f=k?1:1+.026*(steppe(t,9)-.6)*Math.min(1,(1-t)*5);","const wj=k===1&&ANZ.art===4,q=k?PP(t):PR(t),f=wj?1.05+.05*(steppe(t,9)-.6)*Math.min(1,(1-t)*5):k?1:1+.026*(steppe(t,9)-.6)*Math.min(1,(1-t)*5);"),
+ ("if(k)return t<.05?PC:t>.52&&t<.6?PB:","if(k&&ANZ.art===4)return t<.05?PC:Math.abs(w-6.2832)<.08||w<.08?PC:t>.7&&t<.73?PB:Math.abs(Math.sin(t*9*Math.PI))<.16&&t<.9?PC:PA;if(k)return t<.05?PC:t>.52&&t<.6?PB:"),
+ (":Math.sin(t*34+w*2)>.72?C('#f0a03c'):WS):HA):k?(t>.96?SO",":ANZ.art?NE2:Math.sin(t*34+w*2)>.72?C('#f0a03c'):WS):ANZ.art?(Math.abs(w-1.57)<.2&&t<.93?NE2:NE):HA):k?(t>.96?SO"),
+ ("if(k===2){if(t<.13)return WS;","if(k===2){if(t<.13)return ANZ.art?NE:WS;"),
+ ("const q=k===2?A2(t):k?A1(t):A0(t),f=k?1:1+.034*","const q=k===2?A2(t):k?(ANZ.art===3&&t>.33?A2(t).map(v=>v*1.04):A1(t)):A0(t),f=k===1&&ANZ.art===4?1.06+.04*(steppe(t,8)-.6)*Math.min(1,Math.min(t,1-t)*7):k?1:1+.034*"),
+ ("k===2?(t<.28?(t>.24?WV:NE):HA):k?(t>.86?PC:","k===2?(t<.28?(t>.24?WV:NE):ANZ.art?(t>.9?NE2:NE):HA):k&&ANZ.art===3?(t>.33?HA:t>.29?PB:PA):k&&ANZ.art===4?(t>.86?PC:Math.abs(Math.sin(t*8*Math.PI))<.16?PC:PA):k?(t>.86?PC:"),
+ ("(t,k)=>k===2?B2(t):k?B1(t)","(t,k)=>k===2?(ANZ.art&&t<.515?B2(t).map(v=>Math.min(v,.158-.13*t)):B2(t)):k?B1(t)"),
+ ("for(const q of fi)q.visible=!!k;a.scale.set(k?.62:1,k?.95:1.25,k?.86:.8)","const o=!!k&&!ANZ.warm();for(const q of fi)q.visible=o;a.scale.set(o?.62:k===2?.8:1,o?.95:1.25,o?.86:.8)"),
+ ("for(const o of handM)o.material=k?haut:schwarz;","for(const o of handM)o.material=k&&!ANZ.warm()?haut:schwarz;"),
+ ("return{g:g,pose:pose,poseMoto,","const anzug=a=>{if(a===ANZ.art)return;ANZ.art=a;for(const q of stilF)q();const k=an_;an_=-1;kleid(k)};return{anzug,schnitt:()=>ANZ.art,g:g,pose:pose,poseMoto,")])
+N('r3.js',[("P.mensch.kleid(OFFEN.an&&OFFEN.W.mx?0:gWA?2:gSK?1:0);","{const k=OFFEN.an&&OFFEN.W.mx?0:gWA?2:gSK?1:0;P.mensch.kleid(k);P.mensch.anzug(KLEID.spiel(k))}"),
+ ("if(v!==RIDER.v){v=RIDER.v;riderAn(M_);bretterAn(null,R_)}","if(v!==RIDER.v){v=RIDER.v;riderAn(M_);bretterAn(null,R_)}M_.anzug(KLEID.vor(k,!!api2.surf));"),
+ ("RIDER.d=Object.assign({},alt,o.d);try{M_.kleid(o.k);","RIDER.d=Object.assign({},alt,o.d);try{M_.kleid(o.k);M_.anzug(0);")])
+N('r3.js',[(" const nach=k=>{if(f){s.muetze.color.set(f.m);s.beckM.color.set(f.h)}"," const nach=k=>{if(f){s.muetze.color.set(f.m);s.beckM.color.set(f.h)}if(k===2&&M_.schnitt())s.beckM.color.set('#191d24');")])
+N('menu10.js',[("return[E('h4',{},'Outfit wählen'),g,","return[gr('Kleider passen sich an',[['aus',0],['an',1]],()=>D().an?1:0,q=>{D().an=q}),E('p',{},'Am Wasser Neopren, wenn es kalt ist. Auf der Strasse im Sommer T-Shirt, im Winter Jacke und Handschuhe. Deine Farben bleiben.'),E('h4',{},'Outfit wählen'),g,")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
