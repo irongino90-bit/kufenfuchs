@@ -144,7 +144,7 @@ function land(kick){
  else if(dn){name.push(dn);p+={180:50,360:150,540:300,720:500,900:750}[deg]||1000}
  const bf=s.bf?(s.bf.m>1?['','','Double ','Triple '][s.bf.m]:'')+s.bf.n:null;if(bf){name.push(bf);p+=BFLIP[s.bf.n].p*(1+.9*(s.bf.m-1))}
  const gr=wasGrab||(s.auto&&!fl?s.auto:null);
- if(!fl&&!dn&&s.auto&&s.spinMax>24&&off<30){name.push('Shifty');p+=45}
+ if(!fl&&!dn&&(s.auto||!CFG.hand&&!KB.an)&&s.spinMax>24&&off<30){name.push('Shifty');p+=45}
  if(gr){name.push(gr);p+=40}
  if(s.sprung&&s.sprung!=='Ollie'){name.unshift(s.sprung);p+=20}
  if(!name.length&&SB()&&s.from==='jump'){name.push(s.sprung||'Ollie');p+=s.echt?60:15}

@@ -438,6 +438,25 @@ N('menu10.js',[("q.t&&typeof q.t==='string'?q.t:q.l+' cm, Taille '+q.w+' mm'","q
 N('rueck11.js',[(" umriss(x,W,H,k,i){if(k==='bx')"," umriss(x,W,H,k,i){if(k==='b'){const f=SHAPE.f(RIDER.BRETTER[RIDER.d&&RIDER.d.b||0]),m=SHAPE.max(f)*2;x.beginPath();SHAPE.rand(f,60).forEach((p,j)=>{const a=p[0]/f.l*W,b=H*(.5+p[1]/m*(i?-1:1));j?x.lineTo(a,b):x.moveTo(a,b)});x.closePath();return}if(k==='bx')")])
 # Deck des Skateboards: Nose länger und eckiger als das Tail, wie bei einem üblichen Deck (8,25 × 32 Zoll)
 N('mensch.js',[("const LZ=.64,hw=z=>{const a=Math.abs(z);return a<.44?.158:.158*Math.sqrt(Math.max(0,1-((a-.44)/(LZ-.44))**2.3))}","const LZ=.64,hw=z=>{const a=Math.abs(z),e=z<0?.4:.43,n=z<0?2.75:2.35;return a<e?.158-(z>0?.003*(a/e)**2:0):(z<0?.158:.155)*Math.pow(Math.max(0,1-((a-e)/(LZ-e))**n),1/2.05)}")])
+# ---- Runde 67: Handy beim Fernseher je Brett und ohne Brett, Arme mit Stil, eigenes Bild in Wiederholung und Clip, «Womit spielst du?»
+open(P+'offen.js','a').write(D('fern_tv11.js'));open(P+'rueck11.js','a').write(D('modus11.js'))
+N('offen.js',[("Math.min(dv,dh)<.2||tu<.17","Math.min(dv,dh)<(S&&S.air?.27:.2)||tu<(S&&S.air?.24:.17)"),
+ ("else if(n==='grab'){if(s.air||s.sf||s.fl){kamGrab(e[1]);","else if(n==='grab'){if(!s.zuFuss&&!s.grind){kamGrab(e[1]);"),
+ ("if(L){for(const [a,b] of [[11,12],[11,13]","if(L&&CFG.skel!==0){for(const [a,b] of [[11,12],[11,13]"),
+ (":CFG.hand?112:150,W=",":CFG.hand?112:TVK.an()?Math.min(230,innerHeight*.5):150,W="),
+ ("function kamKlapp(){KAM.zu=KAM.zu?0:1;","function kamKlapp(){if(TVK.an()&&!KAM.zu&&CFG.skel!==0){MODUS.stell('skel',0);if(KAM.v)kamFenster(KAM.L||null);return}KAM.zu=KAM.zu?0:1;if(TVK.an())MODUS.stell('skel',1);"),
+ ("if(this.da){this.figur(t);this.tu(ev,t)}kamFenster(l)}","if(this.da){this.figur(t);this.tu(ev,t)}kamFenster(l);BIB.nimm(V,l)}"),
+ ("ms=Math.max(W/vw,H/vh),bw=vw*ms,bh=vh*ms,ox=(W-bw)/2,oy=(H-bh)/2;","HF=TVK.an()?H-F:H,ms=Math.max(W/vw,HF/vh),bw=vw*ms,bh=vh*ms,ox=(W-bw)/2,oy=(HF-bh)/2;"),
+ ("async function kamStart(){if(KAM.an||","async function kamStart(){if(typeof MODUS!=='undefined'&&MODUS.still())return;if(KAM.an||")])
+N('spiel.js',[("if(!fl&&!dn&&s.auto&&s.spinMax>24&&off<30)","if(!fl&&!dn&&(s.auto||!CFG.hand&&!KB.an)&&s.spinMax>24&&off<30)")])
+N('mensch.js',[("  const KA=(z,b)=>{const K=typeof KAM","  if(!f&&!gk&&!o.seil&&!S.grind&&!S.sf&&!S.fl&&!S.zuFuss&&!S.sw&&!S.lift&&window.ARMST)ARMST.mix(zF,zB,an,S,1-ka*1.5-qs-wo*3-(o.jubel?1:0)-(st.sq>.25?.6:0));\n  const KA=(z,b)=>{const K=typeof KAM")])
+N('index.html',[("$('menu').addEventListener('click',()=>perms());","$('menu').addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#modb')))perms()});"),
+ ("async function perms(){\n if(ready)return;ready=true;koAn();\n try{AC=new","async function perms(){\n if(ready)return;ready=true;koAn();\n if(window.MODUS&&MODUS.still()){try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();AC.resume();window.SNDDA=1;sndInit()}}catch(e){}return}\n try{if(!AC)AC=new"),
+ ("AC.resume();sndInit()}catch(e){}\n try{if(window.DeviceOrientationEvent&&","AC.resume();if(!window.SNDDA){window.SNDDA=1;sndInit()}}catch(e){}\n try{if(window.DeviceOrientationEvent&&"),
+ (" tv:{l:'Handy steht'"," brt:{l:'Dein Brett',v:[['Vew-Do mit Rolle',0],['Vew-Do ohne Rolle',1],['Skateboard',2],['ohne Brett',3]]},skel:{l:'Skelett im Kamerabild',v:[['an',1],['aus',0]]},bib:{l:'Mein Bild in der Wiederholung',v:[['an',1],['aus',0]]},\n tv:{l:'Handy steht'"),
+ ("const DESC={","const DESC={skel:'Das erkannte Skelett über deinem Bild. Antippen des Kamerafensters schaltet auch um.',bib:'Steht das Handy beim Fernseher, läuft dein Bild in der Wiederholung und im Clip mit. Es bleibt im Arbeitsspeicher und ist weg, sobald du das Spiel schliesst.',")])
+N('menu10.js',[("rest=Object.keys(OPT).filter(k=>!drin.has(k))","rest=Object.keys(OPT).filter(k=>!drin.has(k)&&!['hand','tv','brt'].includes(k))"),("['Lenken',['lenkg','tv',","['Lenken',['lenkg',",0),("['In der Hand',['hand','wisch',","['In der Hand',['wisch',"),("['Kamera',['kam','kamb',","['Kamera',['skel','bib','kam','kamb',")])
+N('rueck11.js',[("const NEU={L:[[66,","const NEU={L:[[67,'Womit spielst du?','Vew-Do mit oder ohne Rolle, Skateboard, ganz ohne Brett, Handy in der Hand oder Computer. Eine Wahl stellt alles ein.','modus'],\n [67,'Handy beim Fernseher','Liest das Kippen an deinen Füssen, dazu Gehen, Grabs und Arme. In der Wiederholung läuft dein eigenes Bild mit.','modus'],\n [66,")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

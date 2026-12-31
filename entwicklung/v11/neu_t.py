@@ -19,7 +19,7 @@ try:
   sicht=lambda:J("()=>getComputedStyle(document.getElementById('neub')).display!=='none'")
   J("()=>NEU.frag()");ok(not sicht(),'gleiche Fassung, kein Hinweis')
   ok(J("()=>!!document.querySelector('#wneu i')"),'Punkt bei Was ist neu');J("()=>document.getElementById('wneu').click()");n=J("()=>document.querySelectorAll('#neum .ne').length");ok(n>9 and J("()=>document.getElementById('neum').classList.contains('on')&&!document.querySelector('#wneu i')"),'Liste offen',n);g.screenshot(path='/tmp/s/neu0.png')
-  L=J("()=>NEU.L.filter(q=>q[3]&&q[3]!=='rider'&&q[3]!=='karte').map(q=>[q[1],q[3],q[4]])")
+  L=J("()=>NEU.L.filter(q=>q[3]&&q[3]!=='rider'&&q[3]!=='modus'&&q[3]!=='karte').map(q=>[q[1],q[3],q[4]])")
   for t,w,e in L:
     J("t=>{menu();document.getElementById('wneu').click();[...document.querySelectorAll('#neum .ne')].find(q=>q.textContent.includes(t)).querySelector('button').click()}",t);time.sleep(1.2)
     r=J("()=>[WE,mode,S&&S.E&&S.E.id,[...document.querySelectorAll('.ov.on')].map(q=>q.id).join()]");ok(r[0]==w and (r[1]=='play' or r[2]=='bzusch'),t,r);time.sleep(1.5 if w=='aare' else 0);J("()=>{const f=document.getElementById('fotom'),b=f&&[...f.querySelectorAll('button')].find(b=>/Zurück/.test(b.textContent)&&b.offsetParent);if(b)b.click()}")

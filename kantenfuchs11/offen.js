@@ -985,14 +985,14 @@ function kamFenster(L){if(typeof document==='undefined'||!document.body)return;c
  // Nero 29.12., 07:36: gleich gross wie die Karte, direkt rechts daneben, ein- und ausklappbar (antippen oder Taste T)
  if(!c){c=document.createElement('canvas');c.id='kamfen';c.style.cssText='position:fixed;z-index:6;border-radius:10px;cursor:pointer;touch-action:none;opacity:.92';for(const n of ['pointerdown','touchstart'])c.addEventListener(n,e=>{e.stopPropagation();if(n==='pointerdown'){e.preventDefault();kamKlapp()}},{passive:n==='touchstart'});document.body.appendChild(c)}
  const cv=document.getElementById('c'),ra=cv&&cv.clientWidth?cv.clientWidth/cv.width:1/(window.devicePixelRatio||1),Q=window.RADAR&&performance.now()-window.RADAR[3]<600?window.RADAR:null,zu=K.zu===undefined?(K.zu=(()=>{try{return localStorage.getItem('kf10_kamzu')==='1'?1:0}catch(e){return 0}})()):K.zu;
- const kw=Q?Q[2]*ra:CFG.hand?112:150,W=zu?38:g===2?Math.min(260,innerHeight*.6):kw,H=zu?30:W,F=zu?0:Math.max(27,W*.2),q=2;if(c.width!==Math.round(W*q)||c.height!==Math.round(H*q)){c.width=Math.round(W*q);c.height=Math.round(H*q)}
+ const kw=Q?Q[2]*ra:CFG.hand?112:TVK.an()?Math.min(230,innerHeight*.5):150,W=zu?38:g===2?Math.min(260,innerHeight*.6):kw,H=zu?30:W,F=zu?0:Math.max(27,W*.2),q=2;if(c.width!==Math.round(W*q)||c.height!==Math.round(H*q)){c.width=Math.round(W*q);c.height=Math.round(H*q)}
  Object.assign(c.style,{display:'block',width:W+'px',height:H+'px',left:(Q?(Q[0]+Q[2])*ra+8:18)+'px',top:(Q?Q[1]*ra:8)+'px'});
  const x=c.getContext('2d');x.setTransform(q,0,0,q,0,0);
  if(zu){x.clearRect(0,0,W,H);x.fillStyle='rgba(11,24,34,.72)';x.fillRect(0,0,W,H);x.fillStyle=L?'#fff':'#8fa0ad';x.fillRect(8,10,15,11);x.beginPath();x.moveTo(24,14);x.lineTo(30,10);x.lineTo(30,21);x.lineTo(24,17);x.fill();if(K.was&&performance.now()-K.wT<700){x.fillStyle='#ff5a2b';x.beginPath();x.arc(31,7,4,0,7);x.fill()}return}
- const vw=K.v.videoWidth||K.v.width||480,vh=K.v.videoHeight||K.v.height||360,ms=Math.max(W/vw,H/vh),bw=vw*ms,bh=vh*ms,ox=(W-bw)/2,oy=(H-bh)/2;
+ const vw=K.v.videoWidth||K.v.width||480,vh=K.v.videoHeight||K.v.height||360,HF=TVK.an()?H-F:H,ms=Math.max(W/vw,HF/vh),bw=vw*ms,bh=vh*ms,ox=(W-bw)/2,oy=(HF-bh)/2;
  x.fillStyle='#0b1822';x.fillRect(0,0,W,H);x.save();x.translate(W,0);x.scale(-1,1);try{x.drawImage(K.v,ox,oy,bw,bh)}catch(e){}x.fillStyle='rgba(8,18,32,.3)';x.fillRect(0,0,W,H);
  const t=performance.now(),k=W/190,P=i=>[ox+L[i].x*bw,oy+L[i].y*bh],vi=i=>L[i]&&(L[i].visibility===undefined?1:L[i].visibility),lin=(a,b,f,w)=>{x.strokeStyle=f;x.lineWidth=w*k;x.lineCap='round';x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()};
- if(L){for(const [a,b] of [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]])if(vi(a)>.06&&vi(b)>.06){x.globalAlpha=Math.min(vi(a),vi(b))>.25?.95:.35;lin(P(a),P(b),'#fff',1.6)}x.globalAlpha=1;
+ if(L&&CFG.skel!==0){for(const [a,b] of [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]])if(vi(a)>.06&&vi(b)>.06){x.globalAlpha=Math.min(vi(a),vi(b))>.25?.95:.35;lin(P(a),P(b),'#fff',1.6)}x.globalAlpha=1;
   const M=(a,b)=>[ox+(L[a].x+L[b].x)/2*bw,oy+(L[a].y+L[b].y)/2*bh],sm=M(11,12),hm=M(23,24),vl=CFG.foot===1,jetzt=K.was&&t-K.wT<700?K.was:'';
   if(K.grab||/^Grab/.test(jetzt)){const h=K.grab===1||K.grab===5||K.grab===7?(vl?16:15):(vl?15:16);lin(sm,P(h),'#ff5a2b',4)}if(K.raus)lin(hm,P(vi(vl?28:27)>.06?(vl?28:27):vl?26:25),'#ff5a2b',4);if(K.tief)lin(P(23),P(24),'#ff5a2b',5);
   if(K.weg&&K.cx!==undefined){const m=[ox+K.cx*bw,oy+K.cy*bh];lin([m[0]-6,m[1]],[m[0]+6,m[1]],'#fff',2);lin([m[0],m[1]-6],[m[0],m[1]+6],'#fff',2);lin(m,sm,'#ff5a2b',2.5);if(K.bx!==undefined)lin(sm,[sm[0]+K.bx*26*k,sm[1]+K.by*26*k],'#2fe0c4',4)}
@@ -1000,7 +1000,7 @@ function kamFenster(L){if(typeof document==='undefined'||!document.body)return;c
  if(K.hp){x.fillStyle='#ff5a2b';for(const p of K.hp){x.beginPath();x.arc(ox+p.x*bw,oy+p.y*bh,2.2*k,0,7);x.fill()}}
  x.restore();x.fillStyle='rgba(11,24,34,.78)';x.fillRect(0,H-F,W,F);const fs=Math.max(8,W*.066);x.textBaseline='middle';x.textAlign='left';x.fillStyle='#fff';x.font='700 '+(fs+1)+'px system-ui,sans-serif';const w=K.schwarz?'Kamera belegt':!L?'niemand im Bild':TVK.an()&&TVK.dbg?'Füsse nicht im Bild':K.was&&t-K.wT<1300?K.was:'';if(w){x.fillStyle='rgba(11,24,34,.78)';x.fillRect(0,0,W,fs+9);x.fillStyle='#fff';x.fillText(w,6,fs*.5+5,W-12)}
  const E=CFG.kame||1,D=[['Hand',Math.max(L?Math.max(...(K.hr||[1,1]))-1:0,(K.hg||0)*.55),.55],['Fuss',L?K.lq||0:0,1],['Hüfte',L?(K.hue||1)-1:0,.25],['Weg',L?K.ab||0:0,1.1*E]],b=(W-12-12)/4;if(TVK.an())D.splice(0,4,...TVK.balken());x.font='600 '+fs+'px system-ui,sans-serif';D.forEach(([n,v,m],i)=>{const X=6+i*(b+4),p=Math.max(0,Math.min(1,v/m));x.fillStyle='rgba(255,255,255,.22)';x.fillRect(X,H-F+5,b,5);x.fillStyle=p>=1?'#ff5a2b':'#ffc72e';x.fillRect(X,H-F+5,b*p,5);x.fillStyle='#dbe5ec';x.fillText(n,X,H-F*.32,b)})}
-function kamKlapp(){KAM.zu=KAM.zu?0:1;try{localStorage.setItem('kf10_kamzu',KAM.zu?'1':'0')}catch(e){}if(KAM.v)kamFenster(KAM.L||null)}
+function kamKlapp(){if(TVK.an()&&!KAM.zu&&CFG.skel!==0){MODUS.stell('skel',0);if(KAM.v)kamFenster(KAM.L||null);return}KAM.zu=KAM.zu?0:1;if(TVK.an())MODUS.stell('skel',1);try{localStorage.setItem('kf10_kamzu',KAM.zu?'1':'0')}catch(e){}if(KAM.v)kamFenster(KAM.L||null)}
 // Modell laden, auch schon vor der Kamera möglich. Version fest: 0.10.21 schickt keine Nutzungsdaten, neuere schon
 async function kamModell(){if(KAM.pl)return;
   const eig=typeof window!=='undefined'&&window.MPFAD||'',B=eig||'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21',m=await import(B+(eig?'/vision_bundle.js':'/vision_bundle.mjs')),fs=await m.FilesetResolver.forVisionTasks(B+'/wasm');
@@ -1008,7 +1008,7 @@ async function kamModell(){if(KAM.pl)return;
   const M='https://storage.googleapis.com/mediapipe-models/',po=n=>m.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:eig?eig+'/pose.task':M+'pose_landmarker/pose_landmarker_'+n+'/float16/latest/pose_landmarker_'+n+'.task',delegate:'GPU'},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.3,minPosePresenceConfidence:.35,minTrackingConfidence:.35});
   try{KAM.pl=await po('full')}catch(e){KAM.pl=await po('lite')}
   if(!CFG.tv&&!eig&&!KAM.hl)m.HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:M+'hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task',delegate:'GPU'},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.35,minHandPresenceConfidence:.35,minTrackingConfidence:.35}).then(h=>{KAM.hl=h}).catch(()=>{});}
-async function kamStart(){if(KAM.an||typeof navigator==='undefined'||!navigator.mediaDevices)return;KAM.an=1;kamText('Kamera startet …');
+async function kamStart(){if(typeof MODUS!=='undefined'&&MODUS.still())return;if(KAM.an||typeof navigator==='undefined'||!navigator.mediaDevices)return;KAM.an=1;kamText('Kamera startet …');
  try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:480},height:{ideal:360}},audio:false});
   const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.srcObject=st;v.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none';document.body.appendChild(v);await v.play();KAM.v=v;
   await kamModell();
@@ -1603,7 +1603,7 @@ const TVK={k:0,p:0,yz:null,ys:0,n0:0,lt:0,da:0,H:0,an(){return !!CFG.tv&&!CFG.ha
    const f1=fu?Math.min(B.ay-L[27].y+(er*(vl?1:-1)*H)/2,B.ay-L[28].y-(er*(vl?1:-1)*H)/2)/H:0;if(fu&&f1>.045&&this.vh>.35&&t-(this.jt||-1e9)>650){this.jt=t;ev.push('hopp')}
    if(this.ho>.13&&!this.tief){this.tief=1;this.tT=t;ev.push('tief')}else if(this.ho<.07)this.tief=0;
    // Hand am Brett: Handgelenk nah am Knöchel oder tiefer als das Schienbein
-   let gr=0;for(const i of [15,16]){if(V(i)<.3)continue;const dv=Math.hypot(L[i].x-L[27].x,L[i].y-L[27].y)/H,dh=Math.hypot(L[i].x-L[28].x,L[i].y-L[28].y)/H,tu=(kn.y-L[i].y)/H;if(fu&&(Math.min(dv,dh)<.2||tu<.17)){const vh_=(i===15)===vl,vx=[W[27].x-W[28].x,W[27].z-W[28].z].map(q=>q*(vl?1:-1)),l=Math.hypot(...vx)||1,mw=M(W,27,28),dx=W[i].x-mw.x,dz=W[i].z-mw.z,la=(dx*vx[0]+dz*vx[1])/l,qu=(-dx*vx[1]+dz*vx[0])/l*(vl?1:-1);gr=la>l*.5+.17?6:la<-l*.5-.17?7:qu>0?(vh_?2:1):(vh_?3:5)}}
+   let gr=0;for(const i of [15,16]){if(V(i)<.3)continue;const dv=Math.hypot(L[i].x-L[27].x,L[i].y-L[27].y)/H,dh=Math.hypot(L[i].x-L[28].x,L[i].y-L[28].y)/H,tu=(kn.y-L[i].y)/H;if(fu&&(Math.min(dv,dh)<(S&&S.air?.27:.2)||tu<(S&&S.air?.24:.17))){const vh_=(i===15)===vl,vx=[W[27].x-W[28].x,W[27].z-W[28].z].map(q=>q*(vl?1:-1)),l=Math.hypot(...vx)||1,mw=M(W,27,28),dx=W[i].x-mw.x,dz=W[i].z-mw.z,la=(dx*vx[0]+dz*vx[1])/l,qu=(-dx*vx[1]+dz*vx[0])/l*(vl?1:-1);gr=la>l*.5+.17?6:la<-l*.5-.17?7:qu>0?(vh_?2:1):(vh_?3:5)}}
    this.gn=gr?(this.gn||0)+1:0;if(this.gn===2&&t-(this.gT||-1e9)>500){this.gT=t;ev.push(['grab',gr])}
    // Pushen: ein Fuss schwingt weit neben das Brett, der andere bleibt
    if(fu){const v=W[27],h=W[28],br=Math.hypot(v.x-h.x,v.z-h.z);B.br=B.br||br;const hi=vl?28:27,vo=vl?27:28,q=Math.abs(L[hi].x-L[vo].x)/H,q0=B.q0===undefined?B.q0=q:B.q0,ruh=Math.abs(w)<.6;const w1=q-q0>.2&&ruh&&f1<.03;this.pu=w1?(this.pu||0)+1:0;if(this.pu===2&&t-(this.pT||-1e9)>650){this.pT=t;ev.push(['push',(L[hi].x<L[vo].x)===vl?1:-1])}
@@ -1617,13 +1617,13 @@ const TVK={k:0,p:0,yz:null,ys:0,n0:0,lt:0,da:0,H:0,an(){return !!CFG.tv&&!CFG.ha
  tu(ev,t){const s=S,K=KAM;if(!ev||!s||mode!=='play'||s.count>0)return;const sag=q=>{K.was=q;K.wT=t};for(const e of ev){const n=e[0]&&e.length===2&&typeof e!=='string'?e[0]:e;
    if(n==='hopp'){if(s.sf){s.pop=1;sag('Sprung')}else if(!s.air&&!s.zuFuss){if(s.grind||kickAn(s.x,s.d)){if(typeof clap==='function')clap()}else{hebAb('jump',4.6*FR().pop);s.sprung='Echter Ollie';s.echt=true;sfx('pop')}sag('Ollie')}}
    else if(n==='tief'){if(!s.air){kamPump();sag('Tief')}}
-   else if(n==='grab'){if(s.air||s.sf||s.fl){kamGrab(e[1]);sag('Grab '+TV[e[1]][0])}}
+   else if(n==='grab'){if(!s.zuFuss&&!s.grind){kamGrab(e[1]);sag('Grab '+TV[e[1]][0])}}
    else if(n==='push'){if(!s.air&&!s.sf&&!s.fl&&FUSS.sport()&&s.v<FUSS.vPush()){kamPush(e[1]);sag('Push')}}
    else if(n==='flick'&&SB()&&s.air&&s.airT>.08&&!s.bf&&restZeit()>.5){brettFlip(e[1]);sag(e[1])}}},
  // Haltung an die Figur: Arme, Hocke
  figur(t){const K=KAM;K.da=1;K.arm=K.arm||[null,null];for(const z of [0,1]){const n=this.arm&&this.arm[z];if(!n){if(K.arm[z]&&t-(K.arm[z].t||0)>500)K.arm[z]=null;continue}const o=K.arm[z];K.arm[z]=o?[0,1,2].map(i=>o[i]+(n[i]-o[i])*.6):n.slice();K.arm[z].t=t}},
  tick(){const K=KAM,V=K.v,t=performance.now();if(t-K.t<(this.takt||33))return;if(V.currentTime===this.vt)return;this.vt=V.currentTime;K.t=t;let a;try{a=K.pl.detectForVideo(V,t)}catch(e){return}const l=a&&a.landmarks&&a.landmarks[0],w=a&&a.worldLandmarks&&a.worldLandmarks[0];{const d=performance.now()-t;K.ms=K.ms?K.ms+(d-K.ms)*.1:d;this.takt=K.ms>55?120:K.ms>34?80:K.ms>22?50:33}
-  if(!l||!w){this.da=0;K.L=null;this.wegT=this.wegT||t;if(t-this.wegT>700){this.k*=.8;this.p*=.8}kamFenster(null);return}this.wegT=0;const q=(V.videoWidth||V.width||4)/(V.videoHeight||V.height||3);K.L=l;K.sic=0;K.weg=0;K.hp=null;const ev=this.mess(l.map(p=>({x:p.x*q,y:p.y,z:p.z,visibility:p.visibility})),w,t);this.roh=[l,w];if(this.da){this.figur(t);this.tu(ev,t)}kamFenster(l)},
+  if(!l||!w){this.da=0;K.L=null;this.wegT=this.wegT||t;if(t-this.wegT>700){this.k*=.8;this.p*=.8}kamFenster(null);return}this.wegT=0;const q=(V.videoWidth||V.width||4)/(V.videoHeight||V.height||3);K.L=l;K.sic=0;K.weg=0;K.hp=null;const ev=this.mess(l.map(p=>({x:p.x*q,y:p.y,z:p.z,visibility:p.visibility})),w,t);this.roh=[l,w];if(this.da){this.figur(t);this.tu(ev,t)}kamFenster(l);BIB.nimm(V,l)},
  balken(){return[['Kippen',Math.abs(this.k||0),12],['Nose/Tail',Math.abs(this.p||0),12],['Drehen',Math.abs((this.ys||0)-Math.round((this.ys||0)/180)*180),60],['Hocke',Math.max(0,this.ho||0),.13]]}};
 {const ein=()=>{const p0=pressDeg,s0=steerDeg,c0=calibrate,n0=nullen;pressDeg=function(){return TVK.an()?(TVK.da?TVK.p:0):p0()};steerDeg=function(){const v=(CFG.verz===undefined?1:CFG.verz)-1;return TVK.an()?(TVK.da?TVK.k*CFG.inv:0):v>0?TVK.weich(s0(),v*6):s0()};
   calibrate=function(){if(TVK.an())TVK.null(10);return c0.apply(this,arguments)};nullen=function(){if(TVK.an()){TVK.null(10);tiltSm=0;return}return n0.apply(this,arguments)}};if(typeof calibrate==='function')ein();else window.addEventListener('load',ein);
@@ -2785,3 +2785,60 @@ window.JAHR=JAHR;
 {const r0=WETTER.regen;WETTER.regen=function(){return JAHR.j()===3?false:r0.call(this)};
  // Der gefallene Schnee bremst auf dem Skateboard nicht, die Wege sind geräumt
  const n0=WETTER.neuschnee;WETTER.neuschnee=function(){return SK?0:n0.call(this)}}
+
+// ===== Variante 11, Runde 67 (Nero 31.12., 19:23 bis 20:00): Handy beim Fernseher, für jedes Brett und ganz ohne =====
+// Wahl des Bretts (CFG.brt): 0 Vew-Do mit Rolle, 1 Vew-Do ohne Rolle, 2 Skateboard an Ort, 3 ohne Brett. Die Kamera misst nicht das Brett selber, sondern die Füsse darauf: Ferse gegen Spitze gibt das Kippen, vorderer gegen hinteren Knöchel Nose und Tail, die Fussrichtung den Kompass
+const TVB={f:0,w:0,ns:0,geh:0,vorn:0,G:[1.35,1,1.2,1.15],
+ // Neigung des Bretts unter den Füssen im Bild, Grad, + = seine rechte Seite tiefer. Gilt, solange die Fusssohlen von der Seite zu sehen sind
+ fuss(L,H){let s=0,g=0;for(const [a,b] of [[29,31],[30,32]]){const p=L[a],q=L[b];if(!p||!q)continue;const v=Math.min(p.visibility===undefined?1:p.visibility,q.visibility===undefined?1:q.visibility);if(v<.35)continue;const dx=q.x-p.x,dy=q.y-p.y,w=Math.max(0,Math.abs(dx)/H-.045)*v;if(!w)continue;const l=dx<0?q:p,r=dx<0?p:q;s+=w*Math.atan2(l.y-r.y,Math.max(.01,Math.abs(dx)))*57.3;g+=w}return g>.02?[s/g,klem(g/.12,0,1)]:null},
+ // Winkel im Knie aus den Weltpunkten
+ knie(W,a,b,c){const u=[W[a].x-W[b].x,W[a].y-W[b].y,W[a].z-W[b].z],v=[W[c].x-W[b].x,W[c].y-W[b].y,W[c].z-W[b].z],l=Math.hypot(...u)*Math.hypot(...v)||1;return Math.acos(klem((u[0]*v[0]+u[1]*v[1]+u[2]*v[2])/l,-1,1))*57.3},
+ nach(T,L,W,t,dt,lernt){const B=T.b,b=CFG.brt||0,zf=T.z(),H=T.H||.5;if(!B)return;const f=T.fuss?this.fuss(L,H):null;
+  if(lernt){this.f=0;this.kd=0;this.M=[];if(f)this.f0=this.f0===undefined||B.n<3?f[0]:this.f0+(f[0]-this.f0)/Math.min(B.n,12);if(T.fuss){const k=this.knie(W,CFG.foot===1?24:23,CFG.foot===1?26:25,CFG.foot===1?28:27)-this.knie(W,CFG.foot===1?23:24,CFG.foot===1?25:26,CFG.foot===1?27:28);this.k0=this.k0===undefined||B.n<3?k:this.k0+(k-this.k0)/Math.min(B.n,12)}}
+  // Kippen: auf einem Brett zählt vor allem, wie es unter den Füssen kippt, dazu die Körperneigung. Ohne Brett nur die Neigung, dafür stärker
+  let roh=T.kr||0;if(b<3&&f&&!lernt&&!this.an&&!(this.vorn>.3)){const d=klem(f[0]-(this.f0||0),-30,30);if(Math.abs(d)<4.5&&Math.abs(T.kr||0)<2.5)this.f0+=(f[0]-this.f0)*Math.min(1,dt*.5);this.f+=(d-this.f)*(1-Math.exp(-dt*(9+Math.min(14,Math.abs(d-this.f)))));this.w+=(f[1]*.55-this.w)*Math.min(1,dt*5);const F=this.f*Math.min(1,this.w*1.9);roh=roh*F>=0?(Math.abs(F)>Math.abs(roh)?F:roh):roh+F*.6}else this.w*=Math.max(0,1-dt*4);
+  T.k=T.weich(roh,3*zf)*(b===3?1.5:1.35);
+  // Nose und Tail: auf der Rolle geht das Brett dauernd auf und ab, darum braucht es dort mehr. Ohne Brett bleiben die Füsse am Boden: das stärker gebeugte Knie sagt, wo das Gewicht ist
+  if(b===3&&T.fuss&&!lernt){const vl=CFG.foot===1,k=this.knie(W,vl?24:23,vl?26:25,vl?28:27)-this.knie(W,vl?23:24,vl?25:26,vl?27:28)-(this.k0||0);this.kd+=(klem(k,-50,50)-this.kd)*Math.min(1,dt*6);T.p=klem(T.p+T.weich(this.kd*.45,3.5*zf),-26,26)}
+  else if(b===0)T.p=T.weich(T.p,1.6)*.92;else if(b===2)T.p*=1.15;
+  // Zu Fuss: Gesicht zum Fernseher, die Füsse heben sich abwechselnd
+  {const a=T.fuss?(L[27].y-L[28].y)/H:0,m=this.m=this.m===undefined?a:this.m+(a-this.m)*Math.min(1,dt*1.5),x=a-m,v=x>.022?1:x<-.022?-1:0;this.M=this.M||[];if(v&&v!==this.v){this.v=v;this.M.push(t)}while(this.M.length&&t-this.M[0]>1500)this.M.shift();
+   const o=T.ph-360*Math.round((T.ph||0)/360);this.o=o;this.vorn=Math.abs(o)<(this.an?68:42)?this.vorn+dt:0;this.geh=this.M.length>=3?this.M.length/1.5:0;this.ruh=this.geh?0:(this.ruh||0)+dt}},
+ zuFuss(dt){const s=S;if(!s||!FUSS.sport()||mode!=='play'||s.count>0)return;
+  if(!s.zuFuss){this.an=0;if(TVK.da&&this.vorn>.7&&this.geh&&!s.air&&!s.be&&!s.grind&&!s.lift){s.absT=s.t+.7;s.absK=1}return}
+  this.an=1;const st=TVK.da&&Math.abs(this.o)>68;this.auf=st&&!this.geh?(this.auf||0)+dt:0;if(this.auf>.55&&!s.be){this.auf=0;this.an=0;this.vorn=0;FUSS.auf();TVK.yz=TVK.ph;TVK.yl=undefined;if(TVK.b)TVK.b.f=TVK.ph}},
+ // Tempo aus den Schritten, Richtung aus der Drehung des Körpers und dem Lehnen
+ ein(){if(!TVK.da)return[0,0,0];const ren=SK?5.9:4.8,z=this.geh?klem(.5+this.geh*.72,1.2,ren):0,o=this.o||0,d=Math.max(0,Math.abs(o)-13)/40;return[z,klem(-Math.sign(o)*d+klem((TVK.k||0)/14,-1,1)*.55,-1,1),1.6]}};
+window.TVB=TVB;
+{const m0=TVK.mess;TVK.mess=function(L,W,t){const l0=this.lt||t-33,e=m0.call(this,L,W,t);if(!e)return e;try{TVB.nach(this,L,W,t,klem((t-l0)/1000,.005,.2),this.n0>0||!!(S&&S.count>0)||!this.b||this.b.n<8)}catch(q){if(!TVB.fe){TVB.fe=1;console.error('Fernseher',q)}}if(S&&S.zuFuss||TVB.vorn>.3&&TVB.geh)return e.filter(q=>q!=='hopp'&&q!=='tief'&&q[0]!=='push'&&q[0]!=='flick');return e};
+ const d0=TVK.dreh;TVK.dreh=function(dt){if(this.an()){TVB.zuFuss(dt);if(S&&S.zuFuss){this.yl=this.ys;this.yr=0;haveYaw=true;return}}return d0.call(this,dt)};
+ const e0=FUSS.ein;FUSS.ein=function(dt,H){if(TVK.an()&&!KB.an)return TVB.ein();return e0.call(this,dt,H)};
+ // Handy auf dem Brett, er läuft daneben: Ein Schritt nach rechts oder links vom Brett dreht nach rechts oder links. Das Gesicht ist von unten oft nicht zu lesen, der Ort des Körpers schon
+ const r0=FUSS.dreh;FUSS.dreh=function(dt,s){const a=r0.call(this,dt,s);if(!KAM.da||!(KAM.sic>2)||KAM.seite===undefined){s.sei=undefined;return a}const q=KAM.seite;if(s.sei===undefined||s.t-(s.abT||0)<1.2)s.sei=q;const d=q-s.sei;if(Math.abs(d)<.4)s.sei+=d*Math.min(1,dt*.5);const l=Math.abs(d)<.45?0:Math.sign(d)*klem((Math.abs(d)-.45)/.7,0,1);return Math.abs(l)>Math.abs(a)?l:a}}
+
+// Arme ohne Kamera (Nero 19:58: «natürliche, stylische Haltung … eine gewisse Variation, aufs Movement abgestimmt»): alle paar Sekunden eine andere lockere Haltung, passend zu Tempo, Luft und Bogen. Nur wo die Kamera die Hand nicht sieht; Grabs, Seil, Rail und Sturz gehen vor
+// Je Haltung [vordere Hand, hintere Hand] im Oberkörper: x zur Zehenseite, y hoch, z nach vorn (−) und hinten (+)
+const ARMST={F:[[[.17,.02,-.4],[.02,.1,.44]],[[.26,.12,-.5],[-.1,.36,.5]],[[.12,-.06,-.3],[-.02,-.02,.34]],[[.3,.22,-.44],[.06,.02,.36]],[[.2,.05,-.52],[-.14,.22,.42]]],L:[[[.2,.34,-.62],[-.02,.62,.56]],[[.24,.02,-.46],[-.08,.5,.6]],[[.16,.5,-.6],[.02,.12,.4]],[[.28,.2,-.7],[-.04,.24,.7]]],
+ a:[0,0,0,0,0,0],k:0,t:0,n:0,g:0,z:0,mix(zF,zB,an,s,ruhe){const t=performance.now()/1000,dt=Math.min(.1,Math.max(0,t-this.t));this.t=t;const M=s.air?this.L:this.F,wo=s.air?1:0;if(wo!==this.wo||t>this.z){this.wo=wo;this.z=t+(wo?3:3.5+3.5*Math.random());let i=Math.floor(Math.random()*M.length);if(i===this.n)i=(i+1)%M.length;this.n=i}
+  const q=M[this.n%M.length],f=1-Math.exp(-dt*(wo?7:2.6));q.flat().forEach((v,i)=>{this.a[i]+=(v-this.a[i])*f});const an_=klem(ruhe,0,1)*(s.air?.5:.72);this.g+=(an_-this.g)*(1-Math.exp(-dt*5));if(this.g<.01)return;const w=Math.sin(t*1.7)*.018,A=this.a;zF.lerp(an(A[0],A[1]+w,A[2]),this.g);zB.lerp(an(A[3],A[4]-w,A[5]),this.g)}};
+window.ARMST=ARMST;
+
+// Eigenes Bild in der Wiederholung und im Clip: kleine Bilder der Kamera mit den Körperpunkten, nur im Arbeitsspeicher dieses Geräts, nie gespeichert oder verschickt. So lange wie die Wiederholung zurückreicht
+const BIB={R:[],z:0,art:2,NA:['aus','an','mit Skelett'],B:new Map(),LI:[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,31],[28,32]],
+ nimm(v,L){if(!CFG.bib||typeof WIED==='undefined'||mode!=='play'||WIED.an)return;const t=performance.now(),W=WIED.R;if(!W.length||t-this.z<Math.max(90,(KAM.ms||0)*2.5)||this.w)return;this.z=t;const T=W[W.length-1].T,R=this.R;if(R.length&&T<R[R.length-1].T)R.length=0;while(R.length&&R[0].T<W[0].T)R.shift();
+  const vw=v.videoWidth||v.width||4,vh=v.videoHeight||v.height||3,c=this.c||(this.c=document.createElement('canvas')),g=Math.min(1,320/Math.max(vw,vh));c.width=Math.round(vw*g);c.height=Math.round(vh*g);c.dataset.pip='1';try{c.getContext('2d').drawImage(v,0,0,c.width,c.height)}catch(e){return}const q={T,b:null,q:vw/vh,L:L?L.map(p=>[+p.x.toFixed(3),+p.y.toFixed(3),+(p.visibility===undefined?1:p.visibility).toFixed(2)]):null};R.push(q);if(!c.toBlob)return;this.w=1;c.toBlob(b=>{q.b=b;this.w=0},'image/jpeg',.68)},
+ hat(){return this.R.length>4},
+ bei(T){const R=this.R;let a=0,b=R.length-1;if(b<0)return-1;while(b-a>1){const m=(a+b)>>1;if(R[m].T<=T)a=m;else b=m}return Math.abs(R[b].T-T)<Math.abs(R[a].T-T)?b:a},
+ lad(i){const q=this.R[i];if(!q||!q.b||this.B.has(q))return;this.B.set(q,null);createImageBitmap(q.b).then(m=>{if(this.B.has(q))this.B.set(q,m);else m.close();if(this.B.size>14){const k=this.B.keys().next().value,o=this.B.get(k);if(o)o.close();this.B.delete(k)}}).catch(()=>this.B.delete(q))},
+ // zeichnet auf jede Fläche: Ecke X, Y, Breite B. Gespiegelt wie ein Spiegel
+ mal(x,X,Y,B){const i=this.bei(WIED.p);if(i<0)return 0;const q=this.R[i];if(Math.abs(q.T-WIED.p)>.6)return 0;for(let k=0;k<4;k++)this.lad(i+k);let m=this.B.get(q);if(!m)for(const [k,v] of this.B)if(v&&Math.abs(k.T-WIED.p)<.35)m=v;const H=B/q.q,r=B*.05;x.save();x.beginPath();if(x.roundRect)x.roundRect(X,Y,B,H,r);else x.rect(X,Y,B,H);x.fillStyle='#0b1822';x.fill();x.clip();x.translate(X+B,Y);x.scale(-1,1);if(m)x.drawImage(m,0,0,B,H);if(this.art===2&&q.L)this.skelett(x,q.L,B,H);x.restore();x.beginPath();if(x.roundRect)x.roundRect(X,Y,B,H,r);else x.rect(X,Y,B,H);x.lineWidth=Math.max(1.5,B*.012);x.strokeStyle='#fff';x.stroke();return H},
+ skelett(x,L,B,H){x.lineCap='round';for(const [a,b] of this.LI){const p=L[a],q=L[b];if(!p||!q||Math.min(p[2],q[2])<.25)continue;x.strokeStyle='rgba(255,255,255,.92)';x.lineWidth=B*.014;x.beginPath();x.moveTo(p[0]*B,p[1]*H);x.lineTo(q[0]*B,q[1]*H);x.stroke()}for(const i of [0,11,12,13,14,15,16,23,24,25,26,27,28]){const p=L[i];if(!p||p[2]<.25)continue;x.fillStyle=i===15||i===16||i>26?'#ff7a45':'#ffc72e';x.beginPath();x.arc(p[0]*B,p[1]*H,B*.017,0,7);x.fill()}},
+ weiter(){this.art=(this.art+1)%3;this.text()},text(){for(const b of document.querySelectorAll('.bibk'))b.textContent='Mein Bild: '+this.NA[this.art]},
+ knopf(){const b=document.createElement('button');b.className='sec bibk';b.style.pointerEvents='auto';b.textContent='Mein Bild: '+this.NA[this.art];b.onclick=()=>this.weiter();return b},
+ // Fenster in der Wiederholung, unter den Momenten rechts oben
+ fenster(){const d=FOTO.d;let c=this.f;if(!WIED.an||CLIP.an||!d||!this.art||!this.hat()){if(c)c.style.display='none';return}if(!c||c.parentNode!==d){c=this.f=document.createElement('canvas');c.id='bibf';c.dataset.pip='1';c.style.cssText='position:absolute;right:calc(92px + var(--sr,env(safe-area-inset-right)));top:10px;pointer-events:none;border-radius:10px';d.append(c)}const B=Math.round(Math.min(230,Math.max(130,d.clientWidth*.2))),H=Math.round(B/this.R[0].q),q=2;if(c.width!==B*q||c.height!==H*q){c.width=B*q;c.height=H*q;c.style.width=B+'px';c.style.height=H+'px'}const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);c.style.display=this.mal(x,1,1,c.width-2)?'block':'none'}};
+window.BIB=BIB;
+{const l0=WIED.leiste;WIED.leiste=function(){try{BIB.fenster()}catch(e){}return l0.apply(this,arguments)};
+ const b0=WIED.bau;WIED.bau=function(){b0.apply(this,arguments);if(BIB.hat()){const w=document.getElementById('wsteh');w.parentNode.insertBefore(BIB.knopf(),w)}};
+ const c0=CLIP.bild;CLIP.bild=function(){c0.apply(this,arguments);const c=this.cv;if(this.an&&c&&BIB.art&&BIB.hat()){const W=c.width,H=c.height,B=Math.min(W,H)*(W>H?.36:.42);BIB.mal(c.getContext('2d'),W-B-Math.min(W,H)*.035,H-B/BIB.R[0].q-Math.min(W,H)*(W>H?.05:.22),B)}};
+ const u0=CLIP.bau;CLIP.bau=function(){u0.apply(this,arguments);if(BIB.hat()&&this.d){const t=document.getElementById('cltun');if(t){const r=document.createElement('div');r.className='rei';const k=BIB.knopf();k.className='bibk';r.append(k);t.before(r)}}}}
