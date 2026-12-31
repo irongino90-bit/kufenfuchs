@@ -97,7 +97,7 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
   const C=(SK?.6+.4*pr:WA()?.7:.62+.68*pr)*(CFG.grip||1)*WETTER.halt()*(CFG.phys===0?1:nk)*9.81,v=Math.max(s.v,2.5);
   if(CFG.phys===0||WA()||s.bt||s.ra){const m=C/v*dt;if(Math.abs(dth)>m)dth=Math.sign(dth)*m;s.sa=(s.sa||0)*Math.max(0,1-6*dt)}
   else{// Kantenwechsel (Runde 48): die Kante baut sich nicht schlagartig auf, Snowboard langsamer als Skateboard
-   let w=dth/dt;{const q=(SK?11:3.8+2.6*pr)*dt,o=O.dr===undefined?w:O.dr;O.dr=w=o+klem(w-o,-q,q)}
+   let w=dth/dt;{const q=(SK?11:3.8+2.6*pr)*LENK.wechsel()*dt,o=O.dr===undefined?w:O.dr;O.dr=w=o+klem(w-o,-q,q)}
    const wa=s.sa||0,ac=SK?.09:.07+.05*(1-pr),gl=SK?.74:.76+.16*(1-pr),F=x=>{const a=Math.abs(x),q=a<ac?a/ac*(2-a/ac):1-(1-gl)*klem((a-ac)/.22,0,1);return Math.sign(x)*C*q};
    // in vier Teilschritten, weil die Kante bei wenig Tempo steif ist
    let a=wa,sum=0,br=0;const h=dt/4;for(let i=0;i<4;i++){const f=F(a),wv=f*Math.cos(a)/v;sum+=wv*h;br+=Math.abs(f)*Math.sin(Math.max(0,Math.abs(a)-ac*.6))*h;const zu=Math.max(0,Math.abs(a)-ac)*(SK?2.4:1.05+.6*(1-pr));a+=klem((w-wv-Math.sign(a)*zu)*h,-.12,.12);a=klem(a,-1.2,1.2)}
@@ -580,7 +580,7 @@ const kissen=(x,d,z,h)=>{const i=Math.floor(x/z),j=Math.floor(d/z);let m=0;for(l
    for(let d=1100;d<2250;d+=12)for(let x=-405;x<=405;x+=12){const X=x+(r()-.5)*11,D=d+(r()-.5)*11;if(OW.oshred.lifte.some(l=>D>l.b[1]-10&&D<l.a[1]+10&&Math.abs(X-l.a[0])<11)||D>1090&&D<1660&&Math.abs(X-MUL(D))<25)continue;if(r()<wald(X,D)*.6)O({t:'baum',x:X,d:D,s:.8+r()*.9,k:Math.floor(r()*3)})}}};}
 
 // Kippen lesen (28.12., 13:07): Gleitschirm, Flusswelle und Lift rechnen ohne den Fahr-Motor, darum kam das Kippen von Brett und Handy dort nie an (nur der Daumen). Gleiche Rechnung wie im Motor
-function tiltLes(dt){let raw=CFG.hand===1?(q=>Math.sign(q)*Math.pow(Math.abs(q),1.25))(klem((typeof HAND!=='undefined'?HAND.deg||0:0)/24,-1,1)):CFG.hand===2?0:klem(steerDeg()/CFG.fine,-1,1);if(Math.abs(raw)<.04)raw=0;tiltSm+=(raw-tiltSm)*Math.min(1,dt*CFG.lag*(CFG.gef||.7))}
+function tiltLes(dt){let raw=CFG.hand===1?(q=>Math.sign(q)*Math.pow(Math.abs(q),1.25))(klem((typeof HAND!=='undefined'?HAND.deg||0:0)/24,-1,1)):CFG.hand===2?0:klem(steerDeg()/CFG.fine,-1,1);if(Math.abs(raw)<.04)raw=0;if(LENK.an()&&CFG.hand!==2)tiltSm=LENK.lies(dt);else tiltSm+=(raw-tiltSm)*Math.min(1,dt*CFG.lag*(CFG.gef||.7))}
 // Gleitschirm-Akro (Nero 28.12., 13:17; Tricks nach der Trickliste der Akro-Szene: Wingover, SAT, Helikopter, Misty Flip, Looping, Tumbling, Infinity Tumbling, dazu die Verbindungen Joker und Esfera)
 // Knöpfe: Grab = Wingover, Dreh = SAT (gebremst: Helikopter), Flip = Looping (nochmals: Tumbling, dann Infinity Tumbling), Sprung = Misty Flip.
 // Auf dem Brett zählt das Klatschen: neutral Misty Flip, seitlich gekippt SAT, nach hinten Helikopter, nach vorn oder schnell doppelt Looping. Nochmals drücken oder klatschen hängt eine Umdrehung an
@@ -1633,7 +1633,7 @@ const TVK={k:0,p:0,yz:null,ys:0,n0:0,lt:0,da:0,H:0,an(){return !!CFG.tv&&!CFG.ha
 // Kompass aus dem Bild: die Änderung geht auf denselben Wert wie sonst vom Handy. Hocke geht in die Figur
 TVK.dreh=function(dt){if(!this.an()||this.yz===null||!this.b)return;haveYaw=true;const s=S,z=this.ys,d=this.yl===undefined||this.n0>0||!s||s.count>0?0:z-this.yl;this.yl=z;this.yr=(this.yr||0)+d;const g=this.yr*Math.min(1,dt*18);this.yr-=g;yaw+=g;if(s&&!s.air&&this.ho>.05&&this.da)s.sq=Math.max(s.sq||0,Math.min(.6,this.ho*2.2))};
 {const u0=upd;upd=function(dt){TVK.dreh(dt);u0(dt);const s=S;if(!s||mode!=='play'||!TVK.an()||!KAM.ok)return;TVK.hT=TVK.da&&!TVK.dbg?0:(TVK.hT||0)+dt;if(TVK.hT>2.5){TVK.hT=-5;toast(TVK.da?'Füsse nicht im Bild: Handy tiefer oder weiter weg':'Ich sehe dich nicht')}}}
-const AUS={b:0,bt:0,c:0,k:14,pr:0,yt:0,q:0,roh:null,st:null,an(){return !CFG.hand&&CFG.ausg!==0},m(){return CFG.ausg===2?1:.7},
+const AUS={b:0,bt:0,c:0,k:14,pr:0,yt:0,q:0,roh:null,st:null,an(){return !CFG.hand&&CFG.ausg!==0},m(){return CFG.ausg===2?1:LENK.an()?.4:.7},
  null(){this.b=this.c=this.bt=this.yt=0;this.k=CFG.fine},
  druck(r){if(!this.an()||!this.b)return r;const b=this.b,g=Math.sign(b),x=r*g,B=Math.abs(b);return x>B?(x-B)*g:x>-2?0:(x+2)*g*1.15},
  kippen(r){if(!this.an())return r;const f=klem(this.k*.82,CFG.fine*(1-.45*this.m()),CFG.fine);return(r-this.c)*CFG.fine/f},
@@ -1643,7 +1643,7 @@ const AUS={b:0,bt:0,c:0,k:14,pr:0,yt:0,q:0,roh:null,st:null,an(){return !CFG.han
    if(this.bt>frist)this.b+=(klem(p-Math.sign(p)*.4,-12,12)-this.b)*Math.min(1,dt*2.2*this.m());else if(this.b&&p*Math.sign(this.b)<Math.abs(this.b)-2.5)this.b*=Math.max(0,1-dt*2.4)}
   if(Math.abs(this.b)<.3&&this.bt<=0)this.b=0;
   // eigener Kippbereich und kleine Schieflage
-  const a=Math.abs(q-this.c);if(a>this.k)this.k+=(Math.min(a,CFG.fine)-this.k)*Math.min(1,dt*3);else this.k+=(Math.max(7,Math.min(this.k,CFG.fine*.5))-this.k)*Math.min(1,dt*.045);if(Math.abs(q)<3.2)this.c+=(q-this.c)*Math.min(1,dt*.35);
+  const a=Math.abs(q-this.c);if(a>this.k)this.k+=(Math.min(a,CFG.fine)-this.k)*Math.min(1,dt*3);else this.k+=(Math.max(7,Math.min(this.k,CFG.fine*.5))-this.k)*Math.min(1,dt*.045);if(LENK.an()){if(Math.abs(q)<2.4)this.c+=(q-this.c)*Math.min(1,dt*.05)}else if(Math.abs(q)<3.2)this.c+=(q-this.c)*Math.min(1,dt*.35);
   // nach dem Drehen nicht ganz zurückgekommen
   if(CFG.spin&&haveYaw){const e=yaw-yawZero,o=e-Math.round(e/180)*180,w=Math.abs(e-this.q)/Math.max(dt,.004);this.q=e;this.yt=Math.abs(o)>2.2&&Math.abs(o)<48&&w<16&&!s.air&&!s.grind&&!s.halt&&!s.bt?this.yt+dt:0;if(this.yt>1.8){const z=o*Math.min(1,dt*.55*this.m());yawZero+=z;if(typeof headZero==='number')this.q-=z}}}};
 {const ein=()=>{const p0=pressDeg,s0=steerDeg,n0=nullen;AUS.roh=()=>QS()?-s0()*CFG.foot:p0();AUS.st=()=>QS()?p0()*CFG.foot:s0();pressDeg=function(){return EINF()?p0():AUS.druck(AUS.roh())};steerDeg=function(){return AUS.kippen(AUS.st())};nullen=function(){AUS.null();return n0.apply(this,arguments)}};
@@ -1827,12 +1827,15 @@ if(typeof document!=='undefined'&&document.getElementById&&typeof addEventListen
 var WST={
  an(){return WE==='aare'&&!!S&&!S.E.session},
  ufer(d,sd){return sd*(aareUfer(d,sd)+2.6)},
+ damm(d,sd){const e=AL-d,m=sd<0&&e<1660&&typeof KAN!=='undefined'?KAN.mitte(e):0;return m?-m:this.ufer(d,sd)},
+ // Frei auf dem Damm gehen: kippen dreht, nach vorn lehnen rennt, zurücklehnen bleibt stehen. Links und rechts ist beim Wasser Schluss
+ geh(s,q,dt,lenk,vor){q.v+=((vor>.3?5.2:vor<-.3?0:1.7)-q.v)*Math.min(1,dt*3);q.w=(q.w||0)+(lenk*1.9-(q.w||0))*Math.min(1,dt*7);q.th+=q.w*dt;q.cam=q.th;s.v=q.v;s.gehPh=(s.gehPh||0)+q.v*1.55*dt;s.x+=Math.sin(q.th)*q.v*dt;s.d+=Math.cos(q.th)*q.v*dt;s.d=s.d>1290?klem(s.d,1300,AL-5):klem(s.d,30,1240);const e=AL-s.d,g=q.sd,m=g<0&&e<1660?KAN.mitte(e):0,a=aareUfer(s.d,g)+1.1,b=m?2*m-a:a+16;s.x=g*klem(g*s.x,a,b)},
  // Mitteldamm: links im Bild, wenn man zur Winde schaut (rechtes Ufer flussabwärts). Oberhalb des Kraftwerks der Damm zwischen Kanal und Seitenkanal
  sd(d){const y=s=>{const x=this.ufer(d,s);return bergY(x,d,1)-wasserY(0,d)};const a=y(-1),b=y(1);return a>.1&&a<3.2?-1:b>.1&&b<3.2?1:a<b?-1:1},
  los(p,z){const s=S;s.sw=Object.assign({p:p,t:0,th:0,cam:0,hx:s.x,hd:s.d+2,hy:0,sd:this.sd(s.d),v:0},z||{});s.air=false;s.grind=null;s.vy=s.vx=0;s.v=s.v2=0;s.edge=0;s.lean=0;s.count=0;s.safe=0;return s.sw},
  // Start: je nach Einstellung am Ufer, im Wasser oder ganz oben bei der Winde mit dem Handle in der Hand
  start(){const s=S;if(!this.an()||!CFG.wstart||s.E.con)return;const w=windeBei(s.d);if(!w)return;if(s.E.id==='bhome'||s.d>STEG){s.d=Math.max(1866,HSTEG-(CFG.seill||1000));s.d0=s.d}
-  if(CFG.wstart===3){s.d=w[1]-16;s.x=this.ufer(s.d,this.sd(s.d));this.los('lauf',{th:Math.PI,cam:Math.PI,ziel:s.E.id==='bhome'?Math.max(1866,HSTEG-(CFG.seill||1000)):Math.max(24,s.d0)});}
+  if(CFG.wstart===3){s.d=w[1]-(w[0]===0?1:16);s.x=this.damm(s.d,this.sd(s.d));this.los('lauf',{th:Math.PI,cam:Math.PI,ziel:s.E.id==='bhome'?Math.max(1866,HSTEG-(CFG.seill||1000)):Math.max(24,s.d0)});}
   else if(CFG.wstart===2){this.anUfer()}else this.wasser();s.y=this.boden(s)},
  anUfer(){const s=S,sd=this.sd(s.d);s.x=this.ufer(s.d,sd);this.los('bereit',{sd:sd});s.y=this.boden(s)},
  wasser(){const s=S;s.x=klem(s.x,-randAn(s.d,-1)*.6,randAn(s.d,1)*.6);this.los('wasser')},
@@ -1842,13 +1845,14 @@ var WST={
  fahr(v,txt,p){const s=S;s.sw=null;s.v=s.v2=v;s.vx=0;s.safe=1.4;s.sq=.35;s.gv=undefined;last=performance.now();if(txt){toast(txt);if(p)punkte(p,txt)}sfx('kick');return true},
  // Knöpfe je Lage: [Text, Tat]. Der erste ist auch Klatschen und der Knopf Sprung
  wahl(){const s=S,q=s&&s.sw;if(!q||mode!=='play')return[];const hier=['Hier starten',()=>this.anUfer()];
-  return{lauf:[hier,['Ganz ausziehen',()=>{s.d=q.ziel;this.anUfer()}],['Überspringen',()=>this.weiter()]],bereit:[['Los, Winde zieht',()=>{q.p='anlauf';q.t=0}],['Ins Wasser',()=>this.wasser()],['Überspringen',()=>this.weiter()]],anlauf:[],
+  return{lauf:q.frei?[hier,['Überspringen',()=>this.weiter()]]:[hier,['Ganz ausziehen',()=>{s.d=q.ziel;this.anUfer()}],['Überspringen',()=>this.weiter()]],bereit:[['Los, Winde zieht',()=>{q.p='anlauf';q.t=0}],['Ins Wasser',()=>this.wasser()],['Überspringen',()=>this.weiter()],['Zu Fuss',()=>{q.p='lauf';q.t=0;q.frei=1;q.th=q.cam=Math.PI*.999}]],anlauf:[],
    paddel:[['Kräftig paddeln',()=>{q.v=Math.min(6,q.v+1.5);sfx('kick')}],['Ans Ufer',()=>{q.p='schwimm';q.t=0;q.sd=Math.abs(s.x)>1?Math.sign(s.x):this.sd(s.d)}],['Überspringen',()=>this.weiter()]],schwimm:[['Überspringen',()=>this.weiter()]],wasser:[['Los, Winde zieht',()=>{q.zieh=1}]]}[q.p]||[]},
  weiter(){const s=S;s.x=klem(s.x,-randAn(s.d,-1)*.5,randAn(s.d,1)*.5);s.y=wasserY(s.x,s.d);this.fahr(7,'')},
  tu(i){const L=this.wahl();if(L[i||0]){L[i||0][1]();return true}return false},
  upd(dt){const s=S,q=s.sw;q.t+=dt;s.t+=dt;WETTER.tick(dt);const lenk=klem(CFG.hand===1?HAND.w/30:CFG.hand?HAND.jx||0:keyTilt||steerDeg()*CFG.inv/14,-1,1),vor=klem(CFG.hand===2?-(HAND.jy||0):pressDeg()/12,-1,1);
-  if(q.p==='lauf'){ // er rennt von selbst; nach vorn lehnen rafft die Zeit
-   q.v+=((vor>.3?30:5.2)-q.v)*Math.min(1,dt*2.5);s.d-=q.v*dt;s.v=Math.min(5.4,q.v);s.gehPh=(s.gehPh||0)+s.v*1.55*dt;const x=this.ufer(s.d,q.sd);s.x+=(x-s.x)*Math.min(1,dt*3);if(s.d<=q.ziel){this.anUfer();return}}
+  if(q.p==='lauf'&&q.frei)this.geh(s,q,dt,lenk,vor);
+  else if(q.p==='lauf'){ // er rennt von selbst; nach vorn lehnen rafft die Zeit
+   q.v+=((vor>.3?30:5.2)-q.v)*Math.min(1,dt*2.5);s.d-=q.v*dt;s.v=Math.min(5.4,q.v);s.gehPh=(s.gehPh||0)+s.v*1.55*dt;const x=this.damm(s.d,q.sd);s.x+=(x-s.x)*Math.min(1,dt*3);if(s.d<=q.ziel){this.anUfer();return}}
   else if(q.p==='bereit'){s.v=0;q.th=0}
   else if(q.p==='anlauf'){ // Landstart: das Seil spannt sich, drei Schritte, Sprung aufs Wasser
    const T=1.15,u=klem(q.t/T,0,1);q.v=1.5+6.5*u*u;s.v=Math.min(5.4,q.v);s.gehPh=(s.gehPh||0)+s.v*1.5*dt;s.d+=q.v*dt;const ein=q.sd*(aareUfer(s.d,q.sd)-3.2);s.x+=(ein-s.x)*Math.min(1,dt*(.4+3.6*u*u));
@@ -2502,6 +2506,8 @@ if(typeof document!=='undefined'&&typeof addEventListener==='function')addEventL
 // Geflogen wird in der Wiederholung: der eine fährt, danach fliegt der andere und filmt die gleiche Fahrt. Ohne Server und ohne das Bild des Fahrers zu stören
 // Zwei Sticks wie an der echten Fernsteuerung: links Höhe und Drehen, rechts vor, zurück und seitlich. Trägheit, höchstes Tempo und 120 m Höhe wie bei einer kleinen Filmdrohne, die Zahlen sind gerundet
 const DRO={an:0,m:0,q:null,B:[],film:0,I:[0,0,0,0],K:new Set(),N:[],nz:0,NAME:['Mitfliegen','Frei','Von selbst'],
+ // Tempo, Steigen, Sinken, Zug, Trägheit: klein nach Neo (Sport 8, 3, 2 m/s), gross nach Mavic 3 (Sport 21, 8, 6 m/s)
+ TYP:[['Klein',8,3,2,6.5,4.2],['Gross',21,8,6,10,3]],ty:0,
  boden(x,d){const v=OFFEN.an?OFFEN.r2v(x,d):[x,d];return Math.max(bergY(v[0],v[1]),surf(v[0],v[1]))},
  start(){const k=WIED.R[WIED.bei(WIED.p)],y=k.s.y,h=OFFEN.an?k.h:0;this.R=null;this.B=[];this.film=0;this.q={x:k.X[0]-Math.sin(h)*6,d:k.X[1]-Math.cos(h)*6,y:y+3,vx:0,vd:0,vy:0,a:h,w:0,pi:-.25,ro:0};this.an=1;FOTO.steh=null;FOTO.dr=this.q;this.ui()},
  aus(){this.an=0;this.film=0;FOTO.dr=null;this.K.clear();this.I=[0,0,0,0];for(const e of this.el||[])e.remove();this.el=null;for(const e of this.weg||[])e.style.display=e.dv||'';this.weg=null;const b=document.getElementById('wdro');if(b)b.textContent='Drohne fliegen'},
@@ -2514,8 +2520,8 @@ const DRO={an:0,m:0,q:null,B:[],film:0,I:[0,0,0,0],K:new Set(),N:[],nz:0,NAME:['
   if(this.film){this.lage(p);return}
   const I=this.ein(),m=this.m,s=Math.sin(q.a),c=Math.cos(q.a),kurv=v=>v*(.35+.65*Math.abs(v));let zx,zd,zy;
   if(m===2){const w=th+Math.PI+1.25*Math.sin(p*.42+.6),r=7.5+2.5*Math.sin(p*.31),tx=X+Math.sin(w)*r,td=D+Math.cos(w)*r,ty=y+2.6+1.5*Math.sin(p*.37);zx=rx+(tx-q.x)*1.6;zd=rd+(td-q.d)*1.6;zy=(ty-q.y)*1.6}
-  else{const f=kurv(I[3])*(m?14:9),e=kurv(I[2])*(m?14:9);zx=s*f+c*e+(m?0:rx);zd=c*f-s*e+(m?0:rd);zy=kurv(I[1])*(I[1]<0?4.5:6)}
-  const l=Math.hypot(zx,zd),vm=m===1?16:24;if(l>vm){zx*=vm/l;zd*=vm/l}const ax=zx-q.vx,ad=zd-q.vd,al=Math.hypot(ax,ad),am=(m===1?9:16)*dt,f=al>am?am/al:Math.min(1,dt*7),bx=al>am?ax/al:ax/9,bd=al>am?ad/al:ad/9;q.vx+=ax*f;q.vd+=ad*f;q.vy+=klem(zy-q.vy,-9*dt,9*dt);
+  else{const Y=this.TYP[this.ty],vt=m?Y[1]:Math.min(9,Y[1]),f=kurv(I[3])*vt,e=kurv(I[2])*vt;zx=s*f+c*e+(m?0:rx);zd=c*f-s*e+(m?0:rd);zy=kurv(I[1])*(I[1]<0?Y[3]:Y[2])}
+  const l=Math.hypot(zx,zd),vm=m===1?this.TYP[this.ty][1]:24;if(l>vm){zx*=vm/l;zd*=vm/l}const ax=zx-q.vx,ad=zd-q.vd,al=Math.hypot(ax,ad),am=(m===1?this.TYP[this.ty][4]:16)*dt,f=al>am?am/al:Math.min(1,dt*7),bx=al>am?ax/al:ax/9,bd=al>am?ad/al:ad/9;q.vx+=ax*f;q.vd+=ad*f;q.vy+=klem(zy-q.vy,-9*dt,9*dt);
   const ox=q.x,od=q.d;q.x+=q.vx*dt;q.d+=q.vd*dt;q.y+=q.vy*dt;
   // Nicht weiter weg als 110 m, dort endet das genaue Land
   {const e=q.x-X,g=q.d-D,r=Math.hypot(e,g);if(r>110){q.x=X+e/r*110;q.d=D+g/r*110}}
@@ -2532,9 +2538,9 @@ const DRO={an:0,m:0,q:null,B:[],film:0,I:[0,0,0,0],K:new Set(),N:[],nz:0,NAME:['
  ansehen(){if(this.film){this.film=0;this.R=null;this.text();return}if(this.B.length<20){const b=document.getElementById('wdrf');if(b){b.textContent='Zuerst fliegen';setTimeout(()=>{if(this.an)this.text()},1500)}return}this.film=1;WIED.p=this.B[0].T;WIED.lauf=1;WIED.text();this.text()},
  taste(e,ab){const c=e.code;if(!this.an||this.film||!/^(Arrow(Up|Down|Left|Right)|Key[WASD])$/.test(c))return false;e.preventDefault();e.stopImmediatePropagation();if(ab)this.K.delete(c);else this.K.add(c);return true},
  anz(b,r){const e=this.tl;if(!e)return;const t=performance.now();if(t-(this.tz||0)<150)return;this.tz=t;const q=this.q,k=Math.hypot(q.vx,q.vd);e.textContent=(this.h>.01?'Achtung, Hindernis · ':'')+'Höhe '+(q.y-b).toFixed(0)+' m · '+(k*3.6).toFixed(0)+' km/h · Fahrer '+r.toFixed(0)+' m'},
- text(){const a=document.getElementById('wdrm'),b=document.getElementById('wdrf');if(a){a.textContent='Art: '+this.NAME[this.m];a.style.display=this.film?'none':''}if(b)b.textContent=this.film?'Neu fliegen':'Flug ansehen';for(const s of this.st||[])s.style.display=this.film||this.m===2?'none':'';if(this.tl)this.tl.style.display=this.film?'none':''},
+ text(){const a=document.getElementById('wdrm'),b=document.getElementById('wdrf');if(a){a.textContent='Art: '+this.NAME[this.m];a.style.display=this.film?'none':''}if(b)b.textContent=this.film?'Neu fliegen':'Flug ansehen';{const t=document.getElementById('wdrt');if(t){t.textContent='Drohne: '+this.TYP[this.ty][0]+' · '+Math.round(this.TYP[this.ty][1]*3.6)+' km/h';t.style.display=this.film||this.m===2?'none':''}}for(const s of this.st||[])s.style.display=this.film||this.m===2?'none':'';if(this.tl)this.tl.style.display=this.film?'none':''},
  ui(){const d=FOTO.d,el=this.el=[],b0=document.getElementById('wdro');b0.textContent='Drohne aus';this.weg=[...d.children].filter(e=>e!==d.firstElementChild).concat(['wsteh','fotos'].map(i=>document.getElementById(i))).filter(Boolean);for(const e of this.weg){e.dv=e.style.display;e.style.display='none'}
-  const kn=(id,t,f)=>{const b=document.createElement('button');b.className='sec';b.id=id;b.textContent=t;b.style.pointerEvents='auto';b.onclick=f;b0.parentNode.insertBefore(b,b0.nextSibling);el.push(b);return b};kn('wdrf','Flug ansehen',()=>this.ansehen());kn('wdrm','',()=>{this.m=(this.m+1)%3;this.text()});
+  const kn=(id,t,f)=>{const b=document.createElement('button');b.className='sec';b.id=id;b.textContent=t;b.style.pointerEvents='auto';b.onclick=f;b0.parentNode.insertBefore(b,b0.nextSibling);el.push(b);return b};kn('wdrf','Flug ansehen',()=>this.ansehen());kn('wdrm','',()=>{this.m=(this.m+1)%3;this.text()});kn('wdrt','',()=>{this.ty=1-this.ty;try{localStorage.setItem('kf11_dro',this.ty)}catch(e){}this.text()});try{this.ty=+localStorage.getItem('kf11_dro')?1:0}catch(e){}
   const t=this.tl=document.createElement('div');t.style.cssText='position:absolute;left:50%;top:10px;transform:translateX(-50%);font:600 15px system-ui,sans-serif;color:#fff;background:rgba(12,26,40,.55);border-radius:10px;padding:6px 12px;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums';d.append(t);el.push(t);
   this.text();const unten=(d.firstElementChild.offsetHeight||100)+36;this.st=[0,1].map(i=>{const r=document.createElement('div'),k=document.createElement('div');r.id='wst'+i;r.setAttribute('aria-label',i?'Rechter Stick: vor, zurück, seitlich':'Linker Stick: Höhe und Drehen');r.style.cssText='position:absolute;bottom:'+unten+'px;width:116px;height:116px;border-radius:50%;box-sizing:border-box;border:2px solid rgba(255,255,255,.75);background:rgba(12,26,40,.28);touch-action:none;pointer-events:auto;'+(i?'right:max(16px,var(--sr,env(safe-area-inset-right)))':'left:max(16px,var(--sl,env(safe-area-inset-left)))');k.style.cssText='position:absolute;left:33px;top:33px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.92)';r.append(k);const T=i?['vor','zurück','links','rechts']:['hoch','runter','drehen','drehen'];T.forEach((w,j)=>{const s=document.createElement('span');s.textContent=w;s.style.cssText='position:absolute;font:600 12px system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:none;'+['left:0;right:0;text-align:center;top:-18px','left:0;right:0;text-align:center;bottom:-18px','left:5px;top:49px','right:5px;top:49px'][j];if(j<2)r.append(s)});
    let id=null;const los=()=>{id=null;this.I[2*i]=this.I[2*i+1]=0;k.style.transform=''},setz=e=>{const p=HXY(e);let cx=58,cy=58;for(let n=r;n&&n!==FOTO2.root();n=n.offsetParent){cx+=n.offsetLeft;cy+=n.offsetTop}let x=(p[0]-cx)/44,y=(p[1]-cy)/44;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}this.I[2*i]=x;this.I[2*i+1]=-y;k.style.transform='translate('+x*40+'px,'+y*40+'px)'};

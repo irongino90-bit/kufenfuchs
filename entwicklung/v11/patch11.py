@@ -106,8 +106,6 @@ open(P+'offen.js','a').write(D('contest11.js'))
 N('offen.js',[("startOrt(e){if(e.park)return PARK11.start(e.park,2);","startOrt(e){if(e.con)return[e.x,e.a,0];if(e.park)return PARK11.start(e.park,2);"),("s.E.th=s.E.park?o[2]","s.E.th=s.E.park||s.E.con?o[2]"),("if(!this.an()||!CFG.wstart)return;","if(!this.an()||!CFG.wstart||s.E.con)return;")])
 N('spiel.js',[("*(PIPE.tief>8?1.22:1)","*(PIPE.tief>8?1.22:PIPE.tief===7&&PIPE.R===11?1.35:1)")])
 N('r3.js',[("const api={ok:false,",D('r3con11.js')+"const api={ok:false,"),("\n bippBild(","\n conBild();bippBild(")])
-# Fehler seit Runde 75: «function fertig» im Block von spots10.js überschrieb im Browser das fertig() des Spiels, Sessions auf Zeit hörten nie auf
-N('spots10.js',[("fertig()","filterNeu()",3)])
 # ---- Runde 14: Ton in der Wiederholung, Saison
 open(P+'offen.js','a').write(D('ton11.js')+D('saison11.js'))
 # ---- Runde 15: selber sprayen
@@ -140,10 +138,6 @@ import shutil as _sh
 _sh.copytree(os.path.dirname(os.path.abspath(__file__))+'/lade',P+'lade',dirs_exist_ok=True)
 open(P+'offen.js','a').write(D('lade11.js'))
 N('index.html',[("if(S&&mode!=='menu')draw(dt);else if(window.R3&&R3.ok&&mode==='menu')","if(window.LADE&&LADE.halt());else if(S&&mode!=='menu')draw(dt);else if(window.R3&&R3.ok&&mode==='menu')")])
-# Farbblitz: ein einzelner Bildpunkt mit unmöglichem Wert (negativ oder keine Zahl) wurde vom Leuchten zu einem grossen bunten Fleck verschmiert, für ein Bild
-N('optik.js',[("vec3 k=min(texture2D(a,v+o).rgb,vec3(14.));","vec3 k=texture2D(a,v+o).rgb;k=vec3(k.r>0.?min(k.r,14.):0.,k.g>0.?min(k.g,14.):0.,k.b>0.?min(k.b,14.):0.);"),
- ("void main(){vec3 c=texture2D(a,v).rgb;vec3 n=(texture2D(a,v+vec2(px.x,0.)).rgb+texture2D(a,v-vec2(px.x,0.)).rgb+texture2D(a,v+vec2(0.,px.y)).rgb+texture2D(a,v-vec2(0.,px.y)).rgb)*.25;",
-  "vec3 ok(vec3 k){return vec3(k.r>0.?min(k.r,90.):0.,k.g>0.?min(k.g,90.):0.,k.b>0.?min(k.b,90.):0.);}\nvoid main(){vec3 c=ok(texture2D(a,v).rgb);vec3 n=(ok(texture2D(a,v+vec2(px.x,0.)).rgb)+ok(texture2D(a,v-vec2(px.x,0.)).rgb)+ok(texture2D(a,v+vec2(0.,px.y)).rgb)+ok(texture2D(a,v-vec2(0.,px.y)).rgb))*.25;")])
 # ---- Runde 21: echtes Umland in Bremgarten, Zürich, Estavayer, Niederbipp
 _sh.copytree(os.path.dirname(os.path.abspath(__file__))+'/fern',P+'fern',dirs_exist_ok=True)
 N('r3.js',[("new T.CircleGeometry(1400,48)","new T.CircleGeometry(330,48)"),("if(WE!=='aare')P.fest.add(see)}","if(WE!=='aare'&&!fernLeer())P.fest.add(see)}"),("see.position.set(0,y,-3690-1300);P.fest.add(see)}","see.position.set(0,y,-3690-1300);if(!fernLeer())P.fest.add(see)}")])
@@ -400,6 +394,50 @@ open(P+'rueck11.js','a').write(D('rang11.js'))
 # ---- Runde 64: Flüssigkeit messen, Bildqualität je Welt
 open(P+'rueck11.js','a').write(D('fluss11.js'))
 N('r3.js',[("if(a<20.5||QL.lv>3)return;QL.lv++;\n if(QL.lv===3){sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}P.fall.visible=false}else if(QL.lv===4)sun.castShadow=false;schaerfe()}","if(a<20.5||QL.lv>3||typeof FLU!=='undefined'&&!FLU.darf())return;stufe(QL.lv+1);if(typeof FLU!=='undefined')FLU.runter(QL.lv)}\n// Stufe in beide Richtungen setzen\nfunction stufe(lv){const v=QL.lv;QL.lv=Math.max(0,Math.min(4,lv));QL.n=QL.sum=0;if(!sun)return;const mp=QL.lv>2||api.graf===2?1024:2048;if(sun.shadow.mapSize.x!==mp){sun.shadow.mapSize.set(mp,mp);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}sun.castShadow=QL.lv<4;if(v!==QL.lv)schaerfe()}"),("info:()=>api.zahl||rn.info.render,schaerfe,","info:()=>api.zahl||rn.info.render,schaerfe,stufe,")])
+# ---- Runde 65: Lenkgefühl (LENK steht in spiel.js, weil der Motor es braucht), Einstellung lenkg
+open(P+'spiel.js','a').write(D('lenk11.js'))
+N('spiel.js',[("if(Math.abs(raw)<.04)raw=0;tiltSm+=(raw-tiltSm)*Math.min(1,dt*CFG.lag*(CFG.gef||.7));\n const tilt","if(Math.abs(raw)<.04)raw=0;if(LENK.an()&&CFG.hand!==2)tiltSm=LENK.lies(dt);else tiltSm+=(raw-tiltSm)*Math.min(1,dt*CFG.lag*(CFG.gef||.7));\n const tilt"),
+ ("(auf?FR().auf:FR().ab)","(auf?FR().auf*LENK.auf():FR().ab)")])
+N('offen.js',[("if(Math.abs(raw)<.04)raw=0;tiltSm+=(raw-tiltSm)*Math.min(1,dt*CFG.lag*(CFG.gef||.7))}","if(Math.abs(raw)<.04)raw=0;if(LENK.an()&&CFG.hand!==2)tiltSm=LENK.lies(dt);else tiltSm+=(raw-tiltSm)*Math.min(1,dt*CFG.lag*(CFG.gef||.7))}"),
+ ("const q=(SK?11:3.8+2.6*pr)*dt,","const q=(SK?11:3.8+2.6*pr)*LENK.wechsel()*dt,"),
+ ("m(){return CFG.ausg===2?1:.7}","m(){return CFG.ausg===2?1:LENK.an()?.4:.7}"),
+ ("if(Math.abs(q)<3.2)this.c+=(q-this.c)*Math.min(1,dt*.35);","if(LENK.an()){if(Math.abs(q)<2.4)this.c+=(q-this.c)*Math.min(1,dt*.05)}else if(Math.abs(q)<3.2)this.c+=(q-this.c)*Math.min(1,dt*.35);")])
+N('index.html',[(" lag:{l:'Reaktion'"," lenkg:{l:'Lenkgefühl',v:[['neu: fein und direkt',1],['wie bisher',0]]},\n lag:{l:'Reaktion'"),("const DESC={","const DESC={lenkg:'Neu: kleines Kippen wirkt sofort und gleichmässig, ohne dass er danach zu stark einlenkt. Gilt auf dem Brett und beim Kippen in der Hand.',"),("['Steuerung',['tv',","['Steuerung',['lenkg','tv',")])
+N('menu10.js',[("['Lenken',['fine',","['Lenken',['lenkg','fine',")])
+# Mitteldamm begehbar, Weg frei, Gang zum Ausprobieren (WST.p 'lauf' mit frei:1)
+N('aare.js',[("O({t:'baum',x:xe,d:e,s:s||.85+r()*.9,k:Math.floor(r()*3)})}","{const m=e<1660&&xe>0&&typeof KAN!=='undefined'?KAN.mitte(e):0;O({t:'baum',x:m&&xe<m+3?m+2.1:xe,d:e,s:s||.85+r()*.9,k:Math.floor(r()*3)})}}"),
+ ("O({t:'plakat',x:s*(uferE(e,s)+5),d:e,w:s,k:i})","O({t:'plakat',x:s>0&&e<1660&&KAN.mitte(e)?KAN.mitte(e)+2:s*(uferE(e,s)+5),d:e,w:s,k:i})")])
+N('r3.js',[("const x=homUfer(d,sd,3.4);homMann(","const x=homUfer(d,sd,sd<0?1.9:3.4);homMann("),
+ ("for(const q of [-1,1]){B.add(box(L,.08,.08),m,c,y+H+1.1,-e+q*1.24);B.add(box(L,.05,.05),m,c,y+H+.55,-e+q*1.24);for(let x=x0;x<=x1;x+=2)B.add(box(.06,1.1,.06),m,x,y+H+.55,-e+q*1.24)}",
+  "const D0=KAN.mitte(e)-1.5,D1=D0+3;for(const q of [-1,1]){for(const [a,b] of [[x0,D0],[D1,x1]]){B.add(box(b-a,.08,.08),m,(a+b)/2,y+H+1.1,-e+q*1.24);B.add(box(b-a,.05,.05),m,(a+b)/2,y+H+.55,-e+q*1.24)}for(let x=x0;x<=x1;x+=2)if(x<D0||x>D1)B.add(box(.06,1.1,.06),m,x,y+H+.55,-e+q*1.24);for(const x of [D0,D1])B.add(box(.08,1.14,.08),m,x,y+H+.57,-e+q*1.24)}")])
+N('offen.js',[(" // Mitteldamm: links im Bild,"," damm(d,sd){const e=AL-d,m=sd<0&&e<1660&&typeof KAN!=='undefined'?KAN.mitte(e):0;return m?-m:this.ufer(d,sd)},\n // Frei auf dem Damm gehen: kippen dreht, nach vorn lehnen rennt, zurücklehnen bleibt stehen. Links und rechts ist beim Wasser Schluss\n geh(s,q,dt,lenk,vor){q.v+=((vor>.3?5.2:vor<-.3?0:1.7)-q.v)*Math.min(1,dt*3);q.w=(q.w||0)+(lenk*1.9-(q.w||0))*Math.min(1,dt*7);q.th+=q.w*dt;q.cam=q.th;s.v=q.v;s.gehPh=(s.gehPh||0)+q.v*1.55*dt;s.x+=Math.sin(q.th)*q.v*dt;s.d+=Math.cos(q.th)*q.v*dt;s.d=s.d>1290?klem(s.d,1300,AL-5):klem(s.d,30,1240);const e=AL-s.d,g=q.sd,m=g<0&&e<1660?KAN.mitte(e):0,a=aareUfer(s.d,g)+1.1,b=m?2*m-a:a+16;s.x=g*klem(g*s.x,a,b)},\n // Mitteldamm: links im Bild,"),
+ ("s.d=w[1]-16;s.x=this.ufer(s.d,this.sd(s.d));","s.d=w[1]-(w[0]===0?1:16);s.x=this.damm(s.d,this.sd(s.d));"),
+ ("['Ins Wasser',()=>this.wasser()],['Überspringen',()=>this.weiter()]],anlauf:[],","['Ins Wasser',()=>this.wasser()],['Überspringen',()=>this.weiter()],['Zu Fuss',()=>{q.p='lauf';q.t=0;q.frei=1;q.th=q.cam=Math.PI*.999}]],anlauf:[],"),
+ ("return{lauf:[hier,['Ganz ausziehen'","return{lauf:q.frei?[hier,['Überspringen',()=>this.weiter()]]:[hier,['Ganz ausziehen'"),
+ ("if(q.p==='lauf'){ //","if(q.p==='lauf'&&q.frei)this.geh(s,q,dt,lenk,vor);\n  else if(q.p==='lauf'){ //"),
+ ("const x=this.ufer(s.d,q.sd);s.x+=(x-s.x)*Math.min(1,dt*3);if(s.d<=q.ziel)","const x=this.damm(s.d,q.sd);s.x+=(x-s.x)*Math.min(1,dt*3);if(s.d<=q.ziel)")])
+# Bewegung des Körpers im Bild: schneller sichtbar, sonst wirkt auch eine rasche Lenkung träge
+N('spiel.js',[("s.lean+=(tilt-s.lean)*Math.min(1,dt*8*(CFG.gef||.7));","s.lean+=(tilt-s.lean)*Math.min(1,dt*(LENK.an()?13:8)*(CFG.gef||.7));")])
+# Shop-Link (Nero 31.12.: «LABOR9.ch»)
+N('rueck11.js',[("Die Motive sind Entwürfe fürs Spiel, bestellen kannst du sie noch nicht.","Die Motive sind Entwürfe fürs Spiel. Was es wirklich gibt, steht im Shop."),
+ ("bei Pulli und T-Shirt.')]","bei Pulli und T-Shirt.'),E('p',{},E('a',{href:'https://www.labor9.ch',target:'_blank',rel:'noopener',style:'display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:700'},'Zum LABOR9-Shop ↗'))]"),
+ ("aarau:[['Webcams","aarau:[['LABOR9-Shop','https://www.labor9.ch'],['Webcams"),
+ ("const NEU={L:[","const NEU={L:[[66,'Snowboards mit echter Form','Fünf Shapes mit Masse, Taillierung, Vorspannung und Stahlkante. In «Mein Rider» unter Brett.','rider','Brett'],\n [65,'Lenken fühlt sich neu an','Kleines Kippen wirkt sofort, starkes nicht mehr zu heftig. In den Einstellungen unter «Lenkgefühl» gibt es auch «wie bisher».'],\n [65,'Mitteldamm am Homespot','Der Damm ist frei und geht eben über den Steg. Am Ufer auf «Zu Fuss» tippen.','aare','bhome'],\n ")])
+# Drohne (Nero 31.12.: «vorerst nimmst du DJI Neo oder DJI Mavic»): klein und gross nach den Datenblättern, im Spiel ohne Markennamen
+N('offen.js',[("NAME:['Mitfliegen','Frei','Von selbst'],","NAME:['Mitfliegen','Frei','Von selbst'],\n // Tempo, Steigen, Sinken, Zug, Trägheit: klein nach Neo (Sport 8, 3, 2 m/s), gross nach Mavic 3 (Sport 21, 8, 6 m/s)\n TYP:[['Klein',8,3,2,6.5,4.2],['Gross',21,8,6,10,3]],ty:0,"),
+ ("const f=kurv(I[3])*(m?14:9),e=kurv(I[2])*(m?14:9);","const Y=this.TYP[this.ty],vt=m?Y[1]:Math.min(9,Y[1]),f=kurv(I[3])*vt,e=kurv(I[2])*vt;"),
+ ("zy=kurv(I[1])*(I[1]<0?4.5:6)}","zy=kurv(I[1])*(I[1]<0?Y[3]:Y[2])}"),
+ ("vm=m===1?16:24;","vm=m===1?this.TYP[this.ty][1]:24;"),("am=(m===1?9:16)*dt,","am=(m===1?this.TYP[this.ty][4]:16)*dt,"),
+ ("kn('wdrm','',()=>{this.m=(this.m+1)%3;this.text()});","kn('wdrm','',()=>{this.m=(this.m+1)%3;this.text()});kn('wdrt','',()=>{this.ty=1-this.ty;try{localStorage.setItem('kf11_dro',this.ty)}catch(e){}this.text()});try{this.ty=+localStorage.getItem('kf11_dro')?1:0}catch(e){}"),
+ ("if(b)b.textContent=this.film?'Neu fliegen':'Flug ansehen';","if(b)b.textContent=this.film?'Neu fliegen':'Flug ansehen';{const t=document.getElementById('wdrt');if(t){t.textContent='Drohne: '+this.TYP[this.ty][0]+' · '+Math.round(this.TYP[this.ty][1]*3.6)+' km/h';t.style.display=this.film||this.m===2?'none':''}}")])
+# ---- Runde 66: Snowboards nach echten Massen, Form und Grafik getrennt (form11.js steht in rider10.js)
+open(P+'rider10.js','a').write(D('form11.js'))
+_t=open(P+'r3.js').read();_a=_t.index("function brettNeu(M_,q){");_b=_t.index("const OVAL=[",_a);_t=_t[:_a]+D('r3form11.js')+_t[_b:];open(P+'r3.js','w').write(_t)
+N('r3.js',[("cx=260,cy=74,sp=art==='snow'&&q.x[0]||0,P=[];","cx=260,cy=74,sp=0,P=[];if(art==='snow')return snowKachel(q,c,x);")])
+N('menu10.js',[("q.t&&typeof q.t==='string'?q.t:q.l+' cm, Taille '+q.w+' mm'","q.t&&typeof q.t==='string'?q.t:SHAPE.zeile(q)")])
+N('rueck11.js',[(" umriss(x,W,H,k,i){if(k==='bx')"," umriss(x,W,H,k,i){if(k==='b'){const f=SHAPE.f(RIDER.BRETTER[RIDER.d&&RIDER.d.b||0]),m=SHAPE.max(f)*2;x.beginPath();SHAPE.rand(f,60).forEach((p,j)=>{const a=p[0]/f.l*W,b=H*(.5+p[1]/m*(i?-1:1));j?x.lineTo(a,b):x.moveTo(a,b)});x.closePath();return}if(k==='bx')")])
+# Deck des Skateboards: Nose länger und eckiger als das Tail, wie bei einem üblichen Deck (8,25 × 32 Zoll)
+N('mensch.js',[("const LZ=.64,hw=z=>{const a=Math.abs(z);return a<.44?.158:.158*Math.sqrt(Math.max(0,1-((a-.44)/(LZ-.44))**2.3))}","const LZ=.64,hw=z=>{const a=Math.abs(z),e=z<0?.4:.43,n=z<0?2.75:2.35;return a<e?.158-(z>0?.003*(a/e)**2:0):(z<0?.158:.155)*Math.pow(Math.max(0,1-((a-e)/(LZ-e))**n),1/2.05)}")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

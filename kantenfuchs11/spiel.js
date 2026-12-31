@@ -168,12 +168,12 @@ function upd0(dt){const s=S;PIPE=pipeBei(s.d);if(s.flash>0){s.flash-=dt;dt*=.74}
  s.t+=dt;if(s.toastT>0)s.toastT-=dt;if(s.safe>0)s.safe-=dt;if(s.popT>0&&(s.popT-=dt)<=0&&!s.air)s.pop=false;
  const zn=zoneAn(s.d);if(zn!==s.zone){s.zone=zn;s.zT=4}if(s.trickT>0)s.trickT-=dt;if(s.zT>0)s.zT-=dt;
  // Lenken: Kippen zieht direkt zur Seite, Loslassen beendet den Bogen
- let raw=CFG.hand===1?(q=>Math.sign(q)*Math.pow(Math.abs(q),1.25))(klem(HAND.deg/24,-1,1)):CFG.hand===2?0:klem(steerDeg()/CFG.fine,-1,1);if(Math.abs(raw)<.04)raw=0;tiltSm+=(raw-tiltSm)*Math.min(1,dt*CFG.lag*(CFG.gef||.7));
+ let raw=CFG.hand===1?(q=>Math.sign(q)*Math.pow(Math.abs(q),1.25))(klem(HAND.deg/24,-1,1)):CFG.hand===2?0:klem(steerDeg()/CFG.fine,-1,1);if(Math.abs(raw)<.04)raw=0;if(LENK.an()&&CFG.hand!==2)tiltSm=LENK.lies(dt);else tiltSm+=(raw-tiltSm)*Math.min(1,dt*CFG.lag*(CFG.gef||.7));
  const tilt=klem(tiltSm*(CFG.hand?1:CFG.inv)+keyTilt,-1,1),edge=Math.sign(tilt)*Math.pow(Math.abs(tilt),1.3),pr=praep(s.x,s.d),imPipe=Math.abs(s.x-PIPE.x)<PIPE.R&&s.d>PIPE.a&&s.d<PIPE.b;
- s.lean+=(tilt-s.lean)*Math.min(1,dt*8*(CFG.gef||.7));
+ s.lean+=(tilt-s.lean)*Math.min(1,dt*(LENK.an()?13:8)*(CFG.gef||.7));
  // Bogen: Kippen zieht weiterhin direkt zur Seite. Neu: seitwärts nie viel schneller als das eigene Tempo (runde Bögen statt Rutschen), beim Aufkanten baut sich der Druck kurz auf, beim Loslassen kommt er sofort zurück
  const lat=FR().lat*Math.min(LAT*(CFG.hand||typeof PARKS!=='undefined'&&PARKS[WE]?Math.max(1,(s.v2||0)/(V0*(CFG.diff||1)*1.12)):1)*(1.2-.2*Math.max(pr,parkMix(s.d))),(s.v2||0)*1.15+2.5),auf=edge*s.vx>=0&&Math.abs(edge)*lat>Math.abs(s.vx),qg=(s.air||imPipe)?0:(bergY(s.x+1.5,s.d,1)-bergY(s.x-1.5,s.d,1))/3;
- if(!s.pipe)s.vx+=(edge*lat*(s.air?.4:1)-klem(qg,-.8,.8)*3.2-s.vx)*Math.min(1,dt*(s.air?1.8:(auf?FR().auf:FR().ab)*(s.quer||1)*(.4+.6*(CFG.gef||.7))));
+ if(!s.pipe)s.vx+=(edge*lat*(s.air?.4:1)-klem(qg,-.8,.8)*3.2-s.vx)*Math.min(1,dt*(s.air?1.8:(auf?FR().auf*LENK.auf():FR().ab)*(s.quer||1)*(.4+.6*(CFG.gef||.7))));
  s.edge+=(((s.air||s.grind)?0:tilt)-s.edge)*Math.min(1,dt*8);
  const kk=s.air?null:kickAn(s.x,s.d);s.ramp=kk?kk.o:null;
  // Brett-Drehung aus dem Sensor
@@ -301,3 +301,16 @@ function fertig(){const s=S,E=s.E;if(s.filmT>0||!s.film&&s.best)s.film=FILMRING.
  if(E.session){const g=E.ok(s),st=s.stilB;m=g?(st>=88?3:st>=72?2:1):0;titel=g?['','Geschafft','Stark','Perfekt'][m]:'Noch nicht';txt=E.name+(s.bestN?' · '+s.bestN+', Stil '+st:'')+(g?'':' · '+E.t);if(m>(SAVE.spot[E.spot]||0))SAVE.spot[E.spot]=m}
  else{m=E.med?E.med.filter(q=>s.score>=q).length:0;titel=E.med?(m?['','Bronze','Silber','Gold'][m]:'Unten'):'Unten angekommen';txt=s.score+' Punkte in '+min+(s.bestN?' · bester Trick: '+s.bestN:'')+(E.med&&m<3?' · '+['Bronze','Silber','Gold'][m]+' ab '+E.med[m]:'');if(E.med&&m>(SAVE.med[E.id]||0))SAVE.med[E.id]=m;if(s.score>(SAVE.best[E.id]||0))SAVE.best[E.id]=s.score}
  if(typeof funEnde==='function'){const q=funEnde(s,m,txt,titel);m=q[0];txt=q[1];titel=q[2]}sichern();s.med=m;if(!alleFrei())txt+=' · '+sternText();mode='end';endT=performance.now();$('et').textContent=titel;$('em').textContent=txt;{const e=$('epl'),L=s.pl||[],M=new Map();for(const q of L){const a=M.get(q[0])||[0,0];a[0]++;a[1]+=q[1];M.set(q[0],a)}const Z=[...M].sort((a,b)=>b[1][1]-a[1][1]),sum=L.reduce((a,q)=>a+q[1],0);e.textContent='';if(Z.length){for(const [nm,a] of Z.slice(0,7)){const z=document.createElement('div');z.textContent=(a[0]>1?a[0]+'× ':'')+skn(nm)+'  +'+a[1];e.appendChild(z)}const z=document.createElement('div');z.style.fontWeight='700';z.style.marginTop='4px';z.textContent=(Z.length>7?'und '+(Z.length-7)+' weitere · ':'')+'Tricks zusammen '+sum+' · Total '+s.score;e.appendChild(z)}}show('end');if(m||!E.session)sfx('win')}
+
+// ===== Variante 11, Runde 65 (Nero 31.12., 19:05: «bei den ersten feinen Einlenkungen fast ein bisschen verzögert, und dann fast zu heftig, man korrigiert sich hin und her»): Lenkgefühl neu =====
+// Gemessen (steuer11.js): 2 bis 3 Grad Kippen drehten je Grad nur ein Drittel so stark wie 8 Grad, und bis zum vollen Bogen verging bis über eine Sekunde. Beides zusammen lässt einen übersteuern
+// Darum: 1. Filter, der nur in Ruhe glättet und bei Bewegung durchlässt (One-Euro-Filter, Casiez u. a. 2012, eigene Umsetzung), 2. kleiner Vorhalt aus dem Tempo der Bewegung gegen die restliche Trägheit, 3. weiche statt harte Ruhezone, 4. fast gerade Kurve ab der Mitte
+const LENK={x:null,d:0,t:-1,an(){return CFG.lenkg!==0},
+ filt(x,dt){if(this.x===null||!(dt>0)||dt>.2){this.x=x;this.d=0;return x}const al=f=>{const r=6.2832*f*dt;return r/(r+1)},v=klem((x-(this.r===undefined?x:this.r))/dt,-400,400);this.r=x;this.d+=(v-this.d)*al(3.2);const g=(CFG.lag||12)/12*(.55+.65*(CFG.gef||.7));this.x+=(x-this.x)*al((1.9+.22*Math.abs(this.d))*g);return this.x+klem(this.d*.075,-3.2,3.2)},
+ // Ausgang so, dass zusammen mit dem Exponenten 1,3 des Motors die gewünschte Kurve entsteht
+ kurve(a){const b=Math.min(1.3,Math.abs(a)),z=b<.036?b*b/.072:b-.018;return Math.sign(a)*Math.pow(Math.min(1,z*(SK?.7+.32*Math.min(1,z):.78+.24*Math.min(1,z))),1/1.3)},
+ lies(dt){const h=CFG.hand===1;return this.kurve(this.filt(h?(typeof HAND!=='undefined'?HAND.deg||0:0):steerDeg(),dt)/(h?24:CFG.fine))},
+ neu(){this.x=null;this.r=undefined;this.d=0},
+ // Wie schnell der Bogen kommt: nur beim Aufkanten, das Loslassen war schon schnell
+ auf(){return this.an()&&CFG.hand!==2?1.55:1},wechsel(){return this.an()&&CFG.hand!==2?1.7:1}};
+window.LENK=LENK;

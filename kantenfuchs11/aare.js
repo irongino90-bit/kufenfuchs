@@ -47,7 +47,11 @@ let KANF=null;const KAN={h(e,xe){if(!KANF)KANF=Uint8Array.from(atob(KANAL.Z),c=>
  y(e,xe,a,o,bd){let r=this.h(e,xe)+(vnoise(xe/9,e/11)-.5)*.3*Math.min(1,o/6);if(a>200)r=this.h(e,xe)+Math.min(40,(a-200)*(xe<0&&e>1040?.16:.004));const q=this.aa(e);if(q&&xe>q[0]-3&&xe<q[1]+3)r=Math.min(r,-6.2-1.3*glatt((Math.min(xe-q[0],q[1]-xe)+3)/7));
   const k=1.2*Math.min(1,o/3);r=k+(r-k)*glatt(o/4);if(bd){const z=a<bd[0]?bd[0]-a:a-bd[1];r=Math.min(r,.25+z*.6)}
   // Rampen zu den zwei Fussgängerbrücken
-  for(const s of [AL-HSTEG,AL-STEG]){const l=Math.abs(e-s);if(l<9){const z=xe<0?a-(s>500?30:25):a-(s>500?46:55);if(z>-1&&z<22){const w=1-glatt((l-1.5)/6);r+=Math.max(0,STEGH-.1-Math.max(0,z)*.11-r)*w}}}return r}};
+  for(const s of [AL-HSTEG,AL-STEG]){const l=Math.abs(e-s);if(l<9){const z=xe<0?a-(s>500?30:25):a-(s>500?46:55);if(z>-1&&z<22){const w=1-glatt((l-1.5)/6);r+=Math.max(0,STEGH-.1-Math.max(0,z)*.11-r)*w}}}
+  // Mitteldamm (Runde 65, Nero 31.12., 19:03): die Stege liegen auf dem Damm auf. Der Weg steigt sanft auf die Höhe der Gehplatte, quert sie eben und fällt wieder. Der Anstieg ist angenommen
+  if(xe>0&&bd)for(const s of [AL-HSTEG,AL-STEG]){const l=Math.abs(e-s);if(l<24){const w=(1-glatt((l-2)/21))*glatt(o/2.4)*glatt((bd[0]-a)/1.9);r+=Math.max(0,STEGH+.02-r)*w}}return r},
+ // Mitte des Damms, Abstand von der Achse
+ mitte(e){const b=bandE(e,1),u=uferE(e,1);return b&&b[0]-u<12?(u+b[0])/2:0}};
 function aareY(x,d){const e=AL-d,xe=-x,a=Math.abs(xe),u=uferE(e,xe),o=a-u;
  if(o<=0)return grundY(d)+formY(x,d)*(1-glatt((o+6)/6));
  const t0=tiefY(d),ob=grundY(d)-t0,b=bandE(e,xe);
@@ -77,7 +81,7 @@ function aareBau(H){const {kick,rail,welle,jib,r}=H,V=VNOM,O=o=>H.O(Object.assig
  {const s=78+V*4;for(let d=1900,i=0;d<2830;d+=s,i++){kick(['m','m','xl'][i%3],i%4===3?-6:0,d,i%3===2?6.5:5.5,0,-1);if(d<2780)rail(i%2?9:-9,d+16,40,[{box:1,rh:.7,col:1},{col:2,rh:.8},{col:0,rb:1.4,rh:.7},{box:1,rh:.7,col:3}][i%4])}}
  tunnelBau(H);
  // ---- Bäume: an den Dämmen des Kanals, auf dem Inseli und auf der Zurlindeninsel, Wald am Hungerberg. Gerechnet flussabwärts ----
- const baum=(xe,e,s)=>{if(!aareNassE(xe,e)&&Math.abs(xe)>uferE(e,xe)+2.5&&!(typeof aareHausAn==='function'&&aareHausAn(xe,e)))O({t:'baum',x:xe,d:e,s:s||.85+r()*.9,k:Math.floor(r()*3)})};
+ const baum=(xe,e,s)=>{if(!aareNassE(xe,e)&&Math.abs(xe)>uferE(e,xe)+2.5&&!(typeof aareHausAn==='function'&&aareHausAn(xe,e))){const m=e<1660&&xe>0&&typeof KAN!=='undefined'?KAN.mitte(e):0;O({t:'baum',x:m&&xe<m+3?m+2.1:xe,d:e,s:s||.85+r()*.9,k:Math.floor(r()*3)})}};
  for(let e=-250;e<AL+40;e+=9){const uL=uferE(e,-1),uR=uferE(e,1),kan=e<1660,bru=[HSTEG,STEG,KWBR,PONT,ZURL].some(q=>Math.abs(AL-q-e)<12)||(e>1670&&e<1780);if(bru)continue;
   if(r()<(kan?.7:.45))baum(-(uL+5+r()*(kan?5:12)),e+r()*7);if(r()<(kan?.7:e>1940&&e<2230?.5:e<1940?.8:.25))baum(uR+5+r()*(kan?5:10),e+r()*7);
   if(e<1950){if(r()<.8)baum(-(150+r()*90),e+r()*8,1.1+r());if(r()<.6)baum(-(240+r()*90),e+r()*8,1.2+r())}            // Hungerberg
@@ -87,7 +91,7 @@ function aareBau(H){const {kick,rail,welle,jib,r}=H,V=VNOM,O=o=>H.O(Object.assig
   if(e>2050&&e<2230&&r()<.35)baum(uR+30+r()*90,e+r()*8)}
  // ---- Häuser: die echten Umrisse stehen in aarekarte.js und werden in aareFest gebaut ----
  for(let e=2245;e<2540;e+=26)O({t:'lampe',x:uferE(e,1)+5,d:e});
- for(let i=0;i<6;i++){const e=[1020,1330,1600,2080,2400,2800][i],s=i%2?-1:1;O({t:'plakat',x:s*(uferE(e,s)+5),d:e,w:s,k:i})}}
+ for(let i=0;i<6;i++){const e=[1020,1330,1600,2080,2400,2800][i],s=i%2?-1:1;O({t:'plakat',x:s>0&&e<1660&&KAN.mitte(e)?KAN.mitte(e)+2:s*(uferE(e,s)+5),d:e,w:s,k:i})}}
 const EV_AARE=[{id:'bsession',name:'Session',sub:'Ein Spot, eine Aufgabe. Danach geht es von selbst weiter.',session:true},
  {id:'frei',name:'Freeride',sub:'Fahren ohne Aufgabe. Pont Neuf oder Homespot wählen.',a:20,x:0},
  {id:'bhome',name:'Homespot',sub:'Ein Kilometer Seil: den schmalen Kanal hinauf bis zur Winde auf der Brücke.',a:1857,b:HSTEG-8,x:0,med:[400,1000,2000]},

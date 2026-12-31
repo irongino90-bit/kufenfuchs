@@ -493,6 +493,12 @@ _p=open(P+'parks.js').read()
 for _x,_y in (("B(c).style.display=CFG.wisch?'none':'block'","B(c).style.display=CFG.wisch&&CFG.wisch!==3?'none':'block'"),("if(CFG.wisch===2&&dy<-20&&!S.grind)","if(CFG.wisch>=2&&dy<-20&&!S.grind)"),("if(typeof trickWisch==='function'&&trickWisch(","if(CFG.wisch===3&&!(OFFEN.an&&(OFFEN.W.surf||OFFEN.W.flieg||OFFEN.W.mx))){const d=Math.round(Math.atan2(dx,-dy)/(Math.PI/4)+8)%8;if(!SB()&&(d===2||d===6))handSpin(d===2?1:-1);else WI.flip(d);return}\n   if(typeof trickWisch==='function'&&trickWisch(")):
  assert _p.count(_x)==1,_x;_p=_p.replace(_x,_y)
 _p=_p.replace("#handui .hw{position:fixed;","#handui .hw{z-index:-1;position:fixed;");open(P+'parks.js','w').write(_p)
+# Reparatur (Nero 31.12., 19:04: «in Variante 10 nur noch das Nötigste reparieren»): Sessions auf Zeit hörten nie auf, weil «function fertig» in spots10.js das fertig() des Spiels überschrieb; dazu einzelne unmögliche Bildpunkte, die als bunter Fleck aufblitzten
+_t=open(P+'spots10.js').read();assert _t.count('fertig()')==3;open(P+'spots10.js','w').write(_t.replace('fertig()','filterNeu()'))
+_t=open(P+'optik.js').read()
+for _a,_b in [('vec3 k=min(texture2D(a,v+o).rgb,vec3(14.));', 'vec3 k=texture2D(a,v+o).rgb;k=vec3(k.r>0.?min(k.r,14.):0.,k.g>0.?min(k.g,14.):0.,k.b>0.?min(k.b,14.):0.);'), ('void main(){vec3 c=texture2D(a,v).rgb;vec3 n=(texture2D(a,v+vec2(px.x,0.)).rgb+texture2D(a,v-vec2(px.x,0.)).rgb+texture2D(a,v+vec2(0.,px.y)).rgb+texture2D(a,v-vec2(0.,px.y)).rgb)*.25;', 'vec3 ok(vec3 k){return vec3(k.r>0.?min(k.r,90.):0.,k.g>0.?min(k.g,90.):0.,k.b>0.?min(k.b,90.):0.);}\nvoid main(){vec3 c=ok(texture2D(a,v).rgb);vec3 n=(ok(texture2D(a,v+vec2(px.x,0.)).rgb)+ok(texture2D(a,v-vec2(px.x,0.)).rgb)+ok(texture2D(a,v+vec2(0.,px.y)).rgb)+ok(texture2D(a,v-vec2(0.,px.y)).rgb))*.25;')]:
+ assert _t.count(_a)==1;_t=_t.replace(_a,_b)
+open(P+'optik.js','w').write(_t)
 # Runde 87: ohne Netz spielbar. Eigene Module tragen den Stand im Namen, damit alte und neue Dateien sich nie mischen; sw.js legt alles ab
 import re,json
 from urllib.parse import quote

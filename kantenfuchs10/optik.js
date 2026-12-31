@@ -85,10 +85,11 @@ const VS='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}'
 export class Film{
  constructor(rn){this.rn=rn;this.c=new T.OrthographicCamera(-1,1,1,-1,0,1);this.q=new T.Mesh(new T.PlaneGeometry(2,2));this.q.frustumCulled=false;this.s=new T.Scene();this.s.add(this.q);
   const mk=(fs,u)=>new T.ShaderMaterial({vertexShader:VS,fragmentShader:fs,uniforms:u,depthTest:false,depthWrite:false});
-  this.hell=mk(`varying vec2 v;uniform sampler2D a;uniform vec2 px;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.)*px;vec3 k=min(texture2D(a,v+o).rgb,vec3(14.));float l=max(k.r,max(k.g,k.b));c+=k*smoothstep(1.15,2.6,l);}gl_FragColor=vec4(c*.25,1.);}`,{a:{value:null},px:{value:new T.Vector2()}});
+  this.hell=mk(`varying vec2 v;uniform sampler2D a;uniform vec2 px;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.)*px;vec3 k=texture2D(a,v+o).rgb;k=vec3(k.r>0.?min(k.r,14.):0.,k.g>0.?min(k.g,14.):0.,k.b>0.?min(k.b,14.):0.);float l=max(k.r,max(k.g,k.b));c+=k*smoothstep(1.15,2.6,l);}gl_FragColor=vec4(c*.25,1.);}`,{a:{value:null},px:{value:new T.Vector2()}});
   this.blur=mk(`varying vec2 v;uniform sampler2D a;uniform vec2 d;void main(){vec3 c=texture2D(a,v).rgb*.227;c+=(texture2D(a,v+d*1.385).rgb+texture2D(a,v-d*1.385).rgb)*.316;c+=(texture2D(a,v+d*3.231).rgb+texture2D(a,v-d*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}`,{a:{value:null},d:{value:new T.Vector2()}});
   this.aus=mk(`varying vec2 v;uniform sampler2D a,b;uniform vec2 px;uniform vec3 so,sf;uniform float sr,te;
-void main(){vec3 c=texture2D(a,v).rgb;vec3 n=(texture2D(a,v+vec2(px.x,0.)).rgb+texture2D(a,v-vec2(px.x,0.)).rgb+texture2D(a,v+vec2(0.,px.y)).rgb+texture2D(a,v-vec2(0.,px.y)).rgb)*.25;c=max(c+(c-n)*.32*(1.-smoothstep(1.2,3.,max(c.r,c.g))),0.);
+vec3 ok(vec3 k){return vec3(k.r>0.?min(k.r,90.):0.,k.g>0.?min(k.g,90.):0.,k.b>0.?min(k.b,90.):0.);}
+void main(){vec3 c=ok(texture2D(a,v).rgb);vec3 n=(ok(texture2D(a,v+vec2(px.x,0.)).rgb)+ok(texture2D(a,v-vec2(px.x,0.)).rgb)+ok(texture2D(a,v+vec2(0.,px.y)).rgb)+ok(texture2D(a,v-vec2(0.,px.y)).rgb))*.25;c=max(c+(c-n)*.32*(1.-smoothstep(1.2,3.,max(c.r,c.g))),0.);
 c+=texture2D(b,v).rgb*.62;vec2 q=(v-so.xy)*vec2(sr,1.);c+=sf*so.z*(.1*exp(-dot(q,q)*3.2)+.07*exp(-dot(q,q)*22.));
 vec2 w=v-.5;c*=1.-dot(w,w)*.42;float l=dot(c,vec3(.21,.72,.07));c=mix(vec3(l),c,1.09);c*=mix(vec3(.965,.99,1.05),vec3(1.035,1.,.955),smoothstep(.04,.9,l));
 gl_FragColor=vec4(c,1.);
