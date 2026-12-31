@@ -1,0 +1,3 @@
+// ===== Variante 11, Runde 49: Leute auf dem Pont Neuf, nur solange man von dort zuschaut =====
+let ZUG_=null;
+function zusLeute(an){if(!an||WE!=='aare'){if(ZUG_)ZUG_.visible=false;return}if(!ZUG_){ZUG_=new T.Group();for(const [l,q,n,k] of [[4.2,-7.9,3,2],[-3.6,-7.9,2,5],[13,-7.9,2,3],[-4.4,7.9,3,4],[4.6,7.9,2,1],[-15,7.9,2,6]]){const g=gruppe({n,k,ab:.85,dreh:-Math.PI/2}),m=g.children[0],h=new T.Group(),p=ZUS.ort(l,q),v=ZUS.ort(l,q+Math.sign(q));m.rotation.y=-Math.PI/2;h.add(g);h.position.set(p[0],ZUS.hoch(l),-p[1]);h.rotation.y=Math.atan2(v[0]-p[0],-(v[1]-p[1]));ZUG_.add(h)}world.add(ZUG_)}ZUG_.visible=true}

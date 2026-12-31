@@ -340,6 +340,9 @@ N('r3.js',[("const kreis=(p,R,h,f)=>{if(!drin(p))return;","const kreis=(p,R,h,f)
 open(P+'rueck11.js','a').write(D('set11.js'))
 N('spots10.js',[("typeof REISE!=='undefined'?REISE.knopf(o,mal):'',","typeof REISE!=='undefined'?REISE.knopf(o,mal):'',typeof SETS!=='undefined'?SETS.karte(o,()=>{const t=L.scrollTop;liste();L.scrollTop=t}):'',")])
 N('menu10.js',[(" S.forEach((s,n)=>re.append(E('button',{role:'tab',onclick:()=>{tab=n;"," S.push(['Sets',()=>SETS.seite(mal)]);S.forEach((s,n)=>re.append(E('button',{role:'tab',onclick:()=>{tab=n;")])
+# ---- Runde 49: vom Pont Neuf zuschauen (Fahrten fern/zuschau.json aus zuschau11.py)
+open(P+'rueck11.js','a').write(D('zus11.js'))
+N('r3.js',[("const api={jahrT,ok:false,",D('r3zus11.js')+"const api={zus:zusLeute,jahrT,ok:false,"),("cam.position.set(a[0],R.y,-a[1]);cam.fov=52;","cam.position.set(a[0],R.y,-a[1]);cam.fov=R.fov||52;")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
