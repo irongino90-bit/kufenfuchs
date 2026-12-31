@@ -397,6 +397,9 @@ N('menu10.js',[("'ruf','stim'","'ruf','stim','gest'")])
 open(P+'rueck11.js','a').write(D('parkt11.js'))
 # ---- Runde 63: Rangliste auf dem Gerät, Hinweis vor dem Brett (lädt zuletzt, umschliesst start)
 open(P+'rueck11.js','a').write(D('rang11.js'))
+# ---- Runde 64: Flüssigkeit messen, Bildqualität je Welt
+open(P+'rueck11.js','a').write(D('fluss11.js'))
+N('r3.js',[("if(a<20.5||QL.lv>3)return;QL.lv++;\n if(QL.lv===3){sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}P.fall.visible=false}else if(QL.lv===4)sun.castShadow=false;schaerfe()}","if(a<20.5||QL.lv>3||typeof FLU!=='undefined'&&!FLU.darf())return;stufe(QL.lv+1);if(typeof FLU!=='undefined')FLU.runter(QL.lv)}\n// Stufe in beide Richtungen setzen\nfunction stufe(lv){const v=QL.lv;QL.lv=Math.max(0,Math.min(4,lv));QL.n=QL.sum=0;if(!sun)return;const mp=QL.lv>2||api.graf===2?1024:2048;if(sun.shadow.mapSize.x!==mp){sun.shadow.mapSize.set(mp,mp);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}sun.castShadow=QL.lv<4;if(v!==QL.lv)schaerfe()}"),("info:()=>api.zahl||rn.info.render,schaerfe,","info:()=>api.zahl||rn.info.render,schaerfe,stufe,")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

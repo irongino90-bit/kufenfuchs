@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2031.12.%2018%3A11%20Rang';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2031.12.%2018%3A11%20Rang';
-import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2031.12.%2018%3A11%20Rang';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2031.12.%2018%3A11%20Rang';
+import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2031.12.%2018%3A58%20Fluss';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2031.12.%2018%3A58%20Fluss';
+import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2031.12.%2018%3A58%20Fluss';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2031.12.%2018%3A58%20Fluss';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten
@@ -402,8 +402,9 @@ const TON=new T.Color();const NTR=260,QL={n:0,sum:0,last:0,lv:0,w:0,h:0,dpr:1};
 // Bildschärfe: beginnt hoch und geht zurück, sobald das Bild nicht mehr flüssig läuft
 function schaerfe(){const g=api.graf===2?1.25:api.graf===1?3:2,f=Math.min(window.devicePixelRatio||QL.dpr,g)*[1,.8,.64,.56,.5][QL.lv];QL.pr=f;if(api.graf===2&&sun.shadow.mapSize.x>1024){sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}rn.setPixelRatio(f);rn.setSize(QL.w,QL.h,false);if(P.kino)P.kino.groesse(QL.w*f,QL.h*f,QL.lv>1?0:QL.lv?2:4);for(const o of [P.sprayP,P.fall,P.law,P.funk])o.material.uniforms.px.value=QL.h*f/(2*Math.tan(28*Math.PI/180))}
 function zeig(){if(SLB.m){SLB.m.visible=!!(SLB.an&&seilM&&seilM.visible);SLB.an=0}try{spiegelBild()}catch(e){if(!P.spF){P.spF=1;console.error('Spiegel',e)}}if(P.warm&&P.warm.n--<=0){P.fest.remove(P.warm.G);P.warm=null}if(P.kino&&QL.lv<4&&api.graf!==2){P.kino.zeichne(scene,cam,P.sp,P.himmel.material.uniforms.s.value,last.u||0);api.zahl=P.kino.info}else{rn.setRenderTarget(null);rn.render(scene,cam);api.zahl={triangles:rn.info.render.triangles,calls:rn.info.render.calls}}}
-function quality(){const n=performance.now(),d=n-QL.last;QL.last=n;if(d>200||d<4||ST.size<6)return;QL.n++;QL.sum+=d;if(QL.n<(QL.alt?100:45))return;QL.alt=1;const a=QL.sum/QL.n;QL.n=QL.sum=0;if(a<20.5||QL.lv>3)return;QL.lv++;
- if(QL.lv===3){sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}P.fall.visible=false}else if(QL.lv===4)sun.castShadow=false;schaerfe()}
+function quality(){const n=performance.now(),d=n-QL.last;QL.last=n;if(d>200||d<4||ST.size<6)return;QL.n++;QL.sum+=d;if(QL.n<(QL.alt?100:45))return;QL.alt=1;const a=QL.sum/QL.n;QL.n=QL.sum=0;if(a<20.5||QL.lv>3||typeof FLU!=='undefined'&&!FLU.darf())return;stufe(QL.lv+1);if(typeof FLU!=='undefined')FLU.runter(QL.lv)}
+// Stufe in beide Richtungen setzen
+function stufe(lv){const v=QL.lv;QL.lv=Math.max(0,Math.min(4,lv));QL.n=QL.sum=0;if(!sun)return;const mp=QL.lv>2||api.graf===2?1024:2048;if(sun.shadow.mapSize.x!==mp){sun.shadow.mapSize.set(mp,mp);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}sun.castShadow=QL.lv<4;if(v!==QL.lv)schaerfe()}
 function resize(w,h,dpr){if(!rn)return;QL.w=w;QL.h=h;QL.dpr=dpr;cam.aspect=w/h;cam.updateProjectionMatrix();schaerfe()}
 // Ganzer Berg neu, wenn sich Schwierigkeit oder Snacks ändern; Stücke entstehen nach und nach, die nahen sofort
 // Alle Oberflächen einmal vorweg zeichnen, damit unterwegs nichts stockt
@@ -2689,5 +2690,5 @@ function autoBild(){if(autoPark())return;const F=FAHR,da=F.da&&F.ok(),art=F.art(
  g.rotation.order='YXZ';const wp=F.an?F.h-0:F.h;g.position.set(F.x,(v+h)/2+.07,-F.d);g.rotation.set(Math.atan2(v-h,3),-wp,Math.atan2(r-l,1.6)-(F.an?F.k*F.v*.012:0));
  const na=P.nacht>.02||F.an&&F.un(F.x,F.d,F.y);g.userData.L.material.emissiveIntensity=na?2.2:.15;const K=g.userData.K;K.visible=!!(na&&F.an);if(K.parent!==world)world.add(K);if(K.visible){const q=K.geometry.attributes.position;if(!K.userData.o)K.userData.o=q.array.slice();const o=K.userData.o;for(let i=0;i<q.count;i++){const a=2.2+17-o[i*3+2],b=o[i*3],X=F.x+n*a+c*b,D=F.d+c*a-n*b,y=W.Y(X,D);q.setXYZ(i,X,(Math.abs(y-F.y)<4?y:F.y)+.2,-D)}q.needsUpdate=true}{const e=g.getObjectByName('rot');e.visible=!!(F.an&&(na||F.br||F.raus))}
  if(F.an){foxP.visible=P.trail.visible=P.sprayP.visible=P.funk.visible=false}}
-const api={zus:zusLeute,jahrT,ok:false,dinge:()=>P.dinge,figur:()=>P.mensch&&P.mensch.g,dbg:()=>({f:foxP.position.toArray(),c:cam.position.toArray(),v:foxG.visible,r:foxT.rotation.toArray(),gr:foxP.rotation.toArray(),h:P.sk&&P.sk.armF2.matrix.elements[12],b:P.sk&&P.sk.huefte.matrix.elements.slice(12)}),info:()=>api.zahl||rn.info.render,schaerfe,graf:0,ql:QL,ST:()=>ST.size,init,resize,render,menu,spur:()=>P.tr,wand:wandNah,wandBild,kam:()=>{const p=cam.position,q=OFFEN.an?OFFEN.v2r(p.x,-p.z):[p.x,-p.z];return[q[0],q[1],p.y]}};window.R3=api;
+const api={zus:zusLeute,jahrT,ok:false,dinge:()=>P.dinge,figur:()=>P.mensch&&P.mensch.g,dbg:()=>({f:foxP.position.toArray(),c:cam.position.toArray(),v:foxG.visible,r:foxT.rotation.toArray(),gr:foxP.rotation.toArray(),h:P.sk&&P.sk.armF2.matrix.elements[12],b:P.sk&&P.sk.huefte.matrix.elements.slice(12)}),info:()=>api.zahl||rn.info.render,schaerfe,stufe,graf:0,ql:QL,ST:()=>ST.size,init,resize,render,menu,spur:()=>P.tr,wand:wandNah,wandBild,kam:()=>{const p=cam.position,q=OFFEN.an?OFFEN.v2r(p.x,-p.z):[p.x,-p.z];return[q[0],q[1],p.y]}};window.R3=api;
 if(window.R3wait)window.R3wait();

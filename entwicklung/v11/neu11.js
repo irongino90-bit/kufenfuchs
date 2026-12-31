@@ -2,7 +2,8 @@
 // ===== Variante 11, Runde 57 (Nero 31.12., 11:08: «gibt es ein Update von der Version 11?»): «Was ist neu» im Startmenü und Hinweis auf eine neuere Fassung =====
 // Eine offene Seite lädt auf dem Handy nie von selbst neu. Darum fragt sie nach fassung.json (nur der Name der Fassung): beim Öffnen, beim Zurückkommen und alle fünf Minuten.
 // Neu geladen wird nie während der Fahrt: Knopf in Menü, Pause und am Schluss. War die Seite über zehn Minuten im Hintergrund und steht im Startmenü, lädt sie selber
-const NEU={L:[[63,'Rangliste auf dem Handy','Wer hält den Rekord? Vergleicht alle Spieler auf diesem Gerät, im Hauptmenü.'],
+const NEU={L:[[64,'Wie flüssig läuft es?','Das Spiel misst selber, je Ort. Die Zahl steht hier unten im Menü und in der Pause.'],
+ [63,'Rangliste auf dem Handy','Wer hält den Rekord? Vergleicht alle Spieler auf diesem Gerät, im Hauptmenü.'],
  [62,'Auto auch am Homespot','Es steht auf der Strasse am Damm. In Flims wartet es unten am Runca-Trail. Dazu Webcams im Spot-Bericht.'],
  [61,'Dein Auto steht am Spot','Mit Bus oder Pickup hinfahren: Es steht dort, mit deiner Ladung. Daneben «Weiterfahren».'],
  [60,'Menü mit der Hand','Offene Hand vor der Kamera führt, Faust drückt. In den Einstellungen «Menü per Hand».'],
@@ -20,7 +21,7 @@ const NEU={L:[[63,'Rangliste auf dem Handy','Wer hält den Rekord? Vergleicht al
  [46,'Bahnhof Aarau','Perrons, Unterführungen und Züge.','oaarau',1],
  [44,'Jahreszeiten','Frühling, Herbst und Winter an den echten Orten, in den Einstellungen.'],
  [43,'Tagebuch','Deine echten Sessions neben denen im Spiel, in der Schweizer Karte beim Ort.','karte']],
- r:63,neu:0,t:0,weg:0,lauf:0,
+ r:64,neu:0,t:0,weg:0,lauf:0,
  gesehen(v){try{if(v){localStorage.setItem('kf11_neu',String(v));return v}return+localStorage.getItem('kf11_neu')||0}catch(e){return this.r}},
  ruhig(){return mode!=='play'&&!(typeof REISE!=='undefined'&&REISE.an)&&!WIED.an&&['menu','pausem','end'].some(i=>document.getElementById(i).classList.contains('on'))},
  async frag(){if(this.lauf||window.MPFAD||!/^http/.test(location.href))return;this.lauf=1;this.t=Date.now();try{const r=await fetch('fassung.json?n='+this.t,{cache:'no-store'});if(r.ok){const q=await r.json();this.neu=q&&typeof q.s==='string'&&q.s!==STAND?q.s:0}}catch(e){}this.lauf=0;this.zeig()},
