@@ -1,0 +1,29 @@
+
+// ===== Variante 11, Runde 48 (Nachtliste: «Sets je Spot»): Outfit, Bretter und Sportgerät je echtem Ort speichern. Beim Start am Ort zieht er das Set von selbst an, an allen anderen Orten trägt er wieder das Übliche =====
+// Ohne gespeichertes Set ändert sich nichts. Gesicht und Charakter gehören nie zum Set. Alles nur auf dem Gerät, je Spieler (kf11_sets)
+// Was man am Ort mit Set ändert, gehört zum Set; sonst zum Üblichen
+const SETS={F:['s','k','an','b','bs','bw','bu','bk','bx','ski','bmx','br','bo','tu','eig'],d:{o:{},an:null,u:null},
+ lade(){let q=null;try{q=JSON.parse(localStorage.getItem('kf11_sets'))}catch(e){}const g=v=>v&&typeof v==='object'&&!Array.isArray(v);this.d={o:{},an:null,u:null};if(!g(q))return;if(g(q.o))for(const o in q.o)if(REISE.NAMEN[o]&&g(q.o[o]))this.d.o[o]=q.o[o];if(this.d.o[q.an]&&g(q.u)){this.d.an=q.an;this.d.u=q.u}},
+ merk(){try{localStorage.setItem('kf11_sets',JSON.stringify(this.d));return true}catch(e){return false}},
+ // Jetzige Sachen als Kopie, null = nie gewählt
+ jetzt(){const o={};for(const k of this.F){const v=RIDER.d[k];o[k]=v===undefined?null:JSON.parse(JSON.stringify(v))}return o},
+ zieh(q){const n=RIDER.neu();for(const k of this.F){const v=q[k];if(v===null||v===undefined){if(k in n)RIDER.d[k]=n[k];else delete RIDER.d[k]}else RIDER.d[k]=JSON.parse(JSON.stringify(v))}RIDER.merk()},
+ // Vor jedem Start: Ort gewechselt?
+ vor(o){const D=this.d,z=o&&D.o[o]?o:null;if(z===D.an)return false;if(D.an)D.o[D.an]=this.jetzt();else D.u=this.jetzt();this.zieh(z?D.o[z]:D.u);D.an=z;if(!z)D.u=null;this.merk();return z},
+ // Speichern am Ort: was er jetzt trägt
+ speichern(o){const D=this.d,q=this.jetzt();if(D.an&&D.an!==o){D.o[D.an]=q;D.o[o]=JSON.parse(JSON.stringify(q))}else D.o[o]=q;if(!D.an&&REISE.ort(WE)===o&&S){D.u=JSON.parse(JSON.stringify(q));D.an=o}return this.merk()},
+ weg(o){const D=this.d;delete D.o[o];if(D.an===o){this.zieh(D.u||{});D.an=null;D.u=null}return this.merk()},
+ // Was beim Ort gefahren wird
+ arten(o){const q=window.SPOTS10&&SPOTS10.ORTE.find(q=>q.id===(o==='erli'?'aarau':o)),w=!q?[]:o==='erli'?['oerli']:q.w.filter(w=>w!=='oerli');return[...new Set(w.map(w=>SPORTVON[w]))]},
+ text(q,o){const L=[],n=(l,i)=>(l[i]||l[0]).n,e=(k,t)=>q.eig&&q.eig[k]?'eigenes '+t:null,a=this.arten(o);L.push('Outfit '+(q.k?'selber gemischt':q.s||'Original'));if(a.includes('Snowboard'))L.push(q.ski?'Ski '+n(RIDER.SKI||RIDER.BRETTER,q.bk||0):e('b','Brett')||'Brett '+n(RIDER.BRETTER,q.b||0));if(a.includes('Skateboard'))L.push(q.bmx?'BMX'+(RIDER.BMX?' '+n(RIDER.BMX,q.bx||0):''):e('bs','Skateboard')||'Skateboard '+n(RIDER.SKATES,q.bs||0));if(a.some(s=>/Wake|Winch/.test(s)))L.push(e('bw','Wakeboard')||'Wakeboard '+n(RIDER.WAKES,q.bw||0));if(a.includes('Flusssurfen'))L.push(e('bu','Surfbrett')||'Surfbrett '+n(RIDER.SURFS,q.bu||0));return L.join(', ')},
+ farbe(q){const f=q.k||RIDER.STYLES[q.s];return f||{a:'#c98a1e',b:'#1f3a3d',c:'#e9dfca',h:'#2c2f36'}},
+ // Zeile in der Schweizer Karte und in Mein Rider
+ zeile(o,neu,name){const q=this.d.o[o],d=document.createElement('div'),h=document.createElement('b'),p=document.createElement('p'),w=document.createElement('div'),kn=(t,f,k)=>{const b=document.createElement('button');b.textContent=t;b.className=k||'';b.onclick=()=>{f();neu()};w.append(b);return b};d.className='setz';d.dataset.ort=o;w.className='setk';h.textContent=name?REISE.NAMEN[o]:'Mein Set für '+REISE.NAMEN[o];if(q){const f=this.farbe(q),s=document.createElement('span');s.className='setf';s.setAttribute('aria-hidden','true');for(const k of ['a','b','c','h']){const i=document.createElement('i');i.style.background=f[k];s.append(i)}h.append(s)}
+  p.textContent=q?this.text(this.d.an===o?this.jetzt():q,o)+(this.d.an===o?'. Hast du gerade an.':'.'):'Kein Set.';
+  kn(q?'Neu speichern':'Jetzige Sachen speichern',()=>this.speichern(o)).setAttribute('aria-label',(q?'Set neu speichern: ':'Jetzige Sachen speichern: ')+REISE.NAMEN[o]);if(q)kn('Entfernen',()=>this.weg(o),'l').setAttribute('aria-label','Set entfernen: '+REISE.NAMEN[o]);d.append(h,p,w);return d},
+ orte(){const L=['erli'];if(window.SPOTS10)for(const o of SPOTS10.ORTE)if(REISE.NAMEN[o.id])L.push(o.id);return L},
+ karte(o,neu){const d=document.createDocumentFragment();for(const k of o.id==='aarau'?['aarau','erli']:[o.id]){if(this.d.o[k]){d.append(this.zeile(k,neu));continue}const b=document.createElement('button'),z=document.createElement('div');b.className='auf setn';b.dataset.ort=k;b.textContent='Jetzige Sachen als Set für '+this.NA(k)+' speichern ›';b.onclick=()=>{this.speichern(k);neu()};z.append(b);d.append(z)}return d},NA(o){return REISE.NAMEN[o]},
+ seite(mal){const p=document.createElement('p');p.textContent='Je Ort ein Set aus Outfit und Brettern. Beim Start am Ort ziehst du es von selbst an, sonst trägst du das Übliche. Änderst du dort etwas, gehört es zum Set.';return[p,...this.orte().map(o=>this.zeile(o,mal,1))]}};
+window.SETS=SETS;SETS.lade();
+if(typeof document!=='undefined'&&document.head){const s=document.createElement('style');s.textContent='.setz{background:rgba(255,255,255,.07);border-radius:12px;padding:11px 12px;margin:0 0 9px;display:grid;gap:6px;text-align:left}.setz b{font-size:16px;color:#fff;display:flex;align-items:center;gap:10px}#root .setz p{margin:0;font-size:14px;line-height:1.4;color:#cfe0ee;max-width:none;text-align:left}.setf{display:inline-flex;border-radius:5px;overflow:hidden}.setf i{width:15px;height:15px;display:block}.setk{display:flex;flex-wrap:wrap;gap:7px}.setk button{background:rgba(255,255,255,.14);color:#fff;font-size:14.5px;font-weight:650;min-height:44px;padding:8px 13px;border-radius:9px;margin:0}.setk button.l{background:none;color:#ffd58a}';document.head.append(s)}
+{const s0=start;start=function(){let z=false;if(!REISE.an)z=SETS.vor(REISE.ort(WE));const r=s0.apply(this,arguments);if(z&&S&&typeof toast==='function')toast('Set '+REISE.NAMEN[z]+' angezogen');return r}}

@@ -336,6 +336,10 @@ N('r3.js',[("const api={jahrT,ok:false,",D('r3perron11.js')+"const api={jahrT,ok
 N('mensch.js',[("t.position.set(.135-.012*i*i*.35,.022,(i-2)*.024*(z<0?1:1));b.add(t)}for(const o of b.children)o.castShadow=true}}","t.position.set(.135-.012*i*i*.35,.022,(i-2)*.024*(z<0?1:1));b.add(t)}for(const o of b.children)o.castShadow=true;const fk=b.children.slice(),so=new T.Mesh(new T.BoxGeometry(.25,.014,.098),schw);so.position.set(.028,.008,0);b.add(so);const ri=new T.Mesh(new T.TorusGeometry(.053,.008,8,20),ANZ.ns);ri.rotation.x=Math.PI/2;ri.position.set(-.05,.225,0);b.add(ri);const ku=new T.Mesh(new T.SphereGeometry(.05,14,10),ANZ.ns);ku.scale.set(.9,.62,1.02);ku.position.set(.105,.034,0);b.add(ku);kleider.push(k=>{const an=k===2&&ANZ.art===2;so.visible=ri.visible=ku.visible=an;fk.forEach((o,i)=>{if(i>1)o.visible=!an;else o.material=an?ANZ.ns:haut});fk[0].scale.set(an?.86:.75,1,an?1.24:1.1);fk[1].scale.set(an?1.16:1,1,an?1.16:1)})}}"),
  ("ANZ={art:0,","ANZ={ns:new T.MeshStandardMaterial({color:'#22272d',roughness:.8}),art:0,")])
 N('r3.js',[("const kreis=(p,R,h,f)=>{if(!drin(p))return;","const kreis=(p,R,h,f)=>{if(!drin(p)||UNT.loch(p))return;")])
+# ---- Runde 48: Sets je Spot (Tasche auf dem Auto steckt in reise11.js)
+open(P+'rueck11.js','a').write(D('set11.js'))
+N('spots10.js',[("typeof REISE!=='undefined'?REISE.knopf(o,mal):'',","typeof REISE!=='undefined'?REISE.knopf(o,mal):'',typeof SETS!=='undefined'?SETS.karte(o,()=>{const t=L.scrollTop;liste();L.scrollTop=t}):'',")])
+N('menu10.js',[(" S.forEach((s,n)=>re.append(E('button',{role:'tab',onclick:()=>{tab=n;"," S.push(['Sets',()=>SETS.seite(mal)]);S.forEach((s,n)=>re.append(E('button',{role:'tab',onclick:()=>{tab=n;")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
