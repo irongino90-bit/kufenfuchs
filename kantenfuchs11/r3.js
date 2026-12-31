@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2031.12.%2009%3A06%20Never%20End';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2031.12.%2009%3A06%20Never%20End';
-import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2031.12.%2009%3A06%20Never%20End';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2031.12.%2009%3A06%20Never%20End';
+import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2031.12.%2009%3A46%20Seilbahn';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2031.12.%2009%3A46%20Seilbahn';
+import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2031.12.%2009%3A46%20Seilbahn';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2031.12.%2009%3A46%20Seilbahn';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten
@@ -582,7 +582,7 @@ function toeffLad(){const g=new T.Group();g.userData.v=[];const alt=motoBau();g.
  ['toeff.glb','toeff-e.glb'].forEach((f,i)=>new GLTFLoader().load(f+'?v='+encodeURIComponent(window.STAND||''),q=>{const m=q.scene;m.traverse(o=>{if(o.isMesh)o.castShadow=true});m.userData.radV=m.getObjectByName('RadV');m.userData.radH=m.getObjectByName('RadH');m.userData.gabel=m.getObjectByName('Gabel');m.visible=false;g.userData.v[i]=m;g.add(m)}));return g}
 const TOEFF_AX=new T.Vector3(0,Math.cos(27*Math.PI/180),Math.sin(27*Math.PI/180));
 // pro Bild: Antrieb wählen, Räder drehen, Lenker einschlagen, Whip; dann sitzt der Fahrer mit Händen am Lenker und Füssen auf den Rasten
-function toeffBild(){if(OFFEN.an&&OFFEN.W.mtb){if(P.moto)P.moto.visible=false;mtbBild();return}if(MTR.g)MTR.g.G.visible=false;const mx=OFFEN.an&&!!OFFEN.W.mx;
+function toeffBild(){if(OFFEN.an&&OFFEN.W.mtb&&S&&S.lift){if(P.moto)P.moto.visible=false;if(MTR.g)MTR.g.G.visible=false;return}if(OFFEN.an&&OFFEN.W.mtb){if(P.moto)P.moto.visible=false;mtbBild();return}if(MTR.g)MTR.g.G.visible=false;const mx=OFFEN.an&&!!OFFEN.W.mx;
  if(mx&&!P.moto){P.moto=new T.Group();P.motoK=new T.Group();P.motoK.position.y=.7;P.motoK.rotation.order='YZX';P.motoG=toeffLad();P.motoG.position.y=-.7;P.motoK.add(P.motoG);P.moto.add(P.motoK);foxT.add(P.moto)}
  if(P.moto)P.moto.visible=mx;if(P.mensch&&P.mensch.stiefel)for(const b of P.mensch.stiefel){if(!BB.an){b.visible=mx&&P.mensch.g.visible;if(mx)b.children[0].material.color.set('#20242a')}}if(P.mensch&&P.mensch.helmAuf&&!!P.mxHelm!==mx){P.mensch.helmAuf(mx);P.mxHelm=mx}if(!mx||!S)return;
  const now=performance.now()/1000,dt=Math.min(.05,Math.max(0,now-(P.motoT||now)));P.motoT=now;
@@ -958,11 +958,11 @@ function bahnNetz(L,i){const A=L.A,t=new Teile(),seil=[],ro=-L.ro,R=(x,z)=>[x*Ma
 const BP={W:null,G:[],K:{},stX:null};
 function bahnWeg(){for(const g of BP.G){world.remove(g);g.traverse(o=>{if(o.isMesh)o.geometry.dispose()})}BP.G=[];for(const k in BP.K)for(const m of BP.K[k].ms){world.remove(m);m.dispose()}BP.K={};for(const m of BP.st||[]){world.remove(m);m.dispose()}BP.st=null;for(const m of BP.tf||[]){world.remove(m);m.geometry.dispose();if(m.material.map){m.material.map.dispose();m.material.dispose()}}BP.tf=[];BP.stX=null}
 const bM=new T.Matrix4(),bP=new T.Vector3(),bQ=new T.Quaternion(),bE=new T.Euler(0,0,0,'YXZ'),bS=new T.Vector3(1,1,1);
-function bahnBild(px,pd,ich){const W=OFFEN.an?OFFEN.W:null,LI=W&&W.lifte&&W.lifte[0]&&W.lifte[0].seil?W.lifte:null,key=W?(LI||W.stangen||null):null;if(BP.W!==key){bahnWeg();BP.W=key;BP.i=0}if(!W)return;
+function bahnBild(px,pd,ich){const W=OFFEN.an?OFFEN.W:null,LI=W&&W.lifte&&W.lifte[0]&&W.lifte[0].seil?W.lifte:W&&W.bahnen||null,key=W?(LI||W.stangen||null):null;if(BP.W!==key){bahnWeg();BP.W=key;BP.i=0}if(!W)return;
  if(LI){while(BP.i<LI.length&&(BP.i<1||performance.now()%3<9)){const L=LI[BP.i],g=bahnNetz(L,BP.i);g.traverse(o=>{if(o.isMesh)o.geometry.computeBoundingSphere()});world.add(g);BP.G.push(g);BP.i++;if(BP.i%4===0)break}
   const nahL=[];for(const g of BP.G){const L=g.userData.L,u=klem((px-L.a[0])*Math.sin(L.ro)+(pd-L.a[1])*Math.cos(L.ro),0,L.len),q=Math.hypot(L.a[0]+Math.sin(L.ro)*u-px,L.a[1]+Math.cos(L.ro)*u-pd);g.visible=q<560;if(q<430)nahL.push([L,u,q])}
   const n={},t=performance.now()/1000,dt=Math.min(.1,t-(BP.t||t)),setz=(art,x,y,d,ro,nk,sw)=>{let k=BP.K[art];if(!k){const G=kabine(art);k=BP.K[art]={ms:[]};const MX=art==='bahn'?4:64;for(const [g,m] of [[G.fest,BMAT],[G.glas,BGLAS]])if(g){const q=new T.InstancedMesh(g,m,MX);q.frustumCulled=false;q.castShadow=m===BMAT;if(m===BGLAS)q.renderOrder=3;world.add(q);k.ms.push(q)}k.max=MX}const i=n[art]||0;if(i>=k.max)return;n[art]=i+1;bE.set(nk,-ro,sw);bM.compose(bP.set(x,y,-d),bQ.setFromEuler(bE),bS);for(const m of k.ms)m.setMatrixAt(i,bM)};
-  BP.t=t;for(const [L,u0] of nahL){const A=L.A,ganz=2*L.len,mit=ich&&ich.L===L,iu=mit?ich.u*L.len:0;L.ph=(L.ph||0)+dt*(mit?ich.v:A.v);if(L.art==='bahn'){const T_=L.len/A.v+14,f=(t/T_)%2,e=x=>x*x*(3-2*x),h=Math.min(1,(f%1)*T_/(L.len/A.v)),g=f<1?e(h):1-e(h);for(const s of [1,-1]){const gg=mit?iu/L.len:g,u=6+(L.len-12)*(s>0?gg:1-gg),q=L.ort(u,s);if(Math.hypot(q[0]-px,q[1]-pd)<700&&!(mit&&s>0))setz('bahn',q[0],L.seil(u),q[1],L.ro+(s>0?0:Math.PI),0,.012*Math.sin(t*.7+s))}continue}
+  BP.t=t;for(const [L,u0] of nahL){if(L.still)continue;const A=L.A,ganz=2*L.len,mit=ich&&ich.L===L,iu=mit?ich.u*L.len:0;L.ph=(L.ph||0)+dt*(mit?ich.v:A.v);if(L.art==='bahn'){const T_=L.len/A.v+14,f=(t/T_)%2,e=x=>x*x*(3-2*x),h=Math.min(1,(f%1)*T_/(L.len/A.v)),g=f<1?e(h):1-e(h);for(const s of [1,-1]){const gg=mit?iu/L.len:g,u=6+(L.len-12)*(s>0?gg:1-gg),q=L.ort(u,s);if(Math.hypot(q[0]-px,q[1]-pd)<700&&!(mit&&s>0))setz('bahn',q[0],L.seil(u),q[1],L.ro+(s>0?0:Math.PI),0,.012*Math.sin(t*.7+s))}continue}
    const nk=Math.max(4,Math.round(ganz/A.kab)),ab=ganz/nk;for(let i=0;i<nk;i++){const p=(i*ab+L.ph)%ganz,auf=p<L.len,u=auf?p:ganz-p;if(Math.abs(u-u0)>330||u<3||u>L.len-3)continue;const s=auf?1:-1,q=L.ort(u,s);if(mit&&auf&&Math.abs(iu-u)<(L.art==='schlepp'?5:16))continue;if(Math.hypot(q[0]-px,q[1]-pd)>340)continue;setz(L.art,q[0],L.seil(u),q[1],L.ro+(auf?0:Math.PI),.045*Math.sin(t*.8+i*2.3),.06*Math.sin(t*1.1+i*1.7))}}
   for(const k in BP.K)for(const m of BP.K[k].ms){m.count=n[k]||0;m.visible=m.count>0;m.instanceMatrix.needsUpdate=true}}
  // Pistenstangen: nur die in der Nähe

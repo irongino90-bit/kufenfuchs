@@ -352,6 +352,10 @@ N('parks.js',[("Mountainbike:['orunca']","Mountainbike:['onever','orunca']")])
 N('spots10.js',[("'olaaxf','orunca'],t:'Der Berg, die Freestyle Academy, Gleitschirm und der Runca-Trail in Flims'","'olaaxf','onever','orunca'],t:'Der Berg, die Freestyle Academy und Gleitschirm. Im Sommer mit dem Bike: Never End Trail und Runca-Trail in Flims'")])
 N('index.html',[("Der Runca-Trail ist schmal.","Die Trails in Laax und Flims sind schmal."),("Laax bleibt im Winter, der Runca-Trail im Sommer.","Laax bleibt im Winter, die Bike-Trails in Laax und Flims im Sommer.")])
 N('r3.js',[("oerli|orunca|oaarau)$/","oerli|orunca|onever|oaarau)$/")])
+# ---- Runde 54: Bahnen im Sommerberg Laax
+open(P+'rueck11.js','a').write(D('sbahn11.js'))
+N('r3.js',[("LI=W&&W.lifte&&W.lifte[0]&&W.lifte[0].seil?W.lifte:null","LI=W&&W.lifte&&W.lifte[0]&&W.lifte[0].seil?W.lifte:W&&W.bahnen||null"),("BP.t=t;for(const [L,u0] of nahL){","BP.t=t;for(const [L,u0] of nahL){if(L.still)continue;"),
+ ("function toeffBild(){if(OFFEN.an&&OFFEN.W.mtb){","function toeffBild(){if(OFFEN.an&&OFFEN.W.mtb&&S&&S.lift){if(P.moto)P.moto.visible=false;if(MTR.g)MTR.g.G.visible=false;return}if(OFFEN.an&&OFFEN.W.mtb){")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

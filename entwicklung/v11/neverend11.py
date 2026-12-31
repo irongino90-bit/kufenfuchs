@@ -65,3 +65,19 @@ z=[round(v*10) for q in D['hoehen'][1:] for r_ in q['h'] for v in r_];assert len
 I=Image.fromarray((KW*90+60).astype(np.uint8)).resize((nx*4,nd*4)).convert('RGB');c=ImageDraw.Draw(I);f=lambda p:((p[0]-G[0])/S*4,(p[1]-G[2])/S*4);c.line([f(p) for p in w],fill='#ff5030',width=3)
 for k,u,_ in F:p=w[np.searchsorted(U,u)];x,y=f(p);c.ellipse((x-6,y-6,x+6,y+6),outline='#ffff00' if k!='wellen' else '#00ffff',width=2)
 I.save('/tmp/s/neverend.png');print(G,os.path.getsize(H+'/neverenddaten11.js'))
+# Runde 54: Bahnen am Berg aus karte/kufenfuchs-osm.json (OpenStreetMap). N = Knoten der Bahn (Stützen und Enden), b = Boden alle 20 Einheiten entlang der Linie, y wie in der Welt
+B80=np.array(D['hoehen'][1]['h'],float);H0=1060
+def boden(x,d):
+    e,nn=E0-x/M,N0-(d-D0)/M
+    for k,A_ in ((0,h),(1,B80)):
+        q=D['hoehen'][k];u,v=(e-q['e0'])/q['d'],(nn-q['n0'])/q['d']
+        if 0<=u<A_.shape[1]-1 and 0<=v<A_.shape[0]-1:
+            i,j=int(u),int(v);a,b=u-i,v-j;return ((A_[j,i]*(1-a)+A_[j,i+1]*a)*(1-b)+(A_[j+1,i]*(1-a)+A_[j+1,i+1]*a)*b-H0)*M
+OS=json.load(open(H+'/../karte/kufenfuchs-osm.json'))['gebiete']['laax'];BL=[]
+for name,art,still in (('LAAX - Crap Sogn Gion','bahn',0),('Crap Sogn Gion - Crap Masegn','bahn',1),('Curnius - Crap Sogn Gion','vierer',1),('Plaun - Crap Sogn Gion','sechser',1),('Pipe Lift','schlepp',1),('Craplift','schlepp',1)):
+    e=next(q for q in OS if 'aerialway=' in str(q.get('t','')) and str(q['t']).endswith('name='+name));P_=[W(*lv(*q)) for q in e['g']]
+    if boden(*P_[0])>boden(*P_[-1]):P_=P_[::-1]
+    L_=math.dist(P_[0],P_[-1]);n_=int(L_/20)+1;g_=[boden(P_[0][0]+(P_[-1][0]-P_[0][0])*i/n_,P_[0][1]+(P_[-1][1]-P_[0][1])*i/n_) for i in range(n_+1)]
+    us=[((p[0]-P_[0][0])*(P_[-1][0]-P_[0][0])+(p[1]-P_[0][1])*(P_[-1][1]-P_[0][1]))/L_ for p in P_];print(name,'%.0f'%L_,[round(u) for u in us],round(g_[0]),round(g_[-1]))
+    BL.append({'n':name,'art':art,'still':still,'a':[round(v,1) for v in P_[0]],'b':[round(v,1) for v in P_[-1]],'u':[round(u,1) for u in us],'g':[round(v,1) for v in g_]})
+open(H+'/neverenddaten11.js','a').write('// Bahnen: Lage und Stützen © OpenStreetMap-Mitwirkende, Boden darunter © swisstopo\nconst NEVERB=%s;\n'%json.dumps(BL,ensure_ascii=False,separators=(',',':')))
