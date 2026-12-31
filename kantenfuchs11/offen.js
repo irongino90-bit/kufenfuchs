@@ -85,8 +85,8 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
    if(b&&!s.zuFuss)dth+=(fwL?klem(b.rel*4*dt,-1.5*dt,1.5*dt)*Math.max(0,1-1.7*Math.abs(FW.kipp())):klem(b.rel,-3.2*dt,3.2*dt))*(b.t==='kick'?CFG.kfang:1);
    // Lenken durch Drehen (Runde 60). Bisher rutschte er mit gedrehtem Brett nur seitlich weg, die Fahrt blieb gerade. Jetzt zieht das Brett die Kurve: je weiter gedreht, desto enger, bis zum Grenzwinkel. Darüber bremst er oder geht in den Butter
    else if(boden&&!CFG.hand&&CFG.spin&&haveYaw&&!s.bt&&!s.halt&&!s.zuFuss&&!WA()&&FUSS.sport()){const er=offDeg(),a=Math.abs(er),L=BUT.lim();if(a>2.5&&a<L+12){const f=Math.min(1,(a-2.5)/(L-10)),w=(SK?1.25:1.05)*Math.pow(f,1.15)*(CFG.kdreh===undefined?1:CFG.kdreh)*klem((L+12-a)/12,0,1);dth-=Math.sign(er)*CFG.dir*w*dt}}}
-  {const gas=!W.mx||(!CFG.mxgas||pressDeg()>4)&&!(pressDeg()<-6)&&!(CFG.spin&&haveYaw&&Math.abs(offDeg())>48);if(W.schub&&!s.mxH&&FUSS.roll()&&s.v<W.schub&&!(O.wend>0)&&gas&&!s.halt&&!s.zuFuss&&!(SK&&!W.mx&&(bergY(s.x,s.d+1.2,1)-bergY(s.x,s.d-1.2,1))/2.4>.1))s.v+=(W.schubA||2.6)*dt;if(!gas&&!s.mxH)s.v=Math.max(3,s.v-2.2*dt);if(W.tempo&&W.mx&&!s.air){const z=W.tempo(O.px,O.pd,O.th);if(s.v>z)s.v=Math.max(z,s.v-11*dt)}} // Motocross mit «Gas durch Lehnen»: ohne Lehnen rollt er aus
-  if(W.mx&&(pressDeg()<-6||CFG.spin&&haveYaw&&Math.abs(offDeg())>48))s.v=Math.max(0,s.v-(pressDeg()<-6?9+.5*Math.min(8,-pressDeg()-6):12)*dt)} // Motocross (Testlauf 29.12.: Gas und Bremse gingen nicht, weil das Brett in Ruhe auf der Nose liegt und das als Bremse galt): nach vorn = Gas, Gewicht nach hinten oder quer stellen = bremsen bis zum Stillstand
+  {const gas=!W.mx||(!CFG.mxgas||pressDeg()>4)&&!(pressDeg()<-6)&&!(CFG.spin&&haveYaw&&Math.abs(offDeg())>48);if(W.schub&&!s.mxH&&FUSS.roll()&&s.v<W.schub&&!(O.wend>0)&&gas&&!s.halt&&!s.zuFuss&&!(SK&&!W.mx&&(bergY(s.x,s.d+1.2,1)-bergY(s.x,s.d-1.2,1))/2.4>.1))s.v+=(W.schubA||2.6)*dt;if(!gas&&!s.mxH&&!s.zuFuss)s.v=Math.max(3,s.v-2.2*dt);if(W.tempo&&W.mx&&!s.air){const z=W.tempo(O.px,O.pd,O.th);if(s.v>z)s.v=Math.max(z,s.v-11*dt)}} // Motocross mit «Gas durch Lehnen»: ohne Lehnen rollt er aus
+  if(W.mx&&!s.zuFuss&&(pressDeg()<-6||CFG.spin&&haveYaw&&Math.abs(offDeg())>48))s.v=Math.max(0,s.v-(pressDeg()<-6?9+.5*Math.min(8,-pressDeg()-6):12)*dt)} // Motocross (Testlauf 29.12.: Gas und Bremse gingen nicht, weil das Brett in Ruhe auf der Nose liegt und das als Bremse galt): nach vorn = Gas, Gewicht nach hinten oder quer stellen = bremsen bis zum Stillstand
  if(s.air&&!s.grind&&s.airT>.12&&s.vy<1.5){for(const o of O.um||[]){if(o.t!=='rail')continue;const p=O.prox.get(o);if(!p||p.rel!==undefined)continue;const ro=o.ro||0,a=P[0]-o.x,b=P[1]-o.d,u=a*Math.sin(ro)+b*Math.cos(ro),q=a*Math.cos(ro)-b*Math.sin(ro),h=s.y-surf(s.x,s.d),rh=o.rh||.6;
    if(u>.3&&u<o.len-2.3&&Math.abs(q)<1&&h<rh+.8&&h>rh-.6){let e=ro-O.th;e-=Math.round(e/Math.PI)*Math.PI;O.rot(e,s);yawZero+=e*57.2958;s.vx=0;break}}} // die Fahrt folgt dem Rail, das Brett bleibt quer: Boardslide
  if(s.bt)dth*=.05;else if(s.qb>.25)dth*=.3;
@@ -621,7 +621,7 @@ function flAkro(k,r){const s=S;if(!s||!s.fl||mode!=='play'||s.count>0)return;con
   if(!s.fl){s.fl={v:10.5,vy:0,h0:s.y,max:0,ri:0};s.y=surf(s.x,s.d)+26}const F=s.fl;s.t+=dt;s.safe=0;tiltLes(dt);
   const t=klem(tiltSm*(CFG.hand?1:CFG.inv)+keyTilt,-1,1),p=klem(pressDeg()/13,-1,1),P=O.v2r(s.x,s.d);O.px=P[0];O.pd=P[1];
   // Fahrt und Sinken (28.12.2026): die Schräglage baut sich träge auf, leicht gebremst ist das Sinken am kleinsten, vorn schnell und mehr Sinken. Zu lange voll gebremst reisst die Strömung ab
-  F.b=(F.b||0)+(t-(F.b||0))*Math.min(1,dt*2.6);const b=F.b;
+  FLUG.bank(F,t,dt);const b=F.b,vF=F.v;
   if(p<-.85)F.stT=(F.stT||0)+dt;else F.stT=Math.max(0,(F.stT||0)-dt*2);if(F.stT>1.7&&!(F.stall>0)){F.stall=1.5;F.stT=0;toast('Strömungsabriss');sfx('crash')}
   F.v+=((F.stall>0?6:10.5+4.5*Math.max(p,0)-3.5*Math.max(-p,0))-F.v)*Math.min(1,dt*1.2);let sink=1.1-.15*klem(-p/.5,0,1)+.65*b*b+1.7*Math.max(p,0)**2+.6*Math.max(-p-.6,0);if(F.stall>0){F.stall-=dt;sink+=5.5}
   // Akro läuft: mehr Sinken, weniger Fahrt; am Ende Punkte, Verbindungen geben mehr (Looping in Helikopter = Joker, SAT, Infinity, SAT = Esfera)
@@ -640,8 +640,8 @@ function flAkro(k,r){const s=S;if(!s||!s.fl||mode!=='play'||s.count>0)return;con
   // Hangaufwind (Wind aus Westen, also in +x)
   {const gx=(W.Y(P[0]+12,P[1])-W.Y(P[0]-12,P[1]))/24;auf+=klem(gx*5.5*Math.sign(W.WINDX||1),0,3.2)*klem(1-hg/110,0,1);if(W.HANG){const gd=(W.Y(P[0],P[1]-12)-W.Y(P[0],P[1]+12))/24;auf+=klem(gd*3.4,0,2)*klem(1-hg/110,0,1)}}
   if(hg<5&&p<-.4)sink*=.45;                                                         // Abfangen vor dem Aufsetzen
-  F.vy+=((auf-sink)-F.vy)*Math.min(1,dt*1.6);s.y+=F.vy*dt;s.d+=F.v*dt+(wx*O.s+wd*O.c)*dt;s.x+=(wx*O.c-wd*O.s)*dt;s.v=s.v2=F.v;s.vx=0;s.vy=F.vy;s.air=true;s.airT=.3;s.lean+=(b*.9-s.lean)*Math.min(1,dt*5);
-  flKlapper(s,F,b,hg,ruhig,P,dt);O.rot((b*.82+(F.kl?F.kl.r*.9:0))*dt,s);F.hg=hg;F.auf=F.vy;
+  if(F.hoch>0)F.hoch-=dt;F.vy+=((auf-sink)-F.vy)*Math.min(1,dt*(F.hoch>0?.5:1.6));s.y+=(F.vy+(F.ak?0:FLUG.tausch(F,vF,dt)))*dt;s.d+=F.v*dt+(wx*O.s+wd*O.c)*dt;s.x+=(wx*O.c-wd*O.s)*dt;s.v=s.v2=F.v;s.vx=0;s.vy=F.vy;s.air=true;s.airT=.3;s.lean+=(b*.9-s.lean)*Math.min(1,dt*5);
+  flKlapper(s,F,b,hg,ruhig,P,dt);O.rot((FLUG.kurve(F)+(F.kl?F.kl.r*.9:0))*dt,s);F.hg=hg;F.auf=F.vy;
   // Vario: piepst beim Steigen, je stärker desto schneller und höher
   if(F.vy>.35&&CFG.vario!==0&&typeof SN!=='undefined'&&SN&&CFG.snd&&AC.state==='running'){F.vt=(F.vt||0)-dt;if(F.vt<=0){F.vt=klem(.5-.07*F.vy,.13,.5);const f=560+130*F.vy;tone(f,f*1.04,.07,.07,'sine')}}
   if(F.vy>0){F.st=(F.st||0)+F.vy*dt;if(s.E.steig&&F.st>=1){const n=Math.floor(F.st);F.st-=n;s.score+=n}}
@@ -653,7 +653,7 @@ function flAkro(k,r){const s=S;if(!s||!s.fl||mode!=='play'||s.count>0)return;con
   const g2=bergY(s.x,s.d);let baum=false;if(hg<14)inDerNaehe(s.d,o=>{if(o.t==='baum'&&Math.hypot(o.x-s.x,o.d-s.d)<1.6*(o.s||1)&&s.y<g2+7*(o.s||1))baum=true});
   if(s.y<=g2+.5||baum){s.y=Math.max(s.y,g2);s.air=false;const q=Math.hypot(P[0]-W.LP[0],P[1]-W.LP[1]);
    if(baum){toast('Im Baum gelandet')}else if(q<26&&F.vy>-3.2){const pk=Math.round(q<9?1000:1000-(q-9)*45);s.score+=pk;toast(q<9?'Punktlandung! +1000':'Gelandet, '+Math.round(q)+' m neben der Mitte +'+pk)}else if(F.vy>-3.2){s.score+=100;toast('Aussenlandung +100')}else toast('Hart aufgesetzt');
-   return fertig()}
+   if(!baum&&W.schirm&&!s.E.zeitO){const hart=F.vy<=-3.2;FLUG.land(s,F);if(hart){s.safe=0;crash('Hart aufgesetzt')}return}return fertig()}
   if(s.E.zeitO&&s.t>=s.E.zeitO){toast('Zeit um');return fertig()}};
  {const u0=upd;upd=function(dt){if(OFFEN.an&&S&&S.offen){if(OFFEN.W.flieg)return fliegUpd(S,dt);if(OFFEN.W.surf)return welleUpd(S,dt)}return u0(dt)}}
  {const r0=offenRadar;offenRadar=function(k){r0(k);const s=S;if(OFFEN.W.flieg&&s&&s.fl){const x0=Math.max(18*k,window.RANDL||0),y0=(8+(CFG.hand?112:150)+(s.E.med?38:14))*k;g.font='700 '+13*k+'px system-ui,sans-serif';g.textAlign='left';g.fillStyle='#fff';g.strokeStyle='rgba(10,20,40,.7)';g.lineWidth=3*k;const tx=Math.round(s.fl.hg||0)+' m über Grund · '+((s.fl.auf||0)>=0?'+':'')+(s.fl.auf||0).toFixed(1)+' m/s';g.strokeText(tx,x0,y0);g.fillText(tx,x0,y0)}}}}
@@ -915,7 +915,7 @@ function welleTrick(k,r){const s=S;if(!s||!s.sf||mode!=='play'||s.count>0)return
   m.w+=(0-m.w)*k;m.su+=(0-m.su)*k;m.na+=(0-m.na)*k}}}
 // Motorton: Benzin tief und rau, Elektro ein leises Surren. Leise gehalten, damit die Erkennung von Klatschen und Rufen nicht gestört wird
 function mxTon(s){if(typeof AC==='undefined'||!AC||typeof SN==='undefined'||!SN)return;let q=SN.mx;const an=!!s&&CFG.snd&&AC.state==='running';if(!q){if(!an)return;const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();f.type='lowpass';g.gain.value=0;o.connect(f);f.connect(g);g.connect(SN.out);o.start();q=SN.mx={o:o,f:f,g:g}}
- const t=AC.currentTime,e=CFG.mxan?1:0,v=s?s.v2||0:0,gas=s&&!(s.air)?1:.75;q.o.type=e?'triangle':'sawtooth';q.f.frequency.setTargetAtTime(e?2200:420+v*14,t,.1);q.o.frequency.setTargetAtTime(e?150+v*26:48+v*4.6*gas+(s&&s.air?18:0),t,.08);q.g.gain.setTargetAtTime(an?(e?.035:.075):0,t,.12)}
+ const t=AC.currentTime,e=CFG.mxan?1:0,v=s?s.v2||0:0,gas=s&&!(s.air)?1:.75;q.o.type=e?'triangle':'sawtooth';q.f.frequency.setTargetAtTime(e?2200:420+v*14,t,.1);q.o.frequency.setTargetAtTime(e?150+v*26:48+v*4.6*gas+(s&&s.air?18:0),t,.08);q.g.gain.setTargetAtTime(an&&!(s&&s.zuFuss)?(e?.035:.075):0,t,.12)}
 // ===== Runde 60: Butter (Nero 29.12., 08:05) =====
 // Bis zum Grenzwinkel ist Drehen ein Lenken. Wer bei Tempo darüber hinausdreht, geht in den Butter: das Tempo läuft in der alten Richtung weiter, er rutscht seitwärts auf Nose oder Tail, statt die Kurve enger zu ziehen.
 // Druck auf Nose oder Tail wählt das Ende und lädt das Brett. Wechsel von Tail auf Nose (oder umgekehrt) lädt nach. Schnell entlasten, Klatschen oder ein Ollie poppt heraus, je mehr geladen, desto höher.
@@ -1247,8 +1247,8 @@ const FUSS={DAU:{loesen:.75,zu:1.0,abschn:1.5,anschn:2.1,absprung:.4,auf:.46},
   const U=document.createElement('div');U.id='beinui';const G=document.createElement('button'),Q=document.createElement('button');U.append(G,Q);(document.getElementById('root')||document.body).appendChild(U);
   const ab=(b,f,g)=>{b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();f()});if(g)for(const k of ['pointerup','pointercancel','pointerleave'])b.addEventListener(k,g);b.addEventListener('touchstart',e=>{e.stopPropagation()},{passive:true});b.addEventListener('contextmenu',e=>e.preventDefault())};
   ab(Q,()=>{if(S)S.puH=1;FUSS.knopfPush()},()=>{if(S)S.puH=0});ab(G,()=>FUSS.knopfGeh());let alt='';
-  setInterval(()=>{if(document.readyState==='loading')return;if(mode!=='play'||!kamGilt()&&!TVK.an()){const q=document.getElementById('kamfen');if(q)q.style.display='none'}const s=S,an=!!s&&mode==='play'&&(CFG.hand>0||KB.an||s.zuFuss||s.v<(kamGilt()?6:3.4))&&FUSS.sport()&&!(typeof FOTO!=='undefined'&&FOTO.an),tb=KB.an?1:0,pu=an&&(FUSS.kannPush()||s.puN>0&&!s.zuFuss),ge=an&&(s.zuFuss?!(s.be&&s.be.n!=='absprung')&&(SK||!s.air):FUSS.kannGeh()||FUSS.brett()&&FUSS.ok()&&!s.air&&!s.be||s.fuss&&!s.be&&s.puP===undefined&&!s.air);
-   const tx=s&&s.zuFuss?(SK?typeof BMX!=='undefined'&&BMX.an()?'Aufs Rad':'Aufs Brett':'Anschnallen'):s&&s.fuss&&s.v>=FUSS.vGeh()&&!(typeof SKI!=='undefined'&&SKI.an())?'Anschnallen':'Gehen',k=tb+tx;if(k!==alt){alt=k;U.className=tb?'tb':'hd';G.innerHTML=(tb?'<kbd>B</kbd>':'')+tx;Q.innerHTML=(tb?'<kbd>F</kbd>':'')+'Push';G.style.fontSize=!tb&&tx.length>9?'12px':''}
+  setInterval(()=>{if(document.readyState==='loading')return;if(mode!=='play'||!kamGilt()&&!TVK.an()){const q=document.getElementById('kamfen');if(q)q.style.display='none'}const s=S,an=!!s&&mode==='play'&&(CFG.hand>0||KB.an||s.zuFuss||s.v<(kamGilt()?6:3.4))&&(FUSS.sport()||RADL.steht())&&!(typeof FOTO!=='undefined'&&FOTO.an),tb=KB.an?1:0,pu=an&&(FUSS.kannPush()||s.puN>0&&!s.zuFuss),ge=an&&(RADL.steht()?1:s.zuFuss&&FLUG.boden()&&FLUG.ohne()?0:s.zuFuss?!(s.be&&s.be.n!=='absprung')&&(SK||!s.air):FUSS.kannGeh()||FUSS.brett()&&FUSS.ok()&&!s.air&&!s.be||s.fuss&&!s.be&&s.puP===undefined&&!s.air);
+   const tx=RADL.steht()?'Absteigen':s&&s.zuFuss&&RADL.an()?'Aufsteigen':s&&s.zuFuss?(SK?typeof BMX!=='undefined'&&BMX.an()?'Aufs Rad':'Aufs Brett':'Anschnallen'):s&&s.fuss&&s.v>=FUSS.vGeh()&&!(typeof SKI!=='undefined'&&SKI.an())?'Anschnallen':'Gehen',k=tb+tx;if(k!==alt){alt=k;U.className=tb?'tb':'hd';G.innerHTML=(tb?'<kbd>B</kbd>':'')+tx;Q.innerHTML=(tb?'<kbd>F</kbd>':'')+'Push';G.style.fontSize=!tb&&tx.length>9?'12px':''}
    G.classList.toggle('da',!!ge);Q.classList.toggle('da',!!pu)},90)}};
 try{FUSS.knopf()}catch(e){console.error(e)}
 // Beim Gehen und während er auf- oder absteigt gehen Stick und Neigen an die Beine, nicht ans Brett
@@ -2855,7 +2855,7 @@ const FW={an(){return CFG.fahrw!==0&&OFFEN.an&&!WA()&&!OFFEN.W.flieg&&!OFFEN.W.s
  // Achsen: Höhe vorn und hinten, daraus Neigung längs und quer
  achse(s,dt){if(!this.sk()||s.air||s.grind||s.pipe||s.fall){s.fwP=s.fwR=undefined;return}const q=this.rad()?this.T.rad:this.T.brett,h=q.h,v=surf(s.x,s.d+h,s.y),r=surf(s.x,s.d-h,s.y),u=(surf(s.x+.13,s.d,s.y)-surf(s.x-.13,s.d,s.y))/.26,p=Math.atan(klem((v-r)/(2*h),-3,3)),w=1-Math.exp(-dt*30);s.fwP=s.fwP===undefined?p:s.fwP+(p-s.fwP)*w;s.fwR=s.fwR===undefined?Math.atan(u):s.fwR+(klem(Math.atan(u),-1.2,1.2)-s.fwR)*w},
  // Velo und Töff: Bremse gehalten heisst ganz anhalten und stehen bleiben. Los geht es mit Gewicht nach vorn, Gas oder Sprung
- brems(s,dt){if(!this.an()||!OFFEN.W.mx||s.air||s.grind||s.lift||s.count>0){s.mxH=0;return}const p=CFG.hand?-(HAND.jy||0)*13:KB.an?((KB.t.vor?1:0)-(KB.t.zur?1:0))*13:pressDeg(),br=p<-6||!CFG.hand&&CFG.spin&&haveYaw&&Math.abs(offDeg())>48;
+ brems(s,dt){if(!this.an()||!OFFEN.W.mx||s.air||s.grind||s.lift||s.zuFuss||s.count>0){s.mxH=s.mxS=0;return}const p=CFG.hand?-(HAND.jy||0)*13:KB.an?((KB.t.vor?1:0)-(KB.t.zur?1:0))*13:pressDeg(),br=p<-6||!CFG.hand&&CFG.spin&&haveYaw&&Math.abs(offDeg())>48;
   if(br){s.mxB=(s.mxB||0)+dt;if(s.mxB>.12){s.mxH=1;s.mxG=0;if(!(s.mxS&&s.v<1))s.v=Math.max(0,s.v-(CFG.hand||KB.an?3:.5)*dt);if(s.v<.35){s.v=0;s.vx=0;if(!s.mxS){s.mxS=1;toast('Steht. Nach vorn heisst weiter')}}}}
   // losgelassen: steht er, bleibt er stehen, auch am Hang; rollt er noch, rollt er weiter
   else{s.mxB=0;if(s.mxH){if(!s.mxS||p>5||s.mxG>0)s.mxH=s.mxS=0;else s.v=s.vx=0}}},
@@ -2863,3 +2863,32 @@ const FW={an(){return CFG.fahrw!==0&&OFFEN.an&&!WA()&&!OFFEN.W.flieg&&!OFFEN.W.s
 window.FW=FW;
 {const u0=upd;upd=function(dt){const s=S;if(s&&mode==='play'&&OFFEN.an&&OFFEN.W.mx)FW.brems(s,dt);u0(dt);if(S&&S===s&&mode==='play'&&OFFEN.an)FW.achse(s,dt)};
  const c0=clap;clap=function(){if(S&&S.mxH){S.mxG=1;S.v=Math.max(S.v,2.2)}return c0.apply(this,arguments)}}
+
+// ===== Variante 11, Runde 70 (Nero 31.12.: «vom Velo und Töff absteigen», «mit dem Gleitschirm landen und mit dem Board weiterfahren, mit und ohne Board»): absteigen und landen =====
+// Velo und Töff: nach dem Anhalten absteigen und zu Fuss weiter. Das Rad bleibt stehen, wo man es abstellt
+const RADL={an(){return OFFEN.an&&!!OFFEN.W.mx&&!!S},steht(){const s=S;return this.an()&&mode==='play'&&!!s.mxS&&!s.zuFuss&&!s.air&&!s.lift&&!(s.count>0)},name(){return OFFEN.W.mtb?'Bike':'Töff'},
+ ab(){const s=S;if(!this.steht())return false;s.mxP={x:OFFEN.px,d:OFFEN.pd,h:OFFEN.th};s.mxH=s.mxS=0;s.v=s.vx=0;s.zuFuss=1;s.be=null;s.gb=undefined;s.fuss=0;s.puN=0;s.puP=undefined;s.gehPh=0;s.gehT=s.abT=s.t;s.kp=null;s.wv=undefined;s.combo=null;
+  const c=Math.cos(OFFEN.th),n=Math.sin(OFFEN.th),x=OFFEN.px-c*.85,d=OFFEN.pd+n*.85;OFFEN.setz(OFFEN.th,x-(s.x*c+s.d*n),d-(-s.x*n+s.d*c));OFFEN.px=x;OFFEN.pd=d;OFFEN.lp=[x,d];s.y=surf(s.x,s.d);toast('Abgestiegen');sfx('land');return true},
+ weit(){const p=S&&S.mxP;return p?Math.hypot(p.x-OFFEN.px,p.d-OFFEN.pd):0},
+ auf(){const s=S;if(!this.an()||!s.zuFuss||s.air)return false;const p=s.mxP,w=this.weit();if(p&&w<6){const c=Math.cos(p.h),n=Math.sin(p.h);OFFEN.setz(p.h,p.x-(s.x*c+s.d*n),p.d-(-s.x*n+s.d*c));OFFEN.px=p.x;OFFEN.pd=p.d;OFFEN.lp=[p.x,p.d];s.y=surf(s.x,s.d)}s.zuFuss=0;s.mxP=null;s.be=null;s.wv=undefined;s.v=0;s.vx=0;s.mxH=s.mxS=1;s.safe=1;if(CFG.hand&&typeof HAND!=='undefined')HAND.nul=8;toast(w<6?'Aufgestiegen. Nach vorn heisst los':this.name()+' geholt. Nach vorn heisst los');sfx('kick');return true}};
+window.RADL=RADL;
+{const s0=FUSS.sport,k0=FUSS.kannGeh,g0=FUSS.knopfGeh,a0=FUSS.ab,u0=FUSS.auf,p0=FUSS.kannPush;
+ FUSS.sport=function(){return s0.call(this)||RADL.an()&&!!S.zuFuss};FUSS.kannGeh=function(){return RADL.an()?RADL.steht():FLUG.boden()&&FLUG.ohne()?false:k0.call(this)};FUSS.kannPush=function(){return RADL.an()?false:p0.call(this)};
+ FUSS.knopfGeh=function(){if(RADL.an()){if(S.zuFuss)RADL.auf();else if(!RADL.ab())toast('Zuerst bremsen, bis er steht');return}if(FLUG.boden()&&S.zuFuss&&FLUG.ohne()){FLUG.los();return}return g0.call(this)};
+ FUSS.ab=function(){return RADL.an()?RADL.ab():a0.apply(this,arguments)};FUSS.auf=function(){if(RADL.an())return RADL.auf();if(FLUG.boden()&&S&&S.zuFuss&&FLUG.ohne())return FLUG.los();return u0.apply(this,arguments)}}
+// ---- Gleitschirm: am Boden gilt die normale Fahrphysik derselben Welt, darum gibt es keinen Ladebruch zwischen Fliegen und Fahren
+const FLUG={boden(){return !!(OFFEN.an&&S&&S.landet&&OW[WE]&&OW[WE].schirm)},ohne(){return !!SK||CFG.gbrd===0},
+ hang(){const c=Math.cos(OFFEN.th),n=Math.sin(OFFEN.th),Y=OFFEN.W.Y;return(Y(OFFEN.px,OFFEN.pd)-Y(OFFEN.px+n*14,OFFEN.pd+c*14))/14},
+ land(s,F){s.landet=1;s.flA=F;s.fl=null;s.air=false;s.airT=0;s.vy=0;s.gv=undefined;s.vx=0;s.v=s.v2=Math.min(F.v,11);s.sa=s.dw=s.df=0;s.spin0=yaw;s.spinA=0;s.landT=s.t;s.sq=klem(-F.vy/6,.15,.7);s.brk=1;s.combo=null;s.flips=0;s.grab=null;s.trickGrab=null;s.y=surf(s.x,s.d);s.safe=1.2;OFFEN.ly=undefined;OFFEN.lp=[OFFEN.px,OFFEN.pd];OFFEN.wend=0;OFFEN.um=null;
+  if(this.ohne()){s.zuFuss=1;s.be=null;s.wv=Math.min(4.6,s.v);s.gehPh=0;s.gehT=s.abT=s.t;s.kp=null;s.gb=undefined;toast('Gelandet, zu Fuss weiter')}else setTimeout(()=>{if(S===s&&s.landet)toast('Weiter mit dem Board')},1400);
+  const E=s.E,m=E.med?E.med.filter(q=>s.score>=q).length:0;if(m>(SAVE.med[E.id]||0))SAVE.med[E.id]=m;if(s.score>(SAVE.best[E.id]||0))SAVE.best[E.id]=s.score;sichern();sfx('land')},
+ kann(){const s=S;return this.boden()&&mode==='play'&&!s.air&&!s.lift&&!s.grind&&!s.fall&&!s.be&&!(s.count>0)&&(this.hang()>.13&&(s.v>4||s.zuFuss)||s.v>12)},
+ los(){const s=S;if(!this.kann()){toast('Zu flach zum Starten. Such einen Hang oder nimm den Lift');return false}const v=Math.max(9,Math.min(15,s.v2||s.v));s.landet=0;s.zuFuss=0;s.be=null;s.fuss=0;s.puN=0;s.puP=undefined;s.bt=null;s.halt=0;s.combo=null;s.wv=undefined;s.y=surf(s.x,s.d)+1.6;s.fl={v,vy:2.4,h0:s.y,max:0,ri:s.flA?s.flA.ri:0,hoch:1.2};s.air=true;s.airT=.3;s.from='flug';s.v=s.v2=v;toast('Abgehoben');sfx('boost');return true},
+ // Schräglage als gedämpftes Pendel, Kurve aus der Schräglage, Tempo und Höhe tauschen sich aus: bremsen lässt ihn kurz steigen (Abfangen), Gewicht nach vorn taucht
+ T:.78,bank(F,t,dt){if(CFG.fahrw===0){F.b=(F.b||0)+(t-(F.b||0))*Math.min(1,dt*2.6);return}F.bv=(F.bv||0)+((t-(F.b||0))*13-(F.bv||0)*5)*dt;F.b=klem((F.b||0)+F.bv*dt,-1.15,1.15)},
+ kurve(F){return CFG.fahrw===0?F.b*.82:klem(9.81*Math.tan(F.b*this.T)/Math.max(F.v,6),-1.4,1.4)},
+ tausch(F,v0,dt){if(CFG.fahrw===0||!(dt>0))return 0;const a=(F.v-v0)/dt;F.nk=(F.nk||0)+(klem(-a*.075,-.35,.4)-(F.nk||0))*Math.min(1,dt*3);return klem(-F.v*a/9.81*.75,-4,4)}};
+window.FLUG=FLUG;
+for(const w of ['oflug','olaaxf']){const W=OW[w];if(!W)continue;W.schirm=1;Object.defineProperty(W,'flieg',{get(){return FLUG.boden()?0:1},configurable:true});if(w==='olaaxf')Object.defineProperty(W,'umHaus',{value:W.umHaus,writable:true,configurable:true})}
+{const f0=fertig;fertig=function(){const s=S,F=s&&s.flA,da=s&&s.landet,r=f0.apply(this,arguments);if(da&&F&&typeof flBericht==='function'){try{s.fl=F;flBericht(s);s.fl=null}catch(e){console.error(e)}}return r}}
+if(typeof document!=='undefined'&&document.getElementById&&typeof addEventListener==='function')addEventListener('load',()=>{if(!document.head||typeof setInterval!=='function')return;const st=document.createElement('style');st.textContent='#schib{position:fixed;z-index:6;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);display:none;border:0;border-radius:99px;background:#ffd23e;color:#14202e;font:800 17px system-ui,sans-serif;padding:13px 24px;touch-action:none}#root[data-hoch] #schib{bottom:300px}';document.head.append(st);const b=document.createElement('button');b.id='schib';b.textContent='Abheben';b.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();FLUG.los()});(document.getElementById('root')||document.body).append(b);setInterval(()=>{const d=FLUG.boden()&&FLUG.kann()?'block':'none';if(b.style.display!==d)b.style.display=d},150)});

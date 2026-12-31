@@ -489,6 +489,27 @@ N('mensch.js',[(" else B.rotation.z=-edge*(hov?.3:.16)*Math.cos(st.th);"," else 
 N('rueck11.js',[("const gross=.62/(1+this.v*this.v/95);this.k+=(klem(l,-1,1)*gross-this.k)*Math.min(1,dt*7);const kr=Math.tan(this.k)/2.75;","if(CFG.fahrw===0){const gross=.62/(1+this.v*this.v/95);this.k+=(klem(l,-1,1)*gross-this.k)*Math.min(1,dt*7)}else{let z=klem(l,-1,1);if(KB.an){const g=z?(z*(this.lt||0)<0?7:3.6):6.5;z=this.lt=(this.lt||0)+klem(z-(this.lt||0),-g*dt,g*dt)}else this.lt=z;const m=Math.min(.6,Math.atan(2.75*5.6/Math.max(1,this.v*this.v)));z=Math.sign(z)*(.6*Math.abs(z)+.4*z*z)*m;this.k+=(z-this.k)*(1-Math.exp(-dt*15))}const kr=Math.tan(this.k)/2.75;"),
  ("keyTilt||steerDeg()*CFG.inv/14,-1,1)","keyTilt||(CFG.fahrw===0?steerDeg()*CFG.inv/14:tiltSm*CFG.inv*1.15),-1,1)")])
 N('rueck11.js',[("const NEU={L:[[68,'Karten","const NEU={L:[[69,'Neue Fahrphysik','Skateboard und BMX lenken über die Achsen: langsam eng, schnell weit. Der Fahrer liegt so weit im Bogen, wie es Tempo und Radius brauchen.','modus'],\n [69,'Velo und Töff halten an','Bremse halten, bis er steht. Nach vorn heisst weiterfahren.'],\n [69,'Auto lenkt direkter','Es reagiert doppelt so schnell und zieht bei Tempo nicht mehr zu stark hinein.'],\n [68,'Karten")])
+# ---- Runde 70: von Velo und Töff absteigen, Gleitschirm mit Pendel, landen und weiterfahren
+open(P+'offen.js','a').write(D('steig11.js'))
+N('offen.js',[("F.b=(F.b||0)+(t-(F.b||0))*Math.min(1,dt*2.6);const b=F.b;","FLUG.bank(F,t,dt);const b=F.b,vF=F.v;"),
+ ("F.vy+=((auf-sink)-F.vy)*Math.min(1,dt*1.6);s.y+=F.vy*dt;","if(F.hoch>0)F.hoch-=dt;F.vy+=((auf-sink)-F.vy)*Math.min(1,dt*(F.hoch>0?.5:1.6));s.y+=(F.vy+(F.ak?0:FLUG.tausch(F,vF,dt)))*dt;"),
+ ("O.rot((b*.82+(F.kl?F.kl.r*.9:0))*dt,s)","O.rot((FLUG.kurve(F)+(F.kl?F.kl.r*.9:0))*dt,s)"),
+ ("}else toast('Hart aufgesetzt');\n   return fertig()}","}else toast('Hart aufgesetzt');\n   if(!baum&&W.schirm&&!s.E.zeitO){const hart=F.vy<=-3.2;FLUG.land(s,F);if(hart){s.safe=0;crash('Hart aufgesetzt')}return}return fertig()}"),
+ ("(CFG.hand>0||KB.an||s.zuFuss||s.v<(kamGilt()?6:3.4))&&FUSS.sport()","(CFG.hand>0||KB.an||s.zuFuss||s.v<(kamGilt()?6:3.4))&&(FUSS.sport()||RADL.steht())"),
+ ("ge=an&&(s.zuFuss?!(s.be&&s.be.n!=='absprung')&&(SK||!s.air):","ge=an&&(RADL.steht()?1:s.zuFuss&&FLUG.boden()&&FLUG.ohne()?0:s.zuFuss?!(s.be&&s.be.n!=='absprung')&&(SK||!s.air):"),
+ ("const tx=s&&s.zuFuss?(SK?","const tx=RADL.steht()?'Absteigen':s&&s.zuFuss&&RADL.an()?'Aufsteigen':s&&s.zuFuss?(SK?"),
+ ("if(!gas&&!s.mxH)s.v=","if(!gas&&!s.mxH&&!s.zuFuss)s.v="),
+ (" if(W.mx&&(pressDeg()<-6||"," if(W.mx&&!s.zuFuss&&(pressDeg()<-6||"),
+ ("q.g.gain.setTargetAtTime(an?(e?.035:.075):0,t,.12)","q.g.gain.setTargetAtTime(an&&!(s&&s.zuFuss)?(e?.035:.075):0,t,.12)"),
+ ("||!OFFEN.W.mx||s.air||s.grind||s.lift||s.count>0){s.mxH=0;return}","||!OFFEN.W.mx||s.air||s.grind||s.lift||s.zuFuss||s.count>0){s.mxH=s.mxS=0;return}")])
+N('index.html',[(" fahrw:{l:'Fahrphysik'"," gbrd:{l:'Gleitschirm: Board',v:[['dabei',1],['zu Fuss landen',0]]},\n fahrw:{l:'Fahrphysik'"),("fahrw:'Neu: Skate","gbrd:'Mit dem Board landest du im Schnee und fährst gleich weiter. Ohne landest du zu Fuss. Am Hang hebst du mit dem Knopf wieder ab.',fahrw:'Neu: Skate")])
+N('r3.js',[("const lf=!!(S&&S.lift&&S.lift.L.art!=='schlepp'),an=OFFEN.an&&(OFFEN.W.mx||","const lf=!!(S&&S.lift&&S.lift.L.art!=='schlepp'),an=OFFEN.an&&!(S&&S.zuFuss)&&(OFFEN.W.mx||"),
+ ("function motoBild(){","function motoBild(){if(P.flB&&!(OFFEN.an&&OFFEN.W.flieg))flugPose();if(S&&S.zuFuss&&OFFEN.an&&OFFEN.W.mx&&P.mgr0!==undefined&&P.mensch&&!BB.an){P.mensch.g.rotation.y=P.mgr0;P.mensch.g.position.y=0;P.mgr0=undefined}"),
+ ("function toeffBild(){","function toeffBild(){const pk=S&&S.zuFuss&&OFFEN.an&&OFFEN.W.mx?S.mxP:null;radPark(pk);if(S&&S.zuFuss&&OFFEN.an&&OFFEN.W.mx){if(P.mensch)P.mensch.brett.visible=false;return}"),
+ ("foxT.rotation.x+=v[0];foxT.rotation.y=v[1];foxT.rotation.z+=v[2]}","foxT.rotation.x+=v[0];foxT.rotation.y=v[1];foxT.rotation.z+=v[2]}else if(S&&S.fl&&CFG.fahrw!==0){const q=S.fl;foxT.rotation.set(q.nk||0,0,-(q.b||0)*FLUG.T);cam.rotateZ(-(q.b||0)*.2)}flugPose()"),
+ ("let gp=f?0:spr('gp',S.imPipe?.12:gy,130,16);","let gp=f?0:spr('gp',OFFEN.an&&OFFEN.W.flieg?0:S.imPipe?.12:gy,130,16);")])
+open(P+'r3.js','a').write(D('r3steig11.js'))
+N('rueck11.js',[("const NEU={L:[[69,'Neue","const NEU={L:[[70,'Absteigen von Bike und Töff','Bremsen, bis er steht, dann «Absteigen». Das Rad bleibt stehen, du läufst zu Fuss weiter und holst es später.'],\n [70,'Landen und weiterfahren','Mit dem Gleitschirm am Laaxer Berg landen und auf dem Board weiterfahren. Am Hang hebst du mit «Abheben» wieder ab.'],\n [69,'Neue")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
