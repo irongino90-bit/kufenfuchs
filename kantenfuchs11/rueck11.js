@@ -138,7 +138,7 @@ if(typeof document!=='undefined'&&document.getElementById&&typeof addEventListen
 // Wetter: Open-Meteo.com, CC BY 4.0, Modellwerte (ohne Schlüssel nur für nicht kommerzielle Nutzung). Abfluss und Wassertemperatur: Messstellen des BAFU, ungeprüfte Rohwerte
 const ECHT={KEY:'kf11_echt',ALT:18e5,ENDE:72e5,d:{t:0,o:{},w:{}},laeuft:null,fehler:0,
  // Breite, Länge, Höhe für das Modell. Welten in Hallen und erfundene Welten haben keinen Eintrag
- ORT:{laax:[46.836,9.213,2228,'Crap Sogn Gion, 2228 m',['laax','olaaxf','onever','onagens']],aarau:[47.39,8.045,365,'Aarau',['aare','obeton','oaarau','oerli']],brem:[47.351,8.342,370,'Bremgarten',['osurf1']],zh:[47.385,8.517,400,'Zürich',['osurf3']],bipp:[47.273,7.695,470,'Niederbipp',['obipp']],esta:[46.856,6.845,430,'Estavayer',['oesta']],runca:[46.845,9.265,1400,'Flims, 1400 m',['orunca','osegnes']],muc:[48.1435,11.5878,510,'München',['osurf2']]},
+ ORT:{laax:[46.836,9.213,2228,'Crap Sogn Gion, 2228 m',['laax','olaaxf','onever','onagens']],aarau:[47.39,8.045,365,'Aarau',['aare','obeton','oaarau','oerli']],brem:[47.351,8.342,370,'Bremgarten',['osurf1']],zh:[47.385,8.517,400,'Zürich',['osurf3']],bipp:[47.273,7.695,470,'Niederbipp',['obipp']],esta:[46.856,6.845,430,'Estavayer',['oesta']],runca:[46.845,9.265,1400,'Flims, 1400 m',['orunca','osegnes']],muc:[48.1435,11.5878,510,'München',['osurf2']],hoss:[43.673,-1.443,0,'Hossegor',['ohoss']]},
  // Messstellen am selben Fluss. Bei Aarau und Bremgarten selbst liefert der offene Dienst keinen Abfluss
  FLUSS:{aarau:['Aare',[['2063','oberhalb (Murgenthal)'],['2016','unterhalb (Brugg)']]],brem:['Reuss',[['2018','unterhalb (Mellingen)']]]},
  WC:{0:'klar',1:'meist klar',2:'teils bewölkt',3:'bedeckt',45:'Nebel',48:'Nebel mit Reif',51:'leichter Niesel',53:'Niesel',55:'starker Niesel',56:'gefrierender Niesel',57:'gefrierender Niesel',61:'leichter Regen',63:'Regen',65:'starker Regen',66:'gefrierender Regen',67:'gefrierender Regen',71:'leichter Schneefall',73:'Schneefall',75:'starker Schneefall',77:'Schneegriesel',80:'Regenschauer',81:'Regenschauer',82:'heftige Schauer',85:'Schneeschauer',86:'starke Schneeschauer',95:'Gewitter',96:'Gewitter mit Hagel',99:'Gewitter mit Hagel'},
@@ -306,7 +306,7 @@ const STIM={r:null,an:0,warte:0,fehl:0,t:0,el:null,letzt:'',
  sicht(){const o=document.getElementById('fotom')||document.getElementById('riderm')&&document.getElementById('riderm').classList.contains('on')&&document.getElementById('riderm')||document.querySelector('.ov.on');return o?[...o.querySelectorAll('button')].filter(b=>b.offsetParent!==null&&!b.disabled):[]},
  // Welten nach Namen, dazu Übername
  welten(){if(this.W)return this.W;const N={schnee:'Piz Kante',stadt:'Hangstadt',wild:'Hinterland',form:'Schräglage',wake:'Wakepark',aare:'Homespot'},L=[],ne=(n,w,e)=>{const q=this.norm(n);if(q.trim().length>2)L.push([q,w,e])};for(const k in SPORTW)for(const w of SPORTW[k])ne(PARKS[w]&&PARKS[w].name||N[w]||w,w);
-  for(const [n,w,e] of [['Pont Neuf','aare','bneuf'],['Homespot','aare','bhome'],['Homes Spot','aare','bhome'],['Betonoase','obeton'],['Beton Oase','obeton'],['Aarau','oaarau'],['Altstadt','oaarau','oaaa'],['Superpipe','laax'],['Laax','laax'],['Lachs','laax'],['Lags','laax'],['Erlinsbach','oerli'],['Erlisbach','oerli'],['Flims','orunca'],['Runca','orunca'],['Never End','onever'],['Nagens','onagens'],['Segnes','osegnes'],['Neverend','onever'],['Mountainbike','orunca'],['Eisbach','osurf2'],['Bremgarten','osurf1'],['Zürich','osurf3'],['Stadtwelle','osurf3'],['Niederbipp','obipp'],['Estavayer','oesta'],['Academy','oacad'],['Akademie','oacad']])ne(n,w,e);return this.W=L.sort((a,b)=>b[0].length-a[0].length)},
+  for(const [n,w,e] of [['Hossegor','ohoss'],['Pont Neuf','aare','bneuf'],['Homespot','aare','bhome'],['Homes Spot','aare','bhome'],['Betonoase','obeton'],['Beton Oase','obeton'],['Aarau','oaarau'],['Altstadt','oaarau','oaaa'],['Superpipe','laax'],['Laax','laax'],['Lachs','laax'],['Lags','laax'],['Erlinsbach','oerli'],['Erlisbach','oerli'],['Flims','orunca'],['Runca','orunca'],['Never End','onever'],['Nagens','onagens'],['Segnes','osegnes'],['Neverend','onever'],['Mountainbike','orunca'],['Eisbach','osurf2'],['Bremgarten','osurf1'],['Zürich','osurf3'],['Stadtwelle','osurf3'],['Niederbipp','obipp'],['Estavayer','oesta'],['Academy','oacad'],['Akademie','oacad']])ne(n,w,e);return this.W=L.sort((a,b)=>b[0].length-a[0].length)},
  geh(w,id,n){let E=(typeof PARKS!=='undefined'&&PARKS[w]?PARKS[w].ev:w==='aare'?EV_AARE:null),i=-1;if(E){if(id)i=E.findIndex(e=>e.id===id);else{let m=0;E.forEach((e,j)=>{const q=this.norm(e.name);if(n.includes(q)&&q.length>m){m=q.length;i=j}})}if(i<0)i=Math.max(0,E.findIndex(e=>!e.session&&e.id!=='frei'))}if(mode!=='menu')menu();if(WELT!==w){S=null;weltStart(w)}show('menu');const b=document.getElementById('levels').children[Math.max(0,i)];if(b)b.click();return PARKS[w]?PARKS[w].name:'los'},
  stell(k,re){const o=OPT[k];if(!o)return'';const i=o.v.findIndex(q=>re.test(this.norm(q[0])));if(i<0)return'';IDX[k]=i;CFG[k]=o.v[i][1];try{localStorage.setItem('kf91_'+k,String(i))}catch(e){}if(typeof document!=='undefined')for(const b of document.querySelectorAll('.ov button'))if(b.textContent.startsWith(o.l+': '))b.textContent=o.l+': '+o.v[i][0];return o.l+' '+o.v[i][0]},
  tut(n){const hat=re=>re.test(n),zahl=n.trim().split(' ').length,kurz=zahl<=3;if(zahl>5)return''; // längere Sätze sind Gespräch, kein Befehl
@@ -393,7 +393,7 @@ const TAGE={d:null,z:0,sp:0,
  lade(){let o=null;try{o=JSON.parse(localStorage.getItem('kf11_tage'))}catch(e){}this.d={s:{},e:[]};if(o&&typeof o==='object'){if(o.s&&typeof o.s==='object')this.d.s=o.s;if(Array.isArray(o.e))this.d.e=o.e.map(q=>this.pruef(q)).filter(Boolean)}},
  merk(){try{localStorage.setItem('kf11_tage',JSON.stringify(this.d));return true}catch(e){return false}},
  heute(t=new Date()){return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')},
- SPORT:['Snowboard','Ski','Skateboard','BMX','Winchsurfen','Wakeboard','Flusssurfen','Foilsurfen','Motocross','Mountainbike','Gleitschirm','Anderes'],
+ SPORT:['Snowboard','Ski','Skateboard','BMX','Winchsurfen','Wakeboard','Flusssurfen','Surfen','Foilsurfen','Motocross','Mountainbike','Gleitschirm','Anderes'],
  // Nur Bekanntes übernehmen, auch aus einer Datei
  pruef(q){if(!q||typeof q!=='object'||!/^\d{4}-\d\d-\d\d$/.test(q.t))return null;const s=(v,n)=>typeof v==='string'?v.slice(0,n):'';return{id:/^[a-z0-9]{4,20}$/.test(q.id)?q.id:this.id(),t:q.t,o:REISE.NAMEN[q.o]?q.o:'',on:s(q.on,40),sp:this.SPORT.includes(q.sp)?q.sp:'',m:Math.max(0,Math.min(1440,Math.round(+q.m)||0)),x:s(q.x,600),p:q.p?1:0,f:q.f?1:0}},
  id(){return Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36).padStart(2,'0')},
@@ -445,7 +445,7 @@ const KLEID={N:['wie bisher','langer Neopren','Neopren mit Handschuhen und Schuh
  // k: 0 Schnee, 1 Strasse, 2 Wasser. fluss = stehende Welle, dort ist das Wasser immer kalt
  art(k,fluss,j,nass){if(!k)return 0;if(k===2)return j===3?2:j||fluss?1:0;return j===3?4:j===0&&!nass?3:0},
  // Im Spiel höchstens einmal je Sekunde neu entscheiden
- spiel(k){if(!RIDER.d||!RIDER.d.an)return 0;const n=performance.now();if(k!==this.k||n-this.t>1000){this.t=n;this.k=k;this.a=this.art(k,OFFEN.an&&!!OFFEN.W.surf,JAHR.gilt()?JAHR.j():0,WETTER.hier()&&WETTER.w.n>.3)}return this.a},
+ spiel(k){if(k===2&&OFFEN.an&&OFFEN.W.meer)return 5;if(!RIDER.d||!RIDER.d.an)return 0;const n=performance.now();if(k!==this.k||n-this.t>1000){this.t=n;this.k=k;this.a=this.art(k,OFFEN.an&&!!OFFEN.W.surf,JAHR.gilt()?JAHR.j():0,WETTER.hier()&&WETTER.w.n>.3)}return this.a},
  vor(k,surf){return RIDER.d&&RIDER.d.an?this.art(k,surf,this.j(),0):0}};
 window.KLEID=KLEID;
 
@@ -465,7 +465,7 @@ const SETS={F:['s','k','an','b','bs','bw','bu','bk','bx','ski','bmx','br','bo','
  weg(o){const D=this.d;delete D.o[o];if(D.an===o){this.zieh(D.u||{});D.an=null;D.u=null}return this.merk()},
  // Was beim Ort gefahren wird
  arten(o){const q=window.SPOTS10&&SPOTS10.ORTE.find(q=>q.id===(o==='erli'?'aarau':o)),w=!q?[]:o==='erli'?['oerli']:q.w.filter(w=>w!=='oerli');return[...new Set(w.map(w=>SPORTVON[w]))]},
- text(q,o){const L=[],n=(l,i)=>(l[i]||l[0]).n,e=(k,t)=>q.eig&&q.eig[k]?'eigenes '+t:null,a=this.arten(o);L.push('Outfit '+(q.k?'selber gemischt':q.s||'Original'));if(a.includes('Snowboard'))L.push(q.ski?'Ski '+n(RIDER.SKI||RIDER.BRETTER,q.bk||0):e('b','Brett')||'Brett '+n(RIDER.BRETTER,q.b||0));if(a.includes('Skateboard'))L.push(q.bmx?'BMX'+(RIDER.BMX?' '+n(RIDER.BMX,q.bx||0):''):e('bs','Skateboard')||'Skateboard '+n(RIDER.SKATES,q.bs||0));if(a.some(s=>/Wake|Winch/.test(s)))L.push(e('bw','Wakeboard')||'Wakeboard '+n(RIDER.WAKES,q.bw||0));if(a.includes('Flusssurfen'))L.push(e('bu','Surfbrett')||'Surfbrett '+n(RIDER.SURFS,q.bu||0));return L.join(', ')},
+ text(q,o){const L=[],n=(l,i)=>(l[i]||l[0]).n,e=(k,t)=>q.eig&&q.eig[k]?'eigenes '+t:null,a=this.arten(o);L.push('Outfit '+(q.k?'selber gemischt':q.s||'Original'));if(a.includes('Snowboard'))L.push(q.ski?'Ski '+n(RIDER.SKI||RIDER.BRETTER,q.bk||0):e('b','Brett')||'Brett '+n(RIDER.BRETTER,q.b||0));if(a.includes('Skateboard'))L.push(q.bmx?'BMX'+(RIDER.BMX?' '+n(RIDER.BMX,q.bx||0):''):e('bs','Skateboard')||'Skateboard '+n(RIDER.SKATES,q.bs||0));if(a.some(s=>/Wake|Winch/.test(s)))L.push(e('bw','Wakeboard')||'Wakeboard '+n(RIDER.WAKES,q.bw||0));if(a.includes('Flusssurfen')||a.includes('Surfen'))L.push(e('bu','Surfbrett')||'Surfbrett '+n(RIDER.SURFS,q.bu||0));return L.join(', ')},
  farbe(q){const f=q.k||RIDER.STYLES[q.s];return f||{a:'#c98a1e',b:'#1f3a3d',c:'#e9dfca',h:'#2c2f36'}},
  // Zeile in der Schweizer Karte und in Mein Rider
  zeile(o,neu,name){const q=this.d.o[o],d=document.createElement('div'),h=document.createElement('b'),p=document.createElement('p'),w=document.createElement('div'),kn=(t,f,k)=>{const b=document.createElement('button');b.textContent=t;b.className=k||'';b.onclick=()=>{f();neu()};w.append(b);return b};d.className='setz';d.dataset.ort=o;w.className='setk';h.textContent=name?REISE.NAMEN[o]:'Mein Set für '+REISE.NAMEN[o];if(q){const f=this.farbe(q),s=document.createElement('span');s.className='setf';s.setAttribute('aria-hidden','true');for(const k of ['a','b','c','h']){const i=document.createElement('i');i.style.background=f[k];s.append(i)}h.append(s)}
@@ -660,7 +660,8 @@ window.OBER=OBER;OBER.bereit();
 // ===== Variante 11, Runde 57 (Nero 31.12., 11:08: «gibt es ein Update von der Version 11?»): «Was ist neu» im Startmenü und Hinweis auf eine neuere Fassung =====
 // Eine offene Seite lädt auf dem Handy nie von selbst neu. Darum fragt sie nach fassung.json (nur der Name der Fassung): beim Öffnen, beim Zurückkommen und alle fünf Minuten.
 // Neu geladen wird nie während der Fahrt: Knopf in Menü, Pause und am Schluss. War die Seite über zehn Minuten im Hintergrund und steht im Startmenü, lädt sie selber
-const NEU={L:[[71,'Betonoase richtig herum','Schiff, Wal und die Quarterpipes schauen jetzt in den Park. Der Grat bei den Fichten macht einen Bogen und geht auf beiden Seiten.','obeton',0],
+const NEU={L:[[72,'Surfen in Hossegor','Der erste Spot im Meer. Die Welle bricht dort, wo die Sandbank es will, und läuft links und rechts. Mit Tube, Airs und vom Strand hinauspaddeln.','ohoss',0],
+ [71,'Betonoase richtig herum','Schiff, Wal und die Quarterpipes schauen jetzt in den Park. Der Grat bei den Fichten macht einen Bogen und geht auf beiden Seiten.','obeton',0],
  [70,'Absteigen von Bike und Töff','Bremsen, bis er steht, dann «Absteigen». Das Rad bleibt stehen, du läufst zu Fuss weiter und holst es später.'],
  [70,'Landen und weiterfahren','Mit dem Gleitschirm am Laaxer Berg landen und auf dem Board weiterfahren. Am Hang hebst du mit «Abheben» wieder ab.'],
  [69,'Neue Fahrphysik','Skateboard und BMX lenken über die Achsen: langsam eng, schnell weit. Der Fahrer liegt so weit im Bogen, wie es Tempo und Radius brauchen.','modus'],
@@ -693,7 +694,7 @@ const NEU={L:[[71,'Betonoase richtig herum','Schiff, Wal und die Quarterpipes sc
  [46,'Bahnhof Aarau','Perrons, Unterführungen und Züge.','oaarau',1],
  [44,'Jahreszeiten','Frühling, Herbst und Winter an den echten Orten, in den Einstellungen.'],
  [43,'Tagebuch','Deine echten Sessions neben denen im Spiel, in der Schweizer Karte beim Ort.','karte']],
- r:71,neu:0,t:0,weg:0,lauf:0,
+ r:72,neu:0,t:0,weg:0,lauf:0,
  gesehen(v){try{if(v){localStorage.setItem('kf11_neu',String(v));return v}return+localStorage.getItem('kf11_neu')||0}catch(e){return this.r}},
  ruhig(){return mode!=='play'&&!(typeof REISE!=='undefined'&&REISE.an)&&!WIED.an&&['menu','pausem','end'].some(i=>document.getElementById(i).classList.contains('on'))},
  async frag(){if(this.lauf||window.MPFAD||!/^http/.test(location.href))return;this.lauf=1;this.t=Date.now();try{const r=await fetch('fassung.json?n='+this.t,{cache:'no-store'});if(r.ok){const q=await r.json();this.neu=q&&typeof q.s==='string'&&q.s!==STAND?q.s:0}}catch(e){}this.lauf=0;this.zeig()},
@@ -723,7 +724,7 @@ const PACK={an:0,auf:0,vor:0,fr:null,
   mit('schnee','Schnee',hat('Snowboard'),zwei(this.brett(q,'b','snow',RIDER.BRETTER,()=>q.ski=0),this.brett(q,'bk','ski',RIDER.SKI,()=>q.ski=1),'ski'));
   mit('strasse','Strasse',hat('Skateboard'),zwei(this.brett(q,'bs','skate',RIDER.SKATES,()=>q.bmx=0),this.brett(q,'bx','bmx',RIDER.BMX,()=>q.bmx=1),'bmx'));
   mit('wake','Wasser',hat('Wakeboard','Winchsurfen'),this.brett(q,'bw','wake',RIDER.WAKES,()=>{}));
-  mit('surf','Welle',hat('Flusssurfen'),this.brett(q,'bu','surf',RIDER.SURFS,()=>{}));
+  mit('surf','Welle',hat('Flusssurfen','Surfen'),this.brett(q,'bu','surf',RIDER.SURFS,()=>{}));
   mit('winde','Winde',hat('Winchsurfen'),['Benzin','Elektro'].map((n,i)=>({n,art:'winde',b:i,setz:()=>{q.wart=i},ist:()=>(q.wart||0)===i})));
   for(const [id,n,s,m] of [['mtb','Bike','Mountainbike','Mountainbike'],['mx','Töff','Motocross',''],['schirm','Schirm','Gleitschirm','']])mit(id,n,hat(s),[{n:m||s,art:id,b:0,setz(){},ist:()=>true}]);
   const K=[];if(q.k)K.push({n:'Selber gemischt',art:'kleid',b:q.k,setz:(k=>()=>{q.k=k})(q.k),ist:()=>!!q.k});for(const n in RIDER.STYLES)K.push({n,art:'kleid',b:RIDER.STYLES[n]||{a:'#c98a1e',b:'#1f3a3d',c:'#e9dfca',h:'#2c2f36'},setz:()=>{q.s=n;q.k=null},ist:()=>!q.k&&(q.s||'Original')===n});mit('kleid','Kleider',[],K);return D},
