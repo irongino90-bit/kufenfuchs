@@ -5,9 +5,9 @@ srv=subprocess.Popen(['python3','-m','http.server','8873'],cwd=sys.argv[1],stdou
 JS=r"""async()=>{window.TEST=1;const O=[];let f=0;const ok=(b,...t)=>{if(!b)f++;O.push((b?'ok ':'FEHLER')+' '+t.join(' '))},bild=async n=>{for(let i=0;i<n;i++){R3.render(S,fox3());await new Promise(r=>setTimeout(r,15))}};
 CFG.hand=2;CFG.wett=0;const Z=()=>R3.jahrT();
 ok(!CFG.jahr,'Grundwert Sommer');
-for(const w of ['oaarau','oerli','obeton']){S=null;weltStart(w);start(0);S.count=0;CFG.jahr=0;await bild(3);if(w==='oaarau')ok(Z().n===0&&!Z().j,'im Sommer kein Stoff verändert',Z().n);
+for(const w of ['oaarau','oerli','obeton','aare','osurf1','obipp','oesta']){S=null;weltStart(w);start(0);S.count=0;CFG.jahr=0;await bild(3);if(w==='oaarau')ok(Z().n===0&&!Z().j,'im Sommer kein Stoff verändert',Z().n);
  for(const j of [1,2,3]){CFG.jahr=j;await bild(3);ok(Z().j===j&&Z().n>4,w,'Jahreszeit',j,'Stoffe',Z().n)}
- ok(Z().kahl,'Winter: kahle Zweige');CFG.jahr=0;await bild(3);ok(Z().j===0&&!Z().kahl,'zurück im Sommer')}
+ ok(Z().kahl&&Z().eigen,'Winter: kahle Zweige, eigenes Bild');CFG.jahr=0;await bild(3);ok(Z().j===0&&!Z().kahl,'zurück im Sommer')}
 CFG.jahr=3;CFG.wett=1;WETTER.neu=1;WETTER.tick(.02);ok(!WETTER.regen()&&WETTER.neuschnee()===0&&WETTER.halt()>.9,'im Winter schneit es, die Fahrt bleibt gleich');CFG.jahr=2;ok(WETTER.regen(),'im Herbst regnet es');CFG.wett=0;CFG.jahr=3;
 S=null;weltStart('laax');start(0);ok(JAHR.j()===0&&!WETTER.regen(),'Laax unberührt');S=null;weltStart('ostadt');start(0);await bild(2);ok(JAHR.j()===0&&Z().j===0&&WETTER.regen(),'Freistadt unberührt');
 ok([0,3,6,9,11].map(m=>JAHR.kal(m)).join()==='3,1,0,2,3','Kalender');CFG.jahr=0;

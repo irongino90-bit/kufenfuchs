@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2031.12.%2002%3A25%20Tagebuch';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2031.12.%2002%3A25%20Tagebuch';
-import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2031.12.%2002%3A25%20Tagebuch';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2031.12.%2002%3A25%20Tagebuch';
+import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2031.12.%2003%3A13%20Jahr';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2031.12.%2003%3A13%20Jahr';
+import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2031.12.%2003%3A13%20Jahr';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2031.12.%2003%3A13%20Jahr';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten
@@ -2571,14 +2571,15 @@ function jahrStoff(m,art){if(JZ.m.has(m))return;JZ.m.add(m);const v=m.onBeforeCo
   if(art==='kugel'||art==='fernbaum')q.fragmentShader=q.fragmentShader.replace('#include <alphatest_fragment>','#include <alphatest_fragment>\nif(uJ>2.5&&jn(vJW.xy*4.5+vJW.z*3.1)>.42)discard;')};
  m.customProgramCacheKey=()=>'jahr'+art+k;m.needsUpdate=true}
 // Kahle Zweige statt Blätter, gleiche Flächen
-function kahlTex(){if(JZ.kahl)return JZ.kahl;const t=JZ.blatt.clone(),c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),r=zz(1212);x.strokeStyle='#6b5a4c';x.lineCap='round';const ast=(a,b,w,l,d)=>{const X=a+Math.cos(w)*l,Y=b+Math.sin(w)*l;x.lineWidth=Math.max(2.6,d*2.1);x.beginPath();x.moveTo(a,b);x.lineTo(X,Y);x.stroke();if(d<1)return;const n=2+(r()<.45?1:0);for(let i=0;i<n;i++)ast(a+(X-a)*(.55+.45*r()),b+(Y-b)*(.55+.45*r()),w+(r()-.5)*1.7,l*(.62+.2*r()),d-1)};for(let i=0;i<7;i++)ast(256+(r()-.5)*150,300+(r()-.5)*150,i*.9+r()*.5,95,4);t.image=c;t.needsUpdate=true;return JZ.kahl=t}
+function kahlTex(){if(JZ.kahl)return JZ.kahl;const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),r=zz(1212);x.strokeStyle='#6b5a4c';x.lineCap='round';const ast=(a,b,w,l,d)=>{const X=a+Math.cos(w)*l,Y=b+Math.sin(w)*l;x.lineWidth=Math.max(2.6,d*2.1);x.beginPath();x.moveTo(a,b);x.lineTo(X,Y);x.stroke();if(d<1)return;const n=2+(r()<.45?1:0);for(let i=0;i<n;i++)ast(a+(X-a)*(.55+.45*r()),b+(Y-b)*(.55+.45*r()),w+(r()-.5)*1.7,l*(.62+.2*r()),d-1)};for(let i=0;i<7;i++)ast(256+(r()-.5)*150,300+(r()-.5)*150,i*.9+r()*.5,95,4);const B=JZ.blatt,t=new T.CanvasTexture(c);// kein clone: der teilt sich das Bild mit dem Original, dann blieben die Bäume auch im Sommer kahl
+ for(const k of ['colorSpace','wrapS','wrapT','anisotropy','flipY','minFilter','magFilter','generateMipmaps','premultiplyAlpha'])t[k]=B[k];return JZ.kahl=t}
 // Blumen am Wegrand gibt es nur im Frühling, Grashalme nicht im Winter
 function jahrBild(){const j=JAHR.j();if(j!==JZ.j){JZ.j=JU.uJ.value=j;JZ.t=0;if(STREU)for(const a of STREU){a.w='';a.w2=''}}
  const lm=j||JZ.blatt?teile().laub().lm:null;if(lm){if(!JZ.blatt)JZ.blatt=lm.map;const t=j===3?kahlTex():JZ.blatt;if(lm.map!==t)lm.map=t}
  if(!j){if(JZ.s){JZ.s=0;world.traverse(o=>{if(o.isInstancedMesh&&o.material===schatM)o.castShadow=true})}return}
  const n=performance.now();if(JZ.b===BAU&&n-JZ.t<400)return;JZ.b=BAU;JZ.t=n;JZ.s=1;stadtM.userData.jahr='boden';lm.userData.jahr='laub';treeM.userData.jahr='kugel';if(HVM)HVM.userData.jahr='dach';if(SFM)SFM.userData.jahr='nadel';if(typeof fernS!=='undefined'&&fernS)fernS.userData.jahr='nadel';SMAT.matt.userData.jahr='ding';
  scene.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(m===schatM)o.castShadow=j!==3;else if(m&&m.userData&&m.userData.jahr)jahrStoff(m,m.userData.jahr)})}
-const jahrT=()=>({n:JZ.m.size,j:JU.uJ.value,kahl:!!JZ.kahl&&teile().laub().lm.map===JZ.kahl});
+const jahrT=()=>({n:JZ.m.size,j:JU.uJ.value,kahl:!!JZ.kahl&&teile().laub().lm.map===JZ.kahl,eigen:!JZ.kahl||JZ.kahl.source!==JZ.blatt.source&&JZ.kahl.image!==JZ.blatt.image});
 const jt=(m,a)=>{m.userData.jahr=a;return m};
 const api={jahrT,ok:false,dinge:()=>P.dinge,figur:()=>P.mensch&&P.mensch.g,dbg:()=>({f:foxP.position.toArray(),c:cam.position.toArray(),v:foxG.visible,r:foxT.rotation.toArray(),gr:foxP.rotation.toArray(),h:P.sk&&P.sk.armF2.matrix.elements[12],b:P.sk&&P.sk.huefte.matrix.elements.slice(12)}),info:()=>api.zahl||rn.info.render,schaerfe,graf:0,ql:QL,ST:()=>ST.size,init,resize,render,menu,spur:()=>P.tr,wand:wandNah,wandBild,kam:()=>{const p=cam.position,q=OFFEN.an?OFFEN.v2r(p.x,-p.z):[p.x,-p.z];return[q[0],q[1],p.y]}};window.R3=api;
 if(window.R3wait)window.R3wait();

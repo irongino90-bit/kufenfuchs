@@ -283,7 +283,7 @@ N('r3.js',[("const api={ok:false,",D('r3unter11.js')+"const api={ok:false,"),("O
 # ---- Runde 41: Jahreszeiten
 open(P+'offen.js','a').write(D('jahr11.js'))
 N('index.html',[(" jetzt:{l:'Wetter wie jetzt am Ort'"," jahr:{l:'Jahreszeit',v:[['Sommer',0],['Frühling',1],['Herbst',2],['Winter',3],['nach dem Kalender',4]]},\n jetzt:{l:'Wetter wie jetzt am Ort'"),
- ("stim:'Im Menü und in der Pause","jahr:'Gilt vorerst in Aarau, Erlinsbach und der Betonoase. Im Winter liegt Schnee auf Dächern und Wiesen, Strassen und Park sind geräumt. Das Fahren bleibt gleich.',stim:'Im Menü und in der Pause")])
+ ("stim:'Im Menü und in der Pause","jahr:'Gilt an den echten Orten im Unterland, von Aarau bis Estavayer und München. Laax bleibt im Winter, der Runca-Trail im Sommer. Im Winter liegt Schnee auf Dächern und Wiesen, Strassen und Park sind geräumt. Das Fahren bleibt gleich.',stim:'Im Menü und in der Pause")])
 N('menu10.js',[("'zeit','wett','jetzt'","'zeit','jahr','wett','jetzt'")])
 N('offen.js',[("b=K('zeitb','zeit');new MutationObserver(()=>{a();b();","b=K('zeitb','zeit'),c=K('jahrb','jahr');new MutationObserver(()=>{a();b();c();document.getElementById('jahrb').style.display=JAHR.gilt()?'':'none';")])
 N('rueck11.js',[("  if(hat(/ (schneit|schneefall","  if(kurz&&hat(/ (winter|herbst|fruehling|sommer) /))return this.stell('jahr',new RegExp(' '+n.match(/winter|herbst|fruehling|sommer/)[0]+' '));\n  if(hat(/ (schneit|schneefall")])
