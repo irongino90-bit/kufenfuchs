@@ -343,6 +343,10 @@ N('menu10.js',[(" S.forEach((s,n)=>re.append(E('button',{role:'tab',onclick:()=>
 # ---- Runde 49: vom Pont Neuf zuschauen (Fahrten fern/zuschau.json aus zuschau11.py)
 open(P+'rueck11.js','a').write(D('zus11.js'))
 N('r3.js',[("const api={jahrT,ok:false,",D('r3zus11.js')+"const api={zus:zusLeute,jahrT,ok:false,"),("cam.position.set(a[0],R.y,-a[1]);cam.fov=52;","cam.position.set(a[0],R.y,-a[1]);cam.fov=R.fov||52;")])
+# ---- Runde 50: Auto selber fahren in Aarau
+open(P+'rueck11.js','a').write(D('auto11.js'))
+N('r3.js',[("const api={zus:zusLeute,",D('r3auto11.js')+"const api={zus:zusLeute,"),("stadtLeben();","autoBild();stadtLeben();"),("{const q=typeof UNT!=='undefined'&&UNT.kam(R,w,di,ho,","if(typeof FAHR!=='undefined'&&FAHR.an){di=9.4+Math.min(2.4,FAHR.v*.12);ho=3.5}{const q=typeof UNT!=='undefined'&&UNT.kam(R,w,di,ho,")])
+N('offen.js',[("Math.max(0,v-5.4)","Math.max(0,v-(FA?FAHR.vo(c):5.4))"),("Math.max(0,w-5.4)","Math.max(0,w-(FA?FAHR.vo(c):5.4))"),("q<2.3+(v<8?.5:0)","q<(FA?FAHR.qu(c):2.3)+(v<8?.5:0)"),("b[1]-b[2]*sb-fd)<2.3)","b[1]-b[2]*sb-fd)<(FA?FAHR.qu(c):2.3))"),("const fx=O.px,fd=O.pd,fv=s.v2||0;","const fx=O.px,fd=O.pd,fv=s.v2||0,FA=typeof FAHR!=='undefined'&&FAHR.an;")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

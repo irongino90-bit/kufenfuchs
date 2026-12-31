@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2031.12.%2006%3A12%20Zuschauen';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2031.12.%2006%3A12%20Zuschauen';
-import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2031.12.%2006%3A12%20Zuschauen';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2031.12.%2006%3A12%20Zuschauen';
+import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2031.12.%2007%3A05%20Auto';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2031.12.%2007%3A05%20Auto';
+import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2031.12.%2007%3A05%20Auto';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2031.12.%2007%3A05%20Auto';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten
@@ -1685,7 +1685,7 @@ function render(R,st,film){
  C.sw=(C.sw||0)+((R.sw?R.sw.cam||0:0)-(C.sw||0))*(1-Math.exp(-dtR*2.6));let w=C.h+C.sw,di=6.9+C.k*.72,ho=2.35+C.k*.3+C.j*1.5;di+=C.j*.9;
  if(R.count>0&&R.law===undefined){const q=glatt(R.count/1.6);w+=q*1.9;di-=q*2.2;ho-=q*.9}else if(R.count>1.1&&R.law!==undefined){w=0;di=-9;ho=3.4} // Startfahrt um den Fuchs; bei der Lawine erst ein Blick den Hang hinauf
  {let e=0;inDerNaehe(R.d-6,o=>{if(o.t==='baum'&&o.d<R.d-1.5&&o.d>R.d-di-2.5&&Math.abs(o.x-(R.x-Math.sin(w)*(R.d-o.d)))<2.2)e=1});C.b=(C.b||0)+(e-(C.b||0))*kd*2.5;di-=C.b*(di-3.8);ho-=C.b*.35}
- {const q=typeof UNT!=='undefined'&&UNT.kam(R,w,di,ho,C.g+(R.y-C.g)*.62);if(q){di=q[0];ho=q[1];if(cam.near>.1){UNT.na=cam.near;cam.near=.1}}else if(typeof UNT!=='undefined'&&UNT.na){cam.near=UNT.na;UNT.na=0}}const cx=R.x-Math.sin(w)*di,cd=R.d-Math.cos(w)*di,yb=C.g+(R.y-C.g)*.62,cy=Math.max(yb+ho,surf(OFFEN.an?cx:klem(cx,-BERG.rand,BERG.rand),cd)+1.25);if(typeof UNT!=='undefined')UNT.tief=0;
+ if(typeof FAHR!=='undefined'&&FAHR.an){di=9.4+Math.min(2.4,FAHR.v*.12);ho=3.5}{const q=typeof UNT!=='undefined'&&UNT.kam(R,w,di,ho,C.g+(R.y-C.g)*.62);if(q){di=q[0];ho=q[1];if(cam.near>.1){UNT.na=cam.near;cam.near=.1}}else if(typeof UNT!=='undefined'&&UNT.na){cam.near=UNT.na;UNT.na=0}}const cx=R.x-Math.sin(w)*di,cd=R.d-Math.cos(w)*di,yb=C.g+(R.y-C.g)*.62,cy=Math.max(yb+ho,surf(OFFEN.an?cx:klem(cx,-BERG.rand,BERG.rand),cd)+1.25);if(typeof UNT!=='undefined')UNT.tief=0;
  const zd=di<0?-14:9,tx=R.x+Math.sin(w)*zd*.8,td=R.d+(di<0?-26:Math.cos(w)*zd),ty=di<0?R.y+7:-C.b*.5+R.y*.75+(C.g-(S.air?0:.0))*.25+1.1-zd*.13*klem(1-hoch/7,.1,1)*(R.count>1?.1:1);
  const beb=R.lawD<40?(1-R.lawD/40)*.12:0;C.py=C.py===undefined||di<0?cy:C.py+(cy-C.py)*(1-Math.exp(-dtR*14));C.ty=C.ty===undefined||di<0?ty:C.ty+(ty-C.ty)*(1-Math.exp(-dtR*13));
  cam.position.set(cx+(Math.random()-.5)*beb,C.py+(Math.random()-.5)*beb,-cd);cam.up.set(0,1,0);cam.lookAt(tx,C.ty,-td);cam.rotateZ(C.r);cam.fov=(cam.aspect>1?60:76)+C.f;cam.updateProjectionMatrix();
@@ -1695,7 +1695,7 @@ function render(R,st,film){
  if(api.test){const q=api.test;cam.position.set(R.x+q[0],R.y+q[1],-R.d+q[2]);cam.lookAt(R.x,R.y+(q[4]||1),-R.d);cam.fov=q[3];cam.updateProjectionMatrix()}
  if(OFFEN.an){OFFEN.real(()=>{welt(OFFEN.pd,OFFEN.px,uhr);dinge(OFFEN.pd,R.weg,uhr,OFFEN.px)});P.himmel.position.set(R.x,cam.position.y,-R.d);P.rg.position.set(R.x,cam.position.y-150,-R.d);P.rgS.position.set(R.x,cam.position.y-60,-R.d);P.himmel.rotation.y=P.rg.rotation.y=P.rgS.rotation.y=OFFEN.th}else{welt(R.d,R.x,uhr);dinge(R.d,R.weg,uhr)}weltLage();motoBild();skiBild();bmxBild();sonne(R.x,g,R.d);
  if(st.flash){P.hemi.color.setHSL((uhr*.11)%1,.8,.7);P.hemi.groundColor.setHSL((uhr*.11+.4)%1,.8,.7);scene.fog.color.setHSL((uhr*.11+.2)%1,.6,.8)}
- conBild();bippBild(Math.min(.1,dtR||0));stadtLeben();jahrBild();fahrerBild(R,Math.min(.1,dtR||0));zuerichBild(Math.min(.1,dtR||0));homeBild(R,Math.min(.1,dtR||0));if(!api.leer)zeig()}
+ conBild();bippBild(Math.min(.1,dtR||0));autoBild();stadtLeben();jahrBild();fahrerBild(R,Math.min(.1,dtR||0));zuerichBild(Math.min(.1,dtR||0));homeBild(R,Math.min(.1,dtR||0));if(!api.leer)zeig()}
 // ===== Variante 11, Runde 2: Winden, Bediener, Leute am Ufer, Stirnlampe und Scheinwerfer an der Aare =====
 const HOM={w:[],p:[],s:[]};
 // Scheinwerfer am Ufer vom Homespot: vereinzelt, abwechselnd links und rechts
@@ -2623,5 +2623,31 @@ function perronBau(A,Y){const M=perronMat(),t=new Teile(),lt=new Teile(),L=[],C=
 // ===== Variante 11, Runde 49: Leute auf dem Pont Neuf, nur solange man von dort zuschaut =====
 let ZUG_=null;
 function zusLeute(an){if(!an||WE!=='aare'){if(ZUG_)ZUG_.visible=false;return}if(!ZUG_){ZUG_=new T.Group();for(const [l,q,n,k] of [[4.2,-7.9,3,2],[-3.6,-7.9,2,5],[13,-7.9,2,3],[-4.4,7.9,3,4],[4.6,7.9,2,1],[-15,7.9,2,6]]){const g=gruppe({n,k,ab:.85,dreh:-Math.PI/2}),m=g.children[0],h=new T.Group(),p=ZUS.ort(l,q),v=ZUS.ort(l,q+Math.sign(q));m.rotation.y=-Math.PI/2;h.add(g);h.position.set(p[0],ZUS.hoch(l),-p[1]);h.rotation.y=Math.atan2(v[0]-p[0],-(v[1]-p[1]));ZUG_.add(h)}world.add(ZUG_)}ZUG_.visible=true}
+// ===== Variante 11, Runde 50: Bus und Pickup in 3D (Fahrt auto11.js), eigene Formen ohne Vorbild =====
+const AUB={};
+function autoNetz(art){const g=new T.Group(),t=new Teile(),l=new Teile(),B=1.86;
+ // Seitenansicht (a nach vorn, y hoch) quer durchgezogen; vorn ist -z
+ const pro=(P,b,f,z=t,fase=.05)=>{const s=new T.Shape(P.map(p=>new T.Vector2(p[0],p[1]))),q=new T.ExtrudeGeometry(s,{depth:b-2*fase,bevelEnabled:fase>0,bevelSize:fase,bevelThickness:fase,bevelSegments:2});q.rotateY(Math.PI/2);z.add(q,f,-(b-2*fase)/2,0,0)},box=(b,h,la,f,x,y,z,w=t)=>w.add(new T.BoxGeometry(b,h,la),f,x,y,z);
+ const rad=(a)=>{for(const s of [-1,1]){const r=new T.CylinderGeometry(.34,.34,.24,20);r.rotateZ(Math.PI/2);t.add(r,'#15181b',s*(B/2-.1),.34,-a);const n=new T.CylinderGeometry(.19,.19,.26,14);n.rotateZ(Math.PI/2);t.add(n,'#c3c9cd',s*(B/2-.09),.34,-a);const k=new T.CylinderGeometry(.43,.43,.05,20);k.rotateZ(Math.PI/2);t.add(k,'#20252a',s*(B/2-.0),.36,-a)}};
+ const DK='#1b252d';
+ if(art===1){pro([[-2.32,.38],[2.3,.38],[2.36,.62],[2.32,1.02],[-2.36,1.02]],B,'#13808a');pro([[-2.36,1.0],[2.32,1.0],[2.3,1.1],[-2.37,1.1]],B+.02,'#f1ead8',t,.03);pro([[-2.36,1.1],[2.26,1.1],[1.72,1.86],[1.5,1.95],[-2.18,1.95],[-2.32,1.84]],B-.06,'#13808a',t,.08);
+  pro([[-2.05,1.18],[-.75,1.18],[-.75,1.72],[-2.0,1.72]],B-.02,DK,t,.01);pro([[-.6,1.18],[.55,1.18],[.55,1.72],[-.6,1.72]],B-.02,DK,t,.01);pro([[.7,1.18],[1.98,1.18],[1.6,1.72],[.7,1.72]],B-.02,DK,t,.01);
+  t.add(new T.BoxGeometry(B-.3,.76,.03),DK,0,1.52,-2.075,.617,0,0);box(B-.4,.5,.03,DK,0,1.45,2.435);box(B-.5,.34,.05,'#f1ead8',0,.78,-2.4);
+  for(const x of [-.66,.66]){const s=new T.CylinderGeometry(.13,.13,.06,18);s.rotateX(Math.PI/2);l.add(s,'#fff6d8',x,.8,-2.41);box(.14,.3,.04,'#c23a2c',x*1.18,.82,2.42)}
+  for(const z of [-1.0,.95])box(B-.2,.05,.06,'#39424a',0,2.06,z);for(const x of [-.78,.78]){box(.05,.05,3.1,'#39424a',x,2.06,0);for(const z of [-1.0,.95])box(.05,.12,.05,'#39424a',x,2,z)}
+  pro([[-1.5,2.1],[1.05,2.1],[1.35,2.14],[1.05,2.16],[-1.5,2.16]],.5,'#f4efe2',t,.0);pro([[-1.4,2.17],[1.0,2.17],[1.3,2.21],[1.0,2.23],[-1.4,2.23]],.46,'#f0b84a',t,.0);rad(1.5);rad(-1.42)}
+ else{pro([[-2.4,.42],[2.3,.42],[2.38,.62],[2.34,.98],[1.05,1.08],[-2.42,1.08]],B,'#c8452f');pro([[-.55,1.06],[1.0,1.06],[.52,1.68],[.35,1.74],[-.42,1.74],[-.52,1.64]],B-.14,'#c8452f',t,.07);pro([[-.38,1.12],[.2,1.12],[.2,1.6],[-.36,1.6]],B-.1,DK,t,.01);pro([[.3,1.12],[.82,1.12],[.46,1.6],[.3,1.6]],B-.1,DK,t,.01);t.add(new T.BoxGeometry(B-.42,.68,.03),DK,0,1.415,-.845,.66,0,0);box(B-.45,.4,.03,DK,0,1.38,.6);
+  box(B-.3,.02,1.75,'#2a2f35',0,1.09,1.52);for(const s of [-1,1])box(.1,.16,1.85,'#a33624',s*(B/2-.05),1.14,1.5);box(B,.16,.1,'#a33624',0,1.14,2.4);box(B-.5,.24,.05,'#2a2f35',0,.74,-2.42);
+  for(const x of [-.72,.72]){box(.3,.18,.05,'#fff6d8',x,.78,-2.43,l);box(.14,.32,.04,'#7a1f18',x*1.12,.86,2.47)}
+  pro([[-2.25,1.12],[-.9,1.12],[-.75,1.17],[-.9,1.19],[-2.25,1.19]],.42,'#e8a23a',t,.0);box(.7,.34,.5,'#1f3a3d',-.3,1.29,.95);rad(1.5);rad(-1.5)}
+ box(B-.1,.16,4.5,'#22272c',0,.34,0);const m=new T.Mesh(t.fertig(),BMAT);m.castShadow=m.receiveShadow=true;g.add(m);{const q=new Teile();for(const x of [-.78,.78])q.add(new T.BoxGeometry(.1,.22,.03),'#ff3a28',x,art===1?.82:.86,art===1?2.45:2.5);const e=new T.Mesh(q.fertig(),new T.MeshBasicMaterial({color:'#ff3a28'}));e.visible=false;e.name='rot';g.add(e)}const L=new T.Mesh(l.fertig(),new T.MeshStandardMaterial({color:'#fff6d8',emissive:'#fff0c0',emissiveIntensity:.15,roughness:.3}));g.add(L);
+ if(art===1){const tx=halleTex(512,128,(x,w,h)=>{x.fillStyle='#13808a';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='900 96px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('LABOR9',w/2,h/2+6)}),mt=new T.MeshStandardMaterial({map:tx,roughness:.5});for(const s of [-1,1]){const p=new T.Mesh(new T.PlaneGeometry(1.5,.37),mt);p.position.set(s*(B/2+.012),.75,.2);p.rotation.y=s*Math.PI/2;g.add(p)}}
+ // Lichtkegel auf dem Boden, nur nachts
+ const k=halleTex(96,192,(x,w,h)=>{const I=x.createImageData(w,h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const z=1-j/h,q=Math.abs(i/w-.5)*2,b=.12+1.5*z,e=klem((b-q)/(.1+.6*z),0,1)*klem((1-q)*4,0,1),v=e*e*(3-2*e)*Math.min(1,z*9)*Math.pow(1-z,.9)*.8,o=(j*w+i)*4;I.data[o]=255*v;I.data[o+1]=236*v;I.data[o+2]=190*v;I.data[o+3]=255}x.putImageData(I,0,0)}),K=new T.Mesh(new T.PlaneGeometry(19,34,4,10).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:k,transparent:true,depthWrite:false,toneMapped:false,fog:false,side:T.DoubleSide,blending:T.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-20,polygonOffsetUnits:-400}));K.renderOrder=4;K.frustumCulled=false;g.userData={L,K};return g}
+function autoBild(){const F=FAHR,da=F.da&&F.ok(),art=F.art();for(const k in AUB){AUB[k].visible=da&&+k===art;AUB[k].userData.K.visible=false}if(!da)return;const g=AUB[art]||(AUB[art]=autoNetz(art));if(g.parent!==world)world.add(g);g.visible=true;
+ const n=Math.sin(F.h),c=Math.cos(F.h),W=OFFEN.W,Y=(a,b)=>{const y=W.Y(F.x+n*a+c*b,F.d+c*a-n*b);return Math.abs(y-F.y)<1.2?y:F.y};let v,h,l,r;if(F.an){v=Y(1.5,0);h=Y(-1.5,0);l=Y(0,-.8);r=Y(0,.8)}else{const Z=(a,b)=>AAR.y(F.x+n*a+c*b,F.d+c*a-n*b);v=Z(1.5,0);h=Z(-1.5,0);l=Z(0,-.8);r=Z(0,.8)}
+ g.rotation.order='YXZ';const wp=F.an?F.h-0:F.h;g.position.set(F.x,(v+h)/2+.07,-F.d);g.rotation.set(Math.atan2(v-h,3),-wp,Math.atan2(r-l,1.6)-(F.an?F.k*F.v*.012:0));
+ const na=P.nacht>.02||F.an&&UNT.unter(F.x,F.d,F.y);g.userData.L.material.emissiveIntensity=na?2.2:.15;const K=g.userData.K;K.visible=!!(na&&F.an);if(K.parent!==world)world.add(K);if(K.visible){const q=K.geometry.attributes.position;if(!K.userData.o)K.userData.o=q.array.slice();const o=K.userData.o;for(let i=0;i<q.count;i++){const a=2.2+17-o[i*3+2],b=o[i*3],X=F.x+n*a+c*b,D=F.d+c*a-n*b,y=W.Y(X,D);q.setXYZ(i,X,(Math.abs(y-F.y)<4?y:F.y)+.2,-D)}q.needsUpdate=true}{const e=g.getObjectByName('rot');e.visible=!!(F.an&&(na||F.br||F.raus))}
+ if(F.an){foxP.visible=P.trail.visible=P.sprayP.visible=P.funk.visible=false}}
 const api={zus:zusLeute,jahrT,ok:false,dinge:()=>P.dinge,figur:()=>P.mensch&&P.mensch.g,dbg:()=>({f:foxP.position.toArray(),c:cam.position.toArray(),v:foxG.visible,r:foxT.rotation.toArray(),gr:foxP.rotation.toArray(),h:P.sk&&P.sk.armF2.matrix.elements[12],b:P.sk&&P.sk.huefte.matrix.elements.slice(12)}),info:()=>api.zahl||rn.info.render,schaerfe,graf:0,ql:QL,ST:()=>ST.size,init,resize,render,menu,spur:()=>P.tr,wand:wandNah,wandBild,kam:()=>{const p=cam.position,q=OFFEN.an?OFFEN.v2r(p.x,-p.z):[p.x,-p.z];return[q[0],q[1],p.y]}};window.R3=api;
 if(window.R3wait)window.R3wait();
