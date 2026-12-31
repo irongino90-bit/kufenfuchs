@@ -25,7 +25,7 @@ for(const h of [0,1]){start(7);S.count=0;let W=UNT.TU.map(p=>[p[0],p[1]]);W=[[34
 {start(1);S.count=0;CFG.bleute=1;rein();let mi=9,n=0;for(let k=0;k<60*50;k++){keyTilt=0;druck=k%600<300?0:-12;upd(1/60);for(const c of VERK.L){if(c.i===undefined)continue;const X=c.x-F.x,D=c.d-F.d,n_=Math.sin(F.h),q_=Math.cos(F.h);if(Math.abs(X*q_-D*n_)<1.5&&Math.abs(X*n_+D*q_)<3.9)n++}}druck=0;ok(n<150&&!S.fall,'Verkehr fährt nicht hinein',n);CFG.bleute=0}
 // Tür: mit dem Auto vor die Betonoase, dort zu Fuss hinein
 {start(2);S.count=0;rein();F.x=985;F.d=262;TUER.rein('obeton');ok(WE==='obeton'&&!F.an&&!F.da,'in die Betonoase, dort ohne Auto');for(let k=0;k<30;k++)upd(1/60)}
-{let w=0;for(const w_ of ['laax','oerli','osurf3']){weltStart(w_);start(0);S.count=0;for(let k=0;k<30;k++)upd(1/60);if(S.fall||F.da)w=1}ok(!w,'andere Welten ohne Auto')}
+{let w=0;for(const w_ of ['laax','obeton','osurf3']){weltStart(w_);start(0);S.count=0;for(let k=0;k<30;k++)upd(1/60);if(S.fall||F.da)w=1}ok(!w,'andere Welten ohne Auto')}
 O.push(f?f+' Fehler':'alles gut');return O.join('\n')}"""
 try:
  with sync_playwright() as p:
