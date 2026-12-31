@@ -222,7 +222,7 @@ N('menu10.js',[("['Ski','ski',RIDER.SKI||[],'bk',0,0]]","['Ski','ski',RIDER.SKI|
 N('offen.js',[("SK?'Aufs Brett':'Anschnallen'","SK?typeof BMX!=='undefined'&&BMX.an()?'Aufs Rad':'Aufs Brett':'Anschnallen'")])
 N('tricks10.js',[("n==='Snowboard'?[n,'Ski']:[n]","n==='Snowboard'?[n,'Ski']:n==='Skateboard'?[n,'BMX']:[n]")])
 # ---- Runde 33: Mountainbike auf dem Runca-Trail in Flims
-open(P+'offen.js','a').write(D('runcadaten11.js')+D('neverenddaten11.js')+D('nagensdaten11.js')+D('mtb11.js'))
+open(P+'offen.js','a').write(D('runcadaten11.js')+D('neverenddaten11.js')+D('nagensdaten11.js')+D('segnesdaten11.js')+D('mtb11.js'))
 N('offen.js',[("mxTon(s&&mode==='play'&&MX()?s:null)","mxTon(s&&mode==='play'&&MX()&&!OFFEN.W.mtb?s:null)")])
 N('index.html',[(" jetzt:{l:'Wetter wie jetzt am Ort'"," spurh:{l:'Spurhilfe beim Mountainbike',v:[['normal',1],['schwach',.5],['aus',0]]},\n jetzt:{l:'Wetter wie jetzt am Ort'"),("jetzt:'An den echten","spurh:'Der Runca-Trail ist schmal. Die Hilfe zieht dich sanft auf den Weg, solange du nicht selber stark lenkst. Vor engen Kurven bremst er immer von selbst.',jetzt:'An den echten")])
 N('menu10.js',[("'mxan','mxgas','vario'","'mxan','mxgas','spurh','vario'")])
@@ -383,6 +383,10 @@ N('r3.js',[("art==='gondel'||art==='bahn'","/^gondel|^bahn$/.test(art)",2),("if(
 N('r3.js',[("function riderAn(M_){kopfNeu(M_);","function riderAn(M_){if(M_.motiv){const q=OBER.an();M_.motiv(q&&q.join('|'),()=>[0,1].map(i=>EIG.flaeche('sh',q[0],i)))}kopfNeu(M_);")])
 # ---- Runde 57: Was ist neu, Hinweis auf eine neuere Fassung
 open(P+'rueck11.js','a').write(D('neu11.js'))
+# ---- Runde 58: Segnes Trail (Daten segnesdaten11.js, Welt in mtb11.js, Gondel und Übergang in sbahn11.js)
+N('parks.js',[("Mountainbike:['onever','onagens','orunca']","Mountainbike:['onever','onagens','osegnes','orunca']")])
+N('spots10.js',[("'onagens','orunca'],t:","'onagens','osegnes','orunca'],t:"),("Never End Trail, Nagens Trail und Runca-Trail bis Flims","Never End, Nagens, Segnes und Runca-Trail bis Flims")])
+N('r3.js',[("orunca|onever|onagens|oaarau)$/","orunca|onever|onagens|osegnes|oaarau)$/")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

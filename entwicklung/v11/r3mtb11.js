@@ -36,6 +36,10 @@ INNEN11.runca11=o=>{const g=new T.Group(),A=new T.Group(),t=new Teile(),W=OFFEN.
  const rich=u=>{const p=W.bahn(u),q=W.bahn(u+1.2),l=Math.hypot(q[0]-p[0],q[1]-p[1])||1;return[p[0],p[1],(q[0]-p[0])/l,(q[1]-p[1])/l]},an=(u,v)=>{const [x,d,ex,ed]=rich(u);return[x-ed*v,d+ex*v,Math.atan2(ex,ed)]};
  // Bohlen quer zum Weg, der Neigung nach
  const bohle=(u,b,di,f,h)=>{const [x,d,ro]=an(u,0),n=an(u+.3,0),v=an(u-.3,0),y=by(x,d),ne=Math.atan2(by(n[0],n[1])-by(v[0],v[1]),.6),G=new T.BoxGeometry(b,.05,di);G.rotateX(ne);t.add(G,f,x,y+h,-d,0,Math.PI-ro,0)};
+ // Steinplatten im steilen Stück (Runde 58)
+ // jede Platte liegt mit allen vier Ecken auf dem Boden auf, sonst stehen sie in Kehren und an Anliegern schräg heraus
+ const platte=(u,v,b,l,f)=>{const G=new T.BoxGeometry(1,1,1,2,1,2),P=G.attributes.position,J=[0,0,0,0].map(()=>[(r()-.5)*.34,(r()-.5)*.3]);for(let i=0;i<P.count;i++){const X=P.getX(i),Z=P.getZ(i),e=(X>0?1:0)+(Z>0?2:0),m=X&&Z?1:0,q=an(u+Z*l+J[e][1]*m,v+X*b+J[e][0]*m);P.setXYZ(i,q[0],by(q[0],q[1])+(P.getY(i)>0?.045:-.12),-q[1])}G.computeVertexNormals();t.add(G,f,0,0,0,0,0,0)};
+ for(const s of W.platten||[]){if(s<a||s>=z)continue;for(let k=0;k<9;k++){let v=-1.5-r()*.25;while(v<1.25){const b=.85+r()*.75;platte(s+k*1.12+(r()-.5)*.2,v+b/2,b-.09,1.02,['#8e8d88','#7b7a76','#9b9992','#86807a'][Math.floor(r()*4)]);v+=b}}}
  for(const s of W.stege){if(s<a||s>=z)continue;for(let k=0;k<40;k++)bohle(s+k*.4,3.3+r()*.12,.36,holz[k%4],.035);for(const v of [-1.7,1.7])for(let k=0;k<16;k+=2){const p=an(s+k,v),q=an(s+k+2,v);t.stab([p[0],by(p[0],p[1])+.05,-p[1]],[q[0],by(q[0],q[1])+.05,-q[1]],.07,'#6d5134',6)}}
  for(const f of W.F){if(f.u<a||f.u>=z||f.k==='wellen')continue;for(let k=0;k<5;k++)bohle(f.u-.1-k*.32,3,.29,holz[(k+1)%4],.03);for(const v of [-1.7,1.7]){const p=an(f.u-.1,v),y=by(p[0],p[1]);t.stab([p[0],y-.6,-p[1]],[p[0],y+.75,-p[1]],.05,'#e9e2d0',6).add(new T.BoxGeometry(.13,.16,.13),'#e2622a',p[0],y+.72,-p[1])}}
  // Pfeile vor engen Kurven
@@ -57,5 +61,7 @@ INNEN11.csg11=o=>{const g=new T.Group(),h=csgHaus(),s=1.4/.85,ro=41.6*Math.PI/18
 INNEN11.nag11=o=>{const g=new T.Group(),h=nagensHaus(),s=1.4/.85,ro=24.8*Math.PI/180,c=new T.Color('#6f6a62');h.traverse(m=>{if(!m.isMesh)return;const A=m.geometry.attributes.aM,C=m.geometry.attributes.color;if(!A||!C)return;for(let i=0;i<A.count;i++)if(A.array[i]===4){A.array[i]=3;C.setXYZ(i,c.r,c.g,c.b)}});
  h.scale.set(-s,s,s);h.rotation.y=ro;const a=28.3*s,b=-9.5*s;h.position.set(1262.1-o.x-(a*Math.cos(ro)+b*Math.sin(ro)),1,-(867.1-o.d)-(-a*Math.sin(ro)+b*Math.cos(ro)));g.add(h);
  // Station Scansinas: Umriss OpenStreetMap, Höhe, Tore und Farben geschätzt. An den Schmalseiten offen für die Kabinen
- const k=new Haus(82),G=o.h.map(p=>[p[0]-o.x,p[1]-o.d]),m=G.reduce((a,p)=>[a[0]+p[0]/G.length,a[1]+p[1]/G.length],[0,0]),y=bergY(m[0]+o.x,m[1]+o.d)-bergY(o.x,o.d);k.koerper(G,y-8,y+8.8,'#c4c8c8',3,'#7f8484',3);const n=G.length;for(let i=0;i<n;i++){const l=k.lang(G,i),q=G[i],e=G[(i+1)%n],stirn=Math.abs(q[1]-e[1])<Math.abs(q[0]-e[0]);if(l<14)continue;if(stirn)k.wand(G,i,1.6,l-1.6,y+1.2,y+7.4,.09,'#15191d',0);else k.band(G,i,y+4.6,y+6.8,Math.floor(l/4),2.4,'#8f9698')}
- g.add(k.fertig());return g};
+ g.add(halle11(o,o.h));return g};
+function halle11(o,P){const k=new Haus(82),G=P.map(p=>[p[0]-o.x,p[1]-o.d]),m=G.reduce((a,p)=>[a[0]+p[0]/G.length,a[1]+p[1]/G.length],[0,0]),y=bergY(m[0]+o.x,m[1]+o.d)-bergY(o.x,o.d);if(o.holz){k.koerper(G,y-4,y+4.6,'#7a5638',1,'#6b6660',3);for(let i=0;i<G.length;i++)if(k.lang(G,i)>7)k.band(G,i,y+1.4,y+3,Math.floor(k.lang(G,i)/3.6),1.5,'#e8e2d4');return k.fertig()}k.koerper(G,y-8,y+8.8,'#c4c8c8',3,'#7f8484',3);const n=G.length;for(let i=0;i<n;i++){const l=k.lang(G,i),q=G[i],e=G[(i+1)%n],stirn=Math.abs(q[1]-e[1])<Math.abs(q[0]-e[0]);if(l<14)continue;if(stirn)k.wand(G,i,1.6,l-1.6,y+1.2,y+7.4,.09,'#15191d',0);else k.band(G,i,y+4.6,y+6.8,Math.floor(l/4),2.4,'#8f9698')}
+ return k.fertig()}
+INNEN11.hal11=o=>{const g=new T.Group();g.add(halle11(o,o.h));return g};
