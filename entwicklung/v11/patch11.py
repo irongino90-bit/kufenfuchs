@@ -393,6 +393,8 @@ open(P+'rueck11.js','a').write(D('laden11.js'))
 open(P+'rueck11.js','a').write(D('geste11.js'))
 N('index.html',[(" stim:{l:'Menü per Stimme'"," gest:{l:'Menü per Hand',v:[['aus',0],['an',1]]},\n stim:{l:'Menü per Stimme'"),("stim:'Im Menü und in der Pause","gest:'Im Menü und in der Pause zeigst du der Frontkamera die offene Hand: Sie führt den Zeiger, eine Faust drückt. Am oberen und unteren Rand rollt die Liste. Das Bild bleibt auf deinem Gerät. Beim Fahren ist diese Erkennung aus.',stim:'Im Menü und in der Pause")])
 N('menu10.js',[("'ruf','stim'","'ruf','stim','gest'")])
+# ---- Runde 61: Auto steht am Spot, Ladung am Auto (braucht FAHR, REISE, PACK)
+open(P+'rueck11.js','a').write(D('parkt11.js'))
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
