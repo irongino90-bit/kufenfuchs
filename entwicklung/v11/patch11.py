@@ -389,6 +389,10 @@ N('spots10.js',[("'onagens','orunca'],t:","'onagens','osegnes','orunca'],t:"),("
 N('r3.js',[("orunca|onever|onagens|oaarau)$/","orunca|onever|onagens|osegnes|oaarau)$/")])
 # ---- Runde 59: Auto selber beladen (braucht REISE, SETS und FAHR)
 open(P+'rueck11.js','a').write(D('laden11.js'))
+# ---- Runde 60: Menü mit der Hand vor der Kamera (braucht STIM.sicht und kamT)
+open(P+'rueck11.js','a').write(D('geste11.js'))
+N('index.html',[(" stim:{l:'Menü per Stimme'"," gest:{l:'Menü per Hand',v:[['aus',0],['an',1]]},\n stim:{l:'Menü per Stimme'"),("stim:'Im Menü und in der Pause","gest:'Im Menü und in der Pause zeigst du der Frontkamera die offene Hand: Sie führt den Zeiger, eine Faust drückt. Am oberen und unteren Rand rollt die Liste. Das Bild bleibt auf deinem Gerät. Beim Fahren ist diese Erkennung aus.',stim:'Im Menü und in der Pause")])
+N('menu10.js',[("'ruf','stim'","'ruf','stim','gest'")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
