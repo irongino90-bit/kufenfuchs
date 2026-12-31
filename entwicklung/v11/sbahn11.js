@@ -1,13 +1,15 @@
 
 // ===== Variante 11, Runde 54: Bahnen im Sommerberg Laax. Lage und Stützen nach OpenStreetMap, Höhe der Stützen gerechnet. Im Sommer fährt nur die Luftseilbahn, die übrigen Bahnen stehen (Annahme) =====
 // Bei der freien Fahrt steigt er unten von selbst ein («Lift immer direkt einsteigen», Nero 30.12.). Die echte Talstation liegt rund 1,2 km weiter, ausserhalb der Karte: die Fahrt beginnt darum über dem Ziel
+// Runde 56: Gondeln im Sommer ohne Ski aussen
+BAHNART.gondels=BAHNART.gondel;
 function bahnEcht(q,hoehe){const len=Math.hypot(q.b[0]-q.a[0],q.b[1]-q.a[1]),ro=Math.atan2(q.b[0]-q.a[0],q.b[1]-q.a[1]),sn=Math.sin(ro),co=Math.cos(ro),n=q.g.length-1;let mx=1;for(let i=1;i<q.u.length;i++)mx=Math.max(mx,q.u[i]-q.u[i-1]);
  // Durchhang höchstens 3,5 Prozent der längsten Spannweite
  const A=Object.assign({},BAHNART[q.art],{dh:Math.min(BAHNART[q.art].dh,.035/mx)}),bo=u=>{const X=q.a[0]+sn*u,D=q.a[1]+co*u,y=hoehe(X,D);if(y!==null)return y;const t=klem(u/len*n,0,n-.001),i=Math.floor(t);return q.g[i]+(q.g[i+1]-q.g[i])*(t-i)};
  const U=q.u.map((u,i)=>({u,y:bo(u)+(i&&i<q.u.length-1?A.h:A.st),s:i&&i<q.u.length-1?0:1})),hoch=q.art==='bahn'?95:q.art==='schlepp'?10:22;
  // Wo das Seil dem Hang zu nahe kommt, werden die Stützen daneben höher
  for(let r=0;r<40;r++){let ok=1;for(let i=1;i<U.length;i++){const p=U[i-1],e=U[i];let m=0;for(let u=p.u+3;u<e.u-2;u+=6){const k=Math.min(u,len-u);m=Math.max(m,Math.min(A.fr,A.st-.6+k*.12)-seilH(p,e,A,u)+bo(u))}if(m>.2){ok=0;for(const s of [p,e]){const z=s.s?A.st+4:hoch;if(s.y-bo(s.u)<z)s.y+=Math.min(m*.7,z-s.y+bo(s.u)+.01)}}}if(ok)break}
- const L={n:q.n,a:q.a,b:q.b,len,ro,art:q.art,still:q.still,A,U};L.seil=u=>{u=klem(u,0,len);let i=1;while(i<U.length-1&&U[i].u<u)i++;return seilH(U[i-1],U[i],A,u)};L.ort=(u,s)=>[q.a[0]+sn*u+co*A.sp*s,q.a[1]+co*u-sn*A.sp*s];L.masten=U.filter(p=>!p.s).map(p=>({x:q.a[0]+sn*p.u,d:q.a[1]+co*p.u,u:p.u,y:p.y,b:bo(p.u)}));return L}
+ const L={n:q.n,a:q.a,b:q.b,len,ro,art:q.art==='gondel'?'gondels':q.art,still:q.still,A,U};L.seil=u=>{u=klem(u,0,len);let i=1;while(i<U.length-1&&U[i].u<u)i++;return seilH(U[i-1],U[i],A,u)};L.ort=(u,s)=>[q.a[0]+sn*u+co*A.sp*s,q.a[1]+co*u-sn*A.sp*s];L.masten=U.filter(p=>!p.s).map(p=>({x:q.a[0]+sn*p.u,d:q.a[1]+co*p.u,u:p.u,y:p.y,b:bo(p.u)}));return L}
 for(const [w,B] of [['onever',NEVERB],['onagens',NAGENSB]]){const W=OW[w],G=W.grenze;W.bahnen=B.map(q=>bahnEcht(q,(x,d)=>x>G[0]-50&&x<G[1]+50&&d>G[2]-50&&d<G[3]+50?W.Y(x,d):null))}
 // Nagens: bei Scansinas steht die Talstation des oberen Arena Express 40 m neben dem Weg. Einsteigen per Knopf; am Ende geht es in den Runca-Trail weiter
 {const W=OW.onagens;W.unten=.035;W.halt=[NAGENS.gr-34,NAGENS.gr+60];W.fahrt={v:62,hin:'Mit der Gondel nach Nagens',oben:'Nagens Sura, 2182 m',knopf:'Gondel hinauf'};W.weiter=['orunca',4,RUNCA.gr,'Weiter auf dem Runca-Trail']}

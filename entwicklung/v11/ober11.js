@@ -1,0 +1,30 @@
+
+// ===== Variante 11, Runde 56 (Nachtliste: «Shirts und Merch»): Oberteil mit Motiv, fertige Entwürfe aus dem Shop oder selber gestaltet =====
+// Rechnet mit EIG (Runde 30): Fläche je Seite, 0 vorne, 1 hinten, über den halben Rumpf. Einfarbig = durchsichtig, dann bleibt die Farbe des Outfits. Sichtbar auf der Strasse bei Pulli und T-Shirt
+// RIDER.d.eig.sh = {id, an, own}: id = getragenes Motiv, own = selber gestaltetes. RIDER.d.ob: 0 von selbst, 1 Pulli, 2 T-Shirt. Bestellen geht nicht, es sind Entwürfe
+EIG.ART.sh=['shirt','Oberteil',1024,760];
+const OBER={V:{klassik:['LABOR9 Klassik',{m:'uni',t:'LABOR9',tf:'#ffffff',tg:.12},{m:'uni',t:'LABOR9',tf:'#ffffff',tg:.5}],welle:['Kanalwelle',{m:'uni',t:'Homespot',tf:'#e9dfca',tg:.1,s:2},{m:'wellen',a:'#e9dfca',b:'#1f7f86',c:'#16323a'}],berg:['Bergluft',{m:'uni',t:'2228 m',tf:'#f4efe2',tg:.1,s:1},{m:'berge',a:'#e9dfca',b:'#24484b',c:'#e0663a'}],karo:['Betonkaro',{m:'karo',a:'#d9d5cb',b:'#2f3338',c:'#8f98a4'},{m:'karo',a:'#d9d5cb',b:'#2f3338',c:'#8f98a4',t:'OASE',tf:'#e2572b',tg:.5}],strahl:['Sonnenseite',{m:'uni',t:'Sommer',tf:'#f0b43c',tg:.12,s:2},{m:'strahlen',a:'#c98a1e',b:'#b5462c',c:'#e9dfca'}],punkt:['Schneefall',{m:'punkte',a:'#1f3a5c',b:'#f1f5f6',c:'#7fb4d0'},{m:'punkte',a:'#1f3a5c',b:'#f1f5f6',c:'#7fb4d0'}]},
+ e(){return RIDER.d&&RIDER.d.eig&&RIDER.d.eig.sh||null},
+ bereit(){for(const k in this.V)if(!EIG.st['m_'+k])EIG.st['m_'+k]={p:[1,2].map(i=>Object.assign(EIG.leer(),{m:'uni'},this.V[k][i])),foto:[null,null],mal:[null,null],v:1}},
+ // Was er trägt: null oder [Kennung, Fassung]
+ an(){const e=this.e();return e&&e.an&&EIG.st[e.id]?[e.id,EIG.st[e.id].v]:null},
+ setz(id){const D=RIDER.d;if(!D.eig)D.eig={};const e=D.eig.sh||(D.eig.sh={id:null,an:0,own:null});if(id){e.id=id;e.an=1}else e.an=0;RIDER.merk()},
+ schnitt(a,k){const o=RIDER.d&&RIDER.d.ob;return k===1&&o?o===2?3:0:a},
+ // Selber gestalten: das eigene Motiv nehmen oder eines anlegen, nie einen Entwurf aus dem Shop überschreiben
+ auf(VS,B,mal){const D=RIDER.d;if(!D.eig)D.eig={};const e=D.eig.sh;if(e&&e.own&&EIG.st[e.own])e.id=e.own;else delete D.eig.sh;EIG.auf('sh',VS,B,mal);D.eig.sh.own=D.eig.sh.id;RIDER.merk()},
+ async laden(){const e=this.e();if(!e||!e.own||EIG.st[e.own])return;try{const d=await SPRAY.tu('readonly',s=>s.get('brett|'+e.own));if(!d)return;EIG.st[e.own]={p:[EIG.rein(d.p[0]),EIG.rein(d.p[1])],foto:[await EIG.bitmap(d.foto[0]),await EIG.bitmap(d.foto[1])],mal:[await EIG.bitmap(d.mal[0]),await EIG.bitmap(d.mal[1])],v:++EIG.v};RIDER.v++}catch(q){console.warn('Motiv',q)}},
+ // Umriss eines Oberteils auf W×H, für Editor, Kacheln und Schaufenster
+ umriss(x,W,H,kurz){const p=(a,b)=>[W*a,H*b],L=kurz?[[.34,.03],[.42,.09],[.58,.09],[.66,.03],[.98,.2],[.87,.42],[.77,.36],[.77,.98],[.23,.98],[.23,.36],[.13,.42],[.02,.2]]:[[.34,.03],[.42,.1],[.58,.1],[.66,.03],[.86,.14],[.99,.84],[.87,.87],[.77,.42],[.77,.98],[.23,.98],[.23,.42],[.13,.87],[.01,.84],[.14,.14]];x.beginPath();L.forEach((q,i)=>i?x.lineTo(...p(...q)):x.moveTo(...p(...q)));x.closePath()},
+ bild(x,X,Y,W,H,id,seite,farbe,kurz){x.save();x.translate(X,Y);this.umriss(x,W,H,kurz);x.fillStyle=farbe;x.fill();x.lineJoin='round';x.save();x.clip();if(id&&EIG.st[id]){x.beginPath();x.rect(W*.23,0,W*.54,H);x.clip();x.drawImage(EIG.flaeche('sh',id,seite),W*.23,H*.06,W*.54,H*.92)}x.restore();this.umriss(x,W,H,kurz);x.lineWidth=Math.max(1,W*.012);x.strokeStyle='rgba(10,16,24,.55)';x.stroke();x.restore()},
+ kachel(id,seite){const c=document.createElement('canvas');c.width=264;c.height=220;const f=RIDER.farben()||{a:'#6f7d5a'};this.bild(c.getContext('2d'),22,8,220,204,id,seite,f.a,RIDER.d.ob===2);c.setAttribute('aria-hidden','true');return c},
+ // Abschnitt in «Mein Rider», Kleider. Steht zuoberst, wenn man aus dem Shop kommt
+ seite(E,gr,VS,B,mal){this.bereit();const e=this.e(),g=E('div',{class:'bl kach'}),nun=e&&e.an?e.id:null,K=(id,n,t)=>{const b=E('button',{'aria-pressed':String(nun===id),onclick:()=>{this.setz(id);this.zeig(VS);mal()}},this.kachel(id,id&&id!==(e&&e.own)?1:0),E('b',{},n),E('small',{},t));g.append(b)};K(null,'Ohne Motiv','Wie bisher, mit LABOR9');for(const k in this.V)K('m_'+k,this.V[k][0],'Entwurf');if(e&&e.own&&EIG.st[e.own])K(e.own,'Dein Motiv','Selber gestaltet');
+  return[E('h4',{},'Pulli und Shirt'),gr('Oberteil auf der Strasse',[['von selbst',0],['Pulli',1],['T-Shirt',2]],()=>RIDER.d.ob||0,q=>{RIDER.d.ob=q;this.zeig(VS)}),g,E('div',{class:'eigz'},E('button',{class:'haupt',onclick:()=>{this.zeig(VS);this.auf(VS,B,mal)}},e&&e.own&&EIG.st[e.own]?'Dein Motiv bearbeiten':'Selber gestalten')),E('p',{},'Die Motive sind Entwürfe fürs Spiel, bestellen kannst du sie noch nicht. Deins bleibt auf diesem Gerät. Zu sehen ist es auf der Strasse, bei Pulli und T-Shirt.')]},
+ // Vorschau auf Strasse und Rücken stellen
+ zeig(VS){if(VS){VS.kleid=1;VS.surf=0;VS.nah=0}const u=document.querySelectorAll('#riderm .bue .un button');u.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===1)))}};
+window.OBER=OBER;OBER.bereit();
+{const k0=KLEID.spiel,v0=KLEID.vor;KLEID.spiel=function(k){return OBER.schnitt(k0.call(this,k),k)};KLEID.vor=function(k,s){return OBER.schnitt(v0.call(this,k,s),k)};
+ const g0=EIG.grund;EIG.grund=function(x,W,H,p){if(this.nurMotiv&&p.m==='uni'){x.clearRect(0,0,W,H);return}return g0.call(this,x,W,H,p)};const m0=EIG.male;EIG.male=function(c,s,i,k){this.nurMotiv=k==='sh';try{return m0.call(this,c,s,i,k)}finally{this.nurMotiv=false}};
+ const u0=EIG.umriss;EIG.umriss=function(x,W,H,k,i){if(k==='sh'){x.beginPath();x.moveTo(W*.02,H);x.lineTo(W*.02,H*.3);x.quadraticCurveTo(W*.06,H*.08,W*.3,H*.03);x.quadraticCurveTo(W*.5,H*(i?.09:.2),W*.7,H*.03);x.quadraticCurveTo(W*.94,H*.08,W*.98,H*.3);x.lineTo(W*.98,H);x.closePath();return}return u0.call(this,x,W,H,k,i)};
+ const n0=EIG.neu;EIG.neuShirt=function(){const s=n0.call(this);s.p=[Object.assign(this.leer(),{m:'uni',tf:'#ffffff',tg:.2}),Object.assign(this.leer(),{m:'uni',tf:'#ffffff',tg:.5})];return s};
+ const l0=EIG.laden;EIG.laden=async function(){OBER.bereit();const r=await l0.apply(this,arguments);await OBER.laden();return r}}

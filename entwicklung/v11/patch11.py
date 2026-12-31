@@ -360,6 +360,27 @@ N('r3.js',[("LI=W&&W.lifte&&W.lifte[0]&&W.lifte[0].seil?W.lifte:null","LI=W&&W.l
 N('parks.js',[("Mountainbike:['onever','orunca']","Mountainbike:['onever','onagens','orunca']")])
 N('spots10.js',[("'onever','orunca'],t:","'onever','onagens','orunca'],t:"),("Never End Trail und Runca-Trail in Flims","Never End Trail, Nagens Trail und Runca-Trail bis Flims")])
 N('r3.js',[("oerli|orunca|onever|oaarau)$/","oerli|orunca|onever|onagens|oaarau)$/")])
+# ---- Runde 56: Oberteil mit Motiv (ober11.js), keine Ski an den Sommergondeln
+open(P+'rueck11.js','a').write(D('ober11.js'))
+N('rueck11.js',[("this.st[e.id]=k==='bx'?this.neuRad():this.neu()","this.st[e.id]=k==='bx'?this.neuRad():k==='sh'?this.neuShirt():this.neu()"),
+ ("let i=k==='bs'?1:0,teil=0","let i=k==='bs'||k==='sh'?1:0,teil=0"),
+ ("(k==='bx'?'Dein BMX':'Dein '+A[1]+' von '+(i?'unten':'oben'))","(k==='bx'?'Dein BMX':k==='sh'?'Dein Oberteil':'Dein '+A[1]+' von '+(i?'unten':'oben'))"),
+ ("seite=()=>{if(VS){","seite=()=>{if(k==='sh'){if(VS){VS.oben=0;VS.zeig=0;VS.dreh=i?Math.PI-.35:-.35}return}if(VS){"),
+ ("rei(fa('a','Grund'),","rei(!(k==='sh'&&P().m==='uni')&&fa('a','Grund'),"),
+ ("s.foto[i]=c;Object.assign(P(),{bg:1,","s.foto[i]=c;Object.assign(P(),{bg:k==='sh'?.45:1,"),
+ ("let g=H*(.25+.75*p.tg)","let g=H*(k==='sh'?.07+.42*p.tg:.25+.75*p.tg)"),("W*p.tx)),H*.53)","W*p.tx)),H*(k==='sh'?i?.46:.34:.53))"),("cursor:crosshair;height:'+(k==='bk'?'58px':'auto')","cursor:crosshair;'+(k==='sh'?'width:min(100%,270px);margin:0 auto;':'')+'height:'+(k==='bk'?'58px':'auto')"),
+ ("kn(k==='bx'?'Rahmen':'Oben'","kn(k==='bx'?'Rahmen':k==='sh'?'Vorne':'Oben'"),("kn(k==='bx'?'Tafel am Lenker':'Unten'","kn(k==='bx'?'Tafel am Lenker':k==='sh'?'Hinten':'Unten'"),
+ ("Am Rahmen liegt sie um das Ober- und das Unterrohr.':'Mal direkt auf das Brett.'","Am Rahmen liegt sie um das Ober- und das Unterrohr.':k==='sh'?'Mal direkt auf das Oberteil. Bei «Einfarbig» bleibt die Farbe deines Outfits.':'Mal direkt auf das Brett.'")])
+N('menu10.js',[("return[gr('Kleider passen sich an',[['aus',0],['an',1]]","return[...OBER.seite(E,gr,VS,B,mal),gr('Kleider passen sich an',[['aus',0],['an',1]]")])
+N('mensch.js',[("const m=new T.Mesh(geo,stoff);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;g.add(m);const p=V(),p2=V()","const m=new T.Mesh(geo,stoff);SCHL.push(m);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;g.add(m);const p=V(),p2=V()"),
+ (" const kleider=[],stilF=[],"," const SCHL=[],kleider=[],stilF=[],"),
+ ("if(k)return t<.05?PC:t>.52&&t<.6?PB:","if(k&&ANZ.mo)return t<.05?PC:PA;if(k)return t<.05?PC:t>.52&&t<.6?PB:"),
+ ("kleider.push(k=>{a.visible=b.visible=!!k;c.visible=d.visible=!k;","kleider.push(k=>{a.visible=b.visible=!!k;c.visible=d.visible=!k;ANZ.k=k;ANZ.zeig=()=>{const an=!!ANZ.mo&&ANZ.k===1&&(!ANZ.art||ANZ.art===3);SCHL[0].material=an?motivStoff():stoff;a.visible=b.visible=!!ANZ.k&&!an};ANZ.zeig();"),
+ (" const rumpf=schlauch("," // Runde 56: Rumpf mit Motiv. Eigener Stoff, nur solange eines getragen wird. Winkel und Höhe am Rumpf kommen aus den UV, vorne ist w = π\n let MST=null;const MU={uMV:{value:null},uMR:{value:null}},motivStoff=()=>{if(MST)return MST;MST=oberfl(new T.MeshPhysicalMaterial({color:'#ffffff',vertexColors:true,side:T.DoubleSide,roughness:.86,sheen:.5,sheenRoughness:.55,sheenColor:new T.Color('#cfd6e2')}),'',true);fill(MST);const v=MST.onBeforeCompile,ck=MST.customProgramCacheKey();MST.onBeforeCompile=(q,r)=>{v.call(MST,q,r);q.uniforms.uMV=MU.uMV;q.uniforms.uMR=MU.uMR;q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\\nvarying vec2 vMot;').replace('#include <begin_vertex>','#include <begin_vertex>\\nvMot=uv;');q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\\nvarying vec2 vMot;uniform sampler2D uMV,uMR;').replace('#include <color_fragment>','#include <color_fragment>\\n{float w=vMot.x/.9*6.283185,y=(vMot.y-.05)/.85;if(y>0.&&y<1.){bool h=w>1.570796&&w<4.712389;float u=h?(w-1.570796)/3.141593:mod(w+1.570796,6.283185)/3.141593;vec4 m=h?texture2D(uMV,vec2(u,y)):texture2D(uMR,vec2(u,y));diffuseColor.rgb=mix(diffuseColor.rgb,m.rgb,m.a);}}')};MST.customProgramCacheKey=()=>'motiv'+ck;return MST};\n const rumpf=schlauch("),
+ ("return{anzug,schnitt:()=>ANZ.art,","return{motiv:(k,f)=>{if(ANZ.mk!==k){ANZ.mk=k;for(const n of ['uMV','uMR'])if(MU[n].value){MU[n].value.dispose();MU[n].value=null}if(k)f().forEach((c,i)=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;MU[i?'uMR':'uMV'].value=t})}ANZ.mo=!!k},anzug,schnitt:()=>ANZ.art,"),
+ ("const anzug=a=>{if(a===ANZ.art)return;ANZ.art=a;","stilF.push(()=>ANZ.zeig());const anzug=a=>{if(a===ANZ.art)return;ANZ.art=a;")])
+N('r3.js',[("art==='gondel'||art==='bahn'","/^gondel|^bahn$/.test(art)",2),("if(art==='gondel'){ // Zehner","if(art==='gondel'||art==='gondels'){ // Zehner"),("t.add(new T.BoxGeometry(.13,.5,.62),SDK,1.15,-3.55,s*.78);for(let i=0;i<3;i++)","if(art==='gondel')t.add(new T.BoxGeometry(.13,.5,.62),SDK,1.15,-3.55,s*.78);for(let i=0;i<(art==='gondel'?3:0);i++)")])
+N('r3.js',[("function riderAn(M_){kopfNeu(M_);","function riderAn(M_){if(M_.motiv){const q=OBER.an();M_.motiv(q&&q.join('|'),()=>[0,1].map(i=>EIG.flaeche('sh',q[0],i)))}kopfNeu(M_);")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
