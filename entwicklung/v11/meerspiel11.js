@@ -82,7 +82,7 @@ Object.assign(MEER,{D:{kd:.0165,kl:7,g:1.55,R:2.1},p1:{},p2:{},
  const c0=clap;clap=function(){const s=S;if(mode==='play'&&s&&s.me&&MEER.an()){const n=performance.now();if(n-lastClap<190)return;lastClap=n;s.pop=1;return}return c0.apply(this,arguments)}}
 // ---- La Gravière, Hossegor. Strand, Düne und Bank nach Beschreibung und Fotos geschätzt
 OW.ohoss={meer:1,surf:{DC:200,L:4,H:2,B:200,meer:1},ohneSeil:1,grund:d=>MEER.boden(0,d),grenze:[-260,260,0,400],saum:60,kacheln:2,radar:60,sicht:420,mitte:[0,150],start:s=>MEER.start(s),
- Y:(x,d)=>MEER.boden(x,d)-1.6*glatt((d-1)/5),wasser:(x,d)=>MEER.wn.length&&d>MEER.wl()-2?MEER.tide:-1e9,boden:(x,d)=>{const g=glatt((30-d)/12)*glatt((vnoise(x/5,d/5)-.35)/.2);return[g*.8,0,0,1-g*.8]},ufer:()=>250,flug:t=>[40*Math.sin(t*.1),150+30*Math.sin(t*.07)],
+ Y:(x,d)=>MEER.boden(x,d)-1.6*glatt((d+34)/5),wasser:(x,d)=>MEER.wn.length&&d>MEER.wl()-2?MEER.tide:-1e9,boden:(x,d)=>{const g=glatt((30-d)/12)*glatt((vnoise(x/5,d/5)-.35)/.2);return[g*.8,0,0,1-g*.8]},ufer:()=>250,flug:t=>[40*Math.sin(t*.1),150+30*Math.sin(t*.07)],
  bau(H){const {O,r}=H;O({t:'hoss11',x:0,d:40,len:260,w:1});}};
 PARKS.ohoss={name:'Hossegor',sport:'Surfen',unter:'Hossegor, La Gravière. Die Sandbank vor dem Strand entscheidet, wo die Welle bricht: links und rechts läuft sie hohl weiter. Links und rechts lehnen lenkt, nach vorn schneller, nach hinten bremst in die Tube. Form der Bank, Strand und Düne geschätzt.',licht:SOMMER};WAW.ohoss=1;TUNNEL.ohoss=[];
 WELTEN.ohoss={len:400,rand:260,ufer:250,oben:0,zonen:[{id:'ohz',name:'La Gravière',a:0,b:1e9,sub:'Strand und Sandbank'}],gef:[[-80,0],[9300,0]],pipes:[{x:0,a:-900,b:-880,R:1,flach:.5,tief:1}]};

@@ -79,7 +79,7 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
    // Skaten (Nero 28.12., 13:37): bleibt er an einer Rampe stehen und lenkt nicht, rollt er rückwärts wieder hinunter (fakie). Mit Kippen macht er wie bisher den Kickturn
    const tl=tiltSm+keyTilt;
    if(SK&&!W.mx&&!(RAMPE.an()&&(s.ra||W.oase))&&gd>.1&&s.v<(W.vmin||1.5)+.45&&Math.abs(tl)<.3&&!s.halt&&!s.zuFuss){O.wend=Math.PI;O.ws=O.ws||1;O.rb=1;s.vx=0;sfx('land')}
-   else if(gd>.07&&s.v<(W.vmin||1.5)+1.6&&!s.halt&&!s.zuFuss&&!(SK&&!W.mx&&Math.abs(tl)<.3)){const gx=(bergY(s.x+1.2,s.d,1)-bergY(s.x-1.2,s.d,1))/2.4;dth+=(gx>0?-1:1)*(Math.abs(gx)>.01||tl===0?1:Math.sign(tl)*(gx>0?-1:1))*3.4*dt}
+   else if(gd>.07&&s.v<(W.vmin||1.5)+1.6&&!s.halt&&!s.zuFuss&&!(SK&&!W.mx&&Math.abs(tl)<.3)){const gx=(bergY(s.x+1.2,s.d,1)-bergY(s.x-1.2,s.d,1))/2.4;dth+=(gx>0?-1:1)*(Math.abs(gx)>.01||tl===0?1:Math.sign(tl)*(gx>0?-1:1))*(SK?3.4:1.9)*dt}
    // kurz vor einem Kicker oder Rail: genau ausrichten
    let b=null,bd=1e9;for(const p of O.nah){if(p.rel===undefined||p.t==='kick'&&!(CFG.kfang>0))continue;const u=p.d-s.d;if(u>-.5&&u<15&&Math.abs(p.x-s.x)<(p.hw||.7)+1.5&&u<bd){bd=u;b=p}}
    if(b&&!s.zuFuss)dth+=(fwL?klem(b.rel*4*dt,-1.5*dt,1.5*dt)*Math.max(0,1-1.7*Math.abs(FW.kipp())):klem(b.rel,-3.2*dt,3.2*dt))*(b.t==='kick'?CFG.kfang:1);
@@ -1464,10 +1464,10 @@ const AN10={t:0,r:0,
  oben(s){this.tal(s,1);MITTE.neu(s);if(CFG.hand)HAND.nul=8;else MITTE.t=MITTE.tn=.7},
  tal(s,im){const e=8,h=[(bergY(s.x+e,s.d,1)-bergY(s.x-e,s.d,1))/(2*e),(bergY(s.x,s.d+e,1)-bergY(s.x,s.d-e,1))/(2*e)];if(Math.hypot(h[0],h[1])<.04)return;const w=Math.atan2(-h[0],-h[1]);if(im||Math.abs(w)>.9){OFFEN.wend=0;OFFEN.rb=0;OFFEN.rot(w,s);s.vx=0}},
  los(s){this.r=2.2;s.halt=0;s.haltT=0;s.v=Math.max(s.v,2.6)},
- tick(s,dt){if(this.r>0)this.r-=dt;if(!this.geht(s)||s.halt||OFFEN.wend>0||s.bt||Math.abs(offDeg())>42&&!(this.r>0)){this.t=0;return}
+ tick(s,dt){if(this.r>0)this.r-=dt;if(!this.geht(s)||s.halt||OFFEN.wend>0||s.bt||Math.abs(offDeg())>42&&!(this.r>0)){this.t=0;this.w=0;return}
   const h=this.hang(s),g=Math.hypot(h[0],h[1]);if(this.r>0){if(s.v<2.6)s.v=Math.min(2.6,s.v+6*dt)}
   else{this.t=(s.v2||0)<.9?this.t+dt:(s.v2||0)>2.6?0:this.t;if(this.t<.35)return}
-  if(g<.035)return;const e=Math.atan2(-h[0],-h[1]),q=klem(e,-1.9*dt,1.9*dt);if(Math.abs(e)>.12)OFFEN.rot(q,s);else this.r=0;if(Math.abs(e)<1.2&&s.v<2.2)s.v+=Math.min(2.4,9*g)*dt}};
+  if(g<.035)return;const e=Math.atan2(-h[0],-h[1]);this.w=(this.w||0)+(klem(e*2.4,-1.5,1.5)-(this.w||0))*Math.min(1,dt*5);const q=this.w*dt;if(Math.abs(e)>.12)OFFEN.rot(Math.abs(q)>Math.abs(e)?e:q,s);else{this.r=0;this.w=0}if(Math.abs(e)<1.2&&s.v<2.2)s.v+=Math.min(2.4,9*g)*dt}};
 {const u0=upd;upd=function(dt){const s=S,x=s?s.x:0,k=s&&!s.air&&UEBER.an===1&&UEBER.art===2&&!!kickAn(s.x,s.d);u0(dt);if(k&&S===s&&Math.abs(s.x-x)<1){s.x=x;s.vx=0}if(S&&mode==='play')AN10.tick(S,dt)}} // rutscht er auf dem Kicker weg, dreht das Brett, die Fahrt geht weiter geradeaus über die Kante
 // ===== Runde 68 (Nero 29.12., 14:40): Überdrehen beim Kippen. Über dem Maximalwinkel (36 Grad) fängt er an zu drehen =====
 // In der Luft schon ab 30 Grad und sofort, darunter nur Shifty, der sich vor der Landung zurückdreht. Er dreht, solange das Handy über dem Winkel bleibt, und immer auf halbe Drehungen fertig; reicht die Zeit für die nächste halbe nicht mehr, hört er vorher auf. Am Boden siehe unten
@@ -2913,16 +2913,16 @@ const MEER={T0:0,wn:[],seed:0,G:9.81,
   for(let k=0;k<3;k++){let v=L[0];for(let i=1;i<260;i++){const m=(v+2*L[i]+L[i+1])/4;v=L[i];L[i]=m}}return L},
  db(w,x){const u=klem(x/2+130,0,259.99),i=Math.floor(u),f=u-i;return w.L[i]*(1-f)+w.L[i+1]*f},
  c(w){const D=Math.max(.3,this.tide+.49+(w.d-92)*.036);return Math.sqrt(9.81*(Math.min(D,2.6+.12*D)+.35*w.H))},
- neu(o={}){this.tide=o.tide===undefined?0:o.tide;this.H=o.H||2.3;this.seed=o.seed||0;this.bd=o.bd||214;this.bx=0;this.sr=o.sr||.82;this.sl=o.sl||.92;this.per=o.per||12;this.t=0;this.wn=[];this.nr=0;this.na=0;this.LH={};const d0=o.d0===undefined?300:o.d0;for(let i=0;i<4;i++)this.setz(d0+i*78);},
+ neu(o={}){this.tide=o.tide===undefined?0:o.tide;this.H=o.H||2.3;this.seed=o.seed||0;this.bd=o.bd||214;this.bx=0;this.sr=o.sr||.82;this.sl=o.sl||.92;this.per=o.per||12;this.t=0;this.wn=[];this.nr=0;this.na=0;this.LH={};const d0=o.d0===undefined?300:o.d0;this.ab_=78*this.per/12;for(let i=0;i<4;i++)this.setz(d0+i*this.ab_);},
  setz(d){const n=this.nr++,f=.82+.18*Math.sin(n*2.4+this.seed)+(n%5===2?.12:0),H=Math.round(this.H*f*20)/20;const w={d,H,n,L:this.LH[H]||(this.LH[H]=this.linie(H))};this.wn.push(w);return w},
- wellen(dt){this.t+=dt;for(const w of this.wn)w.d-=this.c(w)*dt;this.wn=this.wn.filter(w=>w.d>58);let m=0;for(const w of this.wn)m=Math.max(m,w.d);if(m<520)this.setz(m+78+14*Math.sin(this.nr*1.7))},
+ wellen(dt){this.t+=dt;for(const w of this.wn)w.d-=this.c(w)*dt;this.wn=this.wn.filter(w=>w.d>58);let m=0;for(const w of this.wn)m=Math.max(m,w.d);if(m<520)this.setz(m+this.ab_+14*Math.sin(this.nr*1.7))},
  // Zustand einer Spalte: k = Zeit seit dem Brechen in Einheiten Wurzel(H/g) (negativ: noch nicht), H = Höhe jetzt
  spalte(w,x,o={}){const b=this.db(w,x),v=this.c(w),T=Math.sqrt(w.H/9.81),s=(b-w.d)/v;o.k=s/T;o.s=s;o.H=s<0?w.H*(.62+.38*glatt(1+(b-w.d)/75)):w.H*Math.max(.16,Math.exp(-Math.max(0,s-2.2*T)/7.5));if(s<-3)o.H*=1-.3*glatt((-s-3)/8)*(.5+.5*Math.sin(x*.021+w.n*2.3));if(w.d<104)o.H*=glatt((w.d-58)/46);return o},
  form(k,X,Y){const K=this.K;let i=0;if(k<=K[0][0]){for(let j=0;j<17;j++){X[j]=K[0][1][j];Y[j]=K[0][2][j]}return}while(i<K.length-2&&k>K[i+1][0])i++;let f=klem((k-K[i][0])/(K[i+1][0]-K[i][0]),0,1);if(i===0)f=f*f*(.35+.65*f);const A=K[i],B=K[i+1];for(let j=0;j<17;j++){X[j]=A[1][j]+(B[1][j]-A[1][j])*f;Y[j]=A[2][j]+(B[2][j]-A[2][j])*f}},
  // Punkt und Ableitung auf der Kurve (Catmull-Rom)
  punkt(X,Y,u,o){u=klem(u,0,15.999);const i=Math.floor(u),t=u-i,a=Math.max(0,i-1),b=i,c=i+1,d=Math.min(16,i+2),f=(P)=>{const p0=P[a],p1=P[b],p2=P[c],p3=P[d];return[.5*(2*p1+(p2-p0)*t+(2*p0-5*p1+4*p2-p3)*t*t+(3*p1-p0-3*p2+p3)*t*t*t),.5*(p2-p0+2*(2*p0-5*p1+4*p2-p3)*t+3*(3*p1-p0-3*p2+p3)*t*t)]},x=f(X),y=f(Y);o.x=x[0];o.y=y[0];o.dx=x[1];o.dy=y[1];return o},
  // Höhe der übrigen Wellen und Dünung an einem Ort (ohne Überhang)
- hoehe(x,d,ohne){let y=this.tide;for(const w of this.wn){if(w===ohne)continue;const q=(w.d-d);if(Math.abs(q)>w.H*8)continue;const o=this.spalte(w,x,this.o1),u=q/o.H;if(o.k<-1)y+=o.H/Math.cosh(.95*(u>0?u*.95:u*.85))**2;else{const v=u-.65;y+=o.H*.6*(v<0?Math.exp(-v*v*.32):Math.exp(-v*v*1.3))}}return y+.05*Math.sin(x*.21+this.t*.9)+.06*Math.sin(d*.17+x*.05+this.t*1.1)},
+ hoehe(x,d,ohne){let y=this.tide;for(const w of this.wn){if(w===ohne)continue;const q=(w.d-d);if(Math.abs(q)>w.H*8)continue;const o=this.spalte(w,x,this.o1),u=q/o.H;if(o.k<-1)y+=o.H/Math.cosh(.95*(u>0?u*.95:u*.85))**2;else{const v=u-.65;y+=o.H*.6*(v<0?Math.exp(-v*v*.32):Math.exp(-v*v*1.3))}}return y+.05*Math.sin(x*.21+this.t*.9)+.06*Math.sin(d*.17+x*.05+this.t*1.1)+(this.ch>.2?(this.ch-.2)*(.22*Math.sin(d*.62+x*.23+this.t*2.1)+.16*Math.sin(d*.41-x*.35+this.t*1.7)):0)},
  o1:{},X:new Float32Array(17),Y:new Float32Array(17)};
 // ---- Fahren, Paddeln, Laufen. Auf der Welle: Schwerkraft zieht die Wand hinunter, das Wasser strömt im Bezug zur Welle die Wand hinauf, Finnen und Kante halten quer zum Brett. Daraus entstehen Trimmen, Bottom Turn und Tempo von selbst
 Object.assign(MEER,{D:{kd:.0165,kl:7,g:1.55,R:2.1},p1:{},p2:{},
@@ -3008,7 +3008,7 @@ Object.assign(MEER,{D:{kd:.0165,kl:7,g:1.55,R:2.1},p1:{},p2:{},
  const c0=clap;clap=function(){const s=S;if(mode==='play'&&s&&s.me&&MEER.an()){const n=performance.now();if(n-lastClap<190)return;lastClap=n;s.pop=1;return}return c0.apply(this,arguments)}}
 // ---- La Gravière, Hossegor. Strand, Düne und Bank nach Beschreibung und Fotos geschätzt
 OW.ohoss={meer:1,surf:{DC:200,L:4,H:2,B:200,meer:1},ohneSeil:1,grund:d=>MEER.boden(0,d),grenze:[-260,260,0,400],saum:60,kacheln:2,radar:60,sicht:420,mitte:[0,150],start:s=>MEER.start(s),
- Y:(x,d)=>MEER.boden(x,d)-1.6*glatt((d-1)/5),wasser:(x,d)=>MEER.wn.length&&d>MEER.wl()-2?MEER.tide:-1e9,boden:(x,d)=>{const g=glatt((30-d)/12)*glatt((vnoise(x/5,d/5)-.35)/.2);return[g*.8,0,0,1-g*.8]},ufer:()=>250,flug:t=>[40*Math.sin(t*.1),150+30*Math.sin(t*.07)],
+ Y:(x,d)=>MEER.boden(x,d)-1.6*glatt((d+34)/5),wasser:(x,d)=>MEER.wn.length&&d>MEER.wl()-2?MEER.tide:-1e9,boden:(x,d)=>{const g=glatt((30-d)/12)*glatt((vnoise(x/5,d/5)-.35)/.2);return[g*.8,0,0,1-g*.8]},ufer:()=>250,flug:t=>[40*Math.sin(t*.1),150+30*Math.sin(t*.07)],
  bau(H){const {O,r}=H;O({t:'hoss11',x:0,d:40,len:260,w:1});}};
 PARKS.ohoss={name:'Hossegor',sport:'Surfen',unter:'Hossegor, La Gravière. Die Sandbank vor dem Strand entscheidet, wo die Welle bricht: links und rechts läuft sie hohl weiter. Links und rechts lehnen lenkt, nach vorn schneller, nach hinten bremst in die Tube. Form der Bank, Strand und Düne geschätzt.',licht:SOMMER};WAW.ohoss=1;TUNNEL.ohoss=[];
 WELTEN.ohoss={len:400,rand:260,ufer:250,oben:0,zonen:[{id:'ohz',name:'La Gravière',a:0,b:1e9,sub:'Strand und Sandbank'}],gef:[[-80,0],[9300,0]],pipes:[{x:0,a:-900,b:-880,R:1,flach:.5,tief:1}]};
