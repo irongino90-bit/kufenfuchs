@@ -540,10 +540,10 @@ const FAHR={an:0,da:0,x:0,d:0,h:0,v:0,k:0,br:0,raus:0,hi:0,fern:0,ge:null,H:[],h
   if(!z){this.raus=0;toast('Hier ist kein Platz zum Aussteigen');return}this.an=0;this.raus=0;this.klasse();this.ort(z[0],z[1],this.h);s.v=s.v2=0;s.vx=0;s.safe=2;s.gv=undefined;s.halt=0;OFFEN.wend=0;KB.lad=0;if(HAND.nul!==undefined)HAND.nul=8;sfx('land')},
  ort(x,d,h){const O=OFFEN,s=S,c=Math.cos(h),n=Math.sin(h);O.setz(h,x-(s.x*c+s.d*n),d-(-s.x*n+s.d*c));O.px=x;O.pd=d;O.lp=[x,d];O.fP=null;O.ly=undefined;s.y=surf(s.x,s.d)},
  setz(){const s=S;s.y=this.y;this.ort(this.x,this.d,this.h);this.y=s.y;s.v=s.v2=Math.abs(this.v);s.vx=0;s.air=false;s.edge=0;s.lean=0;s.safe=1},
- lenk(){if(KB.an){const T=KB.t;return[(T.re?1:0)-(T.li?1:0),(T.vor?1:0)-(T.zur?1:0)]}return[klem(CFG.hand===1?HAND.w/30:CFG.hand?HAND.jx||0:keyTilt||steerDeg()*CFG.inv/14,-1,1),klem(CFG.hand===2?-(HAND.jy||0):pressDeg()/12,-1,1)]},
+ lenk(){if(KB.an){const T=KB.t;return[(T.re?1:0)-(T.li?1:0),(T.vor?1:0)-(T.zur?1:0)]}return[klem(CFG.hand===1?HAND.w/30:CFG.hand?HAND.jx||0:keyTilt||(CFG.fahrw===0?steerDeg()*CFG.inv/14:tiltSm*CFG.inv*1.15),-1,1),klem(CFG.hand===2?-(HAND.jy||0):pressDeg()/12,-1,1)]},
  upd(dt){const s=S;s.t+=dt;dt=Math.min(.05,dt);WETTER.tick(dt);if(!KB.an&&!CFG.hand&&typeof tiltLes==='function')tiltLes(dt);const [l,v0]=this.lenk(),vor=this.raus?0:v0,rueck=!this.raus&&(this.br||vor<-.35);this.sammle(this.x,this.d);
   // Einschlag: im Stand viel, bei Tempo wenig
-  const gross=.62/(1+this.v*this.v/95);this.k+=(klem(l,-1,1)*gross-this.k)*Math.min(1,dt*7);const kr=Math.tan(this.k)/2.75;
+  if(CFG.fahrw===0){const gross=.62/(1+this.v*this.v/95);this.k+=(klem(l,-1,1)*gross-this.k)*Math.min(1,dt*7)}else{let z=klem(l,-1,1);if(KB.an){const g=z?(z*(this.lt||0)<0?7:3.6):6.5;z=this.lt=(this.lt||0)+klem(z-(this.lt||0),-g*dt,g*dt)}else this.lt=z;const m=Math.min(.6,Math.atan(2.75*5.6/Math.max(1,this.v*this.v)));z=Math.sign(z)*(.6*Math.abs(z)+.4*z*z)*m;this.k+=(z-this.k)*(1-Math.exp(-dt*15))}const kr=Math.tan(this.k)/2.75;
   let soll=this.raus?0:rueck?(this.v>.4?0:-3.4):11+8*Math.max(0,vor-.12);if(soll>0)soll=Math.min(soll,Math.sqrt(5.2/Math.max(.004,Math.abs(kr))));
   // vorausschauen: bremst rechtzeitig, bevor etwas im Weg ist
   if(soll>0||this.v>0){const E=Math.min(34,this.v*this.v/11+3.4);let w=this.voraus(kr,E),hi=0;
@@ -660,7 +660,10 @@ window.OBER=OBER;OBER.bereit();
 // ===== Variante 11, Runde 57 (Nero 31.12., 11:08: «gibt es ein Update von der Version 11?»): «Was ist neu» im Startmenü und Hinweis auf eine neuere Fassung =====
 // Eine offene Seite lädt auf dem Handy nie von selbst neu. Darum fragt sie nach fassung.json (nur der Name der Fassung): beim Öffnen, beim Zurückkommen und alle fünf Minuten.
 // Neu geladen wird nie während der Fahrt: Knopf in Menü, Pause und am Schluss. War die Seite über zehn Minuten im Hintergrund und steht im Startmenü, lädt sie selber
-const NEU={L:[[68,'Karten zoomen und hinbeamen','Zwei Finger zoomen, antippen, «Hinbeamen». Mit der Hand: Faust zieht, zwei Fäuste zoomen.','karte'],
+const NEU={L:[[69,'Neue Fahrphysik','Skateboard und BMX lenken über die Achsen: langsam eng, schnell weit. Der Fahrer liegt so weit im Bogen, wie es Tempo und Radius brauchen.','modus'],
+ [69,'Velo und Töff halten an','Bremse halten, bis er steht. Nach vorn heisst weiterfahren.'],
+ [69,'Auto lenkt direkter','Es reagiert doppelt so schnell und zieht bei Tempo nicht mehr zu stark hinein.'],
+ [68,'Karten zoomen und hinbeamen','Zwei Finger zoomen, antippen, «Hinbeamen». Mit der Hand: Faust zieht, zwei Fäuste zoomen.','karte'],
  [68,'Hand hoch heisst zu Fuss','Handy beim Fernseher: Fährst du langsam, erscheint ein Knopf. Hand über den Kopf, und du steigst ab oder auf.','modus'],
  [68,'Malen mit der Faust','Beim Sprayen und beim eigenen Brett: Faust malt, offene Hand nicht. Alle Gesten stehen in der Anleitung.'],
  [67,'Womit spielst du?','Vew-Do mit oder ohne Rolle, Skateboard, ganz ohne Brett, Handy in der Hand oder Computer. Eine Wahl stellt alles ein.','modus'],
@@ -687,7 +690,7 @@ const NEU={L:[[68,'Karten zoomen und hinbeamen','Zwei Finger zoomen, antippen, �
  [46,'Bahnhof Aarau','Perrons, Unterführungen und Züge.','oaarau',1],
  [44,'Jahreszeiten','Frühling, Herbst und Winter an den echten Orten, in den Einstellungen.'],
  [43,'Tagebuch','Deine echten Sessions neben denen im Spiel, in der Schweizer Karte beim Ort.','karte']],
- r:68,neu:0,t:0,weg:0,lauf:0,
+ r:69,neu:0,t:0,weg:0,lauf:0,
  gesehen(v){try{if(v){localStorage.setItem('kf11_neu',String(v));return v}return+localStorage.getItem('kf11_neu')||0}catch(e){return this.r}},
  ruhig(){return mode!=='play'&&!(typeof REISE!=='undefined'&&REISE.an)&&!WIED.an&&['menu','pausem','end'].some(i=>document.getElementById(i).classList.contains('on'))},
  async frag(){if(this.lauf||window.MPFAD||!/^http/.test(location.href))return;this.lauf=1;this.t=Date.now();try{const r=await fetch('fassung.json?n='+this.t,{cache:'no-store'});if(r.ok){const q=await r.json();this.neu=q&&typeof q.s==='string'&&q.s!==STAND?q.s:0}}catch(e){}this.lauf=0;this.zeig()},

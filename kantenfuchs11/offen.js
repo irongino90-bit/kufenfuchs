@@ -73,7 +73,7 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
   if(rq&&!raus&&!stufe&&!(O.wend>0)&&!s.zuFuss){const c=Math.cos(O.th),sn=Math.sin(O.th);O.setz(O.th,O.lp[0]-(s.x*c+s.d*sn),O.lp[1]-(-s.x*sn+s.d*c));s.y=surf(s.x,s.d);s.v=Math.max(W.vmin||1.5,s.v*.6);s.vx=0;let e=(rq.ro||0)-O.th;e-=Math.round(e/Math.PI)*Math.PI;O.ws=Math.sign(e)||1;O.wend=Math.abs(e)+.05;sfx('land')}
   else if(raus||stufe){const c=Math.cos(O.th),sn=Math.sin(O.th);O.setz(O.th,O.lp[0]-(s.x*c+s.d*sn),O.lp[1]-(-s.x*sn+s.d*c));s.y=surf(s.x,s.d);s.v=Math.max(W.vmin||1.5,s.v*.55);s.vx=0;if(s.zuFuss)s.v=s.wv=0;else if(!O.wend){O.wend=Math.PI*.95;O.ws=tiltSm<0?-1:1;if(raus&&W.mitte){const m=W.mitte,w=Math.atan2(m[0]-O.lp[0],m[1]-O.lp[1]);let e=w-O.th;e-=Math.round(e/6.2832)*6.2832;O.ws=Math.sign(e)||1;O.wend=Math.abs(e)}}}
   if(O.wend>0){const q=Math.min(O.wend,4.2*dt);O.wend-=q;dth=O.ws*q;if(O.rb){yawZero+=dth*57.2958;if(!(O.wend>0))O.rb=0}} // beim Zurückrollen bleibt der Fahrer stehen, wie er steht: nur die Fahrtrichtung kehrt
-  else{dth=Math.atan2(s.vx,Math.max(s.v2,3))*(W.dreh||1.5)*dt;
+  else{const fwL=FW.sk()&&!s.ra&&!s.bt;if(!fwL)s.fwK=0;dth=fwL?FW.lenk(s,dt):Math.atan2(s.vx,Math.max(s.v2,3))*(W.dreh||1.5)*dt;
    // langsam bergauf: er dreht von selbst zur Falllinie (Kickturn an der Bank)
    const gd=(bergY(s.x,s.d+1.2,1)-bergY(s.x,s.d-1.2,1))/2.4;
    // Skaten (Nero 28.12., 13:37): bleibt er an einer Rampe stehen und lenkt nicht, rollt er rückwärts wieder hinunter (fakie). Mit Kippen macht er wie bisher den Kickturn
@@ -82,10 +82,10 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
    else if(gd>.07&&s.v<(W.vmin||1.5)+1.6&&!s.halt&&!s.zuFuss&&!(SK&&!W.mx&&Math.abs(tl)<.3)){const gx=(bergY(s.x+1.2,s.d,1)-bergY(s.x-1.2,s.d,1))/2.4;dth+=(gx>0?-1:1)*(Math.abs(gx)>.01||tl===0?1:Math.sign(tl)*(gx>0?-1:1))*3.4*dt}
    // kurz vor einem Kicker oder Rail: genau ausrichten
    let b=null,bd=1e9;for(const p of O.nah){if(p.rel===undefined||p.t==='kick'&&!(CFG.kfang>0))continue;const u=p.d-s.d;if(u>-.5&&u<15&&Math.abs(p.x-s.x)<(p.hw||.7)+1.5&&u<bd){bd=u;b=p}}
-   if(b&&!s.zuFuss)dth+=klem(b.rel,-3.2*dt,3.2*dt)*(b.t==='kick'?CFG.kfang:1);
+   if(b&&!s.zuFuss)dth+=(fwL?klem(b.rel*4*dt,-1.5*dt,1.5*dt)*Math.max(0,1-1.7*Math.abs(FW.kipp())):klem(b.rel,-3.2*dt,3.2*dt))*(b.t==='kick'?CFG.kfang:1);
    // Lenken durch Drehen (Runde 60). Bisher rutschte er mit gedrehtem Brett nur seitlich weg, die Fahrt blieb gerade. Jetzt zieht das Brett die Kurve: je weiter gedreht, desto enger, bis zum Grenzwinkel. Darüber bremst er oder geht in den Butter
    else if(boden&&!CFG.hand&&CFG.spin&&haveYaw&&!s.bt&&!s.halt&&!s.zuFuss&&!WA()&&FUSS.sport()){const er=offDeg(),a=Math.abs(er),L=BUT.lim();if(a>2.5&&a<L+12){const f=Math.min(1,(a-2.5)/(L-10)),w=(SK?1.25:1.05)*Math.pow(f,1.15)*(CFG.kdreh===undefined?1:CFG.kdreh)*klem((L+12-a)/12,0,1);dth-=Math.sign(er)*CFG.dir*w*dt}}}
-  {const gas=!W.mx||(!CFG.mxgas||pressDeg()>4)&&!(pressDeg()<-6)&&!(CFG.spin&&haveYaw&&Math.abs(offDeg())>48);if(W.schub&&FUSS.roll()&&s.v<W.schub&&!(O.wend>0)&&gas&&!s.halt&&!s.zuFuss&&!(SK&&!W.mx&&(bergY(s.x,s.d+1.2,1)-bergY(s.x,s.d-1.2,1))/2.4>.1))s.v+=(W.schubA||2.6)*dt;if(!gas)s.v=Math.max(3,s.v-2.2*dt);if(W.tempo&&W.mx&&!s.air){const z=W.tempo(O.px,O.pd,O.th);if(s.v>z)s.v=Math.max(z,s.v-11*dt)}} // Motocross mit «Gas durch Lehnen»: ohne Lehnen rollt er aus
+  {const gas=!W.mx||(!CFG.mxgas||pressDeg()>4)&&!(pressDeg()<-6)&&!(CFG.spin&&haveYaw&&Math.abs(offDeg())>48);if(W.schub&&!s.mxH&&FUSS.roll()&&s.v<W.schub&&!(O.wend>0)&&gas&&!s.halt&&!s.zuFuss&&!(SK&&!W.mx&&(bergY(s.x,s.d+1.2,1)-bergY(s.x,s.d-1.2,1))/2.4>.1))s.v+=(W.schubA||2.6)*dt;if(!gas&&!s.mxH)s.v=Math.max(3,s.v-2.2*dt);if(W.tempo&&W.mx&&!s.air){const z=W.tempo(O.px,O.pd,O.th);if(s.v>z)s.v=Math.max(z,s.v-11*dt)}} // Motocross mit «Gas durch Lehnen»: ohne Lehnen rollt er aus
   if(W.mx&&(pressDeg()<-6||CFG.spin&&haveYaw&&Math.abs(offDeg())>48))s.v=Math.max(0,s.v-(pressDeg()<-6?9+.5*Math.min(8,-pressDeg()-6):12)*dt)} // Motocross (Testlauf 29.12.: Gas und Bremse gingen nicht, weil das Brett in Ruhe auf der Nose liegt und das als Bremse galt): nach vorn = Gas, Gewicht nach hinten oder quer stellen = bremsen bis zum Stillstand
  if(s.air&&!s.grind&&s.airT>.12&&s.vy<1.5){for(const o of O.um||[]){if(o.t!=='rail')continue;const p=O.prox.get(o);if(!p||p.rel!==undefined)continue;const ro=o.ro||0,a=P[0]-o.x,b=P[1]-o.d,u=a*Math.sin(ro)+b*Math.cos(ro),q=a*Math.cos(ro)-b*Math.sin(ro),h=s.y-surf(s.x,s.d),rh=o.rh||.6;
    if(u>.3&&u<o.len-2.3&&Math.abs(q)<1&&h<rh+.8&&h>rh-.6){let e=ro-O.th;e-=Math.round(e/Math.PI)*Math.PI;O.rot(e,s);yawZero+=e*57.2958;s.vx=0;break}}} // die Fahrt folgt dem Rail, das Brett bleibt quer: Boardslide
@@ -106,7 +106,7 @@ function offenNach(s,dt){const O=OFFEN,W=O.W;if(mode!=='play')return;const P=O.v
  else{s.sa=(s.sa||0)*Math.max(0,1-6*dt);s.df=(s.df||0)*Math.max(0,1-6*dt);s.dw=(s.dw||0)*Math.max(0,1-9*dt);O.dr=undefined}
  if(s.rutsch>0)s.rutsch-=dt;
  if(dt>0)KANTE.nach(s,dth/dt,dt);
- if(dth){const frei=boden&&!eng&&!(PIPE&&PIPE.rel!==undefined&&s.d>PIPE.a-12&&s.d<PIPE.b&&Math.abs(s.x-PIPE.x)<PIPE.R+3);O.rot(dth,s);if(frei)s.vx-=s.v2*Math.sin(dth)*.85}
+ if(dth){const frei=boden&&!eng&&!(PIPE&&PIPE.rel!==undefined&&s.d>PIPE.a-12&&s.d<PIPE.b&&Math.abs(s.x-PIPE.x)<PIPE.R+3);O.rot(dth,s);if(frei&&!(FW.sk()&&!s.ra))s.vx-=s.v2*Math.sin(dth)*.85}
  if(boden&&!(O.wend>0)){const Q=O.v2r(s.x,s.d);if(!W.innen||W.innen(Q[0],Q[1])){O.lp=Q;O.ly=s.y}}else if(!boden)O.ly=undefined}
 // Radar statt Streckenkarte: Fahrtrichtung zeigt nach oben
 function offenRadar(k){const s=S,O=OFFEN,W=O.W,rz=CFG.hand?112:150,w=rz*k,h=rz*k,x0=Math.max(18*k,window.RANDL||0),y0=8*k,R=W.radar||70,m=w/2/R,cx=x0+w/2,cy=y0+h*.62,G=g;window.RADAR=[x0,y0,w,performance.now()];
@@ -1760,7 +1760,7 @@ const STURZ={
  const f0=fallUpd;fallUpd=function(dt){const f=S&&S.fall;return f&&(f.kind==='rutsch'||f.kind==='prall')?STURZ.upd(dt*STURZ.lupe(f,dt)):f0(dt)};
  const u0=upd;upd=function(dt){u0(dt);if(S&&S.wob>0)S.wob=Math.max(0,S.wob-dt*1.15);
   // Seitenkraft im Bogen in g, für die Neigung des Körpers: er liegt so weit im Bogen, wie die Kraft es braucht
-  if(S&&BRETT()&&dt>0){const w=S._th===undefined?0:OFFEN.th-S._th;S._th=OFFEN.th;const g=S.air||S.grind||Math.abs(w)>.2||OFFEN.wend>0?0:w/dt*(S.v2||0)/9.81;S.gq=(S.gq||0)+(klem(g,-1.5,1.5)-(S.gq||0))*Math.min(1,dt*9)}else if(S)S.gq=0}}
+  if(S&&(BRETT()||FW.an()&&OFFEN.W.mx)&&dt>0){const w=S._th===undefined?0:OFFEN.th-S._th;S._th=OFFEN.th;const g=S.air||S.grind||Math.abs(w)>.2||OFFEN.wend>0?0:w/dt*(S.v2||0)/9.81;S.gq=(S.gq||0)+(klem(g,-1.5,1.5)-(S.gq||0))*Math.min(1,dt*9)}else if(S)S.gq=0}}
 
 // ===== Runde 90 (Nero 30.12., Nacht): Wetter, das auch die Fahrt verändert, und ein Tag, der schneller vergeht =====
 // w: n = Schnee oder Regen, f = Nebel, w = Wind, e = Eis, alle 0 bis 1 und weich gewechselt. Grundwert überall 0, dann fährt es sich genau wie vorher
@@ -2842,3 +2842,24 @@ window.BIB=BIB;
  const b0=WIED.bau;WIED.bau=function(){b0.apply(this,arguments);if(BIB.hat()){const w=document.getElementById('wsteh');w.parentNode.insertBefore(BIB.knopf(),w)}};
  const c0=CLIP.bild;CLIP.bild=function(){c0.apply(this,arguments);const c=this.cv;if(this.an&&c&&BIB.art&&BIB.hat()){const W=c.width,H=c.height,B=Math.min(W,H)*(W>H?.36:.42);BIB.mal(c.getContext('2d'),W-B-Math.min(W,H)*.035,H-B/BIB.R[0].q-Math.min(W,H)*(W>H?.05:.22),B)}};
  const u0=CLIP.bau;CLIP.bau=function(){u0.apply(this,arguments);if(BIB.hat()&&this.d){const t=document.getElementById('cltun');if(t){const r=document.createElement('div');r.className='rei';const k=BIB.knopf();k.className='bibk';r.append(k);t.before(r)}}}}
+
+// ===== Variante 11, Runde 69 (Nero 31.12.: «Mach doch aber zuerst mal einen riesen Sprung … bei allen Sportarten, was die Physik anbelangt», «völlig auf Amateurniveau»): Fahrwerk =====
+// Skateboard und BMX lenken über die Achsen statt über seitliches Schieben: Neigung stellt die Achsen schräg, daraus folgt der Kurvenradius. Bei Tempo setzt die Seitenkraft die Grenze, die er stehen kann. Vorher wurde er quer geschoben und die Fahrtrichtung nachgezogen, darum fühlte es sich an wie auf Eis
+// Vorder- und Hinterachse folgen dem Boden einzeln. Einstellung «Fahrphysik» stellt auf «wie bisher»
+const FW={an(){return CFG.fahrw!==0&&OFFEN.an&&!WA()&&!OFFEN.W.flieg&&!OFFEN.W.surf},
+ sk(){return this.an()&&SK&&!OFFEN.W.mx&&!!S&&!S.zuFuss},rad(){return typeof BMX!=='undefined'&&BMX.an()},
+ // engster Bogen in Metern im Schritttempo, Seitenkraft in g, Zeit bis er in der Kurve liegt, halber Radstand
+ T:{brett:{r:1.75,g:.74,t:.09,h:.3},rad:{r:1.9,g:.82,t:.13,h:.52}},
+ kipp(){return klem(tiltSm*(CFG.hand?1:CFG.inv)+keyTilt,-1,1)},
+ lenk(s,dt){const q=this.rad()?this.T.rad:this.T.brett,k=this.kipp(),v=Math.max(s.v2||0,.4),a=Math.sign(k)*Math.pow(Math.abs(k),1.2)/q.r,b=a*v*v/(q.g*9.81),z=a/Math.sqrt(1+b*b);s.fwK=(s.fwK||0)+(z-(s.fwK||0))*(1-Math.exp(-dt/q.t));return s.fwK*v*dt},
+ // Achsen: Höhe vorn und hinten, daraus Neigung längs und quer
+ achse(s,dt){if(!this.sk()||s.air||s.grind||s.pipe||s.fall){s.fwP=s.fwR=undefined;return}const q=this.rad()?this.T.rad:this.T.brett,h=q.h,v=surf(s.x,s.d+h,s.y),r=surf(s.x,s.d-h,s.y),u=(surf(s.x+.13,s.d,s.y)-surf(s.x-.13,s.d,s.y))/.26,p=Math.atan(klem((v-r)/(2*h),-3,3)),w=1-Math.exp(-dt*30);s.fwP=s.fwP===undefined?p:s.fwP+(p-s.fwP)*w;s.fwR=s.fwR===undefined?Math.atan(u):s.fwR+(klem(Math.atan(u),-1.2,1.2)-s.fwR)*w},
+ // Velo und Töff: Bremse gehalten heisst ganz anhalten und stehen bleiben. Los geht es mit Gewicht nach vorn, Gas oder Sprung
+ brems(s,dt){if(!this.an()||!OFFEN.W.mx||s.air||s.grind||s.lift||s.count>0){s.mxH=0;return}const p=CFG.hand?-(HAND.jy||0)*13:KB.an?((KB.t.vor?1:0)-(KB.t.zur?1:0))*13:pressDeg(),br=p<-6||!CFG.hand&&CFG.spin&&haveYaw&&Math.abs(offDeg())>48;
+  if(br){s.mxB=(s.mxB||0)+dt;if(s.mxB>.12){s.mxH=1;s.mxG=0;if(!(s.mxS&&s.v<1))s.v=Math.max(0,s.v-(CFG.hand||KB.an?3:.5)*dt);if(s.v<.35){s.v=0;s.vx=0;if(!s.mxS){s.mxS=1;toast('Steht. Nach vorn heisst weiter')}}}}
+  // losgelassen: steht er, bleibt er stehen, auch am Hang; rollt er noch, rollt er weiter
+  else{s.mxB=0;if(s.mxH){if(!s.mxS||p>5||s.mxG>0)s.mxH=s.mxS=0;else s.v=s.vx=0}}},
+ steht(s){return !!s.mxH}};
+window.FW=FW;
+{const u0=upd;upd=function(dt){const s=S;if(s&&mode==='play'&&OFFEN.an&&OFFEN.W.mx)FW.brems(s,dt);u0(dt);if(S&&S===s&&mode==='play'&&OFFEN.an)FW.achse(s,dt)};
+ const c0=clap;clap=function(){if(S&&S.mxH){S.mxG=1;S.v=Math.max(S.v,2.2)}return c0.apply(this,arguments)}}

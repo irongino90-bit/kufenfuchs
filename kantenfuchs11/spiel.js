@@ -172,7 +172,7 @@ function upd0(dt){const s=S;PIPE=pipeBei(s.d);if(s.flash>0){s.flash-=dt;dt*=.74}
  const tilt=klem(tiltSm*(CFG.hand?1:CFG.inv)+keyTilt,-1,1),edge=Math.sign(tilt)*Math.pow(Math.abs(tilt),1.3),pr=praep(s.x,s.d),imPipe=Math.abs(s.x-PIPE.x)<PIPE.R&&s.d>PIPE.a&&s.d<PIPE.b;
  s.lean+=(tilt-s.lean)*Math.min(1,dt*(LENK.an()?13:8)*(CFG.gef||.7));
  // Bogen: Kippen zieht weiterhin direkt zur Seite. Neu: seitwärts nie viel schneller als das eigene Tempo (runde Bögen statt Rutschen), beim Aufkanten baut sich der Druck kurz auf, beim Loslassen kommt er sofort zurück
- const lat=FR().lat*Math.min(LAT*(CFG.hand||typeof PARKS!=='undefined'&&PARKS[WE]?Math.max(1,(s.v2||0)/(V0*(CFG.diff||1)*1.12)):1)*(1.2-.2*Math.max(pr,parkMix(s.d))),(s.v2||0)*1.15+2.5),auf=edge*s.vx>=0&&Math.abs(edge)*lat>Math.abs(s.vx),qg=(s.air||imPipe)?0:(bergY(s.x+1.5,s.d,1)-bergY(s.x-1.5,s.d,1))/3;
+ const lat=(FW.sk()&&!s.ra?.12:1)*FR().lat*Math.min(LAT*(CFG.hand||typeof PARKS!=='undefined'&&PARKS[WE]?Math.max(1,(s.v2||0)/(V0*(CFG.diff||1)*1.12)):1)*(1.2-.2*Math.max(pr,parkMix(s.d))),(s.v2||0)*1.15+2.5),auf=edge*s.vx>=0&&Math.abs(edge)*lat>Math.abs(s.vx),qg=(s.air||imPipe)?0:(bergY(s.x+1.5,s.d,1)-bergY(s.x-1.5,s.d,1))/3;
  if(!s.pipe)s.vx+=(edge*lat*(s.air?.4:1)-klem(qg,-.8,.8)*3.2-s.vx)*Math.min(1,dt*(s.air?1.8:(auf?FR().auf*LENK.auf():FR().ab)*(s.quer||1)*(.4+.6*(CFG.gef||.7))));
  s.edge+=(((s.air||s.grind)?0:tilt)-s.edge)*Math.min(1,dt*8);
  const kk=s.air?null:kickAn(s.x,s.d);s.ramp=kk?kk.o:null;

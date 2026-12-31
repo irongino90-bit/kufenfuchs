@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2031.12.%2021%3A03%20Karten';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2031.12.%2021%3A03%20Karten';
-import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2031.12.%2021%3A03%20Karten';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2031.12.%2021%3A03%20Karten';
+import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2031.12.%2021%3A46%20Physik';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2031.12.%2021%3A46%20Physik';
+import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2031.12.%2021%3A46%20Physik';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2031.12.%2021%3A46%20Physik';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten
@@ -1588,7 +1588,7 @@ function render(R,st,film){
  if(last.gen!==R.gen){last={gen:R.gen,sp:{},gk:0,t0:R.t,spA:0,cam:null};P.tr=[];P.my=undefined;for(const o of P.opp)world.remove(o);P.opp=R.opp.map(o=>{const m=gegnerBau(o.k);if(o.geist)m.traverse(c=>{if(c.material&&!Array.isArray(c.material)){c.material=c.material.clone();c.material.transparent=true;c.material.opacity=.4;c.material.depthWrite=false;c.castShadow=false}});world.add(m);return m});for(const m of P.tore||[])world.remove(m);P.tore=R.gates.map(q=>{const m=torBau(q);m.position.set(q.x,bergY(q.x,q.d),-q.d);world.add(m);return m});for(const q of SP)q.l=0}
  const uhr=R.t+(R.t2||0),dtR=Math.min(.05,Math.max(film?.002:.004,uhr-(last.u||0)));last.u=uhr;
  G0=R;const g=R.air||R.fall?bergY(R.x,R.d):R.y;
- const S={air:R.air,airT:R.airT,grind:R.grind,ramp:R.ramp?{kind:R.ramp.kind,d:R.d-R.ramp.d}:null,t:uhr,vx:R.vx/6,v:Math.max(R.count>0?0:3,R.v2||0)/1.5,spd:R.spd,brk:R.brk,lean:R.lean,vh:R.air?(R.vy+.28*R.v2)/2.7:0,tuck:R.tuck||.15,fall:R.fall,safe:R.count>0?0:R.safe,spinA:R.spinA,sq:R.sq,imPipe:R.pipe?R.pipe.s:0,L:R.L};st.KD=KICK;
+ const S={air:R.air,airT:R.airT,grind:R.grind,ramp:R.ramp?{kind:R.ramp.kind,d:R.d-R.ramp.d}:null,t:uhr,vx:R.vx/6,v:Math.max(R.count>0?0:3,R.v2||0)/1.5,spd:R.spd,brk:R.brk,lean:R.lean,vh:R.air?(R.vy+.28*R.v2)/2.7:0,tuck:R.tuck||.15,fall:R.fall,safe:R.count>0?0:R.safe,spinA:R.spinA,sq:R.sq,imPipe:R.pipe?R.pipe.s:0,L:R.L};if(CFG.fahrw!==0)for(const k of ['gq','dw','df','kl','ra','halt','v2','wob','sf','fl','zuFuss','sw','lift'])S[k]=R[k];st.KD=KICK;
  foxP.visible=P.trail.visible=P.sprayP.visible=P.funk.visible=P.kon.visible=true;
  const bt=!SK||WA()?0:R.hover?2:1,hv=bt===2?.34+.05*Math.sin(uhr*3.1):0;st.brett=bt;
  const fx=R.x,fy=0,tk=S.tuck,f=S.fall;
@@ -1596,17 +1596,17 @@ function render(R,st,film){
  const cl=klem,vxn=cl((S.vx||0)*.22,-1,1),airK=S.air?Math.min(1,S.airT*5):0;
  const spinR=cl(((S.spinA||0)-last.spA)/dtR*.002,-.6,.6);last.spA=S.spinA||0;
  {const q=Math.abs(Math.sin(st.th)),z=!S.grind?0:SB()?-.105-.1*q:SK?-.035+.03*q:-.015+.03*q;last.gr=(last.gr||0)+(z-(last.gr||0))*Math.min(1,dtR*16)}
- foxP.position.set(R.x,R.y,-R.d);foxG.position.set(0,last.gr+hv+(SK?.05:S.grind||S.ramp?.03:0),0);
+ foxP.position.set(R.x,R.y,-R.d);foxG.position.set(0,last.gr+hv+(SK?CFG.fahrw!==0&&!R.hover?.016:.05:S.grind||S.ramp?.03:0),0);
  // Im Schnee liegt das Brett im Schnee: auf der Piste ganz wenig, im Pulver tief, je nach Druck auf der Kante, Landung und Tempo
  {const pu=1-praep(R.x,R.d),dr=Math.abs(st.edge||0),ti=SK||S.air||S.grind||S.ramp?0:.03+.03*dr+pu*(.035+.03*dr+.04*(st.sq||0)+.02*Math.abs(st.press||0)+.025*(1-klem((R.v2||0)/20,0,1)));last.tief=(last.tief||0)+(ti-(last.tief||0))*Math.min(1,dtR*(ti>(last.tief||0)?14:8));foxG.position.y-=last.tief;P.tief=last.tief}
- P.board.scale.set(1.8,1,1.3);P.board.rotation.z=(!S.air&&!S.grind?-(st.edge||0)*.34*Math.cos(st.th):0);{const sk=S.air||S.grind?0:Math.abs(st.edge||0);last.sk=(last.sk||0)+(sk-(last.sk||0))*.2;foxG.position.y+=last.sk*(SK?.05:.055+.05*klem(((R.v2||0)-5)/9,0,1))}
+ P.board.scale.set(1.8,1,1.3);P.board.rotation.z=(!S.air&&!S.grind?-(st.edge||0)*.34*Math.cos(st.th):0);{const sk=S.air||S.grind?0:Math.abs(st.edge||0);last.sk=(last.sk||0)+(sk-(last.sk||0))*.2;foxG.position.y+=last.sk*(SK?CFG.fahrw!==0&&!R.hover?0:.05:.055+.05*klem(((R.v2||0)-5)/9,0,1))}
  const carve=(!S.air&&!S.grind)?Math.atan2(R.vx,Math.max(6,R.v2||0))*.85:0;last.cv=(last.cv||0)+(carve-(last.cv||0))*(1-Math.exp(-dtR*9));
  // In der Luft zieht er die Knie an und streckt sie vor der Landung
  {const h=S.air&&!f&&st.flip===null?Math.max(0,1-Math.abs(R.vy)/3.6)*Math.min(1,S.airT*3):0;last.hang=(last.hang||0)+(h-(last.hang||0))*(1-Math.exp(-dtR*7));last.kan=(last.kan||0)+((S.air||S.grind?0:klem((S.vx||0)*.3,-1,1))-(last.kan||0))*(1-Math.exp(-dtR*6))}
  let yaw=-st.th-last.cv-(S.air||S.grind?0:(S.dw||0)*.01745),pitch=0,drop=0;
  // Neigung: beim Lenken in die Kurve; steht das Brett quer, lehnt er sich bergwärts auf die Kante, wie ein Snowboarder beim Bremsen
  const cyw=Math.cos(yaw),syw=Math.sin(yaw),onSnow=!S.air&&!S.ramp&&!S.grind;
- let roll=(-(S.air?S.lean*.25:(S.gq!==undefined&&BRETT()&&!S.ramp&&!S.ra?Math.atan(S.gq*1.02)*(SK?.8:1)+S.lean*.1:Math.max(-.62,Math.min(.62,(S.vx||0)*.2))*(SK||WA()||S.ramp?1:1+.42*klem(((R.v2||0)-5)/9,0,1))+S.lean*.14))-(S.air?0:0))*cyw+(onSnow?syw*(.1*Math.abs(syw)+.24*(1-S.brk)+.2*(window.QBL||0)):0)*st.foot;
+ let roll=(-(S.air?S.lean*.25:(S.gq!==undefined&&(BRETT()||OFFEN.an&&OFFEN.W.mx)&&!S.ramp&&!S.ra?Math.atan(klem(S.gq,-1.15,1.15)*1.02)*(SK&&!BMX.an()?.8:1)+S.lean*.1:Math.max(-.62,Math.min(.62,(S.vx||0)*.2))*(SK||WA()||S.ramp?1:1+.42*klem(((R.v2||0)-5)/9,0,1))+S.lean*.14))-(S.air?0:0))*cyw+(onSnow?syw*(.1*Math.abs(syw)+.24*(1-S.brk)+.2*(window.QBL||0)):0)*st.foot;
  if(st.flip!==null)pitch+=st.flip*Math.PI*2;
  if(f&&f.lieg!==undefined){yaw+=f.ry;roll=f.roll;pitch=0;foxG.position.y+=.2*f.lieg+Math.max(0,-Math.cos(f.roll))*1.35}else if(f){const t=f.t;if(f.kind==='splat'){pitch=-Math.min(1,t*4)*.5;roll=0;drop=0}else if(t<.6){pitch=-(t/.6)*Math.PI*2.5*f.dir;foxG.position.y=fy+Math.sin(t/.6*Math.PI)*1.6}else{roll=f.dir*Math.PI/2;drop=.25;foxG.position.y=.35}}
  if(!f){roll=spr('rl',roll+(S.grind?Math.sin(S.t*9)*.06:0),88,16.5);pitch+=spr('pt',S.air&&st.flip===null?cl(S.vh*.08,-.2,.2):0,90,13);if(onSnow)foxG.position.y+=Math.sin(S.t*13)*.012*Math.min(1,S.v/8)}
@@ -1615,7 +1615,7 @@ function render(R,st,film){
  P.up.position.z=-prs*.24;
  // das Brett liegt auf dem Gelände: über Wellen und im Landehang neigt es sich mit
  const gy=S.air?S.imPipe?-1.1:cl(Math.atan2(G0.vy,Math.max(6,G0.v2))*.6,-.55,.5):S.grind?Math.atan((Hr(G0,.7)-Hr(G0,-.7))/1.4):Math.atan((surf(G0.x,G0.d+.9)-surf(G0.x,G0.d-.9))/1.8),qx=S.air?(S.imPipe?S.imPipe*1.0*Math.min(1,S.airT*2):0):Math.atan((surf(G0.x+.6,G0.d)-surf(G0.x-.6,G0.d))/1.2);
- const gp=f?0:spr('gp',S.imPipe?.12:gy,130,16);foxP.rotation.set(R.sw?0:gp,R.sw?-(last.swr=(last.swr||0)+(R.sw.th-(last.swr||0))*Math.min(1,dtR*5)):(last.swr=0),f||R.sw?0:spr('gq',cl(qx,-1.2,1.2),110,15));
+ let gp=f?0:spr('gp',S.imPipe?.12:gy,130,16);if(!f&&R.fwP!==undefined&&CFG.fahrw!==0){gp=R.fwP;const o=last.sp.gp;o.x=gp;o.v=0}foxP.rotation.set(R.sw?0:gp,R.sw?-(last.swr=(last.swr||0)+(R.sw.th-(last.swr||0))*Math.min(1,dtR*5)):(last.swr=0),f||R.sw?0:spr('gq',cl(R.fwR!==undefined&&CFG.fahrw!==0?R.fwR:qx,-1.2,1.2),110,15));last.rol=roll;
  if(S.grindDreh)yaw+=0;
  if(st.grab==='Method'){roll-=.55*st.foot*Math.min(1,S.airT*2);pitch+=.25}else if(st.grab==='Nosegrab')pitch-=.32;else if(st.grab==='Tailgrab')pitch+=.32;else if(st.grab)roll+=(st.grab==='Indy'||st.grab==='Mute'?.18:-.18)*st.foot;
  foxG.rotation.set(0,yaw,0);foxT.rotation.set(pitch,0,roll);
@@ -1658,7 +1658,7 @@ function render(R,st,film){
  const eF=setLimb2(P.armF,P.armF2,[.02,shY,-.27],aF,[-.5,-.5,-.7],.66),eB=setLimb2(P.armB,P.armB2,[.02,shY,.27],aB,[-.5,-.5,.7],.66);
  P.elF.position.set(eF[0],eF[1],eF[2]);P.elB.position.set(eB[0],eB[1],eB[2]);P.pawF.position.set(aF[0],aF[1],aF[2]);P.pawB.position.set(aB[0],aB[1],aB[2]);
  if(!P.mensch){P.mensch=menschBau(T,fill);foxT.add(P.mensch.g)}
- const gr=WE==='grotte'&&typeof RUECK!=='undefined'&&RUECK?RUECK:null,gSB=gr?!!gr.sb:SB(),gWA=gr?!!gr.wa:WA(),gSK=gr?!!gr.sk:SK,gAa=gr?gr.w==='aare':WE==='aare';const mm=!st.fig;P.mensch.g.visible=mm;P.up.visible=!mm;P.board.visible=!mm&&!gSB;{const wk=gWA;P.mensch.brett.visible=mm&&!gSK;P.mensch.wake.visible=mm&&wk&&!gAa&&!(OFFEN.an&&OFFEN.W.surf);P.mensch.surf.visible=mm&&(gAa||OFFEN.an&&!!OFFEN.W.surf);P.mensch.surf.rotation.z=P.board.rotation.z;P.mensch.brett.rotation.z=P.mensch.wake.rotation.z=P.board.rotation.z;if(wk&&!mm&&!P.wakeF){P.wakeF=P.mensch.wake.clone();P.wakeF.scale.set(.95,1,.95);foxT.add(P.wakeF)}if(P.wakeF){P.wakeF.visible=wk&&!mm;P.wakeF.rotation.z=P.board.rotation.z}if(wk)P.board.visible=false}if(!P.rollen){P.rollen=brettBau(T,fill);foxT.add(P.rollen.g)}P.rollen.g.visible=gSB;if(gSB)P.rollen.setz({st,S,R,uhr,edge:S.air||S.grind?0:(st.edge||0),mm});{const k=OFFEN.an&&OFFEN.W.mx?0:gWA?2:gSK?1:0;P.mensch.kleid(k);P.mensch.anzug(KLEID.spiel(k))}if(P.body)P.body.visible=!mm;
+ const gr=WE==='grotte'&&typeof RUECK!=='undefined'&&RUECK?RUECK:null,gSB=gr?!!gr.sb:SB(),gWA=gr?!!gr.wa:WA(),gSK=gr?!!gr.sk:SK,gAa=gr?gr.w==='aare':WE==='aare';const mm=!st.fig;P.mensch.g.visible=mm;P.up.visible=!mm;P.board.visible=!mm&&!gSB;{const wk=gWA;P.mensch.brett.visible=mm&&!gSK;P.mensch.wake.visible=mm&&wk&&!gAa&&!(OFFEN.an&&OFFEN.W.surf);P.mensch.surf.visible=mm&&(gAa||OFFEN.an&&!!OFFEN.W.surf);P.mensch.surf.rotation.z=P.board.rotation.z;P.mensch.brett.rotation.z=P.mensch.wake.rotation.z=P.board.rotation.z;if(wk&&!mm&&!P.wakeF){P.wakeF=P.mensch.wake.clone();P.wakeF.scale.set(.95,1,.95);foxT.add(P.wakeF)}if(P.wakeF){P.wakeF.visible=wk&&!mm;P.wakeF.rotation.z=P.board.rotation.z}if(wk)P.board.visible=false}if(!P.rollen){P.rollen=brettBau(T,fill);foxT.add(P.rollen.g)}P.rollen.g.visible=gSB;if(gSB){P.rollen.setz({st,S,R,uhr,edge:S.air||S.grind?0:(st.edge||0),mm,achs:CFG.fahrw!==0});const z=CFG.fahrw!==0&&!S.air&&!S.grind&&!S.ramp&&!f&&!R.hover&&!BMX.an()?1:0;last.gz=(last.gz||0)+(z-(last.gz||0))*Math.min(1,dtR*14);const w=-(last.rol||0)*st.foot*last.gz,q=P.rollen.g;q.rotation.z=w;q.position.set(.15*Math.sin(w),.15*(1-Math.cos(w)),0)}{const k=OFFEN.an&&OFFEN.W.mx?0:gWA?2:gSK?1:0;P.mensch.kleid(k);P.mensch.anzug(KLEID.spiel(k))}if(P.body)P.body.visible=!mm;
  {const vy=dtR>0?(R.y-(last.fy===undefined?R.y:last.fy))/Math.max(dtR,.004):0;last.fy=R.y;const an=!S.air&&!S.grind&&Math.abs(vy)<14;last.fv=(last.fv===undefined?vy:last.fv)+(vy-(last.fv===undefined?vy:last.fv))*Math.min(1,dtR*4);last.fh=klem(((last.fh||0)+(an?(vy-last.fv)*dtR*1.15:0))*Math.max(0,1-dtR*4.5),-.1,.26)}SKB.st=st;SKB.S=S;SKB.yaw=yaw;SKB.cr=crouch;SKB.f=f;if(mm)P.mensch.pose({fed:last.fh||0,seil:WA()&&!f&&(WE!=='aare'||!!windeBei(R.d)),hang:last.hang||0,kante:last.kan||0,jubel:!S.air&&!S.grind&&!f&&R.trickS>=84&&R.trickT>.9,edge:st.edge||0,yaw,f,roll,prs,vxn,spinR,crouch,aUp,aTl,aOut,S,st,k,G,cl,spr,wind:Math.min(1,(R.v2||0)/22)});else if(P.sk)poseSkel({f,roll,prs,crouch,ux,uy,uz,vxn,spinR,aUp,aTl,aOut,sw,G,k,cl,spr,airK,S,st,wedel:S.t});
  seilBild(R,f,mm);handleBild(mode!=='end');
 
