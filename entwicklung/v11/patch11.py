@@ -222,7 +222,7 @@ N('menu10.js',[("['Ski','ski',RIDER.SKI||[],'bk',0,0]]","['Ski','ski',RIDER.SKI|
 N('offen.js',[("SK?'Aufs Brett':'Anschnallen'","SK?typeof BMX!=='undefined'&&BMX.an()?'Aufs Rad':'Aufs Brett':'Anschnallen'")])
 N('tricks10.js',[("n==='Snowboard'?[n,'Ski']:[n]","n==='Snowboard'?[n,'Ski']:n==='Skateboard'?[n,'BMX']:[n]")])
 # ---- Runde 33: Mountainbike auf dem Runca-Trail in Flims
-open(P+'offen.js','a').write(D('runcadaten11.js')+D('mtb11.js'))
+open(P+'offen.js','a').write(D('runcadaten11.js')+D('neverenddaten11.js')+D('mtb11.js'))
 N('offen.js',[("mxTon(s&&mode==='play'&&MX()?s:null)","mxTon(s&&mode==='play'&&MX()&&!OFFEN.W.mtb?s:null)")])
 N('index.html',[(" jetzt:{l:'Wetter wie jetzt am Ort'"," spurh:{l:'Spurhilfe beim Mountainbike',v:[['normal',1],['schwach',.5],['aus',0]]},\n jetzt:{l:'Wetter wie jetzt am Ort'"),("jetzt:'An den echten","spurh:'Der Runca-Trail ist schmal. Die Hilfe zieht dich sanft auf den Weg, solange du nicht selber stark lenkst. Vor engen Kurven bremst er immer von selbst.',jetzt:'An den echten")])
 N('menu10.js',[("'mxan','mxgas','vario'","'mxan','mxgas','spurh','vario'")])
@@ -347,6 +347,11 @@ N('r3.js',[("const api={jahrT,ok:false,",D('r3zus11.js')+"const api={zus:zusLeut
 open(P+'rueck11.js','a').write(D('auto11.js'))
 N('r3.js',[("const api={zus:zusLeute,",D('r3auto11.js')+"const api={zus:zusLeute,"),("stadtLeben();","autoBild();stadtLeben();"),("{const q=typeof UNT!=='undefined'&&UNT.kam(R,w,di,ho,","if(typeof FAHR!=='undefined'&&FAHR.an){di=9.4+Math.min(2.4,FAHR.v*.12);ho=3.5}{const q=typeof UNT!=='undefined'&&UNT.kam(R,w,di,ho,")])
 N('offen.js',[("Math.max(0,v-5.4)","Math.max(0,v-(FA?FAHR.vo(c):5.4))"),("Math.max(0,w-5.4)","Math.max(0,w-(FA?FAHR.vo(c):5.4))"),("q<2.3+(v<8?.5:0)","q<(FA?FAHR.qu(c):2.3)+(v<8?.5:0)"),("b[1]-b[2]*sb-fd)<2.3)","b[1]-b[2]*sb-fd)<(FA?FAHR.qu(c):2.3))"),("const fx=O.px,fd=O.pd,fv=s.v2||0;","const fx=O.px,fd=O.pd,fv=s.v2||0,FA=typeof FAHR!=='undefined'&&FAHR.an;")])
+# ---- Runde 53: Sommerberg Laax, Never End Trail mit dem Mountainbike (Daten neverenddaten11.js, Welt in mtb11.js)
+N('parks.js',[("Mountainbike:['orunca']","Mountainbike:['onever','orunca']")])
+N('spots10.js',[("'olaaxf','orunca'],t:'Der Berg, die Freestyle Academy, Gleitschirm und der Runca-Trail in Flims'","'olaaxf','onever','orunca'],t:'Der Berg, die Freestyle Academy und Gleitschirm. Im Sommer mit dem Bike: Never End Trail und Runca-Trail in Flims'")])
+N('index.html',[("Der Runca-Trail ist schmal.","Die Trails in Laax und Flims sind schmal."),("Laax bleibt im Winter, der Runca-Trail im Sommer.","Laax bleibt im Winter, die Bike-Trails in Laax und Flims im Sommer.")])
+N('r3.js',[("oerli|orunca|oaarau)$/","oerli|orunca|onever|oaarau)$/")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
