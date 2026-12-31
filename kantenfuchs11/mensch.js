@@ -1,12 +1,12 @@
 // Mika, der menschliche Fahrer. Kleidung aus weichen Schläuchen, die jedes Bild neu durch Hüfte, Knie, Schulter und Ellbogen gelegt werden: so knicken Stoff und Gelenke ohne Nähte.
-import {oberfl} from './optik.js?v=V11%20%C2%B7%2031.12.%2004%3A26%20Perrons';
-import {wort,zeichen,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2031.12.%2004%3A26%20Perrons';
+import {oberfl} from './optik.js?v=V11%20%C2%B7%2031.12.%2004%3A41%20Tunnel';
+import {wort,zeichen,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2031.12.%2004%3A41%20Tunnel';
 export function menschBau(T,fill){
  const g=new T.Group(),V=(x,y,z)=>new T.Vector3(x,y,z);
  const M=(c,o)=>{const m=new T.MeshStandardMaterial(Object.assign({color:c,roughness:.92},o||{}));fill(m);return m};
  const stoff=oberfl(new T.MeshPhysicalMaterial({color:'#ffffff',vertexColors:true,side:T.DoubleSide,roughness:.86,sheen:.5,sheenRoughness:.55,sheenColor:new T.Color('#cfd6e2')}),'',true);fill(stoff);const haut=M('#d39a76',{roughness:.62}),muetze=oberfl(new T.MeshStandardMaterial({color:'#a33a2a',roughness:.95}),'strick'),schwarz=oberfl(new T.MeshStandardMaterial({color:'#1c2028',roughness:.7}),'fell'),haar=M('#3a2417',{roughness:.6}),glas=new T.MeshPhysicalMaterial({color:'#e07a2c',roughness:.05,metalness:.75,clearcoat:1,envMapIntensity:2.2,emissive:'#7a2f08',emissiveIntensity:.18});
  const C=c=>new T.Color(c),JA=C('#c98a1e'),JB=C('#1f3a3d'),JC=C('#e9dfca'),HO=C('#2c2f36'),HO2=C('#23262c'),HS=C('#15181d');
- const kleider=[],stilF=[],ANZ={art:0,warm(){return this.art===2||this.art===4}};
+ const kleider=[],stilF=[],ANZ={ns:new T.MeshStandardMaterial({color:'#22272d',roughness:.8}),art:0,warm(){return this.art===2||this.art===4}};
  // Schlauch: Achse aus drei Punkten mit rundem Knick; r(t,w) gibt halbe Tiefe und Breite, col(t,w,kleid) die Farbe. Falten und Steppnähte gehen in die Beleuchtung ein,
  // im Fahrtwind flattert der Stoff auf der windabgewandten Seite.
  const LUFT={k:0,t:0};
@@ -92,7 +92,7 @@ export function menschBau(T,fill){
   {const p=[],ix=[];for(const s of [-1,1])for(let i=0;i<=nz;i++){const z=Zv+(Zh-Zv)*i/nz,w=hw(z)*s,b=p.length/3;p.push(w,hy(z)+.012,z,w*1.02,hy(z)+.02,z,w,hy(z)+dk*.45,z);if(i<nz)for(const k of [0,1])ix.push(b+k,b+k+1,b+k+3,b+k+1,b+k+4,b+k+3)}const e=new T.BufferGeometry();e.setAttribute('position',new T.Float32BufferAttribute(p,3));e.setIndex(ix);e.computeVertexNormals();surf.add(new T.Mesh(e,M('#efe9da',{roughness:.2,side:T.DoubleSide})))}
   const schw=M('#191d24',{roughness:.75});for(const x of [-.17,.17]){const f=new T.Mesh(new T.BoxGeometry(.012,.11,.12),schw);f.position.set(x,hy(.62)-.05,.62);f.rotation.x=-.3;surf.add(f)}
   const pad=new T.Mesh(new T.BoxGeometry(.34,.012,.3),schw);pad.position.set(0,hy(.5)+dk+.004,.5);surf.add(pad);
-  for(const z of [-.24,.38]){const b=new T.Group();b.name='bindung';b.position.set(.01,hy(z)+dk,z);b.rotation.y=z<0?.42:-.08;surf.add(b);const f=new T.Mesh(new T.CapsuleGeometry(.047,.15,6,14),haut);f.rotation.z=Math.PI/2;f.scale.set(.75,1,1.1);f.position.set(.02,.036,0);b.add(f);const h=new T.Mesh(new T.CapsuleGeometry(.046,.17,6,12),haut);h.position.set(-.055,.13,0);h.rotation.z=.06;b.add(h);for(let i=0;i<5;i++){const t=new T.Mesh(new T.SphereGeometry(.0165-.0015*i,8,6),haut);t.position.set(.135-.012*i*i*.35,.022,(i-2)*.024*(z<0?1:1));b.add(t)}for(const o of b.children)o.castShadow=true}}
+  for(const z of [-.24,.38]){const b=new T.Group();b.name='bindung';b.position.set(.01,hy(z)+dk,z);b.rotation.y=z<0?.42:-.08;surf.add(b);const f=new T.Mesh(new T.CapsuleGeometry(.047,.15,6,14),haut);f.rotation.z=Math.PI/2;f.scale.set(.75,1,1.1);f.position.set(.02,.036,0);b.add(f);const h=new T.Mesh(new T.CapsuleGeometry(.046,.17,6,12),haut);h.position.set(-.055,.13,0);h.rotation.z=.06;b.add(h);for(let i=0;i<5;i++){const t=new T.Mesh(new T.SphereGeometry(.0165-.0015*i,8,6),haut);t.position.set(.135-.012*i*i*.35,.022,(i-2)*.024*(z<0?1:1));b.add(t)}for(const o of b.children)o.castShadow=true;const fk=b.children.slice(),so=new T.Mesh(new T.BoxGeometry(.25,.014,.098),schw);so.position.set(.028,.008,0);b.add(so);const ri=new T.Mesh(new T.TorusGeometry(.053,.008,8,20),ANZ.ns);ri.rotation.x=Math.PI/2;ri.position.set(-.05,.225,0);b.add(ri);const ku=new T.Mesh(new T.SphereGeometry(.05,14,10),ANZ.ns);ku.scale.set(.9,.62,1.02);ku.position.set(.105,.034,0);b.add(ku);kleider.push(k=>{const an=k===2&&ANZ.art===2;so.visible=ri.visible=ku.visible=an;fk.forEach((o,i)=>{if(i>1)o.visible=!an;else o.material=an?ANZ.ns:haut});fk[0].scale.set(an?.86:.75,1,an?1.24:1.1);fk[1].scale.set(an?1.16:1,1,an?1.16:1)})}}
  // Griff des Zugseils
  const griff=new T.Mesh(new T.CylinderGeometry(.018,.018,.42,10),M('#191d24',{roughness:.7}));griff.visible=false;griff.castShadow=true;g.add(griff);
  const E=new T.Euler(),q=new T.Quaternion(),X1=V(1,0,0),Z1=V(0,0,1);

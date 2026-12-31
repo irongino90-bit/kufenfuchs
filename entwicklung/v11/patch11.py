@@ -325,13 +325,17 @@ N('r3.js',[("P.mensch.kleid(OFFEN.an&&OFFEN.W.mx?0:gWA?2:gSK?1:0);","{const k=OF
  ("if(v!==RIDER.v){v=RIDER.v;riderAn(M_);bretterAn(null,R_)}","if(v!==RIDER.v){v=RIDER.v;riderAn(M_);bretterAn(null,R_)}M_.anzug(KLEID.vor(k,!!api2.surf));"),
  ("RIDER.d=Object.assign({},alt,o.d);try{M_.kleid(o.k);","RIDER.d=Object.assign({},alt,o.d);try{M_.kleid(o.k);M_.anzug(0);")])
 N('r3.js',[(" const nach=k=>{if(f){s.muetze.color.set(f.m);s.beckM.color.set(f.h)}"," const nach=k=>{if(f){s.muetze.color.set(f.m);s.beckM.color.set(f.h)}if(k===2&&M_.schnitt())s.beckM.color.set('#191d24');")])
-N('menu10.js',[("return[E('h4',{},'Outfit wählen'),g,","return[gr('Kleider passen sich an',[['aus',0],['an',1]],()=>D().an?1:0,q=>{D().an=q}),E('p',{},'Am Wasser Neopren, wenn es kalt ist. Auf der Strasse im Sommer T-Shirt, im Winter Jacke und Handschuhe. Deine Farben bleiben.'),E('h4',{},'Outfit wählen'),g,")])
+N('menu10.js',[("return[E('h4',{},'Outfit wählen'),g,","return[gr('Kleider passen sich an',[['aus',0],['an',1]],()=>D().an?1:0,q=>{D().an=q}),E('p',{},'Am Wasser Neopren, wenn es kalt ist, im Winter mit Handschuhen und Schuhen. Auf der Strasse im Sommer T-Shirt, im Winter Jacke und Handschuhe. Deine Farben bleiben.'),E('h4',{},'Outfit wählen'),g,")])
 # ---- Runde 46: Bahnhof Aarau (perron11.js liegt vor unter11.js, siehe Runde 40)
 N('offen.js',[("const haus=(x,d,r)=>{const l=F.get(","const haus=(x,d,r,o)=>{const l=F.get("),("if(l)for(const q of l)if(x>q.b[0]-r&&","if(l)for(const q of l)if(!(o&&q.frei)&&x>q.b[0]-r&&"),("g.fillStyle=h.n===AARI.turm?'#13a698':'rgba(120,84,66,.8)'","g.fillStyle=h.n===AARI.turm?'#13a698':h.frei?'rgba(90,140,180,.45)':'rgba(120,84,66,.8)'")])
 N('r3.js',[("const api={jahrT,ok:false,",D('r3perron11.js')+"const api={jahrT,ok:false,"),("AAR.P.filter(h=>h.n!==AARI.turm)","AAR.P.filter(h=>h.n!==AARI.turm&&!h.frei)"),("unterBau(A,Y);","unterBau(A,Y);perronBau(A,Y);"),
  ("{const Z=GL.filter(p=>{let l=0;for(let i=1;i<p.length;i++)l+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return l>420}).slice(0,2);","{const Z=PER.ZUG;"),
  ("if(Z.length)zuegeBau(A,Z,p=>Y(p[0],p[1])+.12)}","zuegeBau(A,Z,p=>Y(p[0],p[1])+.12);for(const z of ZUR.z){z.ha=PER.halt(z);z.s=z.ha-Math.sign(z.v)*90}PER.z=ZUR.z}"),
  ("z.s+=z.v*dt;if(z.s>E+80","z.s+=z.v*dt*(z.ha===undefined?1:PER.tempo(z));if(z.s>E+80")])
+# ---- Runde 47: Neoprenschuhe im Winter (Schnitt 2). Der Sauerländertunnel steckt in unter11.js und r3unter11.js
+N('mensch.js',[("t.position.set(.135-.012*i*i*.35,.022,(i-2)*.024*(z<0?1:1));b.add(t)}for(const o of b.children)o.castShadow=true}}","t.position.set(.135-.012*i*i*.35,.022,(i-2)*.024*(z<0?1:1));b.add(t)}for(const o of b.children)o.castShadow=true;const fk=b.children.slice(),so=new T.Mesh(new T.BoxGeometry(.25,.014,.098),schw);so.position.set(.028,.008,0);b.add(so);const ri=new T.Mesh(new T.TorusGeometry(.053,.008,8,20),ANZ.ns);ri.rotation.x=Math.PI/2;ri.position.set(-.05,.225,0);b.add(ri);const ku=new T.Mesh(new T.SphereGeometry(.05,14,10),ANZ.ns);ku.scale.set(.9,.62,1.02);ku.position.set(.105,.034,0);b.add(ku);kleider.push(k=>{const an=k===2&&ANZ.art===2;so.visible=ri.visible=ku.visible=an;fk.forEach((o,i)=>{if(i>1)o.visible=!an;else o.material=an?ANZ.ns:haut});fk[0].scale.set(an?.86:.75,1,an?1.24:1.1);fk[1].scale.set(an?1.16:1,1,an?1.16:1)})}}"),
+ ("ANZ={art:0,","ANZ={ns:new T.MeshStandardMaterial({color:'#22272d',roughness:.8}),art:0,")])
+N('r3.js',[("const kreis=(p,R,h,f)=>{if(!drin(p))return;","const kreis=(p,R,h,f)=>{if(!drin(p)||UNT.loch(p))return;")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
