@@ -294,7 +294,7 @@ for(const k in SPORTW)SPORTW[k].forEach((w,i,F)=>{WELTNACH[w]=F[(i+1)%F.length];
 // Im Menü: Knopf «Sport» wechselt die Sportart, Knopf «Welt» blättert nur noch durch die Welten dieser Sportart (25 Welten an einem Knopf waren zu viele)
 if(typeof document!=='undefined'&&document.getElementById&&document.getElementById('weltb')&&document.getElementById('weltb').parentNode){const W=document.getElementById('weltb'),B=document.createElement('button');B.className='sec';B.id='sportb';W.parentNode.insertBefore(B,W);const N=Object.keys(SPORTW),LETZT={};
  B.onclick=()=>{const k=SPORTVON[WELT]||'Snowboard';LETZT[k]=WELT;const n=N[(N.indexOf(k)+1)%N.length];S=null;weltStart(LETZT[n]||SPORTW[n][0])};
- setInterval(()=>{const k=SPORTVON[typeof WELT!=='undefined'?WELT:'schnee']||'Snowboard',t='Sport: '+k+' ('+(SPORTW[k].indexOf(WELT)+1)+'/'+SPORTW[k].length+')';if(B.textContent!==t)B.textContent=t},300)}
+ setInterval(()=>{if(document.readyState==='loading')return;const k=SPORTVON[typeof WELT!=='undefined'?WELT:'schnee']||'Snowboard',t='Sport: '+k+' ('+(SPORTW[k].indexOf(WELT)+1)+'/'+SPORTW[k].length+')';if(B.textContent!==t)B.textContent=t},300)}
 function parkBau(H){const {kick,rail,welle,tisch,platt,jib,O,F,frei,r,wechte,klippe,band,grat,kissen}=H,V=VNOM,R=BERG.rand;
  const flug=k=>V*flugT(k,0)*.82;
  const hip=(kind,x,d,hw,q)=>{const K=KICK[kind],k=flug(kind),o=kick(kind,x,d,hw,0,-1);o.q=q;o.sk=Math.sign(q)*hw*.55;const X=x+o.sk+q*flugT(kind,0)*.62;F({t:'tisch',x:X,a:d+K.dep+2,b:d+K.dep+k*1.9,k:k,h:K.top*.72,hw:hw+3.5,rd:8});frei.push([X,d-10,d+K.dep+k*2+30,hw+8]);return o};

@@ -302,6 +302,11 @@ N('r3.js',[("const api={ok:false,",D('r3jahr11.js')+"const api={jahrT,ok:false,"
 # ---- Runde 42: Hinfahrt von Spot zu Spot
 open(P+'rueck11.js','a').write(D('reisedaten11.js')+D('reise11.js'))
 N('spots10.js',[("const los=(w,i)=>{","const los=(w,i)=>{if(typeof REISE==='undefined'||!REISE.vor(w,()=>los2(w,i)))los2(w,i)},los2=(w,i)=>{"),("typeof ECHT!=='undefined'?ECHT.bericht(o.id):'',","typeof REISE!=='undefined'?REISE.knopf(o,mal):'',typeof ECHT!=='undefined'?ECHT.bericht(o.id):'',")])
+# ---- Runde 43: Tagebuch
+open(P+'rueck11.js','a').write(D('tage11.js'))
+# Bei langsamem Laden liefen zwei Zeitgeber los, bevor das Hauptskript da war
+N('offen.js',[("setInterval(()=>{if(mode!=='play'||!kamGilt()&&!TVK.an()){","setInterval(()=>{if(document.readyState==='loading')return;if(mode!=='play'||!kamGilt()&&!TVK.an()){")])
+N('parks.js',[("setInterval(()=>{const k=SPORTVON[typeof WELT","setInterval(()=>{if(document.readyState==='loading')return;const k=SPORTVON[typeof WELT")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
