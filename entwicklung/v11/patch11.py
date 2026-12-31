@@ -273,7 +273,7 @@ N('index.html',[("document.write(['berg.js',","document.write(['three.module.min
  ("jetzt:'An den echten","stim:'Im Menü und in der Pause sagst du, was du willst: «Laax», «Betonoase», «Weiter», «Nochmal», «Nacht» oder was auf einem Knopf steht. Dein Browser schickt deine Stimme dafür an Apple oder Google. Beim Fahren hört die Spracherkennung nicht zu.',jetzt:'An den echten")])
 N('menu10.js',[("['spin','comp','dir','ruf']","['spin','comp','dir','ruf','stim']")])
 # ---- Runde 40: Unterführungen und Brücken in Aarau
-open(P+'offen.js','a').write(D('unter11.js'))
+open(P+'offen.js','a').write(D('perron11.js'));open(P+'offen.js','a').write(D('unter11.js'))
 N('offen.js',[("&&Math.abs(q)<1.05&&s.y<bergY(s.x,s.d)+ho)","&&Math.abs(q)<1.05&&s.y<bergY(s.x,s.d)+ho&&Math.abs(s.y-UNT.auto(c,c.x,c.d))<3)")])
 N('r3.js',[("const api={ok:false,",D('r3unter11.js')+"const api={ok:false,"),("OFFEN.grob=W.ramp?1:0;","OFFEN.grob=W.ramp||W.unten?1:0;"),("for(let i=0;i<nx-1;i++){const a=r*nx+i,b=a+1,c=a+nx,e=c+1;idx.push(","for(let i=0;i<nx-1;i++){const a=r*nx+i,b=a+1,c=a+nx,e=c+1;if(OFFEN.an&&OFFEN.W.unten&&UNT.rampe((pos[a*3]+pos[e*3])/2,-(pos[a*3+2]+pos[e*3+2])/2,1.2))continue;idx.push("),
  ("Y=(x,d)=>W.Y(x,d);const A=new T.Group(),G=AARI.G;","Y=(x,d)=>W.Y(x,d,4);const A=new T.Group(),G=AARI.G;"),("ladenBau(A,Y);","ladenBau(A,Y);unterBau(A,Y);"),("}else ST_(0,l,y0);","}else ST_(0,l,UNT.fuss(a,b,y0));"),("function pontNeuf(AG,e,y0){","function pontNeuf(AG,e,y0,frei){"),(" for(const s of [-1,1])B.add(box(9,11.4,17.6),m,s*(L+4.4),y0+5.4,-e);"," for(const s of [-1,1])B.add(frei?box(.8,9.2,17):box(9,11.4,17.6),m,s*(frei?L+.3:L+4.4),frei?y0+5.2:y0+5.4,-e);"),
@@ -326,6 +326,12 @@ N('r3.js',[("P.mensch.kleid(OFFEN.an&&OFFEN.W.mx?0:gWA?2:gSK?1:0);","{const k=OF
  ("RIDER.d=Object.assign({},alt,o.d);try{M_.kleid(o.k);","RIDER.d=Object.assign({},alt,o.d);try{M_.kleid(o.k);M_.anzug(0);")])
 N('r3.js',[(" const nach=k=>{if(f){s.muetze.color.set(f.m);s.beckM.color.set(f.h)}"," const nach=k=>{if(f){s.muetze.color.set(f.m);s.beckM.color.set(f.h)}if(k===2&&M_.schnitt())s.beckM.color.set('#191d24');")])
 N('menu10.js',[("return[E('h4',{},'Outfit wählen'),g,","return[gr('Kleider passen sich an',[['aus',0],['an',1]],()=>D().an?1:0,q=>{D().an=q}),E('p',{},'Am Wasser Neopren, wenn es kalt ist. Auf der Strasse im Sommer T-Shirt, im Winter Jacke und Handschuhe. Deine Farben bleiben.'),E('h4',{},'Outfit wählen'),g,")])
+# ---- Runde 46: Bahnhof Aarau (perron11.js liegt vor unter11.js, siehe Runde 40)
+N('offen.js',[("const haus=(x,d,r)=>{const l=F.get(","const haus=(x,d,r,o)=>{const l=F.get("),("if(l)for(const q of l)if(x>q.b[0]-r&&","if(l)for(const q of l)if(!(o&&q.frei)&&x>q.b[0]-r&&"),("g.fillStyle=h.n===AARI.turm?'#13a698':'rgba(120,84,66,.8)'","g.fillStyle=h.n===AARI.turm?'#13a698':h.frei?'rgba(90,140,180,.45)':'rgba(120,84,66,.8)'")])
+N('r3.js',[("const api={jahrT,ok:false,",D('r3perron11.js')+"const api={jahrT,ok:false,"),("AAR.P.filter(h=>h.n!==AARI.turm)","AAR.P.filter(h=>h.n!==AARI.turm&&!h.frei)"),("unterBau(A,Y);","unterBau(A,Y);perronBau(A,Y);"),
+ ("{const Z=GL.filter(p=>{let l=0;for(let i=1;i<p.length;i++)l+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return l>420}).slice(0,2);","{const Z=PER.ZUG;"),
+ ("if(Z.length)zuegeBau(A,Z,p=>Y(p[0],p[1])+.12)}","zuegeBau(A,Z,p=>Y(p[0],p[1])+.12);for(const z of ZUR.z){z.ha=PER.halt(z);z.s=z.ha-Math.sign(z.v)*90}PER.z=ZUR.z}"),
+ ("z.s+=z.v*dt;if(z.s>E+80","z.s+=z.v*dt*(z.ha===undefined?1:PER.tempo(z));if(z.s>E+80")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

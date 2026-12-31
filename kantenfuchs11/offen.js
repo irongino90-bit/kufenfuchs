@@ -2572,7 +2572,7 @@ const AAR=(()=>{let H=null,K=null;const G=AARI.G,NX=(G[1]-G[0])/2,ND=(G[3]-G[2])
  const nah=(q,x,d,r)=>{let a=false,m=1e9;for(let i=0,j=q.p.length-1;i<q.p.length;j=i++){const A=q.p[j],B=q.p[i],ex=B[0]-A[0],ed=B[1]-A[1],t=klem(((x-A[0])*ex+(d-A[1])*ed)/(ex*ex+ed*ed||1),0,1);m=Math.min(m,Math.hypot(x-A[0]-t*ex,d-A[1]-t*ed));if((A[1]>d)!==(B[1]>d)&&x<(B[0]-A[0])*(d-A[1])/(B[1]-A[1])+A[0])a=!a}return a||m<r};
  // Durchgänge unter Häusern (Obertor, Haldentor, Gässchen)
  const T_=AARI.pas.map(q=>{const [a,b,c,e]=q.map(v=>v/10),l=Math.hypot(c-a,e-b)||1,ux=(c-a)/l,ud=(e-b)/l;return{x:a,d:b,ux,ud,l}}),gang=(x,d,r)=>T_.some(t=>{const u=(x-t.x)*t.ux+(d-t.d)*t.ud,v=-(x-t.x)*t.ud+(d-t.d)*t.ux;return u>-2.2&&u<t.l+2.2&&Math.abs(v)<(r||1.7)});
- const haus=(x,d,r)=>{const l=F.get(Math.floor(x/Z)*1000+Math.floor(d/Z));if(l)for(const q of l)if(x>q.b[0]-r&&x<q.b[1]+r&&d>q.b[2]-r&&d<q.b[3]+r&&nah(q,x,d,r))return q;return null};
+ const haus=(x,d,r,o)=>{const l=F.get(Math.floor(x/Z)*1000+Math.floor(d/Z));if(l)for(const q of l)if(!(o&&q.frei)&&x>q.b[0]-r&&x<q.b[1]+r&&d>q.b[2]-r&&d<q.b[3]+r&&nah(q,x,d,r))return q;return null};
  const st=AARI.st.map(s=>{const p=[];for(let i=3;i<s.length;i+=2)p.push([s[i]/10,s[i+1]/10]);return{b:s[0]/10,a:s[1],r:s[2],p}});
  // Unter den gezeichneten Strassen liegt das Bodennetz am Hang etwas tiefer, sonst sticht es durch den Belag. Nur fürs Bild
  let SN_=null;const tief=(x,d)=>{if(!SN_){SN_=new Uint8Array(NX*ND);for(const s of st){if(s.a===3)continue;const w=s.b/2+(s.r?1:0);for(let i=1;i<s.p.length;i++){const a=s.p[i-1],b=s.p[i],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=(b[1]-a[1])/l,nd=-(b[0]-a[0])/l;for(let u=0;u<=l;u++)for(let v=-w;v<=w;v+=Math.max(.8,w/3)){const I=Math.floor((a[0]+(b[0]-a[0])*u/l+nx*v-G[0])/2),J=Math.floor((a[1]+(b[1]-a[1])*u/l+nd*v-G[2])/2);if(I>=0&&J>=0&&I<NX&&J<ND)SN_[J*NX+I]=1}}}}const i=Math.floor((x-G[0])/2),j=Math.floor((d-G[2])/2);if(i<0||j<0||i>=NX||j>=ND||!SN_[j*NX+i])return 0;return Math.min(.8,.04+3*Math.hypot(y(x+1.5,d)-y(x-1.5,d),y(x,d+1.5)-y(x,d-1.5))/3)};
@@ -2587,7 +2587,7 @@ const AAR=(()=>{let H=null,K=null;const G=AARI.G,NX=(G[1]-G[0])/2,ND=(G[3]-G[2])
   boden:(x,d)=>{let g=0,p=0,k=0;for(const [a,b] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const c=AAR.kl(x+a,d+b);if(c===0||c===2)g+=.2;else if(c===3)p+=.2;else if(c===5)k+=.2}return[Math.min(1,g+k*.35),Math.max(0,1-g-p-k),0,Math.min(1,p+k*.65)]},
   tueren:[{x:BO[0],d:BO[1],r:8,w:'obeton',t:'In die Betonoase'},{x:-369,d:544,r:9,w:'aare',ev:'bneuf',t:'Zum Pont Neuf'}],tuerBlick:[-300,250],
   radarZ(g,q,k){g.lineJoin='round';const px=OFFEN.px,pd=OFFEN.pd,R=130;for(const s of AAR.st){if(s.a===1||s.a===4)continue;const a=s.p[0],e=s.p[s.p.length-1];if(Math.min(Math.abs(a[0]-px),Math.abs(e[0]-px))>R+120||Math.min(Math.abs(a[1]-pd),Math.abs(e[1]-pd))>R+120)continue;g.strokeStyle=s.a===3?'rgba(150,120,80,.55)':'rgba(90,95,102,.55)';g.lineWidth=Math.max(1.5,s.b*k*1.1);g.beginPath();s.p.forEach((p,i)=>{const z=q(p[0],p[1]);i?g.lineTo(z[0],z[1]):g.moveTo(z[0],z[1])});g.stroke()}
-   for(const h of AAR.P){if(h.h<4||h.b[1]<px-R||h.b[0]>px+R||h.b[3]<pd-R||h.b[2]>pd+R)continue;g.fillStyle=h.n===AARI.turm?'#13a698':'rgba(120,84,66,.8)';g.beginPath();h.p.forEach((p,j)=>{const z=q(p[0],p[1]);j?g.lineTo(z[0],z[1]):g.moveTo(z[0],z[1])});g.fill()}},
+   for(const h of AAR.P){if(h.h<4||h.b[1]<px-R||h.b[0]>px+R||h.b[3]<pd-R||h.b[2]>pd+R)continue;g.fillStyle=h.n===AARI.turm?'#13a698':h.frei?'rgba(90,140,180,.45)':'rgba(120,84,66,.8)';g.beginPath();h.p.forEach((p,j)=>{const z=q(p[0],p[1]);j?g.lineTo(z[0],z[1]):g.moveTo(z[0],z[1])});g.fill()}},
   bau(H){const {rail,O,r}=H;O({t:'aarau11',x:-300,d:300,w:1});this.immer=[OBJ[OBJ.length-1]];this.moebel=[];const M=this.moebel,F=['#f2f2f0','#2b2f36','#9aa3ab','#7f1d1d','#1f3a5f','#5b6168'];
    for(const b of AARI.b)if(frei(b[0],b[1],1.6)&&AAR.kl(b[0],b[1])!==5&&!fahrt(b[0],b[1]))O({t:'baum',x:b[0],d:b[1],s:.7+r()*.6,k:Math.floor(r()*3)});
    for(let i=0,n=0;i<9000&&n<420;i++){const x=G[0]+r()*(G[1]-G[0]),d=G[2]+r()*(G[3]-G[2]),k=AAR.kl(x,d);if(k!==2&&(k!==0||r()<.8)||AAR.kl(x+2.4,d)===1||AAR.kl(x-2.4,d)===1||AAR.kl(x,d+2.4)===1||AAR.kl(x,d-2.4)===1||!frei(x,d,3)||fahrt(x,d))continue;n++;O({t:'baum',x,d,s:k===2?1+r()*.8:.35+r()*.55,k:Math.floor(r()*3)})}
@@ -2633,14 +2633,55 @@ const VERK={L:[],n:22,w:'',R:Math.random,
 window.VERK=VERK;
 {const u0=upd;upd=function(dt){u0(dt);if(mode==='play'||VERK.L.length&&!VERK.an())VERK.tick(Math.min(.05,dt))}}
 
+// ===== Variante 11, Runde 46: Bahnhof Aarau. Perrons mit Kanten, elf Aufgänge aus den Unterführungen, offene Dächer statt Klötze, Züge fahren durch den Bahnhof und halten =====
+// Nach OpenStreetMap: Lage der Dächer und des Perrons im Süden, Lage und Richtung der Aufgänge, Gleise. Geschätzt: Kante 55 cm (üblich in der Schweiz), Länge der mittleren Perrons (so lang wie ihr Dach), Dachhöhe, Stützen, Bänke, schiefe Enden. Vereinfacht: Rampen statt Treppen, keine Lifte und Fahrleitungen
+// u läuft den Gleisen entlang nach Osten, v quer dazu nach Norden
+const PER=(()=>{const C=.92881,N=.37057,uv=(x,d)=>[(x-200)*C+(d-100)*N,-(x-200)*N+(d-100)*C],xd=(u,v)=>[200+u*C-v*N,100+u*N+v*C],HO=.55,ENDE=7;
+ // s: so breit läuft der Rand nach Süden schief aus (dort liegt kein Gleis)
+ const P=[{n:1,lo:[[-72,15.9],[100,16.3],[150,16.5],[180,16.7],[214,16.4]],hi:[[-72,23.4],[-60,23.5],[130,25],[146,22.9],[214,22.6]]},
+  {n:2,lo:[[-72,.7],[-40,.1],[0,-.3],[60,-.6],[100,-.4],[152,1]],hi:[[-72,8.5],[60,8.5],[152,9]]},
+  {n:3,lo:[[-72,-15],[-40,-15.8],[0,-16.6],[40,-17],[100,-16.2],[152,-14.4]],hi:[[-72,-7.1],[60,-7.4],[152,-6.7]]},
+  {n:4,s:2.6,lo:[[-164,-25.4],[-100,-26.2],[-46,-29.2],[182,-29.4],[200,-25],[227,-22.3],[287,-18.3],[315,-15.5]],hi:[[-164,-21.6],[-102,-22.2],[-46,-23.2],[25,-24.5],[62,-24.5],[99,-23.8],[154,-21.8],[210,-18.7],[263,-15.3],[315,-12.6]]}];
+ for(const q of P){q.a=q.lo[0][0];q.b=q.lo[q.lo.length-1][0]}
+ const ip=(L,u)=>{let i=1;while(i<L.length-1&&L[i][0]<u)i++;const a=L[i-1],b=L[i];return a[1]+(b[1]-a[1])*klem((u-a[0])/(b[0]-a[0]),0,1)};
+ const wo=(x,d)=>{if(x<30||x>520||d<0||d>270)return null;const [u,v]=uv(x,d);for(const q of P){if(u<=q.a||u>=q.b)continue;const l=ip(q.lo,u),h=ip(q.hi,u);if(v<l-(q.s||0)||v>h)continue;return{q,u,v,l,h,y:HO*Math.min(1,(u-q.a)/ENDE,(q.b-u)/ENDE)*(v<l?1-(l-v)/q.s:1)}}return null};
+ // Aufgänge: von der Wand des Gangs weg, u, v, Richtung, Breite
+ const LANG=14,auf=[[-31.7,19.1,-1],[76,19.6,1],[-32.3,4.2,-1],[-28.6,4.3,1],[76,4.4,1],[-32.7,-12.1,-1],[-28.9,-12.3,1],[75.6,-12.7,1],[-33.2,-27.3,-1,2.6],[-29.4,-27.5,1,2.6],[70.4,-27.9,-1,2.6]];
+ const R=auf.map(([u,v,z,w])=>{const a=xd(u,v),b=xd(u+z*LANG,v);return[a[0],a[1],b[0],b[1],w||3.2,1]});
+ // Stützen der Perrondächer in der Mitte, nicht auf einem Aufgang
+ const S=[];for(const [k,a,b,v,d] of [[1,-58,142,4.6,12.5],[2,-58,142,-11.9,12.5],[3,-58,178,-25.4,12.5],[0,145,208,20.4,12.5]])for(let u=a;u<=b;u+=d)if(!auf.some(r=>Math.abs(r[1]-v)<(k===3?2.1:3)&&(u-r[0])*r[2]>-2&&(u-r[0])*r[2]<LANG+6)){const p=xd(u,v);S.push({x:p[0],d:p[1],u,v,k})}
+ const ZUG=[[-32.3,23.2,1.6,37.4,39.7,52.2,71.5,64.4,156.7,97.9,228.9,127.0,364.0,181.6,464.2,220.4,539.5,249.2,646.5,290.0,656.8,293.6,674.6,299.9,693.6,306.0,745.5,321.7,768.4,329.2,784.5,334.7,827.4,347.9,835.2,350.2,887.2,365.2,931.6,377.3,955.0,383.2,1007.6,395.7,1566.5,520.6],[-19.5,-5.7,32.3,16.2,86.9,38.0,192.9,77.7,241.1,96.2,300.6,120.9,345.0,140.4,382.1,157.6,468.6,198.8,500.0,213.0,522.7,222.7,546.7,232.4,578.1,244.8,600.3,254.1,638.5,271.6,648.6,275.9,665.8,282.7,672.3,285.1,710.4,298.9,750.0,312.7,788.2,325.4,824.9,336.8,847.0,343.4,889.5,355.4,933.9,367.0,984.0,379.1,1009.7,385.0,1357.6,462.7]].map(q=>{const p=[];for(let i=0;i<q.length;i+=2)p.push([q[i],q[i+1]]);return p});
+ const G={P,R,S,ZUG,uv,xd,ip,wo,HO,ENDE,z:null,lift(x,d){const m=wo(x,d);return m?m.y:0},
+  saeule(x,d){if(x<120||x>420||d<30||d>210)return false;for(const s of S)if(Math.abs(s.x-x)<.32&&Math.abs(s.d-d)<.32)return true;return false},
+  // Wo ein Zug auf seinem Weg am Bahnhof hält: Mitte der Dächer
+  halt(z){let s=0,b=1e9;for(let i=1;i<z.P.length;i++){const p=z.P[i-1],q=z.P[i],a=uv(p[0],p[1])[0],e=uv(q[0],q[1])[0];if(a<=40&&e>40)b=z.L[i-1]+(z.L[i]-z.L[i-1])*(40-a)/(e-a)}return b},
+  // Tempo eines Zuges: vor dem Halt bremsen, dort 16 Sekunden stehen, dann anfahren
+  tempo(z){const a=(z.ha-z.s)*Math.sign(z.v),v=Math.abs(z.v);if(a>0&&!z.war){if(a<.4){z.war=1;z.pause=16;return 0}return Math.min(1,Math.sqrt(1.7*a)/v+.012)}if(a<-160||a>160)z.war=0;return z.war?Math.min(1,Math.sqrt(1.4*Math.abs(a))/v+.03):1},
+  // vor jedem Schritt: die Kante hält, wer von den Gleisen kommt und nicht springt. Züge
+  wand(s,dt){const O=OFFEN;if(mode!=='play'||s.grind)return;const [x,d]=O.v2r(s.x,s.d),m=wo(x,d);
+   if(m&&m.y>.3&&!UNT.rampe(x,d)&&!UNT.unter(x,d,s.y)){const top=AAR.y(x,d)+m.y;if(s.air?s.y<top-.35:O.ly!==undefined&&O.ly<top-.32){const un=m.v-m.l,ob=m.h-m.v,e=Math.min(m.u-m.q.a,m.q.b-m.u);if(!m.q.s||ob<un){const z=un<ob?-1:1,k=Math.min(un,ob)+.3;if(k<2){s.air=false;s.vy=0;UNT.schieb(s,x-N*z*k,d+C*z*k,N*z,-C*z);s.y=surf(s.x,s.d);O.ly=s.y}}}}
+   if(this.z&&!(s.safe>0)&&x>-40)for(const z of this.z)for(const w of z.W){if(!w.visible)continue;const X=x-w.position.x,D=d+w.position.z;if(X*X+D*D>170||s.y>w.position.y+4.2||s.y<w.position.y-.8)continue;const c=Math.cos(w.rotation.y),n=Math.sin(w.rotation.y),q=X*c+D*n,l=X*n-D*c;if(Math.abs(q)<1.6&&Math.abs(l)<11.7){if(z.pause>0||Math.abs(z.ha-z.s)<1){const k=(1.68-Math.abs(q))*Math.sign(q||1),t=Math.sign(q||1);UNT.schieb(s,x+c*k,d+n*k,-c*t,-n*t)}else crash('Zu nah am Zug');return}}}};
+ return G})();
+window.PER=PER;
+// Die offenen Dächer sind in den Kartendaten Häuser mit 3,5 m Höhe
+for(const h of AAR.P)h.frei=AARI.h[h.n][0]===35;
+{const W=OW.oaarau,Y0=W.Y,b0=W.boden,bau0=W.bau;
+ // o = 1: Bodennetz, o = 4: Gelände für Häuser und Strassen; beide ohne Perron
+ W.Y=(x,d,o)=>Y0(x,d,o)+(o===1||o===4?0:PER.lift(x,d));
+ W.mauer=(x,d)=>{if(PER.saeule(x,d))return AAR.y(x,d)+5;const q=AAR.haus(x,d,.3,1);return q&&!AAR.gang(x,d)?AAR.oben(q):0};
+ W.boden=(x,d)=>PER.lift(x,d)>.05?[0,1,0,0]:b0(x,d);
+ W.nachher=H=>{const {rail,O}=H;for(const [u,v,l] of [[9,4.6,3.4],[34,4.6,3.4],[109,4.6,3.4],[9,-11.9,3.4],[34,-11.9,3.4],[109,-11.9,3.4],[12,22.4,3.4],[62,22.4,3.4],[9,-27.6,3],[34,-27.6,3]]){const p=PER.xd(u,v),R=rail(p[0],p[1],l,{rh:.45,box:1,col:0,dorf:1});R.ro=1.19115}
+  for(const [u,v,n,k] of [[20,2,3,3],[60,2,2,5],[-10,-14.6,2,4],[52,-9.4,3,6],[24,18.4,3,2],[18,-26.4,2,5]]){const p=PER.xd(u,v);O({t:'leute',x:p[0],d:p[1],n,k,ab:1,ro:u})}};
+ W.bau=function(H){bau0.call(this,H);W.nachher(H)}}
+
 // ===== Variante 11, Runde 40 (Nachtliste: «Aarau: Brücken und Unterführungen»): zwei Ebenen in Aarau. Personenunterführungen am Bahnhof, Pont Neuf und die Brücke am Zollrain =====
-// Lage und Länge nach OpenStreetMap, Höhen der Widerlager nach swisstopo. Geschätzt: Tiefe und Breite der Gänge, Wände, Licht. Vereinfacht: schiefe Rampen statt Treppen, nur fünf von rund zwanzig Aufgängen
+// Lage und Länge nach OpenStreetMap, Höhen der Widerlager nach swisstopo. Geschätzt: Tiefe und Breite der Gänge, Wände, Licht. Vereinfacht: schiefe Rampen statt Treppen, sechzehn von rund zwanzig Aufgängen
 // Es gibt weiter nur eine Höhe je Ort und Fahrer: Y wählt die Ebene nach der Höhe, auf der er gerade ist
-const UNT=(()=>{const A0=AAR.y,HOCH=2.75,sg=(x,d,p,h)=>{let m=1e9;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],ex=b[0]-a[0],ed=b[1]-a[1],l=Math.hypot(ex,ed),t=((x-a[0])*ex+(d-a[1])*ed)/(l*l),k=klem(t,0,1);let q=Math.hypot(x-a[0]-k*ex,d-a[1]-k*ed)-h;if(t<0&&i===1||t>1&&i===p.length-1)q=Math.max(Math.abs((x-a[0])*ed-(d-a[1])*ex)/l-h,(t<0?-t:t-1)*l);if(q<m)m=q}return m};
+const UNT=(()=>{const A0=(x,d)=>AAR.y(x,d)+PER.lift(x,d),HOCH=2.75,sg=(x,d,p,h)=>{let m=1e9;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],ex=b[0]-a[0],ed=b[1]-a[1],l=Math.hypot(ex,ed),t=((x-a[0])*ex+(d-a[1])*ed)/(l*l),k=klem(t,0,1);let q=Math.hypot(x-a[0]-k*ex,d-a[1]-k*ed)-h;if(t<0&&i===1||t>1&&i===p.length-1)q=Math.max(Math.abs((x-a[0])*ed-(d-a[1])*ex)/l-h,(t<0?-t:t-1)*l);if(q<m)m=q}return m};
  // Gänge: [Breite, Punkte]
  const G=[{w:5,p:[[228.2,237.9],[236,219],[247,190],[248,182],[255,162],[261,146],[267,131],[278,101],[286,85],[285.6,71],[287.5,64.6]]},{w:4,p:[[231.3,236.9],[203,226],[198.4,223]]},{w:4,p:[[162.4,146.4],[161.2,141],[171,119]]},{w:4,p:[[158.8,115.6],[165,107],[170,93],[176,77],[181,63],[186.3,51]]},{w:4,p:[[158.2,113.2],[171,119],[196,130],[203,139],[225,148],[233,146],[258,156]]}];
  // Rampen: unten, Richtung nach oben, Länge, Breite
- const R=[[235.6,219.9,248.4,224.8],[198.4,223,185.6,217.9],[287.5,64.6,300.7,69.1],[185.6,52.6,198.8,56.8],[162,144.6,175.2,149.6]].map(q=>{const l=Math.hypot(q[2]-q[0],q[3]-q[1]);return{x:q[0],d:q[1],ux:(q[2]-q[0])/l,ud:(q[3]-q[1])/l,l,w:3.2}});
+ const R=[[235.6,219.9,248.4,224.8],[198.4,223,185.6,217.9],[287.5,64.6,300.7,69.1],[185.6,52.6,198.8,56.8],[162,144.6,175.2,149.6],...PER.R].map(q=>{const l=Math.hypot(q[2]-q[0],q[3]-q[1]);return{x:q[0],d:q[1],ux:(q[2]-q[0])/l,ud:(q[3]-q[1])/l,l,w:q[4]||3.2,p:q[5]}});
  const B0=[150,308,42,242],DACH=2.6,boden=(x,d)=>-1+.0052*klem(d-60,0,175);
  // Brücken: Anfang, Ende, halbe Breite, Wölbung
  const br=(n,A,B,w,wo,a,b)=>{const l=Math.hypot(B[0]-A[0],B[1]-A[1]),ux=(B[0]-A[0])/l,ud=(B[1]-A[1])/l;return{n,x:A[0],d:A[1],ux,ud,l,w,wo,a,b,h0:A0(A[0]+ux*a,A[1]+ud*a),h1:A0(A[0]+ux*b,A[1]+ud*b)}};
@@ -2652,7 +2693,7 @@ const UNT=(()=>{const A0=AAR.y,HOCH=2.75,sg=(x,d,p,h)=>{let m=1e9;for(let i=1;i<
  const rampe=(x,d,r=0)=>{if(!nah(x,d))return null;for(const q of R){const [u,v]=lok(q,x,d);if(u>-r&&u<q.l+r&&Math.abs(v)<q.w/2+r)return{q,u,v}}return null};
  const rY=m=>{const q=m.q,t=klem(m.u/q.l,0,1),a=boden(q.x,q.d);return a+(A0(q.x+q.ux*q.l,q.d+q.ud*q.l)+.03-a)*(t*.6+glatt(t)*.4)};
  // Abstand zur Wand unten: kleiner als 0 = im Gang oder in der Rampe. Rampen sind oben offen
- const gang=(x,d)=>{let m=1e9;for(const g of G)m=Math.min(m,sg(x,d,g.p,g.w/2));return m},sd=(x,d)=>{let m=gang(x,d);for(const q of R){const [u,v]=lok(q,x,d);m=Math.min(m,Math.max(Math.abs(v)-q.w/2,-.6-u,u-q.l-4))}return m};
+ const gang=(x,d)=>{let m=1e9;for(const g of G)m=Math.min(m,sg(x,d,g.p,g.w/2));return m},sd=(x,d)=>{let m=gang(x,d);for(const q of R){const [u,v]=lok(q,x,d);m=Math.min(m,Math.max(Math.abs(v)-q.w/2,(q.p?-1.4:-.6)-u,u-q.l-4))}return m};
  const U={G,R,B,HOCH,DACH,boden,deck,rampe,rY,gang,sd,nah,lok,war:0,tief:0,
   // Ist etwas auf Höhe y an dieser Stelle unter dem Boden?
   unter(x,d,y){return nah(x,d)&&y<A0(x,d)-.9&&sd(x,d)<.5},
@@ -2683,15 +2724,15 @@ window.UNT=UNT;
 {const W=OW.oaarau,Y0=W.Y,m0=W.mauer,b0=W.boden,i0=W.innen,bau0=W.bau;
  W.unten=1;
  // o = 4: nur das Gelände, für Häuser und Strassen. OFFEN.grob: Bodennetz, immer das Gelände; über den Rampen fehlen dort die Felder (r3.js, stueck)
- W.Y=(x,d,o)=>{if(o===4)return Y0(x,d);if(OFFEN.grob)return Y0(x,d,1);return UNT.hoehe(x,d,S?S.y:undefined,Y0(x,d,o))};
+ W.Y=(x,d,o)=>{if(o===4)return Y0(x,d,4);if(OFFEN.grob)return Y0(x,d,1);return UNT.hoehe(x,d,S?S.y:undefined,Y0(x,d,o))};
  W.mauer=(x,d)=>S&&(UNT.unter(x,d,S.y)||UNT.rampe(x,d))?0:m0(x,d);
  W.boden=(x,d)=>UNT.rampe(x,d)||S&&UNT.unter(x,d,S.y)||(q=>q&&S&&S.y>q.y-1.3)(UNT.deck(x,d))?[0,1,0,0]:b0(x,d);
  W.innen=(x,d)=>{const b=UNT.deck(x,d,.4);if(b&&(!S||S.y>b.y-2))return true;return i0(x,d)||Math.hypot(x+525,d-630)<13};
  // Was auf einer Rampe, über einem Gang (es stünde sonst unten im Gang) oder im Weg der Brücke stünde, fällt weg. Alles andere bleibt an seinem Platz
  W.bau=function(H){const n=OBJ.length;bau0.call(this,H);const weg=o=>{const q=UNT.deck(o.x,o.d,.6);return UNT.rampe(o.x,o.d,1)||q&&q.y-AAR.y(o.x,o.d)>.3||UNT.nah(o.x,o.d)&&UNT.gang(o.x,o.d)<1};let z=0;for(let i=OBJ.length-1;i>=n;i--)if(OBJ[i].t!=='aarau11'&&weg(OBJ[i])){OBJ.splice(i,1);z++}this.moebel=this.moebel.filter(o=>!weg(o)||(z++,false));this.immer=[OBJ.find(o=>o.t==='aarau11')];this.wegen=z};
- PARKS.oaarau.ev.push({id:'oaau',name:'Unterführungen',sub:'Vom Bahnhofplatz hinunter und unter den Gleisen durch auf die andere Seite.',a:154,x:186.8,th:249},{id:'oaap',name:'Pont Neuf, oben',sub:'Über die Brücke auf die andere Seite der Aare und zurück.',a:505,x:-461.6,th:333});
- PARKS.oaarau.unter=PARKS.oaarau.unter.replace('Fassaden, viele Dächer','Dazu die Unterführungen am Bahnhof und zwei Brücken; Tiefe und Breite der Gänge geschätzt, Rampen statt Treppen. Fassaden, viele Dächer');
- {const o0=offenNach;offenNach=function(s,dt){if(OFFEN.W.unten)UNT.wand(s,dt);return o0(s,dt)}}
+ PARKS.oaarau.ev.push({id:'oaau',name:'Unterführungen',sub:'Vom Bahnhofplatz hinunter und unter den Gleisen durch auf die andere Seite.',a:154,x:186.8,th:249},{id:'oaap',name:'Pont Neuf, oben',sub:'Über die Brücke auf die andere Seite der Aare und zurück.',a:505,x:-461.6,th:333},{id:'oaag',name:'Auf dem Perron',sub:'Unter dem Dach zwischen den Gleisen. Aufgänge führen in die Unterführungen, Bänke zum Sliden.',a:101.7,x:186.4,th:68.3});
+ PARKS.oaarau.unter=PARKS.oaarau.unter.replace('Fassaden, viele Dächer','Dazu die Unterführungen am Bahnhof und zwei Brücken; Tiefe und Breite der Gänge geschätzt, Rampen statt Treppen. Am Bahnhof Perrons und Dächer nach Karte, ihre Höhen geschätzt. Fassaden, viele Dächer');
+ {const o0=offenNach;offenNach=function(s,dt){if(OFFEN.W.unten){PER.wand(s,dt);if(mode==='play')UNT.wand(s,dt)}return o0(s,dt)}}
  {const f0=festNah;festNah=function(s,P){if(OFFEN.W.unten&&UNT.unter(P[0],P[1],s.y)){OFFEN.fP=[P[0],P[1]];return false}return f0(s,P)}}}
 
 // ===== Variante 11, Runde 41 (Nachtliste: «Jahreszeiten»). Grundwert Sommer = Bild wie bisher. An allen echten Orten ausser Laax und Flims (Runde 44). Nur Bild und Niederschlag, die Fahrt bleibt gleich: Strassen und Park sind geräumt =====
