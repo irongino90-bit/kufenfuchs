@@ -381,6 +381,8 @@ N('mensch.js',[("const m=new T.Mesh(geo,stoff);m.castShadow=m.receiveShadow=true
  ("const anzug=a=>{if(a===ANZ.art)return;ANZ.art=a;","stilF.push(()=>ANZ.zeig());const anzug=a=>{if(a===ANZ.art)return;ANZ.art=a;")])
 N('r3.js',[("art==='gondel'||art==='bahn'","/^gondel|^bahn$/.test(art)",2),("if(art==='gondel'){ // Zehner","if(art==='gondel'||art==='gondels'){ // Zehner"),("t.add(new T.BoxGeometry(.13,.5,.62),SDK,1.15,-3.55,s*.78);for(let i=0;i<3;i++)","if(art==='gondel')t.add(new T.BoxGeometry(.13,.5,.62),SDK,1.15,-3.55,s*.78);for(let i=0;i<(art==='gondel'?3:0);i++)")])
 N('r3.js',[("function riderAn(M_){kopfNeu(M_);","function riderAn(M_){if(M_.motiv){const q=OBER.an();M_.motiv(q&&q.join('|'),()=>[0,1].map(i=>EIG.flaeche('sh',q[0],i)))}kopfNeu(M_);")])
+# ---- Runde 57: Was ist neu, Hinweis auf eine neuere Fassung
+open(P+'rueck11.js','a').write(D('neu11.js'))
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
@@ -388,7 +390,8 @@ for n in os.listdir(P):
     if n.endswith('.js') and n!='three.module.min.js':
         s=open(P+n).read();t=s.replace(ALT,STAND).replace(a,b)
         if t!=s:open(P+n,'w').write(t)
-L=sorted(os.path.relpath(os.path.join(d,f),P) for d,_,F in os.walk(P) for f in F if f!='sw.js')
+open(P+'fassung.json','w').write(json.dumps({'s':STAND},ensure_ascii=False)+'\n')
+L=sorted(os.path.relpath(os.path.join(d,f),P) for d,_,F in os.walk(P) for f in F if f not in('sw.js','fassung.json'))
 s=open(R+'entwicklung/v10/sw10.js').read().replace("/*STAND*/''",json.dumps(STAND,ensure_ascii=False)).replace('/*DATEIEN*/[]',json.dumps(L)).replace("'kf10-","'kf11-");open(P+'sw.js','w').write(s)
 assert ALT not in open(P+'index.html').read()
 print('V11 gebaut:',STAND)
