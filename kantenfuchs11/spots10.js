@@ -40,6 +40,7 @@ function mal(){re.replaceChildren(E('button',{'aria-pressed':String(!an.size),on
  K.innerHTML='<svg class="ch" viewBox="4 20 700 450" role="group" aria-label="Schweizer Karte mit Spots">'+h+'</svg><span class="q">Karte: Natural Earth</span>';
  // Antippen: der nächste Spot gewinnt, auch wenn man knapp daneben trifft (Zürich und Bremgarten liegen eng)
  const sv=K.querySelector('svg'),ps=[...K.querySelectorAll('.pin')],tu=p=>{wahl=p.dataset.id;mal()};sv.onclick=e=>{const t=e.target.closest('.pin text');if(t)return tu(t.closest('.pin'));let b=null,bd=38;for(const p of ps){const r=p.querySelector('.r').getBoundingClientRect(),d=Math.hypot(r.left+r.width/2-e.clientX,r.top+r.height/2-e.clientY);if(d<bd){bd=d;b=p}}if(b)tu(b)};
+if(window.KART)KART.ch(sv);
  for(const p of ps)p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tu(p);const n=K.querySelector('.pin[data-id="'+p.dataset.id+'"]');if(n)n.focus()}}
  liste()}
 function filterNeu(){try{localStorage.setItem('kf10_spotf',JSON.stringify([...an]))}catch(e){}const o=ORTE.find(q=>q.id===wahl);if(o?!o.w.some(zeigt):wahl&&!zeigt(wahl))wahl=null;const l=re.scrollLeft;mal();re.scrollLeft=l}

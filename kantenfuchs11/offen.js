@@ -2805,8 +2805,8 @@ const TVB={f:0,w:0,ns:0,geh:0,vorn:0,G:[1.35,1,1.2,1.15],
   {const a=T.fuss?(L[27].y-L[28].y)/H:0,m=this.m=this.m===undefined?a:this.m+(a-this.m)*Math.min(1,dt*1.5),x=a-m,v=x>.022?1:x<-.022?-1:0;this.M=this.M||[];if(v&&v!==this.v){this.v=v;this.M.push(t)}while(this.M.length&&t-this.M[0]>1500)this.M.shift();
    const o=T.ph-360*Math.round((T.ph||0)/360);this.o=o;this.vorn=Math.abs(o)<(this.an?68:42)?this.vorn+dt:0;this.geh=this.M.length>=3?this.M.length/1.5:0;this.ruh=this.geh?0:(this.ruh||0)+dt}},
  zuFuss(dt){const s=S;if(!s||!FUSS.sport()||mode!=='play'||s.count>0)return;
-  if(!s.zuFuss){this.an=0;if(TVK.da&&this.vorn>.7&&this.geh&&!s.air&&!s.be&&!s.grind&&!s.lift){s.absT=s.t+.7;s.absK=1}return}
-  this.an=1;const st=TVK.da&&Math.abs(this.o)>68;this.auf=st&&!this.geh?(this.auf||0)+dt:0;if(this.auf>.55&&!s.be){this.auf=0;this.an=0;this.vorn=0;FUSS.auf();TVK.yz=TVK.ph;TVK.yl=undefined;if(TVK.b)TVK.b.f=TVK.ph}},
+  if(!s.zuFuss){this.an=0;this.war=0;if(TVK.da&&this.vorn>.7&&this.geh&&!s.air&&!s.be&&!s.grind&&!s.lift){s.absT=s.t+.7;s.absK=1}return}
+  this.an=1;if(this.vorn>.4)this.war=1;const st=this.war&&TVK.da&&Math.abs(this.o)>68;this.auf=st&&!this.geh?(this.auf||0)+dt:0;if(this.auf>.55&&!s.be){this.auf=0;this.an=0;this.vorn=0;FUSS.auf();TVK.yz=TVK.ph;TVK.yl=undefined;if(TVK.b)TVK.b.f=TVK.ph}},
  // Tempo aus den Schritten, Richtung aus der Drehung des Körpers und dem Lehnen
  ein(){if(!TVK.da)return[0,0,0];const ren=SK?5.9:4.8,z=this.geh?klem(.5+this.geh*.72,1.2,ren):0,o=this.o||0,d=Math.max(0,Math.abs(o)-13)/40;return[z,klem(-Math.sign(o)*d+klem((TVK.k||0)/14,-1,1)*.55,-1,1),1.6]}};
 window.TVB=TVB;

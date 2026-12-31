@@ -7,8 +7,8 @@ const MODUS={K:'kf11_modus',d:null,
  lad(){let d=null;try{d=JSON.parse(localStorage.getItem(this.K)||'null')}catch(e){}if(!d||!this.L.some(q=>q[0]===d.a))d=null;this.gew=!!d;this.d=d||{a:CFG.hand?'hand':['roll','ohne','skate','nix'][CFG.brt||0],tv:CFG.tv?1:0,kipp:CFG.hand===2?0:1};return this.d},
  still(){return !!this.gew&&(this.d.a==='pc'||this.d.a==='hand'&&!this.d.kipp)},
  stell(k,v){const o=OPT[k];if(!o)return;const i=o.v.findIndex(q=>q[1]===v);if(i<0||CFG[k]===v)return;IDX[k]=i;CFG[k]=v;try{localStorage.setItem('kf91_'+k,String(i))}catch(e){}for(const b of document.querySelectorAll('.ov button'))if(b.textContent.startsWith(o.l+': '))b.textContent=o.l+': '+o.v[i][0]},
- nimm(d){this.d=d;this.gew=true;if(d.a==='nix')d.tv=1;try{localStorage.setItem(this.K,JSON.stringify(d))}catch(e){}const b=this.brett(d.a)||d.a==='nix';this.stell('hand',b?0:d.a==='hand'&&d.kipp?1:2);this.stell('tv',b&&d.tv?1:0);if(b){this.stell('brt',['roll','ohne','skate','nix'].indexOf(d.a));if(d.tv)this.stell('spin',1)}
-  if(!b||!d.tv&&!CFG.kam)this.kamAus();if(this.still())this.ruhe();else if(this.warStill){this.warStill=0;ready=false}this.text()},
+ nimm(d){this.d=d;this.gew=true;if(d.a==='nix')d.tv=1;try{localStorage.setItem(this.K,JSON.stringify(d))}catch(e){}const b=this.brett(d.a)||d.a==='nix';this.stell('hand',b?0:d.a==='hand'&&d.kipp?1:2);this.stell('tv',b&&d.tv?1:0);if(b){this.stell('brt',['roll','ohne','skate','nix'].indexOf(d.a));if(d.tv){this.stell('spin',1);this.stell('gest',1)}}
+  if(!b||!d.tv&&!CFG.kam)this.kamAus();if(this.still()){this.stell('gest',0);this.ruhe()}else if(this.warStill){this.warStill=0;ready=false}this.text()},
  kamAus(){if(typeof KAM==='undefined'||!KAM.v)return;try{KAM.v.srcObject.getTracks().forEach(t=>t.stop());KAM.v.remove()}catch(e){}KAM.v=null;KAM.an=0;KAM.ok=0;KAM.L=null;KAM.da=0},
  // Mikrofon loslassen, Sensoren nicht mehr lesen
  ruhe(){this.warStill=1;const m=window.MIKST;if(m)try{m.getTracks().forEach(t=>t.stop())}catch(e){}window.MIKST=null;removeEventListener('deviceorientation',onOri);removeEventListener('devicemotion',onMot);this.kamAus()},

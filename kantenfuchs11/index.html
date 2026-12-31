@@ -61,6 +61,8 @@ button.wahl{outline:4px solid #ffd24a;outline-offset:3px}
 <div class="ov" id="kartem"><h2>Karte</h2><div id="kwrap" style="max-width:100%;max-height:calc(100vh - 112px);overflow:auto;border-radius:12px;flex:none;-webkit-overflow-scrolling:touch"><canvas id="kc" style="display:block"></canvas></div><p>Tippe auf eine Stelle, dann startest du dort.</p><div class="row" id="kpipes"></div></div>
 <div class="ov" id="help">
 <h2>Anleitung</h2>
+<div class="grp"><h3>Gesten mit der Hand</h3><p><b>Im Menü und in der Pause:</b> Zeig der Kamera die offene Hand, sie führt den Zeiger. Faust drückt den Knopf darunter.</p><p><b>Ziehen:</b> Faust auf einer Karte oder einer Liste hält fest. Hand bewegen schiebt, Hand öffnen lässt los. Faust ohne Bewegen heisst antippen.</p><p><b>Zoomen:</b> Zwei Fäuste über der Karte. Auseinander wird grösser, zusammen kleiner.</p><p><b>Malen:</b> Beim Sprayen und beim eigenen Brett malt die Faust, offene Hand malt nicht.</p><p><b>Beim Fahren, Handy beim Fernseher:</b> Fährst du langsam, erscheint oben ein Knopf. Eine Hand über den Kopf halten, bis der Ring voll ist: absteigen oder aufsteigen. Beide Hände hoch: Pause.</p></div>
+<div class="grp"><h3>Karten</h3><p><b>Schieben und zoomen:</b> Ein Finger schiebt, zwei Finger oder das Mausrad zoomen. Die Knöpfe plus und minus gehen auch.</p><p><b>Hinbeamen:</b> Tippe auf eine Stelle, dann fragt das Spiel nach. Doppelt antippen geht direkt.</p></div>
 <div class="grp"><h3>Fahren</h3>
 <p><b>Lenken:</b> Brett seitwärts kippen, gleich wie bisher. Tempo kommt vom Berg: steil beschleunigt, flach bremst.</p>
 <p><b>Ausrichten:</b> Brett gerade stellen und «Ausrichten» sagen. Diese Richtung ist dann geradeaus. Klappt es bei dir nicht, unter Einstellungen, Brett-Drehung den Ruf dreimal vorsprechen.</p>
@@ -111,7 +113,7 @@ button.wahl{outline:4px solid #ffd24a;outline-offset:3px}
 <div class="row"><button id="next2">Weiter</button><button class="sec" id="again2">Nochmal</button><button class="sec" id="tomenu2">Menü</button></div></div>
 <div id="kl">Klatschen: 1× nächster, 2× wählen, 3× zurück</div>
 </div>
-<script>window.STAND="V11 · 31.12. 20:26 Fernseher";document.write(['three.module.min.js','r3.js'].map((f,i)=>'<link rel="modulepreload" href="'+(i?f+'?v='+encodeURIComponent(STAND):'./'+f)+'">').join('')+['body.glb','fox.glb'].map(f=>'<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="'+f+'?v='+encodeURIComponent(STAND)+'">').join(''));document.write(['berg.js','stadt.js','wild.js','form.js','aare.js','aarekarte.js','wake.js','fortschritt.js','spiel.js','parks.js','laaxdem.js','laaxosm.js','bahn10.js','offen.js','rider10.js','ruf.js','sinn.js','karte.js','kommentar.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
+<script>window.STAND="V11 · 31.12. 21:03 Karten";document.write(['three.module.min.js','r3.js'].map((f,i)=>'<link rel="modulepreload" href="'+(i?f+'?v='+encodeURIComponent(STAND):'./'+f)+'">').join('')+['body.glb','fox.glb'].map(f=>'<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="'+f+'?v='+encodeURIComponent(STAND)+'">').join(''));document.write(['berg.js','stadt.js','wild.js','form.js','aare.js','aarekarte.js','wake.js','fortschritt.js','spiel.js','parks.js','laaxdem.js','laaxosm.js','bahn10.js','offen.js','rider10.js','ruf.js','sinn.js','karte.js','kommentar.js'].map(f=>'<script src="'+f+'?v='+encodeURIComponent(STAND)+'"><\/script>').join(''))</script>
 <script>
 // ---- Stellschrauben ----
 const CLAP_MIN=0.07; // Grundschwelle fürs Klatschen im hohen Tonbereich (höher = unempfindlicher)
@@ -274,12 +276,12 @@ function show(id){for(const k of ['menu','pausem','end','setm','help','stat','sp
 let wahlI=0,wahlN=0,wahlT=-1e9;
 const ZURUECK={pausem:'resume',end:'tomenu2',setm:'setback',help:'helpback',stat:'statback',spot:'spotback',kartem:'kback'};
 function wahlOv(){return document.querySelector('.ov.on')}
-function wahlZeig(){document.querySelectorAll('.wahl').forEach(b=>b.classList.remove('wahl'));const o=wahlOv();$('kl').style.display=o&&analyser?'block':'none';if(!o||!analyser)return;const L=o.querySelectorAll('button');if(!L.length)return;wahlI%=L.length;const b=L[wahlI];b.classList.add('wahl');if(o.id!=='help')b.scrollIntoView({block:'nearest'})}
+function wahlZeig(){document.querySelectorAll('.wahl').forEach(b=>b.classList.remove('wahl'));const o=wahlOv();$('kl').style.display=o&&analyser?'block':'none';if(!o||!analyser)return;const L=o.querySelectorAll('button:not(.kz)');if(!L.length)return;wahlI%=L.length;const b=L[wahlI];b.classList.add('wahl');if(o.id!=='help')b.scrollIntoView({block:'nearest'})}
 function menuKlatsch(){const t=performance.now();if(!wahlOv()||t-wahlT<130)return;wahlN++;wahlT=t}
 // Erst wenn eine knappe halbe Sekunde kein weiteres Klatschen kommt, steht fest, wie oft geklatscht wurde
 function wahlTick(){if(!wahlN||performance.now()-wahlT<470)return;const n=wahlN,o=wahlOv();wahlN=0;if(!o||mode==='play')return;
  if(n===1){if(o.id==='help'){const e=o.scrollTop+o.clientHeight>=o.scrollHeight-8;o.scrollTo({top:e?0:o.scrollTop+o.clientHeight*.75,behavior:'smooth'})}else{wahlI++;wahlZeig()}}
- else if(n===2){const b=o.querySelectorAll('button')[wahlI];if(b){sfx('star');b.click();if(wahlOv()===o)wahlZeig()}}
+ else if(n===2){const b=o.querySelectorAll('button:not(.kz)')[wahlI];if(b){sfx('star');b.click();if(wahlOv()===o)wahlZeig()}}
  else{const z=ZURUECK[o.id];if(z){sfx('star');$(z).click()}}}
 function ell(cx,cy,rx,ry,fill,rot){g.beginPath();g.ellipse(cx,cy,Math.max(.1,rx),Math.max(.1,ry),rot||0,0,6.2832);g.fillStyle=fill;g.fill()}
 function pill(x,y,w,h,fill){g.fillStyle=fill;g.beginPath();const r=h/2;g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.arc(x+w-r,y+r,r,-1.5708,1.5708);g.lineTo(x+r,y+h);g.arc(x+r,y+r,r,1.5708,4.7124);g.closePath();g.fill()}
