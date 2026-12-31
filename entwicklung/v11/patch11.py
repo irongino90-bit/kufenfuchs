@@ -387,6 +387,8 @@ open(P+'rueck11.js','a').write(D('neu11.js'))
 N('parks.js',[("Mountainbike:['onever','onagens','orunca']","Mountainbike:['onever','onagens','osegnes','orunca']")])
 N('spots10.js',[("'onagens','orunca'],t:","'onagens','osegnes','orunca'],t:"),("Never End Trail, Nagens Trail und Runca-Trail bis Flims","Never End, Nagens, Segnes und Runca-Trail bis Flims")])
 N('r3.js',[("orunca|onever|onagens|oaarau)$/","orunca|onever|onagens|osegnes|oaarau)$/")])
+# ---- Runde 59: Auto selber beladen (braucht REISE, SETS und FAHR)
+open(P+'rueck11.js','a').write(D('laden11.js'))
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
