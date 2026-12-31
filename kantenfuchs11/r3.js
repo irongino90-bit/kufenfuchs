@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2031.12.%2016%3A18%20Auto';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2031.12.%2016%3A18%20Auto';
-import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2031.12.%2016%3A18%20Auto';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2031.12.%2016%3A18%20Auto';
+import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2031.12.%2017%3A13%20Homespot';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2031.12.%2017%3A13%20Homespot';
+import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2031.12.%2017%3A13%20Homespot';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2031.12.%2017%3A13%20Homespot';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten
@@ -2683,7 +2683,7 @@ function autoLast(g,art){const L=typeof PARKT!=='undefined'?PARKT.ladung():null,
   else if(w.id==='winde'){const z=2.78;t.add(new T.BoxGeometry(.9,.05,.5),'#2a2f35',0,.48,z);for(const x of [-.4,.4])for(const q of [-.18,.18])t.add(new T.BoxGeometry(.04,.52,.04),'#b9c1c7',x,.76,z+q);t.add(new T.BoxGeometry(.38,.36,.34),w.b?'#2f6d8c':'#c23a2c',.18,.72,z);const r=new T.CylinderGeometry(.2,.2,.3,18);r.rotateZ(Math.PI/2);t.add(r,'#e9d36a',-.2,.74,z)}}catch(e){console.warn('Ladung',e)}}
  const q=t.fertig();if(q&&q.attributes.position){const m=new T.Mesh(q,BMAT);m.castShadow=true;G.add(m)}}
 // Abgestellt an einem Spot ohne Strassennetz
-function autoPark(){const p=typeof PARKT!=='undefined'?PARKT.hier():null;if(!p||FAHR.ok())return false;for(const w in TOB)TOB[w].visible=false;const art=PARKT.m.a;for(const k in AUB){AUB[k].visible=+k===art;AUB[k].userData.K.visible=false}const g=AUB[art]||(AUB[art]=autoNetz(art));if(g.parent!==world)world.add(g);g.visible=true;autoLast(g,art);if(g.userData.pw!==WE+BAU){g.userData.pw=WE+BAU;const n=Math.sin(p[2]),c=Math.cos(p[2]),W=OFFEN.W,Y=(a,b)=>W.Y(p[0]+n*a+c*b,p[1]+c*a-n*b),v=Y(1.5,0),h=Y(-1.5,0),l=Y(0,-.8),r=Y(0,.8);g.rotation.order='YXZ';g.userData.pp=[[p[0],(v+h)/2+.07,-p[1]],[Math.atan2(v-h,3),-p[2],Math.atan2(r-l,1.6)]]}g.position.set(...g.userData.pp[0]);g.rotation.set(...g.userData.pp[1]);g.userData.L.material.emissiveIntensity=.15;g.getObjectByName('rot').visible=false;return true}
+function autoPark(){const p=typeof PARKT!=='undefined'?PARKT.hier():null;if(!p||FAHR.ok())return false;for(const w in TOB)TOB[w].visible=false;const art=PARKT.m.a;for(const k in AUB){AUB[k].visible=+k===art;AUB[k].userData.K.visible=false}const g=AUB[art]||(AUB[art]=autoNetz(art));const hin=OFFEN.an?world:scene;if(g.parent!==hin)hin.add(g);g.visible=true;autoLast(g,art);if(g.userData.pw!==WE+BAU){g.userData.pw=WE+BAU;const n=Math.sin(p[2]),c=Math.cos(p[2]),Y=(a,b)=>PARKT.gy(p[0]+n*a+c*b,p[1]+c*a-n*b),v=Y(1.5,0),h=Y(-1.5,0),l=Y(0,-.8),r=Y(0,.8);g.rotation.order='YXZ';g.userData.pp=[[p[0],(v+h)/2+.07,-p[1]],[Math.atan2(v-h,3),-p[2],Math.atan2(r-l,1.6)]]}g.position.set(...g.userData.pp[0]);g.rotation.set(...g.userData.pp[1]);g.userData.L.material.emissiveIntensity=.15;g.getObjectByName('rot').visible=false;return true}
 function autoBild(){if(autoPark())return;const F=FAHR,da=F.da&&F.ok(),art=F.art();for(const k in AUB){AUB[k].visible=da&&+k===art;AUB[k].userData.K.visible=false}if(!da){for(const w in TOB)TOB[w].visible=false;return}torBild();const g=AUB[art]||(AUB[art]=autoNetz(art));if(g.parent!==world)world.add(g);g.visible=true;autoLast(g,art);
  const n=Math.sin(F.h),c=Math.cos(F.h),W=OFFEN.W,Y=(a,b)=>{const y=W.Y(F.x+n*a+c*b,F.d+c*a-n*b);return Math.abs(y-F.y)<1.2?y:F.y};let v,h,l,r;if(F.an){v=Y(1.5,0);h=Y(-1.5,0);l=Y(0,-.8);r=Y(0,.8)}else{const Z=(a,b)=>F.gy(F.x+n*a+c*b,F.d+c*a-n*b);v=Z(1.5,0);h=Z(-1.5,0);l=Z(0,-.8);r=Z(0,.8)}
  g.rotation.order='YXZ';const wp=F.an?F.h-0:F.h;g.position.set(F.x,(v+h)/2+.07,-F.d);g.rotation.set(Math.atan2(v-h,3),-wp,Math.atan2(r-l,1.6)-(F.an?F.k*F.v*.012:0));

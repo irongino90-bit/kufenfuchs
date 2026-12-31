@@ -172,11 +172,13 @@ const ECHT={KEY:'kf11_echt',ALT:18e5,ENDE:72e5,d:{t:0,o:{},w:{}},laeuft:null,feh
   const F=this.FLUSS[id],M=[];let tm=0;if(F)for(const [nr,wo] of F[1]){const a=this.d.w[nr+'Q'],b=this.d.w[nr+'WT'];if(a){M.push([F[0]+' '+wo,r(a[1])+' m³/s']);if(b)M.push(['Wasser dort',b[1].toFixed(1).replace('.',',')+' °C']);tm=Math.max(tm,a[0])}}
   return{L,M,zeit:q.u===null?'':this.hhmm(q.u),mzeit:tm?new Date(tm).toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Zurich'}):''}},
  // Kasten in der Schweizer Karte
+ // Runde 62: Webcams und Öffnungszeiten, nur Links auf fremde Seiten, angesehen am 31.12.2026
+ LINK:{laax:[['Webcam Park Crap Sogn Gion','https://www.bergfex.com/laax/webcams/c6536/'],['Alle Webcams Flims Laax Falera','https://www.snow-online.com/webcams_flims-laax-falera/']],aarau:[['Webcams rund um Aarau','https://www.windfinder.com/webcams/aarau_buchs']],esta:[['Cable Ski: Öffnungszeiten','https://fribourg.ch/fr/estavayer-payerne/activites-nautiques/cable-ski/']]},
  bericht(id){if(!this.ORT[id])return'';const E=(n,t,k)=>{const e=document.createElement(n);if(t)e.textContent=t;if(k)e.className=k;return e},box=E('div','','bericht'),li=(t,h)=>{const a=E('a',t);a.href=h;a.target='_blank';a.rel='noopener noreferrer';return a};
   const mal=(st)=>{box.replaceChildren(E('b','Spot-Bericht: '+this.ORT[id][3]));const z=this.zeilen(id),da=z&&this.alter()<this.ALT;
    if(z){const t=E('dl');for(const [a,b] of z.L)t.append(E('dt',a),E('dd',b));box.append(t);const p=E('small','Wettermodell, kein Messwert. Stand '+z.zeit+' Uhr. ');p.append(li('Open-Meteo.com','https://open-meteo.com/'),', ',li('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/deed.de'),', gerundet');box.append(p);
     if(z.M.length){const m=E('dl');for(const [a,b] of z.M)m.append(E('dt',a),E('dd',b));const s=E('small','Messung um '+z.mzeit+' Uhr, ungeprüft. Quelle: ');s.append(li('BAFU','https://www.hydrodaten.admin.ch/'),'. Gemessen im Fluss, nicht an deinem Spot. Ob du dort aufs Wasser kannst, sagt das nicht.');box.append(m,s)}else if(this.FLUSS[id])box.append(E('small','Der Abfluss ist gerade nicht abrufbar.'))}
-   if(st==='lädt')box.append(E('small','Wird geladen …'));else if(!da){if(st==='fehler')box.append(E('small','Gerade keine Verbindung zum Wetterdienst. Spielen geht trotzdem.'));const k=E('button',z||st?'Neu laden':'Wetter von jetzt laden');k.onclick=los;box.append(k);if(!z)box.append(E('small','Fragt Open-Meteo.com und das BAFU nach den Spots, nicht nach deinem Standort.'))}},
+   if(st==='lädt')box.append(E('small','Wird geladen …'));else if(!da){if(st==='fehler')box.append(E('small','Gerade keine Verbindung zum Wetterdienst. Spielen geht trotzdem.'));const k=E('button',z||st?'Neu laden':'Wetter von jetzt laden');k.onclick=los;box.append(k);if(!z)box.append(E('small','Fragt Open-Meteo.com und das BAFU nach den Spots, nicht nach deinem Standort.'))}const W=this.LINK[id];if(W){const w=E('div','','weblk');for(const [t,h] of W)w.append(li(t+' ↗',h));box.append(E('small','Vor Ort, auf fremden Seiten:'),w)}},
    los=()=>{mal('lädt');this.hol().then(g=>mal(g?'':'fehler'))};
   if(CFG.jetzt===1&&!this.frisch()&&Date.now()-this.fehler>3e5)los();else mal('');return box}};
 ECHT.lade();
@@ -184,7 +186,7 @@ WETTER.echt=()=>{const q=ECHT.akt();return q?ECHT.ziel(q):null};WETTER.tag=()=>!
 {const u0=WETTER.uhr;WETTER.uhr=function(){const q=ECHT.akt();return q?ECHT.uhr(q,ECHT.stunde()):u0.call(this)};
  const r0=WETTER.regen;WETTER.regen=function(){const q=ECHT.akt();if(!q)return r0.call(this);const a=ECHT.art(q);return a?a==='regen':r0.call(this)}}
 if(typeof document!=='undefined'&&typeof addEventListener==='function'&&document.getElementById){setInterval(()=>ECHT.sorge(),4000);
- const cs=document.createElement('style');cs.textContent='#spotm .bericht{background:rgba(127,200,240,.12);border-radius:12px;padding:11px 12px;margin:0 0 10px;display:grid;gap:7px}#spotm .bericht b{font-size:16px}#spotm .bericht dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:15px}#spotm .bericht dt{color:#bcd3e4}#spotm .bericht dd{margin:0;font-weight:700;text-align:right}#spotm .bericht small{font-size:13px;line-height:1.35;color:#bcd3e4}#spotm .bericht a{color:#ffd58a}#spotm .bericht button{background:rgba(255,255,255,.14);color:#fff;font-size:15px;font-weight:700;min-height:44px;border-radius:9px;margin:0}';document.head.append(cs);
+ const cs=document.createElement('style');cs.textContent='#spotm .bericht{background:rgba(127,200,240,.12);border-radius:12px;padding:11px 12px;margin:0 0 10px;display:grid;gap:7px}#spotm .bericht b{font-size:16px}#spotm .bericht dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:15px}#spotm .bericht dt{color:#bcd3e4}#spotm .bericht dd{margin:0;font-weight:700;text-align:right}#spotm .bericht small{font-size:13px;line-height:1.35;color:#bcd3e4}#spotm .bericht a{color:#ffd58a}#spotm .weblk{display:flex;flex-wrap:wrap;gap:6px 16px}#spotm .weblk a{font-size:15px;font-weight:650;min-height:44px;display:inline-flex;align-items:center}#spotm .bericht button{background:rgba(255,255,255,.14);color:#fff;font-size:15px;font-weight:700;min-height:44px;border-radius:9px;margin:0}';document.head.append(cs);
  // Pause: ist das echte Wetter an, verschwinden die beiden Knöpfe, die dann nichts ändern
  addEventListener('load',()=>{const z=document.getElementById('zeitb'),w=document.getElementById('wettb'),p=document.getElementById('pausem');if(!z||!w||!p)return;const b=document.createElement('button');b.className='sec';b.id='jetztb';const l=()=>{const da=!!ECHT.id(WE),an=CFG.jetzt===1;b.style.display=da?'':'none';b.textContent=!an?'Wetter wie jetzt am Ort: aus':ECHT.akt()?'Wetter wie jetzt am Ort: an':ECHT.laeuft?'Echtes Wetter wird geladen …':'Echtes Wetter: gerade kein Netz';const x=an&&!!ECHT.akt();z.style.display=x?'none':'';w.style.display=x||!WETTER.hier()?'none':''};
   b.onclick=()=>{IDX.jetzt=CFG.jetzt=CFG.jetzt===1?0:1;try{localStorage.setItem('kf91_jetzt',String(IDX.jetzt))}catch(e){}if(CFG.jetzt===1&&!ECHT.frisch()){ECHT.hol().then(l)}l()};z.after(b);new MutationObserver(l).observe(p,{attributes:true});l()})}
@@ -658,7 +660,8 @@ window.OBER=OBER;OBER.bereit();
 // ===== Variante 11, Runde 57 (Nero 31.12., 11:08: «gibt es ein Update von der Version 11?»): «Was ist neu» im Startmenü und Hinweis auf eine neuere Fassung =====
 // Eine offene Seite lädt auf dem Handy nie von selbst neu. Darum fragt sie nach fassung.json (nur der Name der Fassung): beim Öffnen, beim Zurückkommen und alle fünf Minuten.
 // Neu geladen wird nie während der Fahrt: Knopf in Menü, Pause und am Schluss. War die Seite über zehn Minuten im Hintergrund und steht im Startmenü, lädt sie selber
-const NEU={L:[[61,'Dein Auto steht am Spot','Mit Bus oder Pickup hinfahren: Es steht dort, mit deiner Ladung. Daneben «Weiterfahren».'],
+const NEU={L:[[62,'Auto auch am Homespot','Es steht auf der Strasse am Damm. In Flims wartet es unten am Runca-Trail. Dazu Webcams im Spot-Bericht.'],
+ [61,'Dein Auto steht am Spot','Mit Bus oder Pickup hinfahren: Es steht dort, mit deiner Ladung. Daneben «Weiterfahren».'],
  [60,'Menü mit der Hand','Offene Hand vor der Kamera führt, Faust drückt. In den Einstellungen «Menü per Hand».'],
  [59,'Auto selber beladen','Auf der Karte eine Hinfahrt mit Bus oder Pickup wählen, dann «Auto beladen: selber».'],
  [58,'Segnes Trail bis Flims','Oben Steinplatten und enge Kehren, unten Sprünge, dann weiter im Runca-Trail.','osegnes',3],
@@ -674,7 +677,7 @@ const NEU={L:[[61,'Dein Auto steht am Spot','Mit Bus oder Pickup hinfahren: Es s
  [46,'Bahnhof Aarau','Perrons, Unterführungen und Züge.','oaarau',1],
  [44,'Jahreszeiten','Frühling, Herbst und Winter an den echten Orten, in den Einstellungen.'],
  [43,'Tagebuch','Deine echten Sessions neben denen im Spiel, in der Schweizer Karte beim Ort.','karte']],
- r:61,neu:0,t:0,weg:0,lauf:0,
+ r:62,neu:0,t:0,weg:0,lauf:0,
  gesehen(v){try{if(v){localStorage.setItem('kf11_neu',String(v));return v}return+localStorage.getItem('kf11_neu')||0}catch(e){return this.r}},
  ruhig(){return mode!=='play'&&!(typeof REISE!=='undefined'&&REISE.an)&&!WIED.an&&['menu','pausem','end'].some(i=>document.getElementById(i).classList.contains('on'))},
  async frag(){if(this.lauf||window.MPFAD||!/^http/.test(location.href))return;this.lauf=1;this.t=Date.now();try{const r=await fetch('fassung.json?n='+this.t,{cache:'no-store'});if(r.ok){const q=await r.json();this.neu=q&&typeof q.s==='string'&&q.s!==STAND?q.s:0}}catch(e){}this.lauf=0;this.zeig()},
@@ -795,26 +798,27 @@ window.GEST=GEST;
 if(typeof document!=='undefined'&&typeof addEventListener==='function')addEventListener('load',()=>{const l=()=>{try{GEST.takt()}catch(e){console.warn('Geste',e)}if(CFG.gest&&mode!=='play')requestAnimationFrame(l);else setTimeout(l,400)};l()});
 
 // ===== Variante 11, Runde 61 (Nero 30.12.: «mit einer zusammenhängenden Schweiz»): das eigene Auto steht dort, wo man es abgestellt hat, mit der Ladung drauf. In Aarau und Erlinsbach fährt man es selber (auto11.js), an den andern Spots steht es fest und bringt einen weiter =====
-// Standplätze an echten Strassen nach OpenStreetMap (Estavayer: Stellplatz des Campings am Ufer. Laax: am Platz des Resorts, Lage geschätzt). x, d, Richtung
-const PARKT={P:{obeton:[16,109.5,-.7],osurf1:[37.6,50,-.02],osurf3:[-19,56,-3.13],oesta:[19,64,2.4],obipp:[-106,212.5,-.72],laax:[-1693.5,3973,1.571]},
+// Standplätze an echten Strassen nach OpenStreetMap (Estavayer: Stellplatz des Campings am Ufer. Laax: am Platz des Resorts, Flims: beim Ziel des Runca-Trails, beide geschätzt. Homespot: Strasse am Damm, gleich neben der Brücke). x, d, Richtung
+const PARKT={P:{obeton:[16,109.5,-.7],osurf1:[37.6,50,-.02],osurf3:[-19,56,-3.13],oesta:[19,64,2.4],obipp:[-106,212.5,-.72],laax:[-1693.5,3973,1.571],orunca:[-1530.4,4372.5,-1.81],aare:[26.5,2889.5,Math.PI]},
  m:null,
  lade(){try{const q=JSON.parse(localStorage.getItem('kf11_mit')||'null');if(q&&REISE.NAMEN[q.o])this.m={o:q.o,a:q.a===2?2:1,l:Array.isArray(q.l)?q.l.filter(w=>w&&w.art):null}}catch(e){}},
  merk(){try{localStorage.setItem('kf11_mit',JSON.stringify(this.m))}catch(e){}},
  // Hier abgestellt? In die Betonoase geht man aus Aarau auch zu Fuss, dann steht es dort nicht
- hier(){const p=OFFEN.an&&this.P[WE];return p&&this.m&&this.m.o===REISE.ort(WE)&&!FAHR.ge?p:null},
- ladung(){return this.m&&this.m.l&&OFFEN.an&&this.m.o===REISE.ort(WE)?this.m.l:null},
- y(p){return p[3]===undefined||this.hb!==BAU?(this.hb=BAU,p[3]=OFFEN.W.Y(p[0],p[1])):p[3]},
- trifft(rl,rb){const p=this.hier(),s=S;if(!p||!s)return false;const X=OFFEN.px-p[0],D=OFFEN.pd-p[1];if(X*X+D*D>60)return false;const n=Math.sin(p[2]),c=Math.cos(p[2]);return Math.abs(X*c-D*n)<rb&&Math.abs(X*n+D*c)<rl},
- nah(){const s=S;return!!s&&!!this.hier()&&mode==='play'&&!s.air&&!s.grind&&!(s.count>0)&&!s.be&&!((s.v2||0)>7)&&!OFFEN.W.surf&&this.trifft(5.4,4.2)&&Math.abs(s.y-this.y(this.hier()))<2.2},
+ hier(){const p=(OFFEN.an||WE==='aare')&&this.P[WE];return p&&this.m&&this.m.o===REISE.ort(WE)&&!FAHR.ge?p:null},
+ ladung(){return this.m&&this.m.l&&(OFFEN.an||WE==='aare')&&this.m.o===REISE.ort(WE)?this.m.l:null},
+ y(p){return p[3]===undefined||this.hb!==BAU?(this.hb=BAU,p[3]=this.gy(p[0],p[1])):p[3]},
+ gy(x,d){return OFFEN.an?OFFEN.W.Y(x,d):bergY(x,d)},
+ trifft(rl,rb){const p=this.hier(),s=S;if(!p||!s||!OFFEN.an)return false;const X=OFFEN.px-p[0],D=OFFEN.pd-p[1];if(X*X+D*D>60)return false;const n=Math.sin(p[2]),c=Math.cos(p[2]);return Math.abs(X*c-D*n)<rb&&Math.abs(X*n+D*c)<rl},
+ nah(){const s=S;return!!s&&OFFEN.an&&!!this.hier()&&mode==='play'&&!s.air&&!s.grind&&!(s.count>0)&&!s.be&&!((s.v2||0)>7)&&!OFFEN.W.surf&&this.trifft(WE==='orunca'?9:5.4,WE==='orunca'?8:4.2)&&Math.abs(s.y-this.y(this.hier()))<2.2},
  ein(){const b=document.getElementById('spotb');if(!b||!this.nah())return false;FAHR.fern={steh:1};S.v=S.v2=0;mode='pause';b.click();return true}};
 window.PARKT=PARKT;PARKT.lade();
 {const F=FAHR,n0=F.nah,e0=F.ein,u0=F.umkehr,a0=F.art;F.nah=function(){return n0.call(this)||!this.ok()&&PARKT.nah()};F.ein=function(){return this.ok()?e0.call(this):PARKT.ein()};
- F.art=function(){return PARKT.m&&(this.fern&&this.fern.steh||PARKT.m.o===REISE.ort(WE)&&OFFEN.an)?PARKT.m.a:a0.call(this)};
+ F.art=function(){return PARKT.m&&(this.fern&&this.fern.steh||PARKT.m.o===REISE.ort(WE)&&(OFFEN.an||WE==='aare'))?PARKT.m.a:a0.call(this)};
  F.umkehr=function(){if(this.fern&&this.fern.steh){this.fern=0;if(!S)return false;mode='play';S.safe=1.5;return true}return u0.apply(this,arguments)}}
 // Ankunft mit Bus oder Pickup: ab jetzt steht das Auto dort. Wer mit demselben Auto weiterfährt, ohne neu zu packen, behält die Ladung
 {const e0=REISE.ende;REISE.ende=function(){if(this.an){const f=typeof PACK!=='undefined'&&PACK.fr,m=PARKT.m;PARKT.m={o:this.b,a:this.art===2?2:1,l:f?f.map(d=>{const w=d.w[d.i];return{art:w.art,n:w.n,b:w.b,id:d.id}}):m&&m.o===this.a?m.l:null};PARKT.merk()}return e0.apply(this,arguments)}}
 // Fest wie das Auto in Aarau: langsam prallt man ab, schnell stürzt man
 {const u0=upd;upd=function(dt){const r=u0(dt),s=S;if(s&&mode==='play'&&OFFEN.an&&!s.fall&&!s.grind&&!(s.safe>0)&&!(s.count>0)&&!OFFEN.W.surf&&PARKT.trifft(2.6,1.1)&&s.y<PARKT.y(PARKT.hier())+1.9){if((s.v2||0)>3)crash('In dein eigenes Auto gefahren');else{s.v=0;s.vx=0}}
- if(s&&mode==='play'&&!s.parkS&&!(s.count>0)&&s.t>3.5){s.parkS=1;const p=PARKT.hier();if(p&&!OFFEN.W.surf&&!PARKT.sag){PARKT.sag=1;toast('Dein '+FAHR.NAME[PARKT.m.a]+(WE==='laax'?' steht unten im Resort, neben dem Shop':' steht hier, gelber Punkt auf der Karte'))}}return r}}
+ if(s&&mode==='play'&&!s.parkS&&!(s.count>0)&&s.t>3.5){s.parkS=1;const p=PARKT.hier();if(p&&OFFEN.an&&!OFFEN.W.surf&&!PARKT.sag){PARKT.sag=1;toast('Dein '+FAHR.NAME[PARKT.m.a]+(WE==='laax'?' steht unten im Resort, neben dem Shop':WE==='orunca'?' wartet unten am Ziel in Flims':' steht hier, gelber Punkt auf der Karte'))}}return r}}
 for(const w in PARKT.P){const W=OW[w];if(!W||!W.radarZ)continue;const r0=W.radarZ;W.radarZ=function(g,q,k){r0.apply(this,arguments);const p=PARKT.hier();if(!p)return;const z=q(p[0],p[1]);g.fillStyle='#ffd23e';g.strokeStyle='#14202e';g.lineWidth=1.5;g.beginPath();g.roundRect(z[0]-4.5,z[1]-4.5,9,9,2.5);g.fill();g.stroke()}}
 if(typeof document!=='undefined'&&typeof setInterval==='function')setInterval(()=>{const b=document.getElementById('autob');if(b){const t=FAHR.ok()?'Einsteigen':'Weiterfahren';if(b.textContent!==t)b.textContent=t}},300);
