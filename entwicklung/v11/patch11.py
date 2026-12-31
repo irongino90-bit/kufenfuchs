@@ -510,6 +510,21 @@ N('r3.js',[("const lf=!!(S&&S.lift&&S.lift.L.art!=='schlepp'),an=OFFEN.an&&(OFFE
  ("let gp=f?0:spr('gp',S.imPipe?.12:gy,130,16);","let gp=f?0:spr('gp',OFFEN.an&&OFFEN.W.flieg?0:S.imPipe?.12:gy,130,16);")])
 open(P+'r3.js','a').write(D('r3steig11.js'))
 N('rueck11.js',[("const NEU={L:[[69,'Neue","const NEU={L:[[70,'Absteigen von Bike und Töff','Bremsen, bis er steht, dann «Absteigen». Das Rad bleibt stehen, du läufst zu Fuss weiter und holst es später.'],\n [70,'Landen und weiterfahren','Mit dem Gleitschirm am Laaxer Berg landen und auf dem Board weiterfahren. Am Hang hebst du mit «Abheben» wieder ab.'],\n [69,'Neue")])
+# ---- Runde 71: Betonoase nach Luftbild (swisstopo), Fotos (terrain-sud.ch) und Video (MBommeli) richtig gedreht. Die Fahrseite jeder Quarterpipe schaut in den Park
+N('offen.js',[("LIP(-9.6,84,-6.4,79.25,1.15,2.2,{dk:.8,e0:2.1,e1:2.6,bild:1}),        // lange bemalte Quarter im Osten","LIP(-6.4,79.25,-9.6,84,1.15,2.2,{dk:.8,e0:2.6,e1:2.1,bild:2}),        // das «Schiff» im Osten: die bemalte Seite schaut nach Westen zu den Fichten"),
+ ("LIP(2,81,5.9,83.6,.95,1.9,{dk:0,e1:1.9,rohr:1})","LIP(2,81,5.9,83.6,.95,1.9,{dk:0,e0:1.3,e1:1.9,rohr:1,r0:1})"),
+ ("LIP(-1.6,82.4,2,81,.95,1.9,{dk:.5,e0:1.2,rohr:1}),                       // Tasche daneben","LIP(-1.6,82.4,2,81,.95,1.9,{dk:0,e0:1.2,e1:1.3,rohr:1,r1:1}),LIP(2,81,-1.6,82.4,.95,1.9,{dk:0,e1:1.2,rohr:1}), // zweiter Schenkel: der Grat macht einen Bogen und ist auf beiden Seiten befahrbar"),
+ ("LIP(7.9,75.9,12.75,77.9,.9,1.9,{dk:.6,e0:1.4,e1:1.2,bild:2})","LIP(12.75,77.9,7.9,75.9,.9,1.9,{dk:.6,e0:1.2,e1:1.4,bild:1})"),
+ ("LIP(2.9,68.6,5.1,69.5,1,2,{dk:.7})","LIP(5.1,69.5,2.9,68.6,1,2,{dk:.7})"),
+ ("LIP(14.2,82.6,13.4,85,1.4,2,{dk:.25,bank:2.7,blech:1})","LIP(13.4,85,14.2,82.6,1.4,2,{dk:.25,bank:2.7,blech:1})"),
+ ("LIP(-14.6,92.6,-14.4,91.2,.85,1.6,{dk:.12}),LIP(-14.4,91,-14.2,89.6,.85,1.6,{dk:.12})","LIP(-14.4,91.2,-14.6,92.6,.85,1.6,{dk:.12}),LIP(-14.2,89.6,-14.4,91,.85,1.6,{dk:.12})"),
+ ("LIP(-3,95.4,-.75,92.6,.75,1.7,{dk:.9,rohr:1})","LIP(-4.3,93.3,-1.5,95.5,.75,1.7,{dk:1.6,rohr:1})")])
+N('r3.js',[("a0=L.rohr?-L.e0*.85:0,a1=L.rohr?L.l+L.e1*.85:L.l;","a0=L.rohr&&!L.r0?-L.e0*.85:0,a1=L.rohr&&!L.r1?L.l+L.e1*.85:L.l;"),("fl(-3.2,91.6,1.7,3,-.7,'#3aa79c')","fl(-5.1,97.2,1.9,3.2,-.7,'#3aa79c')"),
+ ("for(const f of OASE.fichten)g.add(fichte85(f[0]-o.x,gy(f[0],f[1])-oy,-(f[1]-o.d),f[2]));","for(const f of OASE.fichten){const y=gy(f[0],f[1])-oy;g.add(fichte85(f[0]-o.x,y+2.7,-(f[1]-o.d),f[2]-2.7));t.add(new T.CylinderGeometry(.2,.27,4.2,10),'#6b5442',f[0]-o.x,y+2.1,-(f[1]-o.d))}"),
+ ("L.bild===1?oaseMat('wal',.8):oaseMat('beton',.85),N=","L.bild===1?oaseMat('wal',.8):L.bild===2?oaseMat('lila',.8):oaseMat('beton',.85),N="),("oaseMat('beton',.85),L.bild===1?'bild':0)","oaseMat('beton',.85),L.bild?'bild':0)"),
+ ("W=c.width=n==='wal'?1024:512","W=c.width=n==='wal'||n==='lila'?1024:512"),("if(n==='beton'||n==='wal'){g.fillStyle","if(n==='beton'||n==='wal'||n==='lila'){g.fillStyle"),
+ ("  if(n==='wal'){// eigenes Bild","  if(n==='lila'){// eigenes Bild: violettes Wellenband mit rosa Verlauf\n   const q=g.createLinearGradient(120,0,960,0);q.addColorStop(0,'#6d63d8');q.addColorStop(.55,'#a79bee');q.addColorStop(1,'#f0c3cf');g.fillStyle=q;g.strokeStyle='#23222e';g.lineWidth=9;g.beginPath();g.moveTo(110,250);g.bezierCurveTo(180,120,300,130,380,190);g.bezierCurveTo(470,110,600,90,960,110);g.bezierCurveTo(930,260,820,360,640,350);g.bezierCurveTo(520,345,470,300,400,330);g.bezierCurveTo(330,400,190,390,110,250);g.fill();g.stroke();g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=6;for(let i=0;i<4;i++){g.beginPath();g.moveTo(420+i*110,300-i*22);g.quadraticCurveTo(480+i*110,250-i*22,540+i*100,280-i*22);g.stroke()}korn(6000,.1);fl(14,.3,()=>'#a9a69e')}\n  if(n==='wal'){// eigenes Bild")])
+N('rueck11.js',[("const NEU={L:[[70,'Absteigen","const NEU={L:[[71,'Betonoase richtig herum','Schiff, Wal und die Quarterpipes schauen jetzt in den Park. Der Grat bei den Fichten macht einen Bogen und geht auf beiden Seiten.','obeton',0],\n [70,'Absteigen")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

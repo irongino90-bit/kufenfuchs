@@ -660,7 +660,8 @@ window.OBER=OBER;OBER.bereit();
 // ===== Variante 11, Runde 57 (Nero 31.12., 11:08: «gibt es ein Update von der Version 11?»): «Was ist neu» im Startmenü und Hinweis auf eine neuere Fassung =====
 // Eine offene Seite lädt auf dem Handy nie von selbst neu. Darum fragt sie nach fassung.json (nur der Name der Fassung): beim Öffnen, beim Zurückkommen und alle fünf Minuten.
 // Neu geladen wird nie während der Fahrt: Knopf in Menü, Pause und am Schluss. War die Seite über zehn Minuten im Hintergrund und steht im Startmenü, lädt sie selber
-const NEU={L:[[70,'Absteigen von Bike und Töff','Bremsen, bis er steht, dann «Absteigen». Das Rad bleibt stehen, du läufst zu Fuss weiter und holst es später.'],
+const NEU={L:[[71,'Betonoase richtig herum','Schiff, Wal und die Quarterpipes schauen jetzt in den Park. Der Grat bei den Fichten macht einen Bogen und geht auf beiden Seiten.','obeton',0],
+ [70,'Absteigen von Bike und Töff','Bremsen, bis er steht, dann «Absteigen». Das Rad bleibt stehen, du läufst zu Fuss weiter und holst es später.'],
  [70,'Landen und weiterfahren','Mit dem Gleitschirm am Laaxer Berg landen und auf dem Board weiterfahren. Am Hang hebst du mit «Abheben» wieder ab.'],
  [69,'Neue Fahrphysik','Skateboard und BMX lenken über die Achsen: langsam eng, schnell weit. Der Fahrer liegt so weit im Bogen, wie es Tempo und Radius brauchen.','modus'],
  [69,'Velo und Töff halten an','Bremse halten, bis er steht. Nach vorn heisst weiterfahren.'],
@@ -692,7 +693,7 @@ const NEU={L:[[70,'Absteigen von Bike und Töff','Bremsen, bis er steht, dann «
  [46,'Bahnhof Aarau','Perrons, Unterführungen und Züge.','oaarau',1],
  [44,'Jahreszeiten','Frühling, Herbst und Winter an den echten Orten, in den Einstellungen.'],
  [43,'Tagebuch','Deine echten Sessions neben denen im Spiel, in der Schweizer Karte beim Ort.','karte']],
- r:70,neu:0,t:0,weg:0,lauf:0,
+ r:71,neu:0,t:0,weg:0,lauf:0,
  gesehen(v){try{if(v){localStorage.setItem('kf11_neu',String(v));return v}return+localStorage.getItem('kf11_neu')||0}catch(e){return this.r}},
  ruhig(){return mode!=='play'&&!(typeof REISE!=='undefined'&&REISE.an)&&!WIED.an&&['menu','pausem','end'].some(i=>document.getElementById(i).classList.contains('on'))},
  async frag(){if(this.lauf||window.MPFAD||!/^http/.test(location.href))return;this.lauf=1;this.t=Date.now();try{const r=await fetch('fassung.json?n='+this.t,{cache:'no-store'});if(r.ok){const q=await r.json();this.neu=q&&typeof q.s==='string'&&q.s!==STAND?q.s:0}}catch(e){}this.lauf=0;this.zeig()},

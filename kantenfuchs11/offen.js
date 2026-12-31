@@ -777,15 +777,15 @@ const BAHN=(id,x,d,ro,b,len,h,R,dk,sp)=>{const c=Math.cos(ro),s=Math.sin(ro),W=(
  return{id,x,d,ro,b,len,h,R,dk,sp:sp?1:0,y0,L,lok:(X,D)=>{const p=X-x,q=D-d;return[p*c-q*s,p*s+q*c]},W}};
 const OASE={
  B:[BAHN('mini',-20,20,Math.PI/2,5,7,.95,1.9,.62,0),BAHN('spine',-33,98,-2.03,6,18,1.65,2.3,1.2,1)],
- L:[LIP(-9.6,84,-6.4,79.25,1.15,2.2,{dk:.8,e0:2.1,e1:2.6,bild:1}),        // lange bemalte Quarter im Osten
-  LIP(2,81,5.9,83.6,.95,1.9,{dk:0,e1:1.9,rohr:1}),LIP(5.9,83.6,2,81,.95,1.9,{dk:0,e0:1.9,rohr:1}), // Grat mit Rohr, vorne rund ausgezogen
-  LIP(-1.6,82.4,2,81,.95,1.9,{dk:.5,e0:1.2,rohr:1}),                       // Tasche daneben
-  LIP(7.9,75.9,12.75,77.9,.9,1.9,{dk:.6,e0:1.4,e1:1.2,bild:2}),            // Quarter im Nordwesten
-  LIP(2.9,68.6,5.1,69.5,1,2,{dk:.7}),                                       // schmale Quarter im Norden mit Betonzunge
-  LIP(14.2,82.6,13.4,85,1.4,2,{dk:.25,bank:2.7,blech:1}),                   // Blechbank im Westen
+ L:[LIP(-6.4,79.25,-9.6,84,1.15,2.2,{dk:.8,e0:2.6,e1:2.1,bild:2}),        // das «Schiff» im Osten: die bemalte Seite schaut nach Westen zu den Fichten
+  LIP(2,81,5.9,83.6,.95,1.9,{dk:0,e0:1.3,e1:1.9,rohr:1,r0:1}),LIP(5.9,83.6,2,81,.95,1.9,{dk:0,e0:1.9,rohr:1}), // Grat mit Rohr, vorne rund ausgezogen
+  LIP(-1.6,82.4,2,81,.95,1.9,{dk:0,e0:1.2,e1:1.3,rohr:1,r1:1}),LIP(2,81,-1.6,82.4,.95,1.9,{dk:0,e1:1.2,rohr:1}), // zweiter Schenkel: der Grat macht einen Bogen und ist auf beiden Seiten befahrbar
+  LIP(12.75,77.9,7.9,75.9,.9,1.9,{dk:.6,e0:1.2,e1:1.4,bild:1}),            // Quarter im Nordwesten
+  LIP(5.1,69.5,2.9,68.6,1,2,{dk:.7}),                                       // schmale Quarter im Norden mit Betonzunge
+  LIP(13.4,85,14.2,82.6,1.4,2,{dk:.25,bank:2.7,blech:1}),                   // Blechbank im Westen
   LIP(-10.3,99.6,-7.9,99,1.5,2.2,{dk:.5,blech:2}),LIP(-13.2,97.6,-11.7,98.4,.9,1.8,{dk:.3,blech:2}), // zwei Stahlrampen im Südosten
-  LIP(-14.6,92.6,-14.4,91.2,.85,1.6,{dk:.12}),LIP(-14.4,91,-14.2,89.6,.85,1.6,{dk:.12}), // zwei kleine Quarters nebeneinander
-  LIP(-3,95.4,-.75,92.6,.75,1.7,{dk:.9,rohr:1})]};                          // Quarter am Ende der langen Platte
+  LIP(-14.4,91.2,-14.6,92.6,.85,1.6,{dk:.12}),LIP(-14.2,89.6,-14.4,91,.85,1.6,{dk:.12}), // zwei kleine Quarters nebeneinander
+  LIP(-4.3,93.3,-1.5,95.5,.75,1.7,{dk:1.6,rohr:1})]};                          // Quarter am Ende der langen Platte
 OASE.curbs=[[-8.4,88,2.4,-25,.2],[3.6,90,3.2,140,.3],[-4.6,74,4.5,75,.42]];OASE.container=[[-14,58,90,'#2c63b8'],[-36,44,20,'#e0c22a'],[-41,41,24,'#c9502f']];OASE.fichten=[[-1.5,86.4,15],[-3.9,89.4,12.5]];OASE.alle=OASE.L.concat(...OASE.B.map(b=>b.L));
 OASE.hoch=(x,d)=>{let y=0;for(const L of OASE.L)if(Math.abs(x-L.ax)<12&&Math.abs(d-L.ad)<12)y=Math.max(y,lipY(L,x,d));for(const b of OASE.B){const [a,u]=b.lok(x,d);if(Math.abs(a)<=b.b/2&&Math.abs(u)<=b.len/2){let z=0;for(const L of b.L)z=Math.max(z,lipY(L,x,d));y=Math.max(y,b.y0+z)}}return y};
 {const X0=-64,X1=26,D0=4,D1=116,platte=(x,d)=>Math.min(x+62,24-x,d-6,114-d);
