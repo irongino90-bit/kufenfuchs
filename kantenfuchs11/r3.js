@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2031.12.%2007%3A42%20Erlinsbach';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2031.12.%2007%3A42%20Erlinsbach';
-import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2031.12.%2007%3A42%20Erlinsbach';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2031.12.%2007%3A42%20Erlinsbach';
+import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2031.12.%2008%3A16%20Autobahn';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2031.12.%2008%3A16%20Autobahn';
+import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2031.12.%2008%3A16%20Autobahn';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2031.12.%2008%3A16%20Autobahn';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten
@@ -2646,10 +2646,10 @@ function autoNetz(art){const g=new T.Group(),t=new Teile(),l=new Teile(),B=1.86;
  const k=halleTex(96,192,(x,w,h)=>{const I=x.createImageData(w,h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const z=1-j/h,q=Math.abs(i/w-.5)*2,b=.12+1.5*z,e=klem((b-q)/(.1+.6*z),0,1)*klem((1-q)*4,0,1),v=e*e*(3-2*e)*Math.min(1,z*9)*Math.pow(1-z,.9)*.8,o=(j*w+i)*4;I.data[o]=255*v;I.data[o+1]=236*v;I.data[o+2]=190*v;I.data[o+3]=255}x.putImageData(I,0,0)}),K=new T.Mesh(new T.PlaneGeometry(19,34,4,10).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:k,transparent:true,depthWrite:false,toneMapped:false,fog:false,side:T.DoubleSide,blending:T.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-20,polygonOffsetUnits:-400}));K.renderOrder=4;K.frustumCulled=false;g.userData={L,K};return g}
 // Wegweiser dort, wo es zum andern Ort weitergeht (eigene Tafel, Standort geschätzt)
 const TOB={};
-function torBild(){for(const w in TOB)TOB[w].visible=w===WE;let g=TOB[WE];if(!g){const T_=AWEG[WE].tor,km=(REISE.weg(REISE.ort(WE),REISE.ort(T_.z))||{km:6}).km,p=AWEG[WE].an(),n=Math.sin(p[2]),c=Math.cos(p[2]),x=T_.x-c*5.4+n*2,d=T_.d+n*5.4+c*2,t=new Teile(),y=WE==='oaarau'?UNT.hoehe(T_.x,T_.d,undefined,AAR.y(T_.x,T_.d)):FAHR.gy(x,d);g=TOB[WE]=new T.Group();for(const s of [-1,1])t.stab([s*.95,y-4,0],[s*.95,y+3.1,0],.05,'#8d959c',8);t.add(new T.BoxGeometry(2.5,.95,.06),'#c9ced2',0,y+2.6,-.04);g.add(new T.Mesh(t.fertig(),BKUN));
-  const tx=halleTex(512,190,(q,W,H)=>{q.fillStyle='#1c4f9c';q.fillRect(0,0,W,H);q.strokeStyle='#fff';q.lineWidth=7;q.strokeRect(9,9,W-18,H-18);q.fillStyle='#fff';q.textBaseline='middle';q.font='700 74px Helvetica,Arial,sans-serif';q.textAlign='left';q.fillText(T_.n,34,76,W-68);q.font='600 48px Helvetica,Arial,sans-serif';q.fillText(km+' km',34,146)}),m=new T.Mesh(new T.PlaneGeometry(2.4,.89),new T.MeshStandardMaterial({map:tx,roughness:.5}));m.position.set(0,y+2.6,0);g.add(m);g.position.set(x,0,-d);
+function torBild(){for(const w in TOB)TOB[w].visible=w===WE;let G=TOB[WE];if(!G){G=TOB[WE]=new T.Group();for(const T_ of AWEG[WE].tore){const km=T_.z?(REISE.weg(REISE.ort(WE),REISE.ort(T_.z))||{km:6}).km+' km':'Laax, Zürich, alle Spots',p=T_.an?T_.an():AWEG[WE].an(),n=Math.sin(p[2]),c=Math.cos(p[2]),v=T_.z?5.4:7.4,x=T_.x-c*v+n*2,d=T_.d+n*v+c*2,t=new Teile(),y=WE==='oaarau'?UNT.hoehe(T_.x,T_.d,undefined,AAR.y(T_.x,T_.d)):FAHR.gy(x,d),g=new T.Group();for(const s of [-1,1])t.stab([s*.95,y-4,0],[s*.95,y+3.1,0],.05,'#8d959c',8);t.add(new T.BoxGeometry(2.5,.95,.06),'#c9ced2',0,y+2.6,-.04);g.add(new T.Mesh(t.fertig(),BKUN));
+  const tx=halleTex(512,190,(q,W,H)=>{q.fillStyle=T_.z?'#1c4f9c':'#1f7a45';q.fillRect(0,0,W,H);q.strokeStyle='#fff';q.lineWidth=7;q.strokeRect(9,9,W-18,H-18);q.fillStyle='#fff';q.textBaseline='middle';q.font='700 74px Helvetica,Arial,sans-serif';q.textAlign='left';q.fillText(T_.n,34,76,W-68);q.font='600 '+(T_.z?48:38)+'px Helvetica,Arial,sans-serif';q.fillText(km,34,146)}),m=new T.Mesh(new T.PlaneGeometry(2.4,.89),new T.MeshStandardMaterial({map:tx,roughness:.5}));m.position.set(0,y+2.6,0);g.add(m);if(!T_.z)g.scale.setScalar(1);g.position.set(x,0,-d);
   // Tafel schaut dem entgegen, der hinausfährt
-  g.rotation.y=Math.atan2(n,-c)}if(g.parent!==world)world.add(g);g.visible=true}
+  g.rotation.y=Math.atan2(n,-c);G.add(g)}}if(G.parent!==world)world.add(G);G.visible=true}
 function autoBild(){const F=FAHR,da=F.da&&F.ok(),art=F.art();for(const k in AUB){AUB[k].visible=da&&+k===art;AUB[k].userData.K.visible=false}if(!da){for(const w in TOB)TOB[w].visible=false;return}torBild();const g=AUB[art]||(AUB[art]=autoNetz(art));if(g.parent!==world)world.add(g);g.visible=true;
  const n=Math.sin(F.h),c=Math.cos(F.h),W=OFFEN.W,Y=(a,b)=>{const y=W.Y(F.x+n*a+c*b,F.d+c*a-n*b);return Math.abs(y-F.y)<1.2?y:F.y};let v,h,l,r;if(F.an){v=Y(1.5,0);h=Y(-1.5,0);l=Y(0,-.8);r=Y(0,.8)}else{const Z=(a,b)=>F.gy(F.x+n*a+c*b,F.d+c*a-n*b);v=Z(1.5,0);h=Z(-1.5,0);l=Z(0,-.8);r=Z(0,.8)}
  g.rotation.order='YXZ';const wp=F.an?F.h-0:F.h;g.position.set(F.x,(v+h)/2+.07,-F.d);g.rotation.set(Math.atan2(v-h,3),-wp,Math.atan2(r-l,1.6)-(F.an?F.k*F.v*.012:0));
