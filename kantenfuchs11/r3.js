@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2001.01.%2010%3A04%20Hausw%C3%A4nde';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2001.01.%2010%3A04%20Hausw%C3%A4nde';
-import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2001.01.%2010%3A04%20Hausw%C3%A4nde';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2001.01.%2010%3A04%20Hausw%C3%A4nde';
+import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2001.01.%2010%3A30%20Hilfe';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2001.01.%2010%3A30%20Hilfe';
+import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2001.01.%2010%3A30%20Hilfe';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2001.01.%2010%3A30%20Hilfe';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten

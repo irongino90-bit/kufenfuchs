@@ -761,6 +761,11 @@ N('aare.js',[("const akI=(a,e,st)=>{const q=klem(e/st,0,a.length-1),i=Math.min(a
 N('r3.js',[("const u=aareUfer(d,s);let b=-1,m=1e9;for(let i=3;i<nx-3;i++){const q=Math.abs(COLX[i]-s*u);if(q<m){m=q;b=i}}if(m<3){X[b]=s*(u+.06);X[b-s]=s*(u-.3)}}",
 "const u=aareUfer(d,s);let b=-1,m=1e9;for(let i=3;i<nx-3;i++){const q=Math.abs(COLX[i]-s*45.5);if(q<m){m=q;b=i}}const c=Math.abs(COLX[b]),ci=Math.abs(COLX[b-s]),Ra=Math.max(150,u+30);for(let i=b;i>=0&&i<nx&&Math.abs(COLX[i])<Ra;i+=s)X[i]=s*(u+.06+(Math.abs(COLX[i])-c)*(Ra-u-.06)/(Ra-c));for(let i=b-s;s*COLX[i]>15;i-=s)X[i]=s*(15+(s*COLX[i]-15)*(u-15.3)/(ci-15))}")])
 N('rueck11.js',[("const NEU={L:[[91,'Fahrer am Berg","const NEU={L:[[92,'Hauswände und Aareufer','Häuser haben Türen, Läden, Sprossen und Einfassungen, jedes Haus in seinem Stil, die Altstadt von Aarau ist farbiger. Das Ufer der Aare und die Inselspitzen sind rund statt zackig.','oaarau',0],[91,'Fahrer am Berg")])
+# Runde 93: Hilfe (hilfe11.js). Der alte Text zu «Motocross: Gas» beschrieb die Richtung verkehrt
+N('index.html',[("nach vorn lehnen bremst. Nach hinten lehnen: Gas gibt es nur, solange du dich nach hinten lehnst","nach hinten lehnen bremst. Nach vorn lehnen: Gas gibt es nur, solange du dich nach vorn lehnst")])
+N('menu10.js',[("// ---- Blättern: Kopf mit Zurück","window.ZEILE=zeile;\n// ---- Blättern: Kopf mit Zurück")])
+open(P+'rueck11.js','a').write(D('hilfe11.js'))
+N('rueck11.js',[("const NEU={L:[[92,'Hauswände","const NEU={L:[[93,'Hilfe neu','Zeigt mit Bild, wie du mit deiner Spielart und deiner Sportart fährst. Prüft, ob Bewegung und Mikrofon ankommen, und hat zu jedem Problem gleich den passenden Regler.','modus'],[92,'Hauswände")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
