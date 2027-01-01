@@ -24,7 +24,7 @@ try:
   los('schnee');ok(D()=='Lava,0,3,0,-','Fantasiewelt: das Übliche',D())
   los('oerli');g.evaluate("SETS.speichern('erli')");los('obeton');g.evaluate("RIDER.d.bs=1;RIDER.merk();SETS.speichern('aarau')");los('oerli');ok(D()=='Lava,0,3,0,erli','Erlinsbach eigenes Set',D());los('oaarau');ok(D()=='Lava,0,1,0,aarau','von Set zu Set',D())
   g.reload();da();ok(D()=='Lava,0,1,0,aarau','nach dem Neuladen',D());los('schnee');ok(D().endswith('-'),'danach das Übliche',D())
-  g.evaluate("menu()");g.click('#riderb');g.wait_for_timeout(500);g.click('#riderm .reit button:has-text("Sets")');g.wait_for_timeout(400);ok(g.locator('#riderm .setz').count()==9,'Reiter Sets mit neun Orten',g.locator('#riderm .setz').count());g.wait_for_timeout(1500);g.screenshot(path='/tmp/s/st1.png')
+  g.evaluate("menu()");g.click('#riderb');g.wait_for_timeout(500);g.click('#riderm .reit button:has-text("Sets")');g.wait_for_timeout(400);ok(g.locator('#riderm .setz').count()==10,'Reiter Sets mit zehn Orten',g.locator('#riderm .setz').count());g.wait_for_timeout(1500);g.screenshot(path='/tmp/s/st1.png')
   g.click('#riderm .setz[data-ort=laax] button.l');ok(g.evaluate("!SETS.d.o.laax"),'entfernt');los('laax');ok(D().endswith('-'),'Laax wieder ohne Set',D())
   los('oaarau');g.evaluate("SETS.weg('aarau')");ok(D().endswith('-'),'Entfernen am Ort zieht das Übliche an',D())
   g.evaluate("localStorage.setItem('kf11_sets','{\"o\":{\"laax\":5,\"xx\":{}},\"an\":\"laax\",\"u\":3}');SETS.lade()");ok(g.evaluate("Object.keys(SETS.d.o).length===0&&SETS.d.an===null"),'kaputter Eintrag schadet nicht')

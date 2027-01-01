@@ -726,6 +726,9 @@ N('r3.js',[("const api={",D('r3strecke11.js')+"const api={"),("onagens|osegnes|o
  ("const G_=[];if(LI)for(const q of AAR.T)","const G_=[];if(LI&&WE==='oaarau')for(const q of AAR.T)"),("T_.z?(REISE.weg(REISE.ort(WE),REISE.ort(T_.z))||{km:6}).km+' km'","T_.km?T_.km:T_.z?(REISE.weg(REISE.ort(WE),REISE.ort(T_.z))||{km:6}).km+' km'")])
 # ---- Runde 88: Unterführung an der Aare (unter11.js), Uferweg unter dem Pont Neuf durch (aarau11.js), Auto vor dem Tor daheim (r3heim11.js)
 N('rueck11.js',[("const NEU={L:[[87,'Selber","const NEU={L:[[88,'Unterführung an der Aare','In Aarau vom Parkplatz unter der Flösserstrasse durch ans Ufer und unter dem Pont Neuf weiter. Daheim steht das Tor offen, davor dein Auto.','oaarau','oaaf'],\n [87,'Selber")])
+# ---- Runde 89: Bremgarten nach Fotos: Mauer, Blöcke, Tafeln, Turm, Fachwerkhaus (reuss11.js, r3reuss11.js), Wasser flaschengrün
+N('r3.js',[("diffuseColor.rgb=mix(sB<.35?vec3(.03,.085,.06):vec3(.035,.13,.1),sB<.35?vec3(.13,.24,.16):vec3(.12,.27,.2),smoothstep(.3,.75,a)*.6+.3*cv);o_s=max(o_s*.35,","float ob=1.-smoothstep(-46.,-37.,vQ.y);if(sB>.35){o_w*=1.-.45*ob;o_g*=1.-.45*ob;}diffuseColor.rgb=mix(sB<.35?vec3(.03,.085,.06):vec3(.024,.062,.02),sB<.35?vec3(.13,.24,.16):vec3(.082,.165,.058),smoothstep(.3,.75,a)*(sB<.35?.6:.42)+.3*cv);o_s=max(o_s*(sB<.35?.35:.3-.24*ob),")])
+N('rueck11.js',[("const NEU={L:[[88,'Unterf","const NEU={L:[[89,'Bremgarten nach Fotos','Betonmauer mit Steinblöcken, Tafeln, Turm und Fachwerkhaus, zugewachsenes Waldufer und flaschengrünes Wasser.','osurf1',0],\n [88,'Unterf")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
