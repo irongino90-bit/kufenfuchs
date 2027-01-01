@@ -839,6 +839,16 @@ N('r3.js',[("const api={",D('r3leicht11.js')+"const api={leicht:leichtInfo,"),("
  ("function zeig(){if(SLB.m)","function zeig(){try{leichtBoden();leichtSchatten()}catch(e){if(!LEICHT.f){LEICHT.f=1;console.error('Leicht',e)}}if(SLB.m)"),
  ("if(INNEN11[o.t])return INNEN11[o.t](o);","if(INNEN11[o.t]){const g=INNEN11[o.t](o),L=[];if(g&&g.traverse&&LEICHT.an)g.traverse(c=>{if(c.children.length>60)L.push(c)});for(const c of L)grobBund(c);return g}")])
 N('rueck11.js',[("const NEU={L:[[98,'Fahrer","const NEU={L:[[99,'Leichter fürs Handy','Fernes Land und Strassenzüge brauchen weniger Rechenarbeit, am meisten in Laax. Das Bild bleibt gleich.','oufer','oufk'],[98,'Fahrer")])
+# Runde 100: Fahrer aus weniger Einzelteilen. Schuhe, Achsen, Bindungen und Locken je Stoff in einem Netz; der Stoff bleibt derselbe, Farbwechsel wirken weiter
+N('mensch.js',[("export function menschBau(T,fill){",D('teil11.js')+"export function menschBau(T,fill){"),
+ ("st,-.108,.112,0,.06)}}","st,-.108,.112,0,.06);teilBund(T,b)}}"),
+ ("skate.userData.rad.push(r,l)}}skate.userData.gr","skate.userData.rad.push(r,l)}teilBund(T,a,skate.userData.rad)}skate.userData.gr"),
+ ("   (brett.userData.sh=brett.userData.sh||[]).push(b.children","   teilBund(T,b);(brett.userData.sh=brett.userData.sh||[]).push(b.children"),
+ ("  for(let i=0;i<8;i++){const w=2.0+i*.33;const h=add(","  {const vor=new Set();for(let i=0;i<8;i++){const w=2.0+i*.33;const h=add("),
+ ("h.rotation.set(-.2*Math.sin(w),0,.2*Math.cos(w))}","h.rotation.set(-.2*Math.sin(w),0,.2*Math.cos(w));vor.add(h)}const el=[...vor][0].parent;teilBund(T,el,el.children.filter(c=>!vor.has(c)))}")])
+N('rueck11.js',[("const NEU={L:[[99,'Leichter","const NEU={L:[[100,'Das Brett liegt auf dem Schnee','Seit der neuen Grösse steckten Snowboard und Ski fast ganz im Schnee, das ist behoben. Dazu braucht das Spiel nochmals weniger Rechenarbeit, am meisten am Pont Neuf.','laax',0],[99,'Leichter")])
+# Seit Runde 98 lag das Snowboard zu tief: Der Fahrer wurde kleiner, die Einsinktiefe blieb. Jetzt liegt der Belag knapp im Schnee, im Tiefschnee etwas mehr
+N('r3.js',[(";last.tief=(last.tief||0)+(ti-(last.tief||0))","-(SK||S.air||S.grind||S.ramp||st.fig||S.zuFuss||S.lift||S.fall?0:.05+.4*(.03*dr+pu*.06));last.tief=(last.tief||0)+(ti-(last.tief||0))"),("P.tief=last.tief}","P.tief=Math.max(.02,last.tief+(last.tief<.03?.05:0))}")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

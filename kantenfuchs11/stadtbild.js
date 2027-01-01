@@ -1,8 +1,8 @@
 // Kantenfuchs 9: was in der Hangstadt herumsteht. Häuser, Krane, Container, Laternen und Schilder werden je Geländestück zu wenigen Netzen verschmolzen.
 // Alle Namen, Schilder und Formen sind erfunden.
 import * as T from './three.module.min.js';
-import {canv,zz,fassadeTex,laubTex,zweigTex,WU,oberfl} from './optik.js?v=V11%20%C2%B7%2001.01.%2016%3A04%20Leicht';
-import {schildGeo,schildMat,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2001.01.%2016%3A04%20Leicht';
+import {canv,zz,fassadeTex,laubTex,zweigTex,WU,oberfl} from './optik.js?v=V11%20%C2%B7%2001.01.%2016%3A59%20Brett';
+import {schildGeo,schildMat,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2001.01.%2016%3A59%20Brett';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
 export function stadtTeile(q){const {M,MM,BET,BET2,CF,mat,box,zyl,LS,LK}=q,FM=[];
  const putz=i=>{if(!FM[i]){FM[i]=new T.MeshStandardMaterial({map:fassadeTex(i,0),emissiveMap:fassadeTex(i,1),emissive:'#ffffff',emissiveIntensity:0,vertexColors:true,roughness:.86});FM[i].userData.uv=1}return FM[i]};
@@ -84,9 +84,9 @@ if(bK>.5&&(gl_VertexID/6)%5>1)transformed=vec3(0.,2.,0.);
   const t=F.st,M1=[.04,.45,.02],M2=[.07,F.y0*.75,-.03],M3=[.02,F.y0+F.h*.42,.04];add([0,-.35,0],M1,t[0]*1.55,t[0]);add(M1,M2,t[0],t[1]);add(M2,M3,t[1],t[1]*.45);
   L.slice(0,-1).forEach((k,i)=>{const h=.1+.8*Math.max(0,Math.min(1,(k[1]-F.y0)/F.h-.15)),a=[M2[0]+(M3[0]-M2[0])*h,M2[1]+(M3[1]-M2[1])*h,M2[2]+(M3[2]-M2[2])*h],mi=[(a[0]+k[0])*.5,(a[1]+k[1])*.5-.12,(a[2]+k[2])*.5];add(a,mi,t[1]*.5,t[1]*.33);add(mi,[k[0],k[1],k[2]],t[1]*.33,t[1]*.12)});
   LG=BL[q]={g,s:mergeGeometries(S),lm:laubMat(),sm:BL.sm||(BL.sm=oberfl(M('#6a5440'),'rinde'))};return LG}
- const FGA=[];function laubFern(q=0){q%=3;if(FGA[q])return FGA[q];const G=[],F=BF[q],n0=[];ballen(q).sort((a,b)=>b[3]-a[3]).slice(0,8).forEach((k,ki)=>{const s=new T.IcosahedronGeometry(k[3]*(ki<3?1.05:1.2),ki<3?1:0),po=s.attributes.position;for(let i=0;i<po.count;i++){const a=po.getX(i),b=po.getY(i),c=po.getZ(i),f=1+.3*Math.sin(a*7.3+k[0]*9)*Math.cos(b*6.1+k[2]*5)*Math.sin(c*8.7+k[1]);po.setXYZ(i,a*f*1.06,b*f*.9,c*f*1.06)}
+ const FGA=[];function laubFern(q=0,w=0){q=q%3+(w?3:0);if(FGA[q])return FGA[q];const Q=q;q%=3;const G=[],F=BF[q],n0=[];ballen(q).sort((a,b)=>b[3]-a[3]).slice(0,8).forEach((k,ki)=>{const s=new T.IcosahedronGeometry(k[3]*(ki<3?w?1.17:1.05:1.2),ki<3&&!w?1:0),po=s.attributes.position;for(let i=0;i<po.count;i++){const a=po.getX(i),b=po.getY(i),c=po.getZ(i),f=1+.3*Math.sin(a*7.3+k[0]*9)*Math.cos(b*6.1+k[2]*5)*Math.sin(c*8.7+k[1]);po.setXYZ(i,a*f*1.06,b*f*.9,c*f*1.06)}
    const N=new Float32Array(po.count*3);for(let i=0;i<po.count;i++){const a=po.getX(i),b=po.getY(i),c=po.getZ(i),l=Math.hypot(a,b,c)||1;N.set([a/l,b/l,c/l],i*3)}s.setAttribute('normal',new T.BufferAttribute(N,3));s.translate(k[0],k[1],k[2]);s.deleteAttribute('uv');G.push(s)});
-  const nL=G.reduce((a,g)=>a+g.attributes.position.count,0),z=new T.CylinderGeometry(F.st[1],F.st[0],F.y0+1,5).toNonIndexed();z.translate(0,(F.y0+1)/2-.3,0);z.deleteAttribute('uv');G.push(z);const g=FGA[q]=mergeGeometries(G),P=g.attributes.position,N=g.attributes.normal,a=new Float32Array(P.count*3),f=new T.Color();
+  const nL=G.reduce((a,g)=>a+g.attributes.position.count,0),z=new T.CylinderGeometry(F.st[1],F.st[0],F.y0+1,5).toNonIndexed();z.translate(0,(F.y0+1)/2-.3,0);z.deleteAttribute('uv');G.push(z);const g=FGA[Q]=mergeGeometries(G),P=g.attributes.position,N=g.attributes.normal,a=new Float32Array(P.count*3),f=new T.Color();
   for(let i=0;i<P.count;i++){f.set(i<nL?'#617a35':'#5a4632').multiplyScalar(i<nL?(.5+.5*lichtKr(q,P.getX(i),P.getY(i),P.getZ(i)))*(.6+.4*Math.max(0,N.getY(i)*.5+.5)):1);a.set([f.r,f.g,f.b],i*3)}g.setAttribute('color',new T.BufferAttribute(a,3));return g}
  function laubAlt(){if(LG)return LG;const p=[],n=[],uv=[],r=zz(77),v=new T.Vector3(),m=new T.Matrix4(),e=new T.Euler();const klump=[];for(let i=0;i<17;i++){const a=i*2.4,h=i/16,R=(.35+1.35*Math.sin(Math.PI*(.18+.72*h)))*(.75+.4*r());klump.push([Math.cos(a)*R,3+h*3.1,Math.sin(a)*R,1.25+.5*r()])}
   for(const k of klump)for(let j=0;j<3;j++){e.set((r()-.5)*1.4,r()*3.14,(r()-.5)*1);m.makeRotationFromEuler(e);const s=k[3]*1.12,Q=[[-s,-s,0,0],[s,-s,1,0],[s,s,1,1],[-s,-s,0,0],[s,s,1,1],[-s,s,0,1]];for(const q of Q){v.set(q[0],q[1],0).applyMatrix4(m);p.push(k[0]+v.x,k[1]+v.y,k[2]+v.z);const x=k[0]+v.x*.6,y=k[1]+v.y*.6-3.7,z=k[2]+v.z*.6,l=Math.hypot(x,y,z)||1;n.push(x/l,y/l*.7+.35,z/l);uv.push(q[2],q[3])}}

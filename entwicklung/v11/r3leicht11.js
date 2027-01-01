@@ -9,8 +9,11 @@ function leichtIndex(g){const ps=g.attributes.position,p=ps.array,nr=CR+1,nx=ps.
   if(glatt(r,i,R,I)){const a=r*nx+i,b=r*nx+I,c=R*nx+i,e=R*nx+I;X.push(a,b,c,b,e,c);return}const h=z/2;teil(r,i,h);teil(r,i+h,h);teil(r+h,i,h);teil(r+h,i+h,h)};
  for(let r=0;r<CR;r+=8)for(let i=0;i<nx-1;i+=8)teil(r,i,8);return X.length<alt.length*.8?new T.BufferAttribute(new alt.constructor(X),1):null}
 function leichtBoden(){let neu=0;const c=cam.position;for(const G of ST.values()){const m=G.children[0];if(!G.visible||!m||!m.isMesh||!m.geometry.index)continue;const g=m.geometry,u=g.userData;if(!g.boundingBox)g.computeBoundingBox();
-  const D=g.boundingBox.distanceToPoint(c),weit=LEICHT.an&&D>(u.weit?LEICHT.ab-8:LEICHT.ab);if(weit===!!u.weit)continue;
+  const D=g.boundingBox.distanceToPoint(c);if(SK&&G.userData.fern)leichtBaum(G,D);const weit=LEICHT.an&&D>(u.weit?LEICHT.ab-8:LEICHT.ab);if(weit===!!u.weit)continue;
   if(weit){if(u.grob===undefined){if(neu++>0)continue;u.fein=g.index;u.grob=leichtIndex(g)}if(u.grob)g.setIndex(u.grob);u.weit=1}else{if(u.grob)g.setIndex(u.fein);u.weit=0}}}
+// Laubbäume ab 150 m aus der Hälfte der Dreiecke
+let LBG=null;function leichtBaum(G,D){const u=G.userData,w=LEICHT.an&&D>(u.bw?140:150)?1:0;if(w===(u.bw||0))return;if(!LBG){const t=teile();LBG=[0,1].map(z=>[0,1,2].map(q=>t.laubFern(q,z)))}u.bw=w;
+ for(const g of [u.nah,u.fern])if(g)for(const m of g.children){if(!m.isInstancedMesh||m.material.colorWrite===false||m.material===schatM)continue;const q=LBG[1-w].indexOf(m.geometry);if(q>=0)m.geometry=LBG[w][q]}}
 // Gleicher Stoff, gleicher Aufbau, ohne eigene Lage: in Feldern von rund 380 m ein Netz statt viele
 function grobBund(g,Z=380){const F=new Map(),c=new T.Vector3();for(const m of g.children){if(!m.isMesh||m.isInstancedMesh||m.isSkinnedMesh||m.children.length||m.name||Object.keys(m.userData).length||Array.isArray(m.material)||m.material.transparent||!m.visible||m.renderOrder)continue;
   if(m.position.lengthSq()||m.rotation.x||m.rotation.y||m.rotation.z||m.scale.x!==1||m.scale.y!==1||m.scale.z!==1)continue;const G=m.geometry;if(G.attributes.position.count>60000||Object.keys(G.morphAttributes).length||G.groups.length)continue;if(!G.boundingBox)G.computeBoundingBox();const b=G.boundingBox;if(Math.max(b.max.x-b.min.x,b.max.z-b.min.z)>Z*1.2)continue;b.getCenter(c);

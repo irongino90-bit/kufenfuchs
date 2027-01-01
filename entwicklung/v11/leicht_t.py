@@ -16,6 +16,10 @@ try:
    ok(n['loch']<.002,w,'Boden ohne Loch',round(n['loch'],5));ok(n['ring'] in(True,None),w,'fernes Land einmal');ok(n['t']<=a['t']*1.01 and n['c']<270,w,'nicht schwerer, Aufrufe',n['c'])
    if st:ok(n['n']>0 and n['grob']<n['fein']*.8,w,'ferner Boden leichter')
    z=g.evaluate("()=>{R3.leicht(false);const a=R3.leicht(false).n;R3.leicht(true);return a}");ok(z==0,w,'lässt sich ganz zurückstellen')
+  # Runde 100: das Snowboard liegt auf dem Schnee, nicht darunter; ferne Bäume an der Aare sind leichter; Schuhe aus wenigen Teilen
+  for w in ['laax','schnee']:
+   y=g.evaluate("(w)=>{weltStart(w);start(0);S.count=0;mode='play';for(let i=0;i<100;i++)upd(1/60);for(let i=0;i<30;i++){upd(1/60);R3.render(S,fox3())}return [R3.figur().matrixWorld.elements[13]-surf(S.x,S.d),S.air]}",w);ok(y[1] or -.05<y[0]<.03,w,'Belag auf dem Schnee',round(y[0],3))
+  n=g.evaluate("()=>{let n=0;R3.figur().traverse(m=>{if(m.isMesh){let v=1,p=m;while(p){v=v&&p.visible;p=p.parent}n+=v?1:0}});return n}");ok(n<62,'Einzelteile am Fahrer',n)
   ok(not E,'keine Fehler',E[:3]);b.close()
 finally:srv.terminate()
 print('alles gut' if not F else 'FEHLER: %d'%len(F))

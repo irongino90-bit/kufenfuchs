@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2001.01.%2016%3A04%20Leicht';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2001.01.%2016%3A04%20Leicht';
-import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2001.01.%2016%3A04%20Leicht';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2001.01.%2016%3A04%20Leicht';
+import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2001.01.%2016%3A59%20Brett';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2001.01.%2016%3A59%20Brett';
+import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2001.01.%2016%3A59%20Brett';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2001.01.%2016%3A59%20Brett';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten
@@ -1741,7 +1741,7 @@ function render(R,st,film){
  {const q=Math.abs(Math.sin(st.th)),z=!S.grind?0:SB()?-.105-.1*q:SK?-.035+.03*q:-.015+.03*q;last.gr=(last.gr||0)+(z-(last.gr||0))*Math.min(1,dtR*16)}
  foxP.position.set(R.x,R.y,-R.d);foxG.position.set(0,last.gr+hv-(SK&&!WA()&&bt===1&&!st.fig&&!(typeof BMX!=='undefined'&&BMX.an())&&!(OFFEN.an&&OFFEN.W.mx)&&!S.zuFuss&&!S.lift?.053:0)+(SK?CFG.fahrw!==0&&!R.hover?.016:.05:S.grind||S.ramp?.03:0),0);
  // Im Schnee liegt das Brett im Schnee: auf der Piste ganz wenig, im Pulver tief, je nach Druck auf der Kante, Landung und Tempo
- {const pu=1-praep(R.x,R.d),dr=Math.abs(st.edge||0),ti=SK||S.air||S.grind||S.ramp?0:.03+.03*dr+pu*(.035+.03*dr+.04*(st.sq||0)+.02*Math.abs(st.press||0)+.025*(1-klem((R.v2||0)/20,0,1)));last.tief=(last.tief||0)+(ti-(last.tief||0))*Math.min(1,dtR*(ti>(last.tief||0)?14:8));foxG.position.y-=last.tief;P.tief=last.tief}
+ {const pu=1-praep(R.x,R.d),dr=Math.abs(st.edge||0),ti=SK||S.air||S.grind||S.ramp?0:.03+.03*dr+pu*(.035+.03*dr+.04*(st.sq||0)+.02*Math.abs(st.press||0)+.025*(1-klem((R.v2||0)/20,0,1)))-(SK||S.air||S.grind||S.ramp||st.fig||S.zuFuss||S.lift||S.fall?0:.05+.4*(.03*dr+pu*.06));last.tief=(last.tief||0)+(ti-(last.tief||0))*Math.min(1,dtR*(ti>(last.tief||0)?14:8));foxG.position.y-=last.tief;P.tief=Math.max(.02,last.tief+(last.tief<.03?.05:0))}
  P.board.scale.set(1.8,1,1.3);P.board.rotation.z=(!S.air&&!S.grind?-(st.edge||0)*.34*Math.cos(st.th):0);{const sk=S.air||S.grind?0:Math.abs(st.edge||0);last.sk=(last.sk||0)+(sk-(last.sk||0))*.2;foxG.position.y+=last.sk*(SK?CFG.fahrw!==0&&!R.hover?0:.05:.055+.05*klem(((R.v2||0)-5)/9,0,1))}
  const carve=(!S.air&&!S.grind)?Math.atan2(R.vx,Math.max(6,R.v2||0))*.85:0;last.cv=(last.cv||0)+(carve-(last.cv||0))*(1-Math.exp(-dtR*9));
  // In der Luft zieht er die Knie an und streckt sie vor der Landung
@@ -3067,8 +3067,11 @@ function leichtIndex(g){const ps=g.attributes.position,p=ps.array,nr=CR+1,nx=ps.
   if(glatt(r,i,R,I)){const a=r*nx+i,b=r*nx+I,c=R*nx+i,e=R*nx+I;X.push(a,b,c,b,e,c);return}const h=z/2;teil(r,i,h);teil(r,i+h,h);teil(r+h,i,h);teil(r+h,i+h,h)};
  for(let r=0;r<CR;r+=8)for(let i=0;i<nx-1;i+=8)teil(r,i,8);return X.length<alt.length*.8?new T.BufferAttribute(new alt.constructor(X),1):null}
 function leichtBoden(){let neu=0;const c=cam.position;for(const G of ST.values()){const m=G.children[0];if(!G.visible||!m||!m.isMesh||!m.geometry.index)continue;const g=m.geometry,u=g.userData;if(!g.boundingBox)g.computeBoundingBox();
-  const D=g.boundingBox.distanceToPoint(c),weit=LEICHT.an&&D>(u.weit?LEICHT.ab-8:LEICHT.ab);if(weit===!!u.weit)continue;
+  const D=g.boundingBox.distanceToPoint(c);if(SK&&G.userData.fern)leichtBaum(G,D);const weit=LEICHT.an&&D>(u.weit?LEICHT.ab-8:LEICHT.ab);if(weit===!!u.weit)continue;
   if(weit){if(u.grob===undefined){if(neu++>0)continue;u.fein=g.index;u.grob=leichtIndex(g)}if(u.grob)g.setIndex(u.grob);u.weit=1}else{if(u.grob)g.setIndex(u.fein);u.weit=0}}}
+// Laubbäume ab 150 m aus der Hälfte der Dreiecke
+let LBG=null;function leichtBaum(G,D){const u=G.userData,w=LEICHT.an&&D>(u.bw?140:150)?1:0;if(w===(u.bw||0))return;if(!LBG){const t=teile();LBG=[0,1].map(z=>[0,1,2].map(q=>t.laubFern(q,z)))}u.bw=w;
+ for(const g of [u.nah,u.fern])if(g)for(const m of g.children){if(!m.isInstancedMesh||m.material.colorWrite===false||m.material===schatM)continue;const q=LBG[1-w].indexOf(m.geometry);if(q>=0)m.geometry=LBG[w][q]}}
 // Gleicher Stoff, gleicher Aufbau, ohne eigene Lage: in Feldern von rund 380 m ein Netz statt viele
 function grobBund(g,Z=380){const F=new Map(),c=new T.Vector3();for(const m of g.children){if(!m.isMesh||m.isInstancedMesh||m.isSkinnedMesh||m.children.length||m.name||Object.keys(m.userData).length||Array.isArray(m.material)||m.material.transparent||!m.visible||m.renderOrder)continue;
   if(m.position.lengthSq()||m.rotation.x||m.rotation.y||m.rotation.z||m.scale.x!==1||m.scale.y!==1||m.scale.z!==1)continue;const G=m.geometry;if(G.attributes.position.count>60000||Object.keys(G.morphAttributes).length||G.groups.length)continue;if(!G.boundingBox)G.computeBoundingBox();const b=G.boundingBox;if(Math.max(b.max.x-b.min.x,b.max.z-b.min.z)>Z*1.2)continue;b.getCenter(c);
