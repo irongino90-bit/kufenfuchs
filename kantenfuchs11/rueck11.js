@@ -666,7 +666,8 @@ window.OBER=OBER;OBER.bereit();
 // ===== Variante 11, Runde 57 (Nero 31.12., 11:08: «gibt es ein Update von der Version 11?»): «Was ist neu» im Startmenü und Hinweis auf eine neuere Fassung =====
 // Eine offene Seite lädt auf dem Handy nie von selbst neu. Darum fragt sie nach fassung.json (nur der Name der Fassung): beim Öffnen, beim Zurückkommen und alle fünf Minuten.
 // Neu geladen wird nie während der Fahrt: Knopf in Menü, Pause und am Schluss. War die Seite über zehn Minuten im Hintergrund und steht im Startmenü, lädt sie selber
-const NEU={L:[[86,'Daheim','Deine Wohnung mit allen Brettern und Bikes. Möbel verschieben, Farben wählen, vorn beim Tor losfahren. Zuoberst auf der Karte.','karte'],
+const NEU={L:[[87,'Selber nach Aarau fahren','Die echte Strasse ab Erlinsbach, mit Aare und Jura. Jederzeit selber fahren oder vorspulen, dazu die Karte mit dem kleinen Auto.','ostrecke','osta'],
+ [86,'Daheim','Deine Wohnung mit allen Brettern und Bikes. Möbel verschieben, Farben wählen, vorn beim Tor losfahren. Zuoberst auf der Karte.','karte'],
  [85,'Gesicht, Schuhe, Gischt','Neue Gesichter mit Augen, Mund und Haut, richtige Turnschuhe und Wassertropfen hinter dem Brett.','rider'],
  [84,'Wasser mit echten Wellen','Kleine Wellen mit Kämmen, Schaum als Netz und ein sauberes Ufer ohne Zacken an der Aare.','aare','bhome'],
  [83,'Asphalt und Beton wie draussen','Risse mit Teer, geflickte Stellen, Ölflecken und Rollenspuren an den Skate-Orten. Die Wiese neben den Bike-Trails ist ruhiger.','ogross',0],
@@ -714,7 +715,7 @@ const NEU={L:[[86,'Daheim','Deine Wohnung mit allen Brettern und Bikes. Möbel v
  [46,'Bahnhof Aarau','Perrons, Unterführungen und Züge.','oaarau',1],
  [44,'Jahreszeiten','Frühling, Herbst und Winter an den echten Orten, in den Einstellungen.'],
  [43,'Tagebuch','Deine echten Sessions neben denen im Spiel, in der Schweizer Karte beim Ort.','karte']],
- r:86,neu:0,t:0,weg:0,lauf:0,
+ r:87,neu:0,t:0,weg:0,lauf:0,
  gesehen(v){try{if(v){localStorage.setItem('kf11_neu',String(v));return v}return+localStorage.getItem('kf11_neu')||0}catch(e){return this.r}},
  ruhig(){return mode!=='play'&&!(typeof REISE!=='undefined'&&REISE.an)&&!WIED.an&&['menu','pausem','end'].some(i=>document.getElementById(i).classList.contains('on'))},
  async frag(){if(this.lauf||window.MPFAD||!/^http/.test(location.href))return;this.lauf=1;this.t=Date.now();try{const r=await fetch('fassung.json?n='+this.t,{cache:'no-store'});if(r.ok){const q=await r.json();this.neu=q&&typeof q.s==='string'&&q.s!==STAND?q.s:0}}catch(e){}this.lauf=0;this.zeig()},
@@ -1128,3 +1129,54 @@ window.RAG=RAG;
 {const c0=crash;crash=function(m){const s=S,ja=RAG.an()&&!(s.safe>0)&&!s.fall&&mode==='play',v=ja?s.v2||s.v||0:0,vx=ja?s.vx||0:0,vy=ja&&s.air?s.vy||0:0,x=ja?[s.x,s.d,s.y]:0;const r=c0.apply(this,arguments);if(ja&&S===s&&s.fall&&mode==='fall')try{RAG.los(v,vx,klem(vy,-7,5),String(m))}catch(e){console.error('Sturz',e);RAG.frei();RAG.R=null}return r};
  const f0=fallUpd;fallUpd=function(dt){const f=S&&S.fall;if(f&&f.kind==='rag'){if(!RAG.w){f.kind='rutsch';STURZ.los(S,2,0);return}return RAG.upd(dt*STURZ.lupe(f,dt))}return f0(dt)}}
 if(typeof document!=='undefined'&&typeof setInterval==='function')setInterval(()=>{if(!RAG.ld&&mode==='play'&&S&&S.t>5&&OFFEN.an)RAG.lade()},1500);
+
+// ===== Variante 11, Runde 87: Fahrt auf der Strasse Erlinsbach–Aarau: selber fahren, vorspulen, zurück zur Route, Karte mit dem kleinen Auto =====
+{const T_=(x,z,n,km,an)=>({x:x[0],d:x[1],r:7.5,z,n,km,an}),l=STRA.W.l;AWEG.ostrecke={k:null,K(){return this.k||(this.k=[STRA.W].concat(STRA.st.filter((s,i)=>i&&!s.a&&s.b>=5.3).map(s=>{const L=[0],p=s.p;for(let i=1;i<p.length;i++)L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return{b:s.b,p,L,l:L[L.length-1]}})))},y:(x,d)=>STRA.y(x,d),
+ tore:[T_(STRA.an(3,1,0),'oerli','Erlinsbach','zum LABOR9-Shop',()=>STRA.an(40,1,1.85)),T_(STRA.an(3,-1,0),'oaarau','Aarau','über den Pont Neuf',()=>STRA.an(40,-1,1.85))],an(){return STRA.an(STRA.zi>0?40:60,STRA.zi,1.85)}};
+ AWEG.oerli.tore[0].km=AWEG.oaarau.tore[0].km='3 km'}
+Object.assign(FAHR,{vs:0,rz:0,su:0,
+ strecke(){return this.an&&WE==='ostrecke'&&this.ok()},
+ // Richtung auf der Route: wohin das Auto schaut
+ rich(w){const p=AVK.bei(STRA.W,w.u,1);return Math.sin(this.h)*p[2]+Math.cos(this.h)*p[3]>=0?1:-1},
+ vorspulen(an){if(!this.strecke())return;if(an===undefined)an=!this.vs;if(!an){this.vs=0;this.v=Math.min(this.v,13);this.hx=1e9;this.setz();return}const w=STRA.weg(this.x,this.d);this.vs=this.rich(w);this.su=this.vs>0?w.u:STRA.W.l-w.u;this.sv=w.s*this.vs;this.rz=0;this.raus=this.br=0;VERK.L.length=0},
+ vorTick(dt){const s=S,L=STRA.W.l,rest=L-this.su;s.t+=dt;dt=Math.min(.05,dt);WETTER.tick(dt);this.v=Math.min(46,Math.max(9,this.v)+13*dt,Math.sqrt(150+2*9*Math.max(0,rest-14)));this.su=Math.min(L-.5,this.su+this.v*dt);this.sv+=(1.85-this.sv)*Math.min(1,dt*1.4);
+  const p=AVK.bei(STRA.W,this.su,this.vs),q=AVK.bei(STRA.W,Math.min(L,this.su+4+this.v*.22),this.vs);{const a=AVK.bei(STRA.W,Math.max(0,this.su-7),this.vs),b=AVK.bei(STRA.W,Math.min(L,this.su+7),this.vs),l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;p[2]=(b[0]-a[0])/l;p[3]=(b[1]-a[1])/l;const c=AVK.bei(STRA.W,Math.min(L,this.su+9+this.v*.5),this.vs),k=c[2]*p[2]+c[3]*p[3];if(k<.97)this.v=Math.max(11,this.v-(26+40*(1-k))*dt)}this.x=p[0]+p[3]*this.sv;this.d=p[1]-p[2]*this.sv;let e=Math.atan2(q[0]-p[0],q[1]-p[1]);if(rest<5)e=Math.atan2(p[2],p[3]);e-=this.h;e-=Math.round(e/6.283185)*6.283185;this.h+=e*Math.min(1,dt*(3+this.v*.12));this.k=klem(e*.5,-.3,.3);this.y=OFFEN.W.Y(this.x,this.d);this.hi=0;this.setz();
+  if(rest<9){const z=this.vs>0?'oaarau':'oerli';this.vs=0;this.reise(z)}},
+ // Weg von der Route: das Auto lenkt selber auf dem kürzesten Weg zurück
+ zurueck(){if(!this.strecke())return;this.rz=1;this.rt=0;this.rb=1e9;this.rw=0},
+ zLenk(dt){const w=STRA.weg(this.x,this.d),z=this.rich(w),u=z>0?w.u:STRA.W.l-w.u,p=AVK.bei(STRA.W,Math.min(STRA.W.l,u+Math.max(6,Math.min(16,w.r*.6))),z),X=p[0]+p[3]*1.85-this.x,D=p[1]-p[2]*1.85-this.d;let e=Math.atan2(X,D)-this.h;e-=Math.round(e/6.283185)*6.283185;
+  this.rt+=dt;if(w.r<this.rb-.6){this.rb=w.r;this.rw=0}else this.rw+=dt;if(Math.abs(w.s*z-1.85)<1.1&&Math.abs(e)<.25){this.rz=0;return 0}
+  // Mauer, Garten, Sackgasse: nach drei Sekunden ohne Fortschritt steht es wieder auf der Strasse
+  if(this.rw>3||this.rt>25){const a=STRA.an(klem(u,12,STRA.W.l-20),z,1.85);[this.x,this.d,this.h]=a;this.y=this.gy(a[0],a[1]);this.v=4;this.k=0;this.hx=1e9;this.rz=0;this.setz();return 0}return klem(e*1.6,-1,1)}});
+{const u0=FAHR.upd;FAHR.upd=function(dt){if(this.vs){if(this.strecke()){this.vorTick(dt);return}this.vs=0}return u0.call(this,dt)};
+ const l0=FAHR.lenk;FAHR.lenk=function(){const l=l0.call(this);if(!this.rz)return l;if(!this.strecke()||Math.abs(l[0])>.6&&this.rt>.6){this.rz=0;return l}return[this.zLenk(1/60),-.05]};
+ const a0=FAHR.aus;FAHR.aus=function(){if(this.vs)this.vorspulen(0);this.rz=0;return a0.apply(this,arguments)};
+ const k0=FAHR.ankunft;FAHR.ankunft=function(){this.vs=this.rz=0;return k0.apply(this,arguments)};
+ // Zwischen Dorf und Stadt liegt jetzt die echte Strasse statt des Zeitraffers
+ const r0=FAHR.reise;FAHR.reise=function(z){const von=WE,v=this.v;if(von==='oerli'&&z==='oaarau'||von==='oaarau'&&z==='oerli'){STRA.zi=von==='oerli'?1:-1;S=null;weltStart('ostrecke');start(STRA.zi>0?0:1);S.count=0;this.ankunft(v);return}
+  if(von==='ostrecke'){S=null;weltStart(z);start(0);S.count=0;this.ankunft(v);return}return r0.apply(this,arguments)};
+ const s0=start;start=function(){const r=s0.apply(this,arguments);FAHR.vs=FAHR.rz=0;if(WE==='ostrecke'&&S&&S.E&&S.E.auto){STRA.zi=S.E.auto;S.count=0;const t=S.t;FAHR.ankunft(3);S.t=t}return r};
+ const o0=REISE.ort;REISE.ort=function(w){return w==='ostrecke'?(REISE.hier==='aarau'?'aarau':'erli'):o0.call(this,w)}}
+// Verkehr auf der Route: eigene kleine Liste, fährt rechts, hält Abstand
+{const a0=VERK.an,t0=VERK.tick,hier=()=>OFFEN.an&&WE==='ostrecke'&&CFG.bleute!==2;VERK.an=function(){return hier()||a0.call(this)};
+ VERK.tick=function(dt){if(!hier())return t0.apply(this,arguments);const O=OFFEN,s=S,L=STRA.W.l;if(!s||dt<=0||FAHR.vs)return;if(this.w!==BAU){this.w=BAU;this.L.length=0}const F=['#f2f2f0','#2b2f36','#9aa3ab','#7f1d1d','#1f3a5f','#c9b48a','#3f5a4a'],ort=c=>{const p=AVK.bei(STRA.W,c.u,c.z);c.x=p[0]+p[3]*1.85;c.d=p[1]-p[2]*1.85;let w=Math.atan2(p[2],p[3])-c.h;w-=Math.round(w/6.283185)*6.283185;c.h+=w*Math.min(1,dt*6)},w=STRA.weg(O.px,O.pd);
+  while(this.L.length<12){const k=this.L.length;this.L.push({m:k%6===3?'lieferwagen':'auto',f:k%6===3?'#f2f2f0':F[k%7]})}
+  const fx=O.px,fd=O.pd,eig=FAHR.an;
+  for(const c of this.L){const mu=c.i===undefined?0:c.z>0?c.u:L-c.u;
+   if(c.i===undefined||c.u>L-16||Math.abs(mu-w.u)>340){let ok=0;for(let t=0;t<14&&!ok;t++){const z=this.R()<.62?-(FAHR.an?FAHR.rich(w):1):1*(FAHR.an?FAHR.rich(w):1),m=w.u+(this.R()<.75?1:-1)*(FAHR.an?FAHR.rich(w):1)*(120+this.R()*190);if(m<20||m>L-20)continue;const u=z>0?m:L-m;if(this.L.some(o=>o!==c&&o.i!==undefined&&o.z===z&&Math.abs(o.u-u)<22))continue;ok=1;const p=AVK.bei(STRA.W,u,z);Object.assign(c,{i:0,z,u,v:12,wt:0,vorn:false,h:Math.atan2(p[2],p[3])})}if(!ok){c.i=undefined;c.x=1e5;c.d=1e5;continue}ort(c)}
+   let soll=13.4;const hx=Math.sin(c.h),hd=Math.cos(c.h);{const a=AVK.bei(STRA.W,Math.min(L,c.u+14),c.z),q=a[2]*hx+a[3]*hd;if(q<.95)soll=5+8*Math.max(0,q)}
+   {const X=fx-c.x,D=fd-c.d,v=X*hx+D*hd,q=Math.abs(X*hd-D*hx),l=eig?9.4:5.4;if(v>0&&v<46&&q<(eig?2.05:2.2))soll=Math.min(soll,Math.sqrt(2*5*Math.max(0,v-l)));c.vorn=v>0&&v<14&&q<2.2}
+   for(const o of this.L)if(o!==c&&o.i!==undefined&&o.z===c.z&&o.u>c.u&&o.u-c.u<34)soll=Math.min(soll,Math.sqrt(2*4*Math.max(0,o.u-c.u-7.5)));
+   c.v+=klem(soll-c.v,-8*dt,2.6*dt);if(c.v<.05&&soll<.1)c.v=0;c.u+=c.v*dt;ort(c);
+   if(mode==='play'&&!FAHR.an&&!s.fall&&!(s.safe>0)&&!s.grind&&!(s.count>0)){const X=fx-c.x,D=fd-c.d,v=X*hx+D*hd,q=X*hd-D*hx,la=c.m==='auto'?2.2:2.7;if(Math.abs(v)<la&&Math.abs(q)<1.05&&s.y<bergY(s.x,s.d)+(c.m==='auto'?1.4:2.2)){if((s.v2||0)>3||c.v>2)crash(c.m==='auto'?'Auto erwischt':'In den Lieferwagen gefahren');else s.v=0}}}}}
+if(typeof document!=='undefined'&&typeof addEventListener==='function')addEventListener('load',()=>{const R=document.getElementById('root')||document.body,st=document.createElement('style');st.textContent='#strb{position:fixed;z-index:6;left:calc(max(18px,env(safe-area-inset-left)) + 160px);top:calc(12px + env(safe-area-inset-top));display:none;gap:10px}#strb button{border:0;border-radius:99px;background:#ffd23e;color:#14202e;font:800 17px system-ui,sans-serif;padding:13px 20px;min-height:48px;white-space:nowrap;touch-action:none;margin:0}#strb button.h{background:rgba(20,32,46,.8);color:#fff}#strk{position:fixed;z-index:5;right:max(16px,env(safe-area-inset-right));top:calc(64px + env(safe-area-inset-top));width:230px;height:104px;display:none;pointer-events:none;border-radius:14px;background:rgba(20,32,46,.72)}#root.vors #autof{display:none}@media(orientation:portrait){#strb{left:18px;top:calc(176px + env(safe-area-inset-top));flex-direction:column;align-items:flex-start}#strk{top:calc(120px + env(safe-area-inset-top));width:200px}}';document.head.append(st);
+ const q=document.createElement('div');q.id='strb';const kn=(t,f,h)=>{const b=document.createElement('button');b.textContent=t;if(h)b.className='h';b.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();f();zeig()});q.append(b);return b},z=kn('Zurück zur Route',()=>FAHR.zurueck(),1),v=kn('Vorspulen',()=>FAHR.vorspulen()),a=kn('Gleich ankommen',()=>{if(FAHR.vs){const n=FAHR.vs>0?'oaarau':'oerli';FAHR.vs=0;FAHR.reise(n)}},1),c=document.createElement('canvas');c.id='strk';R.append(q,c);
+ const karte=()=>{const k=Math.min(2,window.devicePixelRatio||1),W=c.clientWidth,H=c.clientHeight;if(!W)return;if(c.width!==Math.round(W*k)){c.width=Math.round(W*k);c.height=Math.round(H*k)}const g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,W,H);const P=STRA.W.p,m=(W-34)/2560,X=p=>[17+(p[0]-5)*m,H*.5-(p[1]+95)*m-2];g.lineJoin=g.lineCap='round';
+  // Aare aus der Karte, einmal gerechnet
+  if(!karte.a){karte.a=[];for(let x=940;x<2650;x+=40){let o=null,u=null;for(let d=-540;d<370;d+=8)if(STRA.kl(x,d)===2){if(u===null)u=d;o=d}if(o!==null)karte.a.push([x,(o+u)/2,Math.max(30,Math.min(110,o-u))])}}
+  g.strokeStyle='#4f9fd0';g.lineWidth=5;g.beginPath();karte.a.forEach((p,i)=>{const e=X(p);i?g.lineTo(e[0],e[1]):g.moveTo(e[0],e[1])});g.stroke();
+  const zug=(f,b,bis)=>{g.beginPath();P.forEach((p,i)=>{const e=X(p);i?g.lineTo(e[0],e[1]):g.moveTo(e[0],e[1])});g.strokeStyle=f;g.lineWidth=b;g.stroke()};zug('#0d1c2a',7);zug('#e8a23a',3.6);
+  g.font='700 12px system-ui,sans-serif';g.fillStyle='#fff';g.textBaseline='alphabetic';g.textAlign='left';g.fillText('Erlinsbach',12,16);g.textAlign='right';g.fillText('Aarau',W-12,16);for(const e of [X(P[0]),X(P[P.length-1])]){g.beginPath();g.arc(e[0],e[1],4,0,7);g.fill()}
+  const w=STRA.weg(FAHR.x,FAHR.d),ri=FAHR.vs||FAHR.rich(w),rest=(ri>0?STRA.W.l-w.u:w.u)/1000;g.textAlign='center';g.font='600 13px system-ui,sans-serif';g.fillText('noch '+rest.toFixed(1).replace('.',',')+' km bis '+(ri>0?'Aarau':'Erlinsbach'),W/2,H-9);
+  const e=X([FAHR.x,FAHR.d]);g.save();g.translate(e[0],e[1]);g.rotate(FAHR.h-Math.PI/2);g.fillStyle=FAHR.art()===2?'#c8452f':'#13808a';g.strokeStyle='#fff';g.lineWidth=1.8;g.beginPath();g.roundRect(-9,-5,18,10,3);g.fill();g.stroke();g.fillStyle='#1b252d';g.fillRect(2.5,-3.4,3,6.8);g.restore()};
+ const zeig=()=>{const an=FAHR.strecke()&&mode==='play';q.style.display=an?'flex':'none';c.style.display=an?'block':'none';R.classList.toggle('vors',!!(an&&FAHR.vs));if(!an)return;const weg=!FAHR.vs&&!FAHR.rz&&STRA.weg(FAHR.x,FAHR.d).r>11;z.style.display=weg?'':'none';v.textContent=FAHR.vs?'Selber fahren':'Vorspulen';a.style.display=FAHR.vs?'':'none';karte()};setInterval(zeig,150)});
