@@ -775,6 +775,36 @@ N('rueck11.js',[("const NEU={L:[[93,'Hilfe neu","const NEU={L:[[94,'Direkt zum H
 open(P+'rueck11.js','a').write(D('berg11.js'))
 N('rueck11.js',[("const NEU={L:[[94,'Direkt zum","const NEU={L:[[95,'Laax im Sommer und im Winter','In der Pause wechselst du am gleichen Ort die Jahreszeit: vom Schnee auf den Bike-Trail und zurück. Dazu eine Bergkarte für beides, antippen und hinbeamen.','onagens',0],[94,'Direkt zum"),
  ("['Auto fahren',","['Laax: Sommer und Winter','In der Pause steht «Hier im Winter» oder «Im Sommer» mit dem nächsten Trail. Du landest an derselben Stelle des Bergs.','Auf der Karte von Laax öffnet «Sommer und Winter» die Bergkarte. Im Sommer tippst du auf einen Trail, im Winter auf jede Stelle.'],\n  ['Auto fahren',")])
+# Runde 96: der ganze Berg in Laax im Sommer, frei mit dem Mountainbike
+N('rueck11.js',[("zuEN(w,x,d){const q=this.T[w];return q?[q.E0-x/q.M,q.N0-(d-q.D0)/q.M]:w==='laax'?","zuEN(w,x,d){const q=this.T[w];return q?[q.E0-x/q.M,q.N0-(d-q.D0)/q.M]:w==='laax'||w==='osberg'?"),
+ (" winter(E,N){const W=OW.laax;"," winter(E,N,wo='laax'){const W=OW[wo];"),("S=null;weltStart('laax');start(Math.max(0,EVENTS.findIndex(e=>!e.con&&!e.park&&!e.zeitO)))","S=null;weltStart(wo);start(Math.max(0,EVENTS.findIndex(e=>!e.con&&!e.park&&!e.zeitO)))"),
+ ("toast('Winter: '+((W.zone(x,d)","toast((wo==='laax'?'Winter: ':'Sommer: ')+((W.zone(x,d)"),
+ ("if(WE==='laax'){const t=this.trail(e[0],e[1]);this.sommer(t)}else this.winter(e[0],e[1])}","if(WE==='laax')this.winter(e[0],e[1],'osberg');else this.winter(e[0],e[1])}"),
+ ("if(so)for(const w in this.T){const P=OW[w].P.filter","if(so)for(const q of SOMO.W)if(!q.w)L(q.P.map(wp),q.a>1?'rgba(70,74,80,.75)':q.a?'rgba(150,112,62,.55)':'rgba(224,196,140,.9)',q.a===3?3:q.a===1?1.1:1.8);\n  if(so)for(const w in this.T){const P=OW[w].P.filter"),
+ ("t=this.trail(E,N);if(t.r>450)aus='Hier führt kein Trail durch';else{","t=this.trail(E,N);if(t.r>110){t=null;if(!OW.osberg.innen(x,d))aus='Ausserhalb des Gebiets';else this.txt='Freie Fahrt: '+((W.zone(x,d)||{}).name||'Laax')+' · '+W.planM(x,d)+' m'}else{"),
+ ("this.jz?()=>this.sommer(t):()=>this.winter(E,N)","this.jz?t?()=>this.sommer(t):()=>this.winter(E,N,'osberg'):()=>this.winter(E,N)"),
+ ("// Antippen: im Sommer der nächste Trail, im Winter jede Stelle","// Antippen: im Sommer ein Trail oder jede Stelle des Bergs, im Winter jede Stelle"),
+ ("const t=this.trail(e[0],e[1]);this.bt=t.r<700?'Im Sommer: '+this.NAME[t.w]:'Nächster Sommertrail: '+this.NAME[t.w]","this.bt='Hier im Sommer'"),
+ ("WE==='laax'||BERGJ.T[WE]){const b=E('button','','Sommer und Winter'","WE==='laax'||BERGJ.T[WE]||WELT==='osberg'||WE==='osberg'){const b=E('button','','Sommer und Winter'"),
+ ("In der Pause steht «Hier im Winter» oder «Im Sommer» mit dem nächsten Trail. Du landest an derselben Stelle des Bergs.","In der Pause steht «Hier im Winter» oder «Hier im Sommer». Du landest an derselben Stelle des Bergs."),
+ ("Im Sommer tippst du auf einen Trail, im Winter auf jede Stelle.'","Du kannst jede Stelle antippen, im Sommer auch einen der vier Trails.','Im Sommer fährst du mit dem Bike frei über den ganzen Berg, auf Alpwegen, Bergwegen oder quer über die Wiese. Kommst du langsam an einen Trail, steht unten ein Knopf, der dich hineinbringt. Mit den Gondeln geht es wieder hinauf.'"),
+ ("const NEU={L:[[95,'Laax im","const NEU={L:[[96,'Ganz Laax im Sommer','Mit dem Bike frei über den ganzen Berg: Alpwege, Bergwege, Wald und Wiesen nach der Karte. Die vier Trails münden ein, Gondeln bringen dich hinauf.','osberg','osbc'],[95,'Laax im")])
+open(P+'rueck11.js','a').write(D('sommerdaten11.js')+D('sommer11.js'))
+N('parks.js',[("Mountainbike:['onever',","Mountainbike:['osberg','onever',")])
+N('spots10.js',[("'onever','onagens','osegnes','orunca'],t:","'osberg','onever','onagens','osegnes','orunca'],t:")])
+N('offen.js',[("osegnes:A,oaarau:A","osegnes:A,osberg:A,oaarau:A")])
+N('rueck11.js',[("['laax','olaaxf','onever','onagens']","['laax','olaaxf','osberg','onever','onagens']")])
+N('r3.js',[("const api={",D('r3sommer11.js')+"const api={"),("onagens|osegnes|oaarau|ostrecke)$/.test(WE)?1:0","onagens|osegnes|osberg|oaarau|ostrecke)$/.test(WE)?1:0"),("ostrecke:'strecke'}","ostrecke:'strecke',osberg:'laaxs'}"),
+ ("vz=ort==='laax'?-1:1","vz=/^laaxs?$/.test(ort)?-1:1"),("R=ort==='laax'&&!grob?","R=/^laaxs?$/.test(ort)&&!grob?"),("for(const g of ort==='laax'?FERND:FERNA)","for(const g of /^laaxs?$/.test(ort)?FERND:FERNA)"),
+ ("${ort==='laax'&&!grob?`vec3 um","${/^laaxs?$/.test(ort)&&!grob?`vec3 um"),("${O.so?FERNS:''}","${ort==='laaxs'?FERNSL:O.so?FERNS:''}"),("if(ort==='laax'){lage(0,0,0,0)","if(/^laaxs?$/.test(ort)){lage(0,0,0,0)"),
+ ("if(ort!=='laax'){ULX.lauf=0;","{ULX.lauf=0;"),("umTex('laax-karte','laax',0","umTex('laax-karte',fernOrt(),0"),
+ ("SN=C(['#eef3fa','#e6edf6'])[0];","SO=WE==='osberg',SNL=C(SO?['#6f4a3c','#5f5c5a','#7d5a46','#54504d']:['#eef3fa']);"),("E=[P(-a,-b),P(a,-b),P(a,b),P(-a,b)];let lo","E=[P(-a,-b),P(a,-b),P(a,b),P(-a,b)],SN=SNL[n%SNL.length];let lo"),("drin?OW.laax.Y(p[0],p[1],1)","drin?OW[SO?'osberg':'laax'].Y(p[0],p[1],1)"),
+ ("dk=M('#2b3036',{roughness:.7}),sn=M('#f4f7fa',{roughness:.95}),ad=(bx","dk=M('#2b3036',{roughness:.7}),sn=M(o.so?'#7c8084':'#f4f7fa',{roughness:.95}),ad=(bx")])
+N('r3.js',[("LX_BT='#a5a9ab',LX_SN='#f3f7fb',","LX_BT='#a5a9ab',"),("const LX_WS='#eceef0'","let LX_SN='#f3f7fb';const LX_WS='#eceef0'"),("return o.art==='csg'?csgHaus():nagensHaus()","{LX_SN=o.so?'#9a958c':'#f3f7fb';return o.art==='csg'?csgHaus():nagensHaus()}"),("sn=M('#f6f9fc',{roughness:.95})","sn=M(o.so?'#7f7a73':'#f6f9fc',{roughness:.95})",2)])
+N('offen.js',[("W.surf||W.mx||typeof OBJ==='undefined')return;const L","W.surf||W.mx&&!W.frei||typeof OBJ==='undefined')return;const L"),("else if(o.t==='bergst'&&LHAUS[o.art]){const ro","else if(o.t==='bergst'&&LHAUS[o.art]){if(o.so)continue;const ro"),("   if(o.g>=2){const p=v(-22,2)","   if(o.so);else if(o.g>=2){const p=v(-22,2)")])
+N('r3.js',[("const [n,ak]=key.split('|'),q=SERIE[key]={g:null};","const [n,ak0]=key.split('|'),ohneS=!!ak0&&/^s#/.test(ak0),ak=ohneS?ak0.slice(1):ak0,q=SERIE[key]={g:null};"),(":o.material.color,N=g.attributes.position.count,a=new Float32Array(N*3);for(let i=0;i<N;i++){a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b}g.setAttribute('color',new T.BufferAttribute(a,3));if(/^Glas/",":ohneS&&/^Schnee/.test(o.material.name)?new T.Color('#57534e'):o.material.color,N=g.attributes.position.count,a=new Float32Array(N*3);for(let i=0;i<N;i++){a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b}g.setAttribute('color',new T.BufferAttribute(a,3));if(/^Glas/"),("?10:STOFF(o.material.name)","?10:ohneS&&/^Schnee/.test(o.material.name)?3:STOFF(o.material.name)")])
+N('offen.js',[("ro:-ro,f:g==='rundhaus'||g==='holzhaus'?'#ffffff':","ro:-ro,f:(o.so?'s':'')+(g==='rundhaus'||g==='holzhaus'?'#ffffff':"),("'#1d6fd6':'#2560a8'})[o.f||'#d8321e']||o.f,s:1});","'#1d6fd6':'#2560a8'})[o.f||'#d8321e']||o.f),s:1});")])
+N('r3.js',[("o.schnee?'|schnee':o.v!==undefined?'|'+o.v:'')","o.schnee?'|schnee':/^s#/.test(o.f)?'|'+o.f:o.v!==undefined?'|'+o.v:'')"),("new T.Color(AKZ[na]?'#ffffff':o.f||'#ffffff')","new T.Color(AKZ[na]||/^s#/.test(o.f)?'#ffffff':o.f||'#ffffff')")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
