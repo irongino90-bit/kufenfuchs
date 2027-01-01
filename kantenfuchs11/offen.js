@@ -2393,7 +2393,9 @@ const ERL=(()=>{let H=null,K=null;const G=ERLI.G,NX=G[1]-G[0],ND=G[3]-G[2],hol=(
  // Front des Shops: die längste Wand gegen die Strasse im Osten
  const S_=P[ERLI.shop];let f=null;S_.p.forEach((a,i)=>{const b=S_.p[(i+1)%S_.p.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=(b[1]-a[1])/l,nd=-(b[0]-a[0])/l;if(nx>.8&&(!f||l>f.l))f={a,b,l,nx,nd,x:(a[0]+b[0])/2,d:(a[1]+b[1])/2}});
  return{y,kl,P,oben,haus,f}})();
-{const G=ERLI.G,Y=(x,d,o)=>ERL.y(x,d)+(o===2?0:formY(x,d)),f=ERL.f;
+{const G=ERLI.G,f=ERL.f,tx=(f.b[0]-f.a[0])/f.l,td=(f.b[1]-f.a[1])/f.l,f0=ERL.y(f.a[0]+tx*4.72+f.nx,f.a[1]+td*4.72+f.nd),
+  // im Laden liegt der Boden eben und tiefer, sonst schaut das Gelände durch den Schieferboden
+  Y=(x,d,o)=>{const y=ERL.y(x,d)+(o===2?0:formY(x,d)),u=(x-f.x)*f.nx+(d-f.d)*f.nd;if(u<-1.2&&u>-13&&Math.abs((x-f.a[0])*tx+(d-f.a[1])*td-4.72)<3.4)return Math.min(y,f0-.5);return y};
  const W=OW.oerli={Y,grenze:G,saum:60,kacheln:2,vmin:1.6,schub:5.2,dreh:1.9,radar:55,sicht:300,mitte:[8,150],nord:0,
   innen:(x,d)=>x>G[0]+2&&x<G[1]-2&&d>G[2]+2&&d<G[3]-2,flug:t=>[8+60*Math.sin(t*.12),150+70*Math.sin(t*.09)],
   mauer:(x,d)=>{const q=ERL.haus(x,d,.3);return q?ERL.oben(q):0},
@@ -2415,8 +2417,8 @@ const ERL=(()=>{let H=null,K=null;const G=ERLI.G,NX=G[1]-G[0],ND=G[3]-G[2],hol=(
    {const q=rail(34,151,6,{rh:.38,col:3,dorf:1});q.ro=Math.PI/2;const c=rail(48,161,5,{rh:.36,box:1,col:0,dorf:1});c.ro=-Math.PI/2}
    // Strassenlampen auf dem Trottoir der zwei Hauptstrassen, alle 34 m (Lage geschätzt)
    for(const s of ERLI.st)if(s[0]>=66){let w=12;for(let i=5;i<s.length;i+=2){const a=[s[i-2]/10,s[i-1]/10],b=[s[i]/10,s[i+1]/10],l=Math.hypot(b[0]-a[0],b[1]-a[1]);while(w<l){for(const z of [1,-1]){const v=z*(s[0]/20+1.1),x=a[0]+(b[0]-a[0])*w/l+(b[1]-a[1])/l*v,d=a[1]+(b[1]-a[1])*w/l-(b[0]-a[0])/l*v;if(x>G[0]&&x<G[1]&&d>G[2]&&d<G[3]&&!ERL.haus(x,d,.6)&&Math.hypot(x-f.x,d-f.d)>9){O({t:'lampe',x,d,h:6});break}}w+=34}w-=l}}}};
- PARKS.oerli={name:'Erlinsbach',sport:'Skateboard',unter:'Erlinsbach. Der Ortskern im Massstab 1:1, du startest beim LABOR9-Shop. Strassen, Häuser und Gelände nach Karte und Höhenmodell, Fassaden, Schaufenster und Haushöhen geschätzt. Auf dem Parkplatz gegenüber stehen Rail und Box, die gibt es dort nicht.',licht:SOMMER};
- SKW.oerli=(x,d)=>W.boden(x,d);WELTEN.oerli={len:270,rand:170,oben:403,zonen:[{id:'oer',name:'Erlinsbach',a:0,b:1e9,sub:'Rund um den LABOR9-Shop'}],gef:[[-80,0],[9300,0]],pipes:[{x:0,a:-900,b:-880,R:1,flach:.5,tief:1}]};TUNNEL.oerli=[];
+ PARKS.oerli={name:'Erlinsbach',sport:'Skateboard',unter:'Erlinsbach. Der Ortskern im Massstab 1:1, du startest beim LABOR9-Shop. Strassen, Häuser und Gelände nach Karte und Höhenmodell, Ladenfront und Blick in den Laden nach Fotos, Fassaden und Haushöhen geschätzt. Auf dem Parkplatz gegenüber stehen Rail und Box, die gibt es dort nicht.',licht:SOMMER};
+ {const b0=W.boden,h=ERL.P[ERLI.shop];W.boden=(x,d)=>x>h.b[0]&&x<h.b[1]&&d>h.b[2]&&d<h.b[3]?[0,0,0,1]:b0(x,d)}SKW.oerli=(x,d)=>W.boden(x,d);WELTEN.oerli={len:270,rand:170,oben:403,zonen:[{id:'oer',name:'Erlinsbach',a:0,b:1e9,sub:'Rund um den LABOR9-Shop'}],gef:[[-80,0],[9300,0]],pipes:[{x:0,a:-900,b:-880,R:1,flach:.5,tief:1}]};TUNNEL.oerli=[];
  PARKS.oerli.ev=[{id:'oerf',name:'Freie Fahrt ab Shop',sub:'Der Laden liegt rechts vor dir. Ohne Uhr und ohne Ziel.',a:172,x:7,th:180},{id:'oerp',name:'Parkplatz gegenüber',sub:'Rail und Box, frei erfunden.',a:156,x:22,th:90},{id:'oerj',name:'Session: 2 Minuten',sub:'Zwei Minuten durchs Dorf, alles zählt.',a:172,x:7,th:180,zeitO:120,med:[500,1300,2600]}];PARKS.oerli.sp=[];
  if(typeof SPORTVON!=='undefined'){SPORTVON.oerli='Skateboard'}}
 // Runca-Trail Flims: Verlauf und Wald © OpenStreetMap-Mitwirkende (ODbL), Höhen © swisstopo, geladen am 30.12.2026, erzeugt von runca11.py. P: x, d in Dezimetern alle 2 m, Z: Höhe des Wegs in Dezimetern

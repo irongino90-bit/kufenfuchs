@@ -592,6 +592,11 @@ N('stadtbild.js',[("laubTex,oberfl}","laubTex,zweigTex,WU,oberfl}"),(" function 
 N('r3.js',[("if(lm.map!==t)lm.map=t}","if(lm.map!==t)lm.map=t;if(lm.userData.bK)lm.userData.bK.value=j===3?1:0}"),("const rockG=[];",D('baumfern11.js')+"const rockG=[];"),("aareUfer(o.d,o.x)+13:","aareUfer(o.d,o.x)+20:"),("const t=teile(),b=t.laub(),bei","const t=teile(),b=t.laub(q),bei"),("mk(t.laubFern(),","mk(t.laubFern(q),",3),
  ("P.kino&&QL.lv<4&&api.graf!==2){","P.kino&&QL.lv<4&&api.graf!==2){P.kino.aoAn(QL.lv<2&&!window.OHNEAO);")])
 N('rueck11.js',[("const NEU={L:[[75,'Fah","const NEU={L:[[76,'Bäume und Schatten','Laubbäume mit Ästen und Blattwerk, das im Wind geht und im Gegenlicht leuchtet. Ecken und Kanten haben jetzt weiche Schatten.','aare','bhome'],\n [75,'Fah")])
+# ---- Runde 77: Ladenfront nach Fotos (r3erli11.js), Fassaden mit mehr Tiefe; Testkamera mit festem Ort
+N('r3.js',[("if(api.test){const q=api.test;","if(api.test&&api.test.p){const q=api.test;cam.position.set(...q.p);cam.lookAt(...q.z);cam.fov=q.f||50;cam.updateProjectionMatrix()}else if(api.test){const q=api.test;")])
+N('r3.js',[("c=mix(c,lf*(.75+.35*","c*=1.-.38*(1.-la)*max(hr(r-vec2(.045,-.05),vec2(a.x-.55,a.y),vec2(a.x-.03,b.y),w+.012),hr(r-vec2(.045,-.05),vec2(b.x+.03,a.y),vec2(b.x+.55,b.y),w+.012));c=mix(c,lf*(.75+.35*"),
+ ("c=mix(c,mix(re,fe,in_),lb);","c=mix(c,mix(re,fe,in_),lb);{float sl=lb*(1.-hN);c*=1.-.5*sl*(1.-smoothstep(.02,.2,b.y-r.y))-.3*sl*(1.-smoothstep(.02,.13,r.x-a.x));float fb=hr(r,a-.07,b+.07,w)-lb;if(hA<.5)c=mix(c,c*1.16+.02,clamp(fb,0.,1.));}")])
+N('rueck11.js',[("const NEU={L:[[76,'Bäu","const NEU={L:[[77,'Der echte Laden','Ladenfront in Erlinsbach nach Fotos, mit Blick hinein: Bretter, Kleider, Helme und zwei Elektrotöffs.','oerli','oerf'],\n [76,'Bäu")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
