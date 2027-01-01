@@ -28,7 +28,7 @@ const AK={
  HR:[[2,2,2],[2,2,2],[2,2,2],[2,2,2],[2,2,2],[2,2,2],[2,2,2],[2,2,2],[2,4,4],[2,3,3],[3,2,2],[2,3,3],[2,3,2],[2,2,3],[2,2,2],[2,2,3],[2,2,9],[2,5,19],[2,13,19],[3,18,18],[3,18,19],[3,16,19],[3,16,19],[3,15,19],[2,12,19],[3,6,18],[2,2,18],[2,2,6],[2,2,2],[2,2,2]]};
 {const v=(k,x)=>Array(k).fill(x);AK.L1=v(38,19).concat(AK.L1);AK.R1=v(38,19).concat(AK.R1);AK.R2=v(49,27).concat(AK.R2.slice(11));AK.R3=v(49,50).concat(AK.R3.slice(11));
  const n=AK.L1.length;AK.L2=AK.L1.slice(0,n-20).concat(AK.L2);AK.L3=AK.L1.slice(0,n-21).concat([153],AK.L3);AK.R2=AK.R2.concat(AK.R1.slice(AK.R2.length));AK.R3=AK.R3.concat(AK.R1.slice(AK.R3.length))}
-const akI=(a,e,st)=>{const q=klem(e/st,0,a.length-1),i=Math.min(a.length-2,Math.floor(q)),f=q-i;return a[i]+(a[i+1]-a[i])*f};
+const akT=a=>a.tg||(a.tg=a.map((v,i)=>{if(!i||i===a.length-1)return 0;const l=v-a[i-1],r=a[i+1]-v;return l*r<=0?0:2*l*r/(l+r)})),akI=(a,e,st)=>{const q=klem(e/st,0,a.length-1),i=Math.min(a.length-2,Math.floor(q)),f=q-i,A=a[i],B=a[i+1];if(A===B)return A;const t=akT(a),g=f*f,h=g*f;return A+(B-A)*(3*g-2*h)+t[i]*(h-2*g+f)+t[i+1]*(h-g)};
 // Ufer: xe > 0 rechts. Für das Spiel: aareUfer(d, x) mit x im Spiel
 const uferE=(e,xe)=>akI(xe>0?AK.R1:AK.L1,e,25),aareUfer=(d,x)=>uferE(AL-d,-(x||0));
 // Wasser hinter dem Landstreifen: [von, bis] oder null

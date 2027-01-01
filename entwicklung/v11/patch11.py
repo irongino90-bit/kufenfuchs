@@ -736,6 +736,31 @@ N('r3.js',[(_pa," person:v=>menschG(v>7?24+v:v),mensch:v=>menschG(v),menschL:v=>
 N('rueck11.js',[("const NEU={L:[[89,'Bremgarten","const NEU={L:[[90,'Leute am Rand','Zuschauer mit richtigem Körperbau, Kleidern und Bewegung, am Surfspot im Neopren mit Brett. Der Fahrer blinzelt, lächelt und macht beim Sturz den Mund auf.','osurf1',0],\n [89,'Bremgarten")])
 # Runde 91: andere Fahrer in Laax
 N('rueck11.js',[("const NEU={L:[[90,'Leute am Rand","const NEU={L:[[91,'Fahrer am Berg in Laax','Die anderen Fahrer haben richtigen Körperbau, Helme und Brillen. Ein Drittel fährt Ski mit Stöcken. Sie gehen in die Knie, legen sich in den Bogen und wirbeln Schnee auf. Es sind auch mehr unterwegs.','laax',0],[90,'Leute am Rand")])
+# Runde 92: Hauswände: Laibung mit vier Seiten, Läden, Einfassung und Sprossen je Haus statt je Fenster, Haustüren, Gesims, Putz ohne Streifen
+N('r3.js',[
+ ("float hn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}\nfloat hr(","float hq(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}\nfloat hn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hq(i),hq(i+vec2(1,0)),f.x),mix(hq(i+vec2(0,1)),hq(i+vec2(1,1)),f.x),f.y);}\nfloat hr("),
+ ("float gr=hn(p*.35)*.6+hn(p*1.7)*.4;\n // Wand\n","float gr=hn(p*.35)*.6+hn(p*1.7)*.4,ha1=hq(vec2(hH*13.,1.)),ha2=hq(vec2(hH*17.,5.)),ha3=hq(vec2(hH*19.,9.));/*HVT*/\n // Wand\n"),
+ (" float so=1.-smoothstep(.55-w.y,.55+w.y,p.y);"," vec3 cw=c;\n float so=1.-smoothstep(.55-w.y,.55+w.y,p.y);"),
+ (" if(hB<.5){vec2 Z=vec2(hA>3.5?"," if(hB<.5&&hA<.5){float ge=ha1>.45?hr(p,vec2(-99.,2.94),vec2(999.,3.06),w):0.,gt=hr(p,vec2(-99.,hH-.24),vec2(999.,hH+1.),w);if(hH>5.5){c*=1.-.3*(1.-ge)*step(.45,ha1)*smoothstep(2.72,2.94,p.y)*(1.-step(2.95,p.y));c=mix(c,mix(cw,vec3(.78,.76,.7),.6),ge);}c=mix(c,mix(cw,vec3(.8,.78,.73),.65)*.8,gt*step(.3,ha2));c*=1.-.16*smoothstep(.52,.8,hn(vec2(p.x*2.3,p.y*.16)))*smoothstep(3.2,0.,hH-p.y);}\n if(hB<.5){vec2 Z=vec2(hA>3.5?"),
+ ("float z0=hh(i+vec2(hH,3.)),dach=","float z0=hA<2.5?hq(vec2(i.x*3.+2.,hH*7.)):hh(i+vec2(hH,3.)),tu=0.,dach="),
+ ("if(hh(i+vec2(41.,hH))<.17)dach=1.;}\n","if(hh(i+vec2(41.,hH))<.17)dach=1.;}/*HVD*/\n"),
+ ("if(hA<3.5)c=mix(c,vec3(.74,.73,.7),si);","if(hA<.5){float gb=ha2<.45?.13:ha2<.7?.09:0.;float gw=hr(r,a-vec2(gb,tu>.5?0.:gb*.4),b+vec2(gb,gb*1.25),w)*step(.01,gb);c*=1.-.22*(1.-gw)*hr(r,a+vec2(-gb+.03,-gb-.03),b+vec2(gb+.04,0.),w+.02)*step(.01,gb);c=mix(c,(ha2<.45?vec3(.66,.61,.5):vec3(.6,.61,.6))*(.86+.24*hn(p*6.)),gw);}if(hA<3.5&&tu<.5)c=mix(c,vec3(.74,.73,.7),si);"),
+ ("if(hA<1.5&&hh(i+9.)>.45&&z0<.72&&hA<.5){","if(hA<.5&&ha3>.42&&z0<.72&&tu<.5){"),
+ ("float in_=hr(g,a,b,w);vec3 re=c*.62;","float in_=hr(g,a,b,w);vec3 re=mix(cw,vec3(.78,.76,.71),.35)*(g.y>b.y?.44:g.y<a.y?1.02:g.x<a.x?.62:.8);"),
+ ("gl*=1.-sp;\n","if(hA<1.5&&ha1>.35){float sb=b.y-a.y;sp=max(sp,1.-smoothstep(.016-w.y,.016+w.y,min(abs(g.y-a.y-sb*.36),abs(g.y-a.y-sb*.69))));}gl*=1.-sp;if(tu>.5)gl=hr(g,vec2(a.x+.2,1.35),vec2(b.x-.2,1.95),w);\n"),
+ ("vec3 fe=mix(fr,ra,gl);","vec3 fe=mix(fr,ra,gl);if(tu>.5){vec3 tf=ha3<.3?vec3(.24,.13,.07):ha3<.55?vec3(.09,.17,.13):ha3<.8?vec3(.1,.14,.2):vec3(.3,.07,.06);float ka=max(hr(g,vec2(a.x+.16,.22),vec2(b.x-.16,1.16),w)-hr(g,vec2(a.x+.2,.26),vec2(b.x-.2,1.12),w),0.);tf*=(.8+.35*hn(vec2(p.x*30.,p.y*1.6)))*(1.-.45*ka);tf=mix(tf,vec3(.6,.6,.58),hr(g,vec2(b.x-.15,.98),vec2(b.x-.1,1.16),w));fe=mix(tf,ra,gl);}"),
+ (".replace('hU=uv;','hU=uv;hA=aX.x;hB=aX.y;hH=aX.z;');",".replace('hU=uv;','hU=uv;hA=aX.x;hB=aX.y;hH=aX.z;');q.fragmentShader=q.fragmentShader.replace('/*HVT*/','if(hA<.5&&hB<1.5){float s=hq(vec2(hH*23.,3.));c*=s<.34?vec3(1.):s<.5?vec3(1.04,.9,.62):s<.63?vec3(1.03,.83,.74):s<.73?vec3(.82,.91,1.):s<.84?vec3(.86,.96,.8):vec3(1.07,1.06,1.05);}').replace('/*HVD*/','if(hA<2.5&&i.y>-.5&&i.y<.5&&hH>4.&&hq(vec2(i.x*5.+1.,hH*29.))>.8){tu=1.;dach=0.;a=vec2(.95,-.05);b=vec2(2.05,2.2);}');"),
+ ("attribute vec3 aT;attribute vec3 aX;varying float hA,hB,hH;","attribute vec3 aT;attribute vec3 aX;flat varying float hA,hB,hH;"),
+ (".replace('uniform float hA,hB,hH,hN;','varying float hA,hB,hH;uniform float hN;')",".replace('uniform float hA,hB,hH,hN;','flat varying float hA,hB,hH;uniform float hN;')"),
+ (".35*smoothstep(.62,.85,hn(p*.8+9.))",".34*smoothstep(.52,.78,hn(p*.7+9.)*.45+hn(p*2.9)*.33+hn(p*11.)*.22)"),
+])
+# Uferlinie zwischen den vermessenen Punkten weich statt eckig: geht genau durch jeden Messpunkt und schwingt nie darüber hinaus
+N('aare.js',[("const akI=(a,e,st)=>{const q=klem(e/st,0,a.length-1),i=Math.min(a.length-2,Math.floor(q)),f=q-i;return a[i]+(a[i+1]-a[i])*f};",
+"const akT=a=>a.tg||(a.tg=a.map((v,i)=>{if(!i||i===a.length-1)return 0;const l=v-a[i-1],r=a[i+1]-v;return l*r<=0?0:2*l*r/(l+r)})),akI=(a,e,st)=>{const q=klem(e/st,0,a.length-1),i=Math.min(a.length-2,Math.floor(q)),f=q-i,A=a[i],B=a[i+1];if(A===B)return A;const t=akT(a),g=f*f,h=g*f;return A+(B-A)*(3*g-2*h)+t[i]*(h-2*g+f)+t[i+1]*(h-g)};")])
+# Das Netz läuft mit dem Ufer mit: immer dieselben zwei Spalten liegen auf der Uferkante, die Spalten daneben verteilen sich weich. Vorher sprang die nächste Spalte und machte Zacken
+N('r3.js',[("const u=aareUfer(d,s);let b=-1,m=1e9;for(let i=3;i<nx-3;i++){const q=Math.abs(COLX[i]-s*u);if(q<m){m=q;b=i}}if(m<3){X[b]=s*(u+.06);X[b-s]=s*(u-.3)}}",
+"const u=aareUfer(d,s);let b=-1,m=1e9;for(let i=3;i<nx-3;i++){const q=Math.abs(COLX[i]-s*45.5);if(q<m){m=q;b=i}}const c=Math.abs(COLX[b]),ci=Math.abs(COLX[b-s]),Ra=Math.max(150,u+30);for(let i=b;i>=0&&i<nx&&Math.abs(COLX[i])<Ra;i+=s)X[i]=s*(u+.06+(Math.abs(COLX[i])-c)*(Ra-u-.06)/(Ra-c));for(let i=b-s;s*COLX[i]>15;i-=s)X[i]=s*(15+(s*COLX[i]-15)*(u-15.3)/(ci-15))}")])
+N('rueck11.js',[("const NEU={L:[[91,'Fahrer am Berg","const NEU={L:[[92,'Hauswände und Aareufer','Häuser haben Türen, Läden, Sprossen und Einfassungen, jedes Haus in seinem Stil, die Altstadt von Aarau ist farbiger. Das Ufer der Aare und die Inselspitzen sind rund statt zackig.','oaarau',0],[91,'Fahrer am Berg")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
