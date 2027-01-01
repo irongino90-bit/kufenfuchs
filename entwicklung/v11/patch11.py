@@ -578,6 +578,20 @@ N('mensch.js',[("[[0,.2,.245],[.05,.235,.28],[.12,.245,.29],[.4,.215,.265],[.7,.
  (" const handM=[],"," const handM=[];"+D('hand11.js')+" const ")])
 N('r3.js',[("seil:WA()&&!f&&","seil:WA()&&!f&&!(OFFEN.an&&OFFEN.W.surf)&&")])
 N('rueck11.js',[("const NEU={L:[[74,'Ech","const NEU={L:[[75,'Fahrer neu gebaut','Schlankere Figur, Falten im Stoff und richtige Hände. Nach dem Sturz steht er auf, statt zurückzuspringen.','rider'],\n [74,'Ech")])
+# ---- Runde 76: Bäume, Schatten in Ecken, Blattwerk
+N('optik.js',[("g1=mix(g1,vec3(.24,.2,.11),","g1*=mix(vec3(1.),vec3(1.22,1.2,1.12),smoothstep(.35,.7,o_f(p*.045+17.)))*(1.+.16*(1.-na)+.22*na*(o_n(vec2(p.x*5.,p.y*9.))-.35));g1=mix(g1,g1*vec3(1.35,1.12,.7),smoothstep(.5,.75,o_n(p*.37+8.))*.6);g1=mix(g1,vec3(.24,.2,.11),"),
+ ("export const laubTex=()",D('zweig11.js')+"export const laubTex=()"),
+ (" gang(m,z){",D('ao11.js')+" gang(m,z){"),
+ ("this.A=new T.WebGLRenderTarget(w,h,Object.assign({samples:sm},o));","this.A=new T.WebGLRenderTarget(w,h,Object.assign({samples:sm},o));if(this.ao){this.A.depthTexture=new T.DepthTexture(w,h,T.UnsignedIntType);for(const k of ['D','E']){if(this[k])this[k].dispose();this[k]=new T.WebGLRenderTarget(w>>1||1,h>>1||1,Object.assign({depthBuffer:false},o))}}"),
+ ("const r=this.rn;r.setRenderTarget(this.A);r.render(sc,cam);","const r=this.rn;let g0=null;if(this.ao&&!this.aoP){g0=r.getContext();for(let i=0;i<9&&g0.getError();i++);}r.setRenderTarget(this.A);r.render(sc,cam);"),
+ ("r.shadowMap.autoUpdate=false;\n","r.shadowMap.autoUpdate=false;if(this.ao){this.aoBild(cam);if(g0){this.aoP=1;const f=g0.getError();if(f){console.warn('Eckenschatten aus',f);this.aoK=f;this.aoAn(false);r.setRenderTarget(this.A);r.render(sc,cam)}}}this.aus.uniforms.ao.value=this.ao?this.D.texture:null;this.aus.uniforms.aa.value=this.ao?1:0;\n"),
+ ("uniform sampler2D a,b;uniform vec2 px;","uniform sampler2D a,b,ao;uniform float aa;uniform vec2 px;"),
+ ("\nc+=texture2D(b,v).rgb*.62;","\nif(aa>.5){float k=texture2D(ao,v).r;c*=mix(vec3(1.),vec3(k*.94,k*.96,k),1.-.45*smoothstep(.5,1.6,dot(c,vec3(.33))));}c+=texture2D(b,v).rgb*.62;"),
+ ("{a:{value:null},b:{value:null},px:","{a:{value:null},b:{value:null},ao:{value:null},aa:{value:0},px:")])
+N('stadtbild.js',[("laubTex,oberfl}","laubTex,zweigTex,WU,oberfl}"),(" function laub(){if(LG)",D('baum11.js')+" function laubAlt(){if(LG)"),(" function laubFern(){if(FG)"," function laubFernAlt(){if(FG)")])
+N('r3.js',[("if(lm.map!==t)lm.map=t}","if(lm.map!==t)lm.map=t;if(lm.userData.bK)lm.userData.bK.value=j===3?1:0}"),("const rockG=[];",D('baumfern11.js')+"const rockG=[];"),("aareUfer(o.d,o.x)+13:","aareUfer(o.d,o.x)+20:"),("const t=teile(),b=t.laub(),bei","const t=teile(),b=t.laub(q),bei"),("mk(t.laubFern(),","mk(t.laubFern(q),",3),
+ ("P.kino&&QL.lv<4&&api.graf!==2){","P.kino&&QL.lv<4&&api.graf!==2){P.kino.aoAn(QL.lv<2&&!window.OHNEAO);")])
+N('rueck11.js',[("const NEU={L:[[75,'Fah","const NEU={L:[[76,'Bäume und Schatten','Laubbäume mit Ästen und Blattwerk, das im Wind geht und im Gegenlicht leuchtet. Ecken und Kanten haben jetzt weiche Schatten.','aare','bhome'],\n [75,'Fah")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

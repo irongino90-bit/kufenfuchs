@@ -58,7 +58,7 @@ float hoch(vec2 p,vec4 b,float na){float h=0.,fw=fwidth(vQ.x)+fwidth(vQ.y),fs=uP
    else{float a1=length(zf-vec2(-4.,5.))-7.,a2=length(zf-vec2(5.,-4.))-7.;m=smoothstep(aa,-aa,max(a1,-zf.x-zf.y*.4));m2=smoothstep(aa,-aa,max(a2,zf.x-5.));}
    vec3 k1=r2<.34?vec3(.045,.42,.31):r2<.67?vec3(.72,.2,.045):vec3(.62,.42,.07),k2=r2<.5?vec3(.6,.58,.5):vec3(.03,.075,.15);
    float ab=(.5+.42*smoothstep(.3,.62,o_f(p*.7+4.)))*(.8+.2*o_n(p*19.))*(1.-smoothstep(120.,330.,d));as=mix(mix(as,k1,m*ab),k2,m2*ab);be=mix(mix(be,k1*(.8+.3*o_f(p*.17)),m*ab),k2,m2*ab);}}
- vec3 g1=mix(vec3(.055,.12,.028),vec3(.16,.22,.06),o_f(p*.24));g1*=.7+.6*mix(.5,o_n(p*13.)*.6+o_n(p*31.)*.4,na);g1=mix(g1,vec3(.24,.2,.11),smoothstep(.68,.8,o_f(p*.11+5.))*.5);
+ vec3 g1=mix(vec3(.055,.12,.028),vec3(.16,.22,.06),o_f(p*.24));g1*=.7+.6*mix(.5,o_n(p*13.)*.6+o_n(p*31.)*.4,na);g1*=mix(vec3(1.),vec3(1.22,1.2,1.12),smoothstep(.35,.7,o_f(p*.045+17.)))*(1.+.16*(1.-na)+.22*na*(o_n(vec2(p.x*5.,p.y*9.))-.35));g1=mix(g1,g1*vec3(1.35,1.12,.7),smoothstep(.5,.75,o_n(p*.37+8.))*.6);g1=mix(g1,vec3(.24,.2,.11),smoothstep(.68,.8,o_f(p*.11+5.))*.5);
  diffuseColor.rgb=g1*b.x+as*b.y+pf*b.z+be*b.w;o_r=-.12*b.w-.1*b.y*smoothstep(.55,.75,o_f(p*.15));
  if(uW>.01){float pfu=smoothstep(.5,.62,o_f(p*.16+31.))*(1.-steil)*(1.-b.x);diffuseColor.rgb*=1.-uW*(.34+.2*pfu)*(1.-.5*b.x);o_r-=uW*(.32+.52*pfu)*(1.-.7*b.x);}
  if(uN>.01){float li=0.;float i0=floor((p.y-2270.)/24.+.5);for(float j=-2.;j<=2.;j+=1.){float i=i0+j,sd=mod(i,2.)<.5?-1.:1.;if(i>=0.&&i<26.){vec2 q=(p-vec2(sd*27.,2270.+i*24.))/vec2(30.,17.);li+=exp(-dot(q,q)*1.4);}}diffuseColor.rgb*=mix(vec3(1.),vec3(.4,.46,.66)+vec3(1.9,1.55,1.05)*min(li,1.1),uN);}
@@ -87,19 +87,34 @@ export class Film{
   const mk=(fs,u)=>new T.ShaderMaterial({vertexShader:VS,fragmentShader:fs,uniforms:u,depthTest:false,depthWrite:false});
   this.hell=mk(`varying vec2 v;uniform sampler2D a;uniform vec2 px;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.)*px;vec3 k=texture2D(a,v+o).rgb;k=vec3(k.r>0.?min(k.r,14.):0.,k.g>0.?min(k.g,14.):0.,k.b>0.?min(k.b,14.):0.);float l=max(k.r,max(k.g,k.b));c+=k*smoothstep(1.15,2.6,l);}gl_FragColor=vec4(c*.25,1.);}`,{a:{value:null},px:{value:new T.Vector2()}});
   this.blur=mk(`varying vec2 v;uniform sampler2D a;uniform vec2 d;void main(){vec3 c=texture2D(a,v).rgb*.227;c+=(texture2D(a,v+d*1.385).rgb+texture2D(a,v-d*1.385).rgb)*.316;c+=(texture2D(a,v+d*3.231).rgb+texture2D(a,v-d*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}`,{a:{value:null},d:{value:new T.Vector2()}});
-  this.aus=mk(`varying vec2 v;uniform sampler2D a,b;uniform vec2 px;uniform vec3 so,sf;uniform float sr,te;
+  this.aus=mk(`varying vec2 v;uniform sampler2D a,b,ao;uniform float aa;uniform vec2 px;uniform vec3 so,sf;uniform float sr,te;
 vec3 ok(vec3 k){return vec3(k.r>0.?min(k.r,90.):0.,k.g>0.?min(k.g,90.):0.,k.b>0.?min(k.b,90.):0.);}
 void main(){vec3 c=ok(texture2D(a,v).rgb);vec3 n=(ok(texture2D(a,v+vec2(px.x,0.)).rgb)+ok(texture2D(a,v-vec2(px.x,0.)).rgb)+ok(texture2D(a,v+vec2(0.,px.y)).rgb)+ok(texture2D(a,v-vec2(0.,px.y)).rgb))*.25;c=max(c+(c-n)*.32*(1.-smoothstep(1.2,3.,max(c.r,c.g))),0.);
-c+=texture2D(b,v).rgb*.62;vec2 q=(v-so.xy)*vec2(sr,1.);c+=sf*so.z*(.1*exp(-dot(q,q)*3.2)+.07*exp(-dot(q,q)*22.));
+if(aa>.5){float k=texture2D(ao,v).r;c*=mix(vec3(1.),vec3(k*.94,k*.96,k),1.-.45*smoothstep(.5,1.6,dot(c,vec3(.33))));}c+=texture2D(b,v).rgb*.62;vec2 q=(v-so.xy)*vec2(sr,1.);c+=sf*so.z*(.1*exp(-dot(q,q)*3.2)+.07*exp(-dot(q,q)*22.));
 vec2 w=v-.5;c*=1.-dot(w,w)*.42;float l=dot(c,vec3(.21,.72,.07));c=mix(vec3(l),c,1.09);c*=mix(vec3(.965,.99,1.05),vec3(1.035,1.,.955),smoothstep(.04,.9,l));
 gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
-gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy+te,vec2(12.9898,78.233)))*43758.5453)-.5)*.014;}`,{a:{value:null},b:{value:null},px:{value:new T.Vector2()},so:{value:new T.Vector3()},sf:{value:new T.Color()},sr:{value:1},te:{value:0}})}
+gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy+te,vec2(12.9898,78.233)))*43758.5453)-.5)*.014;}`,{a:{value:null},b:{value:null},ao:{value:null},aa:{value:0},px:{value:new T.Vector2()},so:{value:new T.Vector3()},sf:{value:new T.Color()},sr:{value:1},te:{value:0}})}
  groesse(w,h,sm=4){w=Math.max(8,Math.round(w));h=Math.max(8,Math.round(h));if(this.w===w&&this.h===h&&this.sm===sm)return;this.sm=sm;this.w=w;this.h=h;for(const k of ['A','B','C'])if(this[k])this[k].dispose();const o={type:T.HalfFloatType,generateMipmaps:false};
-  this.A=new T.WebGLRenderTarget(w,h,Object.assign({samples:sm},o));this.B=new T.WebGLRenderTarget(w>>2||1,h>>2||1,Object.assign({depthBuffer:false},o));this.C=this.B.clone()}
+  this.A=new T.WebGLRenderTarget(w,h,Object.assign({samples:sm},o));if(this.ao){this.A.depthTexture=new T.DepthTexture(w,h,T.UnsignedIntType);for(const k of ['D','E']){if(this[k])this[k].dispose();this[k]=new T.WebGLRenderTarget(w>>1||1,h>>1||1,Object.assign({depthBuffer:false},o))}}this.B=new T.WebGLRenderTarget(w>>2||1,h>>2||1,Object.assign({depthBuffer:false},o));this.C=this.B.clone()}
+ // Runde 76: weicher Schatten in Ecken und unter Dingen, aus der Tiefe des Bildes gerechnet (halbe Auflösung)
+ aoAn(an){if(this.aoK)an=false;if(!!this.ao===an)return;this.ao=an;const w=this.w,h=this.h,s=this.sm;for(const k of ['D','E'])if(this[k]){this[k].dispose();this[k]=null}this.w=0;if(w)this.groesse(w,h,s)}
+ aoBau(){const mk=(fs,u)=>new T.ShaderMaterial({vertexShader:VS,fragmentShader:fs,uniforms:u,depthTest:false,depthWrite:false});
+  this.aoM=mk(`varying vec2 v;uniform sampler2D z;uniform vec4 pr;uniform vec2 px;
+float li(vec2 u){float d=texture2D(z,u).r;return pr.x*pr.y/(pr.y-d*(pr.y-pr.x));}
+vec3 po(vec2 u){float d=li(u);return vec3((u*2.-1.)*pr.zw*d,-d);}
+void main(){vec3 P=po(v);if(-P.z>90.){gl_FragColor=vec4(1.,-P.z,0.,1.);return;}
+vec3 a=po(v+vec2(px.x,0.))-P,b=P-po(v-vec2(px.x,0.)),c=po(v+vec2(0.,px.y))-P,d=P-po(v-vec2(0.,px.y));vec3 X=abs(a.z)<abs(b.z)?a:b,Y=abs(c.z)<abs(d.z)?c:d,N=normalize(cross(X,Y));
+float R=.55+.012*-P.z,w=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))*6.2832,s=0.;vec2 q=min(vec2(R/(-P.z))/pr.zw*.5,vec2(.13,.2));
+for(int i=0;i<9;i++){float f=(float(i)+.5)/9.,g=w+float(i)*2.4;vec3 D=po(v+vec2(cos(g),sin(g))*q*sqrt(f))-P;float l=dot(D,D);s+=max(0.,dot(D,N)-.012*-P.z-.02)/(l+.03)*(1.-smoothstep(R*R*.6,R*R*2.,l));}
+float o=clamp(1.-s*.3,0.,1.);gl_FragColor=vec4(mix(o,1.,smoothstep(45.,90.,-P.z)),-P.z,0.,1.);}`,{z:{value:null},pr:{value:new T.Vector4()},px:{value:new T.Vector2()}});
+  this.aoB=mk(`varying vec2 v;uniform sampler2D a;uniform vec2 d;void main(){vec2 c=texture2D(a,v).rg;float s=c.r*.3,w=.3;for(int i=0;i<4;i++){float k=i<2?float(i)-2.:float(i)-1.;vec2 t=texture2D(a,v+d*k*1.3).rg;float g=(abs(k)<1.5?.2:.12)*max(0.,1.-abs(t.g-c.g)/(.06*c.g+.08));s+=t.r*g;w+=g;}gl_FragColor=vec4(s/w,c.g,0.,1.);}`,{a:{value:null},d:{value:new T.Vector2()}})}
+ aoBild(cam){if(!this.aoM)this.aoBau();const g=this.rn.getContext(),e=!this.aoP;if(e)for(let i=0;i<9&&g.getError();i++);
+  const u=this.aoM.uniforms,t=Math.tan(cam.fov*Math.PI/360)/(cam.zoom||1);u.z.value=this.A.depthTexture;u.pr.value.set(cam.near,cam.far,t*cam.aspect,t);u.px.value.set(1/this.D.width,1/this.D.height);this.gang(this.aoM,this.D);
+  const b=this.aoB.uniforms;b.a.value=this.D.texture;b.d.value.set(1/this.D.width,0);this.gang(this.aoB,this.E);b.a.value=this.E.texture;b.d.value.set(0,1/this.D.height);this.gang(this.aoB,this.D)}
  gang(m,z){this.q.material=m;this.rn.setRenderTarget(z);this.rn.render(this.s,this.c)}
- zeichne(sc,cam,sonne,farbe,t){const r=this.rn;r.setRenderTarget(this.A);r.render(sc,cam);this.info={triangles:r.info.render.triangles,calls:r.info.render.calls};const sh=r.shadowMap.autoUpdate;r.shadowMap.autoUpdate=false;
+ zeichne(sc,cam,sonne,farbe,t){const r=this.rn;let g0=null;if(this.ao&&!this.aoP){g0=r.getContext();for(let i=0;i<9&&g0.getError();i++);}r.setRenderTarget(this.A);r.render(sc,cam);this.info={triangles:r.info.render.triangles,calls:r.info.render.calls};const sh=r.shadowMap.autoUpdate;r.shadowMap.autoUpdate=false;if(this.ao){this.aoBild(cam);if(g0){this.aoP=1;const f=g0.getError();if(f){console.warn('Eckenschatten aus',f);this.aoK=f;this.aoAn(false);r.setRenderTarget(this.A);r.render(sc,cam)}}}this.aus.uniforms.ao.value=this.ao?this.D.texture:null;this.aus.uniforms.aa.value=this.ao?1:0;
   this.hell.uniforms.a.value=this.A.texture;this.hell.uniforms.px.value.set(1/this.w,1/this.h);this.gang(this.hell,this.B);const w=1/this.B.width,h=1/this.B.height,b=this.blur.uniforms;
   for(const k of [1,2.2,4.2]){b.a.value=this.B.texture;b.d.value.set(w*k,0);this.gang(this.blur,this.C);b.a.value=this.C.texture;b.d.value.set(0,h*k);this.gang(this.blur,this.B)}
   const u=this.aus.uniforms;u.a.value=this.A.texture;u.b.value=this.B.texture;u.px.value.set(1/this.w,1/this.h);u.sr.value=this.w/this.h;u.te.value=(t*60%61);
@@ -112,6 +127,14 @@ export const astTex=schnee=>canv(512,512,(x,w,h)=>{const r=zz(schnee?77:31);x.cl
  const zweig=(x0,y0,a,l,br)=>{const n=Math.floor(l/3.2);for(let i=0;i<n;i++){const t=i/n,px=x0+Math.cos(a)*l*t,py=y0+Math.sin(a)*l*t;for(const s of [-1,1]){const b=a+s*(.75+.35*r()),q=(1-t*.72)*br*(.7+.5*r());const g=26+r()*42;x.strokeStyle=`rgb(${g*.52|0},${g|0},${g*.62|0})`;x.lineWidth=2.1;x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.cos(b)*q,py+Math.sin(b)*q);x.stroke()}}x.strokeStyle='#3a2a1c';x.lineWidth=2.6;x.beginPath();x.moveTo(x0,y0);x.lineTo(x0+Math.cos(a)*l*.95,y0+Math.sin(a)*l*.95);x.stroke()};
  for(let i=0;i<13;i++){const y=26+i*34,l=(1-Math.pow(Math.abs(i/12-.62)*1.25,2))*215;for(const s of [-1,1])zweig(256,y,s>0?.5+.2*r():Math.PI-.5-.2*r(),Math.max(40,l),24)}zweig(256,4,Math.PI/2,490,26);
  if(schnee){for(let i=0;i<430;i++){const y=r()*470+12,k=1-Math.pow(Math.abs(y/512-.55)*1.7,2),q=(r()-.5)*2,px=256+q*Math.max(20,k*190),d=x.getImageData(px|0,Math.min(511,y|0),1,1).data[3];if(d<90)continue;const g=x.createRadialGradient(px,y,0,px,y,7+r()*13);const v=232+r()*23|0;g.addColorStop(0,`rgba(${v-6},${v-1},255,.97)`);g.addColorStop(.65,`rgba(${v-14},${v-6},252,.85)`);g.addColorStop(1,'rgba(214,228,248,0)');x.fillStyle=g;x.beginPath();x.arc(px,y,20,0,7);x.fill()}}});
+// Runde 76: Zweig mit Blättern statt runder Blattscheibe; die Ränder bleiben licht
+export const zweigTex=()=>canv(512,512,(x,w,h)=>{const r=zz(4711);x.clearRect(0,0,w,h);x.lineCap='round';const B=[];
+ const ast=(a,b,c,l,d)=>{const X=a+Math.cos(c)*l,Y=b+Math.sin(c)*l;if(X<14||X>498||Y<14||Y>498)return;x.strokeStyle='#4b3c28';x.lineWidth=1.5+d*1.3;x.beginPath();x.moveTo(a,b);x.lineTo(X,Y);x.stroke();const n=Math.ceil(l/10);for(let i=1;i<=n;i++)for(const s of [-1,1])if(r()<.93)B.push([a+(X-a)*i/n,b+(Y-b)*i/n,c+s*(.6+.6*r()),17+12*r()]);B.push([X,Y,c,26]);if(d<1)return;for(const s of [-1,0,1])ast(X,Y,c+s*(.55+.35*r())+(r()-.5)*.3,l*(.66+.2*r()),d-1)};
+ for(let i=0;i<7;i++)ast(256+(r()-.5)*50,256+(r()-.5)*50,i*.9+r()*.4,62+20*r(),2);
+ for(let i=B.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[B[i],B[j]]=[B[j],B[i]]}
+ B.forEach((q,i)=>{const l=(i/B.length)*.6+.4*r(),s=q[3];x.save();x.translate(q[0],q[1]);x.rotate(q[2]);x.fillStyle=`rgb(${62+l*74|0},${88+l*74|0},${30+l*26|0})`;x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(s*.45,-s*.52,s,0);x.quadraticCurveTo(s*.45,s*.52,0,0);x.fill();x.strokeStyle='rgba(170,190,110,.28)';x.lineWidth=1.3;x.beginPath();x.moveTo(1,0);x.lineTo(s*.9,0);x.stroke();x.restore()});
+ // Farbe unter die durchsichtigen Stellen ziehen, sonst entstehen helle oder dunkle Säume
+ const d=x.getImageData(0,0,w,h),p=d.data;for(let i=0;i<p.length;i+=4)if(p[i+3]<8){p[i]=72;p[i+1]=94;p[i+2]=36;p[i+3]=1}x.putImageData(d,0,0)});
 export const laubTex=()=>canv(512,512,(x,w,h)=>{const r=zz(911);x.clearRect(0,0,w,h);for(let i=0;i<1500;i++){const a=r()*6.283,q=Math.sqrt(r())*236*(.86+.14*Math.sin(a*5)),px=256+Math.cos(a)*q,py=256+Math.sin(a)*q,s=9+r()*12,l=(i/1500)*.7+.3*r(),b=r()*6.28;x.save();x.translate(px,py);x.rotate(b);x.fillStyle=`rgb(${44+l*62|0},${60+l*62|0},${26+l*30|0})`;x.beginPath();x.moveTo(-s,0);x.quadraticCurveTo(0,-s*.72,s,0);x.quadraticCurveTo(0,s*.72,-s,0);x.fill();x.strokeStyle='rgba(20,40,8,.25)';x.lineWidth=1;x.beginPath();x.moveTo(-s,0);x.lineTo(s,0);x.stroke();x.restore()}});
 // Fassade: vier mal vier Fenster, jedes ein wenig anders; zweite Fassung nur mit dem Licht der erleuchteten Fenster
 export const fassadeTex=(art,licht)=>canv(1024,1024,(x,w,h)=>{const r=zz(100+art*37);x.fillStyle=licht?'#000':'#fff';x.fillRect(0,0,w,h);const Z=256;

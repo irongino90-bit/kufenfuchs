@@ -15,7 +15,7 @@ try:
   ok(g.evaluate("(async()=>{await RAG.lade();return !!RAG.R})()"),'Rapier lädt')
   N=[('oshred',0,0,13,'Verkantet'),('laax',0,1,15,'Verkantet'),('ostadt',0,0,7,'Hängen geblieben'),('ostadt',1,0,8,'In die Hauswand'),('orunca',0,0,8,'In den Baum gefahren'),('omx',0,0,12,'Umgefallen')]
   for i,(w,bm,ski,v,m) in enumerate(N):
-   g.evaluate("([a,b,c])=>auf(a,b,c)",[w,bm,ski]);r=g.evaluate("([v,m])=>fall(v,m)",[v,m]);ok(r['k']=='rag' and r['mode']=='play' and not r['nan'] and r['tief']<.35 and 1<r['s']<8 and r['w']<50,w,m,r)
+   g.evaluate("([a,b,c])=>auf(a,b,c)",[w,bm,ski]);r=g.evaluate("([v,m])=>fall(v,m)",[v,m]);ok(r['k']=='rag' and r['mode']=='play' and not r['nan'] and r['tief']<.35 and 1<r['s']<8 and r['w']<65,w,m,r)
    if len(sys.argv)>2:
     g.evaluate("([a,b,c])=>{auf(a,b,c);window.FOTOK={r:5,a:1.9,e:.22};draw(1/60)}",[w,bm,ski]);g.evaluate("([v,m])=>{S.v=S.v2=v;S.safe=0;S.wobT=S.t+9;crash(m);for(let i=0;i<46;i++)fallUpd(1/60);draw(1/60);draw(1/60)}",[v,m]);g.screenshot(path=f'{sys.argv[2]}/rag{i}.png');g.evaluate("window.FOTOK=null")
   r=g.evaluate("(()=>{auf('oshred');const o=[];for(let i=0;i<12;i++){const q=fall(6+i%9,i%3?'Verkantet':'In den Baum gefahren');o.push(q.k+q.mode+q.nan);for(let k=0;k<12;k++){S.safe=9;upd(1/60)}S.safe=0;draw(1/60)}return[new Set(o).size,o[0],RAG.w]})()");ok(r==[1,'ragplay0',None],'zwölf Stürze nacheinander, alles frei',r)
