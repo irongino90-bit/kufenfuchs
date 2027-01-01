@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2001.01.%2013%3A57%20Runde%2098';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2001.01.%2013%3A57%20Runde%2098';
-import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2001.01.%2013%3A57%20Runde%2098';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2001.01.%2013%3A57%20Runde%2098';
+import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2001.01.%2016%3A04%20Leicht';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2001.01.%2016%3A04%20Leicht';
+import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2001.01.%2016%3A04%20Leicht';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2001.01.%2016%3A04%20Leicht';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten
@@ -416,7 +416,7 @@ function init(root){
 const TON=new T.Color();const NTR=260,QL={n:0,sum:0,last:0,lv:0,w:0,h:0,dpr:1};
 // Bildschärfe: beginnt hoch und geht zurück, sobald das Bild nicht mehr flüssig läuft
 function schaerfe(){const g=api.graf===2?1.25:api.graf===1?3:2,f=Math.min(window.devicePixelRatio||QL.dpr,g)*[1,.8,.64,.56,.5][QL.lv];QL.pr=f;if(api.graf===2&&sun.shadow.mapSize.x>1024){sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}rn.setPixelRatio(f);rn.setSize(QL.w,QL.h,false);if(P.kino)P.kino.groesse(QL.w*f,QL.h*f,QL.lv>1?0:QL.lv?2:4);for(const o of [P.sprayP,P.fall,P.law,P.funk])o.material.uniforms.px.value=QL.h*f/(2*Math.tan(28*Math.PI/180))}
-function zeig(){if(SLB.m){SLB.m.visible=!!(SLB.an&&seilM&&seilM.visible);SLB.an=0}try{spiegelBild()}catch(e){if(!P.spF){P.spF=1;console.error('Spiegel',e)}}if(P.warm&&P.warm.n--<=0){P.fest.remove(P.warm.G);P.warm=null}if(P.kino&&QL.lv<4&&api.graf!==2){P.kino.aoAn(QL.lv<2&&!window.OHNEAO&&!HEIM.an());P.kino.zeichne(scene,cam,P.sp,P.himmel.material.uniforms.s.value,last.u||0);api.zahl=P.kino.info}else{rn.setRenderTarget(null);rn.render(scene,cam);api.zahl={triangles:rn.info.render.triangles,calls:rn.info.render.calls}}}
+function zeig(){try{leichtBoden();leichtSchatten()}catch(e){if(!LEICHT.f){LEICHT.f=1;console.error('Leicht',e)}}if(SLB.m){SLB.m.visible=!!(SLB.an&&seilM&&seilM.visible);SLB.an=0}try{spiegelBild()}catch(e){if(!P.spF){P.spF=1;console.error('Spiegel',e)}}if(P.warm&&P.warm.n--<=0){P.fest.remove(P.warm.G);P.warm=null}if(P.kino&&QL.lv<4&&api.graf!==2){P.kino.aoAn(QL.lv<2&&!window.OHNEAO&&!HEIM.an());P.kino.zeichne(scene,cam,P.sp,P.himmel.material.uniforms.s.value,last.u||0);api.zahl=P.kino.info}else{rn.setRenderTarget(null);rn.render(scene,cam);api.zahl={triangles:rn.info.render.triangles,calls:rn.info.render.calls}}}
 function quality(){const n=performance.now(),d=n-QL.last;QL.last=n;if(d>200||d<4||ST.size<6)return;QL.n++;QL.sum+=d;if(QL.n<(QL.alt?100:45))return;QL.alt=1;const a=QL.sum/QL.n;QL.n=QL.sum=0;if(a<20.5||QL.lv>3||typeof FLU!=='undefined'&&!FLU.darf())return;stufe(QL.lv+1);if(typeof FLU!=='undefined')FLU.runter(QL.lv)}
 // Stufe in beide Richtungen setzen
 function stufe(lv){const v=QL.lv;QL.lv=Math.max(0,Math.min(4,lv));QL.n=QL.sum=0;if(!sun)return;const mp=QL.lv>2||api.graf===2?1024:2048;if(sun.shadow.mapSize.x!==mp){sun.shadow.mapSize.set(mp,mp);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}sun.castShadow=QL.lv<4;if(v!==QL.lv)schaerfe()}
@@ -801,7 +801,7 @@ function badBau(o){const g=new T.Group(),oy=bergY(o.x,o.d),t=new Teile(),h0=OFFE
  if(!o.P)[[-9.6,17,.3,0],[-9.8,20,.1,0],[-10,38,-.4,1],[7.6,15,2.8,0],[20.5,42,2.6,0],[20.8,45,2.9,0]].forEach(([x,d,ro,um],k)=>{const c=Math.cos(ro),s=Math.sin(ro),b=(a,q,y)=>V(x+a*c+q*s,d-a*s+q*c,y+(um&&0)),f=k%2?'#e9e4d8':'#d8e6ea';for(const a of [-.3,.3]){t.stab(b(a,-.95,.32),b(a,.45,.32),.022,'#f2f2ee',6);t.stab(b(a,.45,.32),b(a,1,um?.32:.78),.022,'#f2f2ee',6);for(const q of [-.8,.35])t.stab(b(a,q,0),b(a,q,.32),.02,'#f2f2ee',6)}for(let i=0;i<9;i++)t.stab(b(-.29,-.9+i*.16,.34),b(.29,-.9+i*.16,.34),.035,f,5);for(let i=0;i<4;i++){const u=i/4;t.stab(b(-.29,.5+u*.5,(um?.34:.4+u*.36)),b(.29,.5+u*.5,(um?.34:.4+u*.36)),.035,f,5)}});
  if(!o.P)for(const [x,d,f] of [[-10.9,18.6,'#d86a4a'],[21.6,43.6,'#3f8f96']]){const a=V(x,d,0);t.stab(a,[a[0],a[1]+2.4,a[2]],.03,'#e8e4da',7);t.add(new T.ConeGeometry(1.5,.5,8,1,true),f,a[0],a[1]+2.35,a[2]);t.add(new T.ConeGeometry(1.49,.49,8,1),'#f1ead9',a[0],a[1]+2.33,a[2])}
  const m=new T.Mesh(t.fertig(),BKUN);m.castShadow=m.receiveShadow=true;g.add(m);return g}
-function zusatzBau(o){if(o.leer)return new T.Group();if(INNEN11[o.t])return INNEN11[o.t](o);
+function zusatzBau(o){if(o.leer)return new T.Group();if(INNEN11[o.t]){const g=INNEN11[o.t](o),L=[];if(g&&g.traverse&&LEICHT.an)g.traverse(c=>{if(c.children.length>60)L.push(c)});for(const c of L)grobBund(c);return g}
  // Runde 73: Betonteile der Betonoase und die zwei Holzrampen als eigene glatte Netze. Das Gelände bleibt darunter flach (OFFEN.grob)
  if(o.t==='oase'||o.t==='holzrampe')return oaseBau(o);if(o.t==='bad')return badBau(o);if(o.t==='lippe')return lippeBau(o);
  // Runde 62: Fahne neben dem Tisch, Torbogen mit Namen, Gipfelkreuz, Lawinenverbauung, Laterne im Schnee
@@ -2200,7 +2200,7 @@ function fernNetz(ort,grob){const O=FERNO[ort],vz=/^laaxs?$/.test(ort)?-1:1;cons
   for(let j=0;j<g.ny-1;j++)for(let i=0;i<g.nx-1;i++){if(drin(i,j))continue;const a=b+j*g.nx+i,c=a+1,d=a+g.nx,f=d+1,ix=IX[(g.e0+(i+.5)*g.de>(vz<0?2736000:O.E0)?1:0)+(g.n0+(j+.5)*g.dn>(vz<0?1190750:O.N0)?2:0)];// Spiel-x zeigt nach Westen
    if(Math.abs(H(i,j)-H(i+1,j+1))<Math.abs(H(i+1,j)-H(i,j+1)))ix.push(a,c,f,a,f,d);else ix.push(a,c,d,c,f,d)}});
  const aP=new T.Float32BufferAttribute(pos,3),aN=new T.Float32BufferAttribute(nor,3);
- const m=jt(new T.MeshStandardMaterial({color:'#ffffff',roughness:1,transparent:true,side:T.DoubleSide}),'fern');m.onBeforeCompile=q=>{Object.assign(q.uniforms,FERN.u);
+ const m=jt(new T.MeshStandardMaterial({color:'#ffffff',roughness:1,transparent:true,side:T.DoubleSide,forceSinglePass:true}),'fern');m.onBeforeCompile=q=>{Object.assign(q.uniforms,FERN.u);
   q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 fP,fN,fX,fZ;uniform vec4 fR,fA,fK;uniform float fM,fY;').replace('#include <begin_vertex>','#include <begin_vertex>\n{vec2 q=vec2(position.x*fA.x+position.z*fA.y+fA.z,-position.x*fA.y+position.z*fA.x+fA.w);float t=min(min(q.x-fR.x,fR.y-q.x),min(-q.y-fR.z,fR.w+q.y))+fM;if(fM>0.)transformed.y-=16.*smoothstep(0.,80.,t);if(fK.w>0.){float l=length(position.xz-fK.xy),t=smoothstep(fK.z,fK.w,l);transformed.y=mix(min(transformed.y,fY-l*.55),transformed.y,t);}}fP=position;fN=normal;fX=normalMatrix*vec3(1.,0.,0.);fZ=normalMatrix*vec3(0.,0.,1.);')
    // Tiefe ohne hintere Grenze: bis 2 km wie die Kamera des Spiels, dahinter gestaucht
    .replace('#include <fog_vertex>','#include <fog_vertex>\n{float w=gl_Position.w;if(w>0.)gl_Position.z=w*(w<2000.?1.00014-.6/w:1.-.32/w);}');
@@ -3056,7 +3056,30 @@ function uferStadt(o){const g=new T.Group(),W=OFFEN.W,Y=(x,d)=>W.Y(x,d,4);const 
  const m=new T.Mesh(t.fertig(),BKUN);m.castShadow=m.receiveShadow=true;A.add(m);
  return g}
 INNEN11.ufer11=uferStadt;
-const api={zus:zusLeute,jahrT,ok:false,dinge:()=>P.dinge,figur:()=>P.mensch&&P.mensch.g,dbg:()=>({f:foxP.position.toArray(),c:cam.position.toArray(),v:foxG.visible,r:foxT.rotation.toArray(),gr:foxP.rotation.toArray(),h:P.sk&&P.sk.armF2.matrix.elements[12],b:P.sk&&P.sk.huefte.matrix.elements.slice(12)}),info:()=>api.zahl||rn.info.render,schaerfe,stufe,graf:0,ql:QL,ST:()=>ST.size,init,resize,render,menu,spur:()=>P.tr,wand:wandNah,wandBild,kam:()=>{const p=cam.position,q=OFFEN.an?OFFEN.v2r(p.x,-p.z):[p.x,-p.z];return[q[0],q[1],p.y]}};window.R3=api;
+// ===== Variante 11, Runde 99: leichter zu zeichnen. Ferne Bodenstücke bekommen grosse Dreiecke, wo der Boden ohnehin glatt ist (höchstens 6 cm Unterschied), nahe Stadtteile mit gleichem Stoff kommen in ein Netz, winzige Teile am Fahrer werfen keinen eigenen Schatten =====
+const LEICHT={an:true,ab:84,n:0,w:new WeakSet(),w2:new WeakSet()};
+function leichtIndex(g){const ps=g.attributes.position,p=ps.array,nr=CR+1,nx=ps.count/nr;if(nx!==Math.floor(nx)||g.index.count!==CR*(nx-1)*6)return null;
+ const T_=[];for(const [k,z] of [['position',.06],['normal',.07],['color',.05],['aG',.08],['aB',.1],['aR',.5]])if(g.attributes[k])T_.push([g.attributes[k].array,g.attributes[k].itemSize,z,k==='position']);
+ const glatt=(r,i,R,I)=>{const a=r*nx+i,b=r*nx+I,c=R*nx+i,e=R*nx+I,z0=p[a*3+2],zl=p[c*3+2]-z0;
+  for(let q=r;q<=R;q++){const t=(p[(q*nx+i)*3+2]-z0)/zl,x0=p[(q*nx+i)*3],xl=p[(q*nx+I)*3]-x0;for(let j=i;j<=I;j++){const o=q*nx+j;if(o===a||o===b||o===c||o===e)continue;const s=(p[o*3]-x0)/xl;
+   for(const [A,n,lim,pos] of T_)for(let k=0;k<n;k++){const f=s+t<=1?A[a*n+k]+s*(A[b*n+k]-A[a*n+k])+t*(A[c*n+k]-A[a*n+k]):A[e*n+k]+(1-s)*(A[c*n+k]-A[e*n+k])+(1-t)*(A[b*n+k]-A[e*n+k]);if(Math.abs(f-A[o*n+k])>(pos&&k!==1?.25:lim))return false}}}return true};
+ const X=[],alt=g.index.array,teil=(r,i,z)=>{const R=Math.min(CR,r+z),I=Math.min(nx-1,i+z);if(r>=CR||i>=nx-1)return;if(z===1){const o=(r*(nx-1)+i)*6;for(let k=0;k<6;k++)X.push(alt[o+k]);return}
+  if(glatt(r,i,R,I)){const a=r*nx+i,b=r*nx+I,c=R*nx+i,e=R*nx+I;X.push(a,b,c,b,e,c);return}const h=z/2;teil(r,i,h);teil(r,i+h,h);teil(r+h,i,h);teil(r+h,i+h,h)};
+ for(let r=0;r<CR;r+=8)for(let i=0;i<nx-1;i+=8)teil(r,i,8);return X.length<alt.length*.8?new T.BufferAttribute(new alt.constructor(X),1):null}
+function leichtBoden(){let neu=0;const c=cam.position;for(const G of ST.values()){const m=G.children[0];if(!G.visible||!m||!m.isMesh||!m.geometry.index)continue;const g=m.geometry,u=g.userData;if(!g.boundingBox)g.computeBoundingBox();
+  const D=g.boundingBox.distanceToPoint(c),weit=LEICHT.an&&D>(u.weit?LEICHT.ab-8:LEICHT.ab);if(weit===!!u.weit)continue;
+  if(weit){if(u.grob===undefined){if(neu++>0)continue;u.fein=g.index;u.grob=leichtIndex(g)}if(u.grob)g.setIndex(u.grob);u.weit=1}else{if(u.grob)g.setIndex(u.fein);u.weit=0}}}
+// Gleicher Stoff, gleicher Aufbau, ohne eigene Lage: in Feldern von rund 380 m ein Netz statt viele
+function grobBund(g,Z=380){const F=new Map(),c=new T.Vector3();for(const m of g.children){if(!m.isMesh||m.isInstancedMesh||m.isSkinnedMesh||m.children.length||m.name||Object.keys(m.userData).length||Array.isArray(m.material)||m.material.transparent||!m.visible||m.renderOrder)continue;
+  if(m.position.lengthSq()||m.rotation.x||m.rotation.y||m.rotation.z||m.scale.x!==1||m.scale.y!==1||m.scale.z!==1)continue;const G=m.geometry;if(G.attributes.position.count>60000||Object.keys(G.morphAttributes).length||G.groups.length)continue;if(!G.boundingBox)G.computeBoundingBox();const b=G.boundingBox;if(Math.max(b.max.x-b.min.x,b.max.z-b.min.z)>Z*1.2)continue;b.getCenter(c);
+  const k=[m.material.uuid,+m.castShadow,+m.receiveShadow,!!G.index,Object.entries(G.attributes).map(([n,a])=>n+a.itemSize+a.array.constructor.name+a.normalized).sort(),Math.floor(c.x/Z),Math.floor(c.z/Z)].join();if(!F.has(k))F.set(k,[]);F.get(k).push(m)}
+ for(const L of F.values()){if(L.length<2)continue;const q=mergeGeometries(L.map(m=>m.geometry));if(!q)continue;const n=new T.Mesh(q,L[0].material);n.castShadow=L[0].castShadow;n.receiveShadow=L[0].receiveShadow;q.computeBoundingSphere();g.add(n);for(const m of L){g.remove(m);m.geometry.dispose()}}return g}
+// Ösen, Knöpfe, Pupillen: unter 2,5 cm Radius sieht man den Schatten nicht
+function leichtSchatten(){const g=P.mensch&&P.mensch.g;if(!g||LEICHT.n++%90)return;const s=new T.Vector3();foxP.traverse(m=>{if(!m.isMesh||m.isSkinnedMesh||!m.castShadow||LEICHT.w.has(m.geometry))return;if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();m.getWorldScale(s);if(m.geometry.boundingSphere.radius*Math.max(s.x,s.y,s.z)<.025)m.castShadow=false;else LEICHT.w.add(m.geometry)})}
+// Prüfzahlen: Bodenstücke, Dreiecke vorher und nachher, grösste Abweichung der Grundfläche (Loch oder Überlappung)
+function leichtInfo(an){if(an!==undefined)LEICHT.an=an;for(let i=0;i<60;i++)leichtBoden();let n=0,a=0,b=0,f=0;const fl=(g,I)=>{const p=g.attributes.position.array;let s=0;for(let i=0;i<I.length;i+=3){const u=I[i]*3,v=I[i+1]*3,w=I[i+2]*3;s+=(p[v]-p[u])*(p[w+2]-p[u+2])-(p[w]-p[u])*(p[v+2]-p[u+2])}return Math.abs(s/2)};
+ for(const G of ST.values()){const g=G.children[0]&&G.children[0].geometry,u=g&&g.userData;if(!u||!u.weit||!u.grob)continue;n++;a+=u.fein.count/3;b+=g.index.count/3;const A=fl(g,u.fein.array);f=Math.max(f,Math.abs(fl(g,u.grob.array)-A)/A)}return{n,fein:a,grob:b,loch:f,ring:FERN.m?FERN.m.children[0].material.forceSinglePass===true:null}}
+const api={leicht:leichtInfo,zus:zusLeute,jahrT,ok:false,dinge:()=>P.dinge,figur:()=>P.mensch&&P.mensch.g,dbg:()=>({f:foxP.position.toArray(),c:cam.position.toArray(),v:foxG.visible,r:foxT.rotation.toArray(),gr:foxP.rotation.toArray(),h:P.sk&&P.sk.armF2.matrix.elements[12],b:P.sk&&P.sk.huefte.matrix.elements.slice(12)}),info:()=>api.zahl||rn.info.render,schaerfe,stufe,graf:0,ql:QL,ST:()=>ST.size,init,resize,render,menu,spur:()=>P.tr,wand:wandNah,wandBild,kam:()=>{const p=cam.position,q=OFFEN.an?OFFEN.v2r(p.x,-p.z):[p.x,-p.z];return[q[0],q[1],p.y]}};window.R3=api;
 if(window.R3wait)window.R3wait();
 
 // ===== Variante 11, Runde 70: abgestelltes Rad und Haltung unter dem Schirm =====

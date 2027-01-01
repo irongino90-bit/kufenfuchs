@@ -1,6 +1,6 @@
 // Mika, der menschliche Fahrer. Kleidung aus weichen Schläuchen, die jedes Bild neu durch Hüfte, Knie, Schulter und Ellbogen gelegt werden: so knicken Stoff und Gelenke ohne Nähte.
-import {oberfl} from './optik.js?v=V11%20%C2%B7%2001.01.%2013%3A57%20Runde%2098';
-import {wort,zeichen,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2001.01.%2013%3A57%20Runde%2098';
+import {oberfl} from './optik.js?v=V11%20%C2%B7%2001.01.%2016%3A04%20Leicht';
+import {wort,zeichen,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2001.01.%2016%3A04%20Leicht';
 export function menschBau(T,fill){
  const g=new T.Group(),V=(x,y,z)=>new T.Vector3(x,y,z);
  const M=(c,o)=>{const m=new T.MeshStandardMaterial(Object.assign({color:c,roughness:.92},o||{}));fill(m);return m};

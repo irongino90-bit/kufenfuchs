@@ -834,6 +834,11 @@ N('mensch.js',[("const STAND_=st=>st.brett?[.27,.31]:an_===2?(surf.visible?[.24,
  ("Indy:[zB,.27,.08],Stalefish:[zB,-.27,.1],Mute:[zF,.27,-.08],Melon:[zF,-.27,-.08],Method:[zF,-.28,.02],Nosegrab:[zF,.03,-.93],Tailgrab:[zB,.03,.93]}[G]||[zB,.27,.08]","Indy:[zB,.22,.07],Stalefish:[zB,-.22,.09],Mute:[zF,.22,-.07],Melon:[zF,-.22,-.07],Method:[zF,-.23,.02],Nosegrab:[zF,.03,st.brett?-.5:-.73],Tailgrab:[zB,.03,st.brett?.5:.73]}[G]||[zB,.22,.07]"),("Math.abs(w[2])>.5?","Math.abs(w[2])>.45?"),
  ("skate.userData.rad.push(r,l)}}}","skate.userData.rad.push(r,l)}}skate.userData.gr=[.72,.72,.72];skate.scale.setScalar(.72);skate.position.y=.0392}"),("B.position.set(0,bf?-.03-.06*lift:0,0)","B.position.set(0,(hov?0:.0392)+(bf?-.03-.06*lift:0),0)")])
 N('rueck11.js',[("const NEU={L:[[97,'Beide Ufer","const NEU={L:[[98,'Fahrer in echter Grösse','Der Fahrer war einen Viertel zu gross. Jetzt ist er so gross wie die Leute neben ihm, und Snowboard, Skateboard und Wakeboard haben echte Längen.','obeton',0],[97,'Beide Ufer")])
+# Runde 99: leichter fürs Handy. Gemessen: das ferne Land wurde doppelt gezeichnet (durchsichtig und zweiseitig), ferne Bodenstücke in voller Feinheit, Stadtteile in vielen kleinen Netzen
+N('r3.js',[("const api={",D('r3leicht11.js')+"const api={leicht:leichtInfo,"),("roughness:1,transparent:true,side:T.DoubleSide}),'fern');","roughness:1,transparent:true,side:T.DoubleSide,forceSinglePass:true}),'fern');"),
+ ("function zeig(){if(SLB.m)","function zeig(){try{leichtBoden();leichtSchatten()}catch(e){if(!LEICHT.f){LEICHT.f=1;console.error('Leicht',e)}}if(SLB.m)"),
+ ("if(INNEN11[o.t])return INNEN11[o.t](o);","if(INNEN11[o.t]){const g=INNEN11[o.t](o),L=[];if(g&&g.traverse&&LEICHT.an)g.traverse(c=>{if(c.children.length>60)L.push(c)});for(const c of L)grobBund(c);return g}")])
+N('rueck11.js',[("const NEU={L:[[98,'Fahrer","const NEU={L:[[99,'Leichter fürs Handy','Fernes Land und Strassenzüge brauchen weniger Rechenarbeit, am meisten in Laax. Das Bild bleibt gleich.','oufer','oufk'],[98,'Fahrer")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
