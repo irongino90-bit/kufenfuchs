@@ -712,6 +712,10 @@ N('r3.js',[("wo:{value:wo||0}}","wo:{value:wo||0},wa:{value:0}}"),("varying floa
  (" if(!SK&&!S.air&&!S.grind&&!f&&QL.lv<3){const wa=",""" if(nassJ&&!S.air&&!S.grind&&!f&&!R.hover&&(R.v2||0)>3.5&&QL.lv<4&&!(OFFEN.an&&OFFEN.W.surf)){const k=Math.min(1,(R.v2-3.5)/9),r=Math.random;last.kg=(last.kg||0)+(34+70*k)*dtR;while(last.kg>1){last.kg--;const s=r()<.5+.28*dir?1:-1,l=r();spray(fx+s*(.14+.16*l),R.y+.04,R.d+.35-.9*l,s*(1.1+2.1*r())*(.4+k)+R.vx*.3,(.9+1.7*r())*(.35+k),R.v2*(.5+.25*r()),.16+.3*r(),.32+.34*r())}}
  if(!SK&&!S.air&&!S.grind&&!f&&QL.lv<3){const wa=""")])
 N('rueck11.js',[("const NEU={L:[[84,'Wasser","const NEU={L:[[85,'Gesicht, Schuhe, Gischt','Neue Gesichter mit Augen, Mund und Haut, richtige Turnschuhe und Wassertropfen hinter dem Brett.','rider'],\n [84,'Wasser")])
+# ---- Runde 86: Daheim
+open(P+'offen.js','a').write(D('heim11.js'))
+N('r3.js',[("const api={",D('r3heim11.js')+"const api={"),("seilBild(R,f,mm);handleBild(mode!=='end');","seilBild(R,f,mm);handleBild(mode!=='end');heimBild();"),("P.kino.aoAn(QL.lv<2&&!window.OHNEAO)","P.kino.aoAn(QL.lv<2&&!window.OHNEAO&&!HEIM.an())")])
+N('rueck11.js',[("const NEU={L:[[85,'Gesicht","const NEU={L:[[86,'Daheim','Deine Wohnung mit allen Brettern und Bikes. Möbel verschieben, Farben wählen, vorn beim Tor losfahren. Zuoberst auf der Karte.','karte'],\n [85,'Gesicht")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
