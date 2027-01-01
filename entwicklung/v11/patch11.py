@@ -729,6 +729,11 @@ N('rueck11.js',[("const NEU={L:[[87,'Selber","const NEU={L:[[88,'Unterführung a
 # ---- Runde 89: Bremgarten nach Fotos: Mauer, Blöcke, Tafeln, Turm, Fachwerkhaus (reuss11.js, r3reuss11.js), Wasser flaschengrün
 N('r3.js',[("diffuseColor.rgb=mix(sB<.35?vec3(.03,.085,.06):vec3(.035,.13,.1),sB<.35?vec3(.13,.24,.16):vec3(.12,.27,.2),smoothstep(.3,.75,a)*.6+.3*cv);o_s=max(o_s*.35,","float ob=1.-smoothstep(-46.,-37.,vQ.y);if(sB>.35){o_w*=1.-.45*ob;o_g*=1.-.45*ob;}diffuseColor.rgb=mix(sB<.35?vec3(.03,.085,.06):vec3(.024,.062,.02),sB<.35?vec3(.13,.24,.16):vec3(.082,.165,.058),smoothstep(.3,.75,a)*(sB<.35?.6:.42)+.3*cv);o_s=max(o_s*(sB<.35?.35:.3-.24*ob),")])
 N('rueck11.js',[("const NEU={L:[[88,'Unterf","const NEU={L:[[89,'Bremgarten nach Fotos','Betonmauer mit Steinblöcken, Tafeln, Turm und Fachwerkhaus, zugewachsenes Waldufer und flaschengrünes Wasser.','osurf1',0],\n [88,'Unterf")])
+# ---- Runde 90: Leute am Rand neu (leute11.js), Gesicht blinzelt und bewegt den Mund
+_r=open(P+'r3.js').read();_pa=_zw(_r," person:v=>{const t=new Teile()"," // Fangnetz am Pistenrand");_gr=_zw(_r,"function gruppe(o){const g=new T.Group()","const EG={};function eigenG(")
+N('r3.js',[(_pa," person:v=>menschG(v>7?24+v:v),mensch:v=>menschG(v),menschL:v=>menschG(v,1),\n"),(_gr,D('leute11.js')),
+ ("aug.push(e,lo,lu,wi,br)}o.augN=aug;","aug.push(e,lo,lu,wi,br);(o.lid||(o.lid=[])).push({lo,lu,wi})}o.augN=aug;mundStoff(gm);"),("autoBild();stadtLeben();","autoBild();gesBild(Math.min(.1,dtR||0));stadtLeben();")])
+N('rueck11.js',[("const NEU={L:[[89,'Bremgarten","const NEU={L:[[90,'Leute am Rand','Zuschauer mit richtigem Körperbau, Kleidern und Bewegung, am Surfspot im Neopren mit Brett. Der Fahrer blinzelt, lächelt und macht beim Sturz den Mund auf.','osurf1',0],\n [89,'Bremgarten")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

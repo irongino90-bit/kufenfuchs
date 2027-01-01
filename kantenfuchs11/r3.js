@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2001.01.%2008%3A25%20Bremgarten';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2001.01.%2008%3A25%20Bremgarten';
-import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2001.01.%2008%3A25%20Bremgarten';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2001.01.%2008%3A25%20Bremgarten';
+import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2001.01.%2008%3A53%20Leute';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2001.01.%2008%3A53%20Leute';
+import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2001.01.%2008%3A53%20Leute';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2001.01.%2008%3A53%20Leute';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten
@@ -997,13 +997,7 @@ const stoffG=(t,m=0)=>{const g=t.fertig(),n=g.attributes.position.count;g.setAtt
 const JACKE=['#c8452c','#2563a8','#d9a62a','#2f7f59','#e4e2da','#30353e','#8f4a78','#3d8f96','#6d7a3c','#b9622e'],HOSE=['#2a3140','#4a4f57','#5b4a38','#1f2329','#6a7482'],HAUT=['#e2bd9b','#c69270','#8a5d3e','#f0cdb0'],HAAR=['#2a1f18','#6b4a2c','#b98d4c','#1b1b1e','#8c8780'];
 const EIGEN={
  // Mensch, 1,72 m: Schuhe, Beine, Becken, Jacke, Arme, Kopf, Haar oder Mütze. Sechzehn Fassungen: Haltung (hängend, jubelnd, filmend, verschränkt), Kleider, Winter ab 8
- person:v=>{const t=new Teile(),w=v>7,h=v%4,j=JACKE[(v*3+1)%10],ho=HOSE[v%5],ha=HAUT[(v*5+1)%4],hr=HAAR[(v*2+1)%5],r=w?1.14:1,sp=.1+.03*(v%3);
-  for(const s of [-1,1]){t.add(new T.BoxGeometry(.1,.08,.26),w?'#23262b':'#e8e6df',s*sp,.04,-.04).add(new T.CylinderGeometry(.085*r,.06*r,.44,7),ho,s*sp,.28,0).add(new T.CylinderGeometry(.1*r,.085*r,.42,7),ho,s*(sp-.01),.68,0)}
-  t.add(new T.CylinderGeometry(.165*r,.17*r,.2,9).scale(1,1,.72),ho,0,.92,0).add(new T.CylinderGeometry(.21*r,.165*r,.48,10).scale(1,1,.66),j,0,1.22,0).add(new T.SphereGeometry(.205*r,10,6,0,6.3,0,1.57).scale(1,.5,.68),j,0,1.45,0).add(new T.CylinderGeometry(.055,.06,.1,7),w?j:ha,0,1.54,0);
-  const arm=(s,a,b,c)=>{t.stab(a,b,.056*r,j,6).stab(b,c,.045*r,w?j:h===1?ha:j,6).add(new T.SphereGeometry(.048,6,5),w?'#20242a':ha,...c)};
-  for(const s of [-1,1]){const S=[s*.225*r,1.42,0];if(h===1)arm(s,S,[s*.36,1.62,-.06],[s*.3,1.9,-.08]);else if(h===2&&s>0)arm(s,S,[.27,1.2,-.16],[.07,1.5,-.34]);else if(h===3)arm(s,S,[s*.28,1.15,-.05],[-s*.06,1.2,-.24]);else arm(s,S,[s*.29,1.14,.02],[s*.26,.88,-.07])}
-  if(h===2)t.add(new T.BoxGeometry(.15,.075,.012),'#15171a',.05,1.53,-.38);
-  t.add(new T.SphereGeometry(.108,10,8).scale(.92,1.14,1),ha,0,1.68,-.005);if(w)t.add(new T.SphereGeometry(.119,10,6,0,6.3,0,1.65).scale(1,1.12,1.06),JACKE[(v*7+4)%10],0,1.7,.005).add(new T.SphereGeometry(.035,6,5),'#eeeeee',0,1.86,.01);else t.add(new T.SphereGeometry(.117,10,6,0,6.3,0,v%3?1.5:1.9).scale(1,1.1,1.06),v%5===0?j:hr,0,1.7,.014);if(!w&&v%5===0)t.add(new T.BoxGeometry(.15,.015,.12),j,0,1.71,-.14);return stoffG(t)},
+ person:v=>menschG(v>7?24+v:v),mensch:v=>menschG(v),menschL:v=>menschG(v,1),
  // Fangnetz am Pistenrand: Stangen, zwei Gurte, Maschen aus schmalen Bändern
  netz:()=>{const t=new Teile();for(const x of [-3,0,3])t.stab([x,-.4,0],[x,1.75,0],.035,'#e8e4da',6);for(const y of [.18,1.62])t.add(new T.BoxGeometry(6,.05,.02),'#c23a18',0,y,0);for(let i=0;i<24;i++){const x=-3+i*.25;t.add(new T.BoxGeometry(.018,1.46,.008),'#e2571e',x+.12,.9,0,0,0,.1*(i%2?1:-1))}for(let i=1;i<7;i++)t.add(new T.BoxGeometry(6,.016,.008),'#e2571e',0,.18+i*.205,0);return stoffG(t)},
  // Absperrgitter, Leitkegel, Abfalleimer, Holzstapel, Palette mit Kisten
@@ -1021,7 +1015,76 @@ const EIGEN={
  // Fels mit Schneehaube (Winter) oder Moos (Sommer)
  brocken:v=>{const g=new T.IcosahedronGeometry(1,3),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=.62+.5*vnoise(x*1.5+v*7+20,z*1.5+y*1.9+20)+.16*vnoise(x*4+30,z*4+y*4+v*3+30);p.setXYZ(i,x*k*1.25,Math.max(-.3,y*k*.85),z*k)}g.computeVertexNormals();const n=g.attributes.normal,N=p.count,c=new Float32Array(N*3),m=new Float32Array(N),A=new T.Color('#6d7078'),B=new T.Color('#4c5058'),S=new T.Color(v>1?'#55692f':'#eef3fb'),q=new T.Color();for(let i=0;i<N;i++){const o=glatt((n.getY(i)-.45+.4*(vnoise(p.getX(i)*3+9,p.getZ(i)*3+9)-.5))/.2)*(v>1?.7:1);q.copy(A).lerp(B,vnoise(p.getX(i)*2+5,p.getY(i)*5+5)).lerp(S,o);c.set([q.r,q.g,q.b],i*3);m[i]=o>.6?4:0}g.deleteAttribute('uv');g.setAttribute('color',new T.BufferAttribute(c,3));g.setAttribute('aM',new T.BufferAttribute(m,1));return g}};
 // Zuschauergruppe als ein einziges Netz
-function gruppe(o){const g=new T.Group(),L=[],w=!SK;for(let i=0;i<o.n;i++){const k=(o.k||0)*3+i*5,q=eigenG('person',(k%8)+(w?8:0)).clone(),z=-(i-(o.n-1)/2)*(o.ab||.75);q.rotateY((((k*37)%11)/11-.5)*.9+(o.dreh===undefined?-Math.PI/2:o.dreh));const s=.93+((k*13)%7)*.022;q.scale(s,s,s);q.translate(((k*13)%7-3)*.07,o.hy||0,z);L.push(q)}const m=new T.Mesh(mergeGeometries(L),SMAT.matt);m.castShadow=m.receiveShadow=true;g.add(m);return g}
+// ===== Variante 11, Runde 90 (Auftrag Nero 31.12.: Zuschauer und andere Figuren besser): Leute am Rand mit richtigem Körperbau, Kleidern und Bewegung. Eigene Formen =====
+// v: 0 bis 23 Sommer, 24 bis 47 Winter, 48 bis 63 Surfer im Neopren. Haltung: 0 locker, 1 jubelt, 2 filmt, 3 verschränkt, 4 Hände in den Hüften, 5 winkt, 6 Brett unter dem Arm, 7 Brett hingestellt
+function menschG(v,lo){let wz=(v*7919+11)%9973;const neo=v>47,w=!neo&&v>23,i=neo?v-48:v%24,t=new Teile(),r=zz(900+v),frau=(i*7+(neo?1:0))%5<2,h=neo?[6,7,0,6,3,7,4,6][i%8]:[0,1,2,3,0,5,4,3,1,0,2,5][i%12],wa=(L,q)=>{wz=(wz*137+41+(q||0)*17)%9973;return L[wz%L.length]},
+ ha=HAUT[(v*5+1)%4],hr=HAAR[(v*3+Math.floor(v/5))%5],j=neo?'#191d24':JACKE[(v*7+3)%10],j2=neo?wa(['#0f8f8a','#2b3038','#c8452c','#2f5f9a']):JACKE[(v*7+6)%10],ho=neo?'#191d24':HOSE[(v*2+Math.floor(v/3))%5],kurz=!w&&!neo&&i%3===0,tee=!w&&!neo&&i%5<3,rock=frau&&!w&&!neo&&i%4===1,dick=w?1.16:neo?.97:1,br=(frau?.9:1.02)*(1+(r()-.5)*.1),bau=1+(r()-.3)*.14;
+ // Schlauch durch Punkte [x,y,z,rx,rz]: Ringe quer zur Achse, glatt gerechnet
+ const V=(a,b,c)=>new T.Vector3(a,b,c),sl=(P,f,n=9,zu)=>{if(lo){if(P[0][3]<.021&&P.length<4)return;n=n>9?6:4;if(P.length>5)P=P.filter((q,k)=>k%2===0||k===P.length-1)}else if(n>7)n--;const p=[],x=[],N=P.length,ta=V(0,0,0),bx=V(0,0,0),bz=V(0,0,0);for(let k=0;k<N;k++){const a=P[Math.max(0,k-1)],b=P[Math.min(N-1,k+1)];ta.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize();bz.set(0,0,1);if(Math.abs(ta.z)>.9)bz.set(0,1,0);bx.crossVectors(ta,bz).normalize();bz.crossVectors(bx,ta);const q=P[k];for(let u=0;u<n;u++){const g=u/n*6.28319,c=Math.cos(g)*q[3],s=Math.sin(g)*q[4];p.push(q[0]+bx.x*c+bz.x*s,q[1]+bx.y*c+bz.y*s,q[2]+bx.z*c+bz.z*s);if(k<N-1){const A=k*n+u,B=k*n+(u+1)%n;x.push(A,A+n,B,B,A+n,B+n)}}}
+   if(zu!==0){const q=P[N-1],c=p.length/3;p.push(q[0],q[1],q[2]);for(let u=0;u<n;u++)x.push((N-1)*n+u,c,(N-1)*n+(u+1)%n)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(x);g.computeVertexNormals();t.add(g,f)},
+  ku=(R,f,x,y,z,sx=1,sy=1,sz=1,a=9,b=7)=>{if(lo){if(R<.047)return;a=6;b=4}t.add(new T.SphereGeometry(R,a,b).scale(sx,sy,sz),f,x,y,z)};
+ const b0_=()=>(frau?.158:.15)*dick*bau;
+ // Beine: ein Bein trägt, das andere steht locker daneben
+ const st=i%2?1:-1,hu=h===1||h===7?0:.018*st,sp=frau?.082:.1;
+ if(!rock)sl([[hu*.9,.775,-.004,.05,.05],[hu,.83,0,b0_()*.86,b0_()*.66],[hu,.92,0,b0_()*1.06,b0_()*.8],[hu,1.0,0,b0_()*1.02,b0_()*.76]],ho,11,0);
+ for(const s of [-1,1]){const tr=s===st,fx=s*(sp+.03+(tr?0:.05)),fz=tr?.01:-.06,K=[s*(sp+.018)+(tr?0:s*.02),.5,tr?-.005:-.055],H=[s*sp*.82+hu,.89,0],d=w?1.12:kurz||neo?.95:1.04;
+  if(kurz){sl([[...H,.08*d*bau,.1*d*bau],[(H[0]+K[0])/2,.74,(H[2]+K[2])/2,.09*d,.1*d],[K[0],K[1]+.05,K[2],.094,.1]],ho,9,0);sl([[K[0],K[1]+.07,K[2],.056,.06],[K[0],K[1]-.01,K[2],.052,.056],[(K[0]+fx)/2,.34,(K[2]+fz)/2+.018,.053,.058],[fx,.1,fz+.012,.033,.037]],ha,8,0)}
+  else if(rock)sl([[H[0]*.9,.66,0,.06,.064],[K[0],K[1],K[2],.05,.054],[(K[0]+fx)/2,.34,(K[2]+fz)/2+.016,.051,.056],[fx,.09,fz+.012,.032,.036]],ha,8,0);
+  else sl([[...H,.074*d*bau,.096*d*bau],[(H[0]+K[0])/2,.73,(H[2]+K[2])/2-.006,.08*d,.09*d],[K[0],K[1],K[2],.06*d,.066*d],[(K[0]+fx)/2,.32,(K[2]+fz)/2+.016,.056*d,.063*d],[fx,.085,fz+.01,.04*d+(neo?0:.012),.045*d+(neo?0:.014)]],ho,9,0);
+  const sf=neo?ha:['#e8e6df','#23262b','#c9b28c','#7d2f2a','#2f4f66'][(v*3+1)%5];ku(.052,sf,fx,.052,fz+.005,.86,.95,1.05,8,5);ku(.046,sf,fx,.036,fz-.075,.95,.78,1.45,8,5);if(!neo)ku(.05,w?'#15171a':'#f2efe6',fx,.014,fz-.04,.92,.3,2.55,9,4)}
+ if(rock)sl([[hu,1.0,0,.15,.12],[hu,.84,0,.2,.165],[hu*.6,.58,-.01,.235,.195]],ho,12,0);
+ // Rumpf
+ const S=.192*br*(w?1.08:1),b0=(frau?.158:.15)*dick*bau,T_=[[hu,.835,0,b0*1.13,b0*.87],[hu,.97,0,b0*1.15,b0*.88],[hu*.5,1.1,-.004,(frau?.122:.14)*dick*bau,.094*dick*bau],[0,1.27,-.014,.158*br*dick,(frau?.118:.108)*dick],[0,1.4,-.004,.17*br*dick,.1*dick],[0,1.47,.006,.115*dick,.078*dick],[0,1.515,.008,.056,.054]];
+ if(tee||neo||w){sl(T_,j,11,0)}else{sl([[hu,.84,0,b0*1.13,b0*.86],[hu,.98,0,b0*1.17,b0*.87],[hu*.5,1.1,0,.152*bau,.106*bau],[0,1.27,-.008,.17*br,.12],[0,1.4,.002,.176*br,.108],[0,1.475,.01,.112,.082],[0,1.515,.01,.06,.056]],j,11,0);t.add(new T.BoxGeometry(.2,.1,.02),i%2?j2:j,0,.97,-b0*.84)}
+ if(w){if(!lo)for(const y of [1.02,1.14,1.26])sl([[0,y-.01,0,b0*1.1,b0*.84],[0,y,0,b0*1.14,b0*.88],[0,y+.01,0,b0*1.1,b0*.84]],j2,12,0);ku(.095,j2,0,1.49,.02,1.05,.5,1.0,10,6)}else if(!tee&&!neo)ku(.088,j,0,1.47,.07,1.15,.62,.8,9,6);
+ if(neo){for(const s of [-1,1])sl([[s*b0*1.02+hu,.98,0,.03,.07],[s*.14,1.14,0,.026,.064],[s*.155,1.34,0,.02,.055]],j2,7,0);t.add(new T.BoxGeometry(.11,.05,.01),j2,.06,1.33,-.118)}
+ // Arme: Schulter, Ellbogen, Hand
+ const ar=(s,E,H_,hoch)=>{const A=[s*S*.88,1.415,.002],d=dick*(frau?.88:1),nf=tee?ha:w||neo||!tee?j:ha,o=.052*d,u=.039*d,m=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];ku(.05*d,j,A[0]*.985,A[1]+.004,A[2],1,.95,1,8,6);
+   if(tee){const z=m(A,E,.56);sl([[...A,.053*d,.056*d],[...z,.058*d,.06*d]],j,7,0);sl([[...m(A,E,.4),.046*d,.048*d],[...E,.038*d,.04*d],[...m(E,H_,.35),.04*d,.041*d],[...H_,.024,.027]],ha,7,0)}else sl([[...A,o*1.02,o*1.06],[...m(A,E,.5),o*1.05,o*1.08],[...E,o*.9,o*.94],[...m(E,H_,.5),u*1.12,u*1.15],[...m(E,H_,.94),u*.9,u*.95]],nf,7,0);
+   const e=V(H_[0]-E[0],H_[1]-E[1],H_[2]-E[2]).normalize(),f=w?'#20242a':ha,hk=(R,L,o_)=>{const g=new T.SphereGeometry(R,lo?5:7,lo?4:5);g.scale(.72,L,.95);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),e));t.add(g,f,H_[0]+e.x*o_,H_[1]+e.y*o_,H_[2]+e.z*o_)};hk(.033,1.35,.03);if(!lo)hk(.024,1.7,.075)};
+ const haeng=s=>ar(s,[s*(S+.045),1.14,.03],[s*(S+.035),.9,-.05]),tasche=s=>ar(s,[s*(S+.085),1.15,.06],[s*(S-.03),.96,-.055]),huefte=s=>ar(s,[s*(S+.19),1.2,.05],[s*(.17),1.03,-.05]);
+ if(h===1)for(const s of [-1,1])ar(s,[s*(S+.12),1.6,-.07],[s*(S+.05+.03*(i%3)),1.86,-.1]);
+ else if(h===2){ar(1,[S+.05,1.2,-.14],[.06,1.5,-.31]);ar(-1,[-S-.04,1.21,-.13],[-.055,1.47,-.3]);t.add(new T.BoxGeometry(.155,.078,.012),'#15171a',0,1.545,-.355)}
+ else if(h===3){ar(1,[S+.05,1.17,-.07],[-.07,1.2,-.19]);ar(-1,[-S-.05,1.15,-.07],[.08,1.165,-.215])}
+ else if(h===4){huefte(1);huefte(-1)}else if(h===5){ar(1,[S+.15,1.5,-.06],[S+.17,1.78,-.1]);tasche(-1)}
+ else if(h===6){ar(1,[S+.13,1.19,.02],[S+.09,.98,-.02]);haeng(-1)}else if(h===7){ar(1,[S+.1,1.27,-.1],[S+.15,1.36,-.3]);huefte(-1)}
+ else{tasche(st);haeng(-st)}
+ // Surfbrett: leicht gebogen, Schwanz schmal, Nase spitz
+ if(h>5){const f=wa(['#f2efe6','#f2c94c','#58b7c9','#e2574c','#e9e4d8']),f2=wa(['#c8452c','#1f4f6a','#0f8f8a','#22262b']),l=.94+.1*r(),L_=[[-1,.02],[-.94,.1],[-.75,.19],[-.3,.245],[.2,.25],[.6,.2],[.85,.115],[1,.012]],b=(y,x)=>{const G=new T.Group();return[x,y]};const B=h===6?(y,a,c)=>[S+.085+c*.9,1.0+a*.97,y*l-.03]:(y,a,c)=>[S+.24+a*.82,l*1.02+y*l+.02,-.33+c];const rg=L_.map(([y,a])=>[y,a,.028*Math.sqrt(a/.25)]);const p=[],x=[],n=10;rg.forEach(([y,a,d],k)=>{for(let u=0;u<n;u++){const g=u/n*6.28319;const q=B(y,Math.cos(g)*a,Math.sin(g)*d+.05*y*y);p.push(...q);if(k<rg.length-1){const A=k*n+u,C=k*n+(u+1)%n;h===6?x.push(A,A+n,C,C,A+n,C+n):x.push(A,C,A+n,C,C+n,A+n)}}});const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(x);g.computeVertexNormals();t.add(g,f);if(!lo)for(const y of [-.35,.42]){const P0=[];for(let u=0;u<=10;u++){const a=-.235+u*.047;P0.push(B(y,a*(y>0?.86:1),.034+.05*y*y))}for(const s of [1])t.rohr(P0,.007,f2,4)}}
+ // Kopf: Schädel, Kiefer, Nase, Ohren, Augen, Brauen
+ const ky=1.655,kz=-.012;sl([[0,1.49,.012,.052,.054],[0,1.58,-.004,.05,.052]],w?j2:neo?j:ha,9,0);ku(.1,ha,0,ky+.022,kz+.008,.82,1.02,.98,11,8);ku(.074,ha,0,ky-.05,kz-.022,.82,.86,.94,10,8);t.add(new T.ConeGeometry(.014,.036,5),ha,0,ky-.008,kz-.092,-.5);for(const s of [-1,1]){ku(.018,ha,s*.081,ky-.006,kz+.012,.45,1.1,.8,6,5);ku(.0115,'#1b1512',s*.031,ky+.012,kz-.081,1.15,.72,.6,7,5);t.add(new T.BoxGeometry(.03,.0045,.008),hr,s*.031,ky+.032,kz-.083,0,s*.25)}t.add(new T.BoxGeometry(.036,.007,.008),'#9a4f45',0,ky-.05,kz-.09);
+ if(!neo&&i%4===2){for(const s of [-1,1])ku(.022,'#14171b',s*.032,ky+.012,kz-.085,1.05,.82,.4,8,5);t.add(new T.BoxGeometry(.03,.006,.006),'#14171b',0,ky+.016,kz-.09)}
+ if(!frau&&!neo&&i%5===3)ku(.07,hr,0,ky-.062,kz-.02,.86,.66,.96,10,6);
+ // Haare oder Mütze
+ const kappe=(R,th,f,y,z,a,b,c)=>t.add(new T.SphereGeometry(R,lo?7:11,lo?4:6,0,6.2832,0,th).scale(a,b,c),f,0,y,z,f===hr?.5:.2),mu=w?(i%4<3):!neo&&i%6===4;
+ if(mu&&w){kappe(.109,1.68,wa(JACKE,2),ky+.03,kz+.012,.88,1.1,1.02);sl([[0,ky+.012,kz+.012,.093,.105],[0,ky+.046,kz+.008,.096,.108]],j2,12,0);if(i%2)ku(.032,'#efece4',0,ky+.155,kz+.03,1,1,1,8,6)}
+ else if(mu){kappe(.106,1.55,wa(JACKE,1),ky+.03,kz+.01,.87,1.02,1.02);t.add(new T.BoxGeometry(.13,.012,.1),j2,0,ky+.045,kz-.13,.12)}
+ else if(!frau&&i%7===5){}else kappe(.107,frau?1.72:1.6,hr,ky+.025,kz+.014,.87,1.04,1.0);
+ if(frau){if(i%3===0){ku(.045,hr,0,ky+.07,kz+.105,1,1,1,8,6)}else if(i%3===1)sl([[0,ky+.04,kz+.09,.03,.03],[0,ky-.02,kz+.135,.036,.032],[0,ky-.13,kz+.12,.03,.026],[0,ky-.22,kz+.1,.01,.01]],hr,7);else sl([[0,ky+.03,kz+.035,.088,.07],[0,ky-.05,kz+.045,.092,.062],[0,ky-.16,kz+.06,.085,.04],[0,ky-.24,kz+.062,.06,.02]],hr,11)}
+ // Kleinigkeiten: Rucksack, Umhängetasche
+ if(!neo&&i%6===1){ku(.15,j2,0,1.22,.17,.85,1.25,.55,10,8);if(!lo)for(const s of [-1,1])t.rohr([[s*.1,1.45,.07],[s*.115,1.44,-.07],[s*.12,1.28,-.12],[s*.13,1.1,-.06],[s*.12,1.08,.1]],.014,'#22262b',5)}
+ const g=stoffG(t),p=g.attributes.position,a=new Float32Array(p.count);if(h===1||h===5)for(let k=0;k<p.count;k++)if(p.getY(k)>1.45&&(h===1?Math.abs(p.getX(k)):p.getX(k))>S*.8)a[k]=glatt((p.getY(k)-1.45)/.45);g.setAttribute('aW',new T.BufferAttribute(a,1));return g}
+// Ein Stoff für alle Leute: Atmen, leichtes Wiegen, Arme beim Jubeln und Winken
+let LEUM=null;function leuteM(){if(LEUM)return LEUM;const m=LEUM=new T.MeshStandardMaterial({vertexColors:true,roughness:.84});m.onBeforeCompile=q=>{q.uniforms.t=WU.t;q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nuniform float t;attribute float aW;attribute float aP;').replace('#include <begin_vertex>',`#include <begin_vertex>
+{float h=max(0.,position.y-.25),e=sin(t*.55+aP)*.6+sin(t*.23+aP*2.3)*.4;transformed.x+=.02*h*h*e*.5;transformed.z+=.016*h*h*sin(t*.41+aP*1.7)*.6;transformed.y+=.0045*sin(t*1.7+aP)*smoothstep(1.,1.35,position.y);float k=smoothstep(1.52,1.62,position.y)*(1.-aW);transformed.z+=k*.014*sin(t*.7+aP*3.1);
+float j=max(0.,sin(t*.37+aP))*aW;transformed.y+=j*.085*sin(t*7.5+aP);transformed.z+=(.35+j)*aW*.07*sin(t*5.2+aP*1.3);}`)};m.customProgramCacheKey=()=>'leute90';return m}
+// Wer am Surfspot direkt an der Welle steht, trägt meist Neopren
+const leutNeo=o=>OFFEN.an&&(/^osurf[12]$/.test(WE)&&Math.abs(o.x)<31&&o.d>24&&o.d<58?.75:WE==='ohoss'?.45:WE==='osurf3'&&o.d>28&&o.d<46?.5:0);
+// Ab 34 m reicht eine einfache Fassung mit rund einem Drittel der Dreiecke
+function gruppe(o){const g=new T.Group(),H=[],N=[],w=!SK,ne=leutNeo(o);for(let i=0;i<o.n;i++){const k=(o.k||0)*3+i*5,ro=(((k*37)%11)/11-.5)*.9+(o.dreh===undefined?-Math.PI/2:o.dreh),v=!w&&((k*29+7)%16)/16<ne?48+(k*3+i)%16:(k*7+i)%24+(w?24:0),z=-(i-(o.n-1)/2)*(o.ab||.75)*(v>47?1.12:1),s=(.93+((k*13)%7)*.022)*((v*7+(v>47?1:0))%5<2?.955:1);for(const [L,a] of [[H,'mensch'],[N,'menschL']]){const q=eigenG(a,v).clone();q.rotateY(ro);q.scale(s,s,s);q.translate(((k*13)%7-3)*.07,o.hy||0,z);q.setAttribute('aP',new T.BufferAttribute(new Float32Array(q.attributes.position.count).fill(k*1.73%6.28),1));L.push(q)}}
+ const l=new T.LOD();for(const [L,d] of [[H,0],[N,34]]){const m=new T.Mesh(mergeGeometries(L),leuteM());m.castShadow=m.receiveShadow=true;l.addLevel(m,d,.08)}g.add(l);return g}
+// Gesicht des Fahrers: blinzeln, nach einem Trick lächeln, beim Sturz und im hohen Sprung den Mund aufmachen
+const MUND={u:{uMu:{value:new T.Vector2()}},t:0,n:2,b:0,o:0,s:0,z:0};
+function mundStoff(m){const v=m.onBeforeCompile,ck=m.customProgramCacheKey?m.customProgramCacheKey():'';m.onBeforeCompile=(q,r)=>{if(v)v.call(m,q,r);q.uniforms.uMu=MUND.u.uMu;q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nuniform vec2 uMu;varying vec3 vMu;').replace('#include <begin_vertex>',`#include <begin_vertex>
+vMu=position;{float f=smoothstep(.02,.06,position.x),z=abs(position.z),y=position.y;transformed.y-=uMu.x*.02*f*smoothstep(-.0715,-.0765,y)*smoothstep(-.2,-.1,y)*(1.-smoothstep(.03,.085,z));
+float w=exp(-pow((y+.071)/.017,2.))*smoothstep(.008,.032,z)*(1.-smoothstep(.036,.06,z))*f;transformed.y+=uMu.y*.0078*w;transformed.z+=sign(position.z)*uMu.y*.0055*w;transformed.x-=uMu.y*.002*w;
+float b=exp(-pow((y+.03)/.018,2.)-pow((z-.055)/.02,2.))*f;transformed.x+=uMu.y*.0035*b;}`);
+ // offener Mund: dunkel, oben ein Streifen Zähne
+ q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nuniform vec2 uMu;varying vec3 vMu;').replace('#include <color_fragment>',`#include <color_fragment>
+{float m=smoothstep(-.0716,-.0724,vMu.y)*(1.-smoothstep(-.0758,-.0768,vMu.y))*(1.-smoothstep(.02,.0285,abs(vMu.z)))*step(.05,vMu.x)*smoothstep(.1,.35,uMu.x);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.07,.018,.016),vec3(.78,.74,.68),smoothstep(-.0737,-.0729,vMu.y)),m);}`)};m.customProgramCacheKey=()=>ck+'mund'}
+function gesBild(dt){const o=P.mensch&&P.mensch.g.userData.ko;if(!o||!o.lid)return;const G=MUND,s=S,k=1-Math.exp(-dt*9);G.t+=dt;if(G.t>G.n){G.t=0;G.n=Math.random()<.18?.28:1.6+Math.random()*3.6}const b=G.t<.17?Math.sin(G.t/.17*Math.PI):0;
+ const sturz=s&&s.fall?1:0;if(s&&!s.air&&G.luft>.5&&!sturz)G.freu=2.2;G.luft=s&&s.air?(s.airT||G.luft+dt||0):0;G.freu=Math.max(0,(G.freu||0)-dt);const zu=sturz?.55:0;for(const q of o.lid){q.lo.rotation.z=-.06-.62*Math.max(b,zu);q.wi.rotation.y=-1.25-.55*Math.max(b,zu)*0;q.lu.rotation.z=.04+.1*Math.max(b,zu)+.07*(G.s>.3?G.s:0)}
+ const am=s&&mode==='play'?Math.max(sturz*.95,s.air?Math.min(.6,(G.luft||0)*.55):0,Math.min(.22,(s.v2||0)/90)):.03;G.o+=(am-G.o)*k;G.s+=((sturz?-.5:G.freu>0?1:.22)-G.s)*k*.6;MUND.u.uMu.value.set(G.o,G.s)}
 const EG={};function eigenG(n,v){const k=n+v;return EG[k]||(EG[k]=EIGEN[n](v))}
 // ---- Streu: Gras, Schilf, Steine, Laub, Zweige und Schneebrocken rund um den Fahrer. Ein festes Gitter wandert mit: nur neue Zellen werden gerechnet ----
 const STU={t:WU.t,uV:{value:new T.Vector2()}},streuM=(R,wind)=>{const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.9,side:T.DoubleSide});m.onBeforeCompile=q=>{Object.assign(q.uniforms,STU);q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nuniform float t;uniform vec2 uV;').replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -1426,7 +1489,7 @@ function kopfNeu(M_){const o=M_.g.userData.ko;if(o.neu)return;o.neu=1;const K=o.
  const ac=document.createElement('canvas');ac.width=ac.height=128;{const x=ac.getContext('2d');x.fillStyle='#f1ece4';x.fillRect(0,0,128,128);const R=(r,f)=>{x.fillStyle=f;x.beginPath();x.arc(64,64,r,0,7);x.fill()};x.fillStyle='rgba(206,150,138,.35)';x.fillRect(0,0,26,128);x.fillRect(102,0,26,128);R(25,'#20150d');R(23,'#6b4a2c');x.strokeStyle='#8a6238';for(let i=0;i<60;i++){const a=i/60*6.283;x.strokeStyle=i%3?'#8a6238':'#4a3018';x.beginPath();x.moveTo(64+10*Math.cos(a),64+10*Math.sin(a));x.lineTo(64+21*Math.cos(a),64+21*Math.sin(a));x.stroke()}R(10,'#070606');x.fillStyle='#fff';x.beginPath();x.arc(70,57,3.2,0,7);x.fill()}const at=new T.CanvasTexture(ac);at.colorSpace=T.SRGBColorSpace;const am=new T.MeshPhysicalMaterial({map:at,roughness:.12,clearcoat:1});
  const aug=[],wm=new T.MeshStandardMaterial({color:'#1a110d',roughness:.9}),lm=new T.MeshStandardMaterial({roughness:.6});for(const z of [-1,1]){const e=new T.Mesh(new T.SphereGeometry(.0162,24,18),am);e.position.set(form(Math.atan2(.0395/.098,.93),.5+Math.asin(.0095/.152)/Math.PI)[0]-.0128,.0095,z*.0395);e.rotation.y=0;{const u=e.geometry.attributes.uv,p=e.geometry.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,.5-(p.getZ(i)+z*.0008)/.0372,.5+p.getY(i)/.0372)}K.add(e);
   const lid=(a,b,r)=>{const m=new T.Mesh(new T.SphereGeometry(.0174,22,9,0,6.2832,a,b),lm);m.position.copy(e.position);m.rotation.z=r;K.add(m);return m};const lo=lid(0,1.29,-.06),lu=lid(1.97,1.17,.04);lo.onBeforeRender=lu.onBeforeRender=()=>{const q=s.haut.color;lm.color.setRGB(q.r*.84,q.g*.77,q.b*.75)};const wi=new T.Mesh(new T.TorusGeometry(.0179,.00125,5,22,2.7),wm);wi.position.copy(e.position);wi.rotation.set(Math.PI/2,0,0);wi.rotation.order='ZXY';wi.rotation.z=-.36;wi.rotation.y=-1.25;K.add(wi);
-  const br=netz(14,5,(u,v)=>{const t=u*2-1,zz=z*(.0385+.0225*t),y=.0375+.0058*(1-t*t)-.0022*t+(v-.5)*.0088*(1-.6*Math.max(0,t)),n=form(Math.atan2(zz/.098,.9),.5+Math.asin(kl(y/.152,-1,1))/Math.PI,.0026);return[n[0]+.0012*Math.sin(v*Math.PI),y,zz]},s.haar);br.material=s.haar.clone();br.onBeforeRender=()=>{const q=s.haar.color;br.material.color.setRGB(q.r*.62,q.g*.6,q.b*.58)};br.material.side=T.DoubleSide;aug.push(e,lo,lu,wi,br)}o.augN=aug;
+  const br=netz(14,5,(u,v)=>{const t=u*2-1,zz=z*(.0385+.0225*t),y=.0375+.0058*(1-t*t)-.0022*t+(v-.5)*.0088*(1-.6*Math.max(0,t)),n=form(Math.atan2(zz/.098,.9),.5+Math.asin(kl(y/.152,-1,1))/Math.PI,.0026);return[n[0]+.0012*Math.sin(v*Math.PI),y,zz]},s.haar);br.material=s.haar.clone();br.onBeforeRender=()=>{const q=s.haar.color;br.material.color.setRGB(q.r*.62,q.g*.6,q.b*.58)};br.material.side=T.DoubleSide;aug.push(e,lo,lu,wi,br);(o.lid||(o.lid=[])).push({lo,lu,wi})}o.augN=aug;mundStoff(gm);
  // Haare: Hülle über dem Schädel, Haaransatz mit Koteletten und Nacken
  const hm=s.haar.clone();hm.side=T.DoubleSide;o.hm=hm;const haarH=(a)=>{const c=Math.cos(a);return .3+.09*gl((c+.55)/.5)+.27*gl((c-.02)/.34)};
  const haare=netz(120,26,(u,v)=>{const a=au(u),h0=haarH(a),h=h0+(1-h0)*v,w=.011*gl(v*7)*(1-.25*gl(Math.cos(a)))+.0012*Math.sin(a*37+v*9)*gl(v*4)-.004*(1-gl(v*5));return form(a,h,w)},hm,null,1);
@@ -1781,7 +1844,7 @@ function render(R,st,film){
  if(api.test&&api.test.p){const q=api.test;cam.position.set(...q.p);cam.lookAt(...q.z);cam.fov=q.f||50;cam.updateProjectionMatrix()}else if(api.test){const q=api.test;cam.position.set(R.x+q[0],R.y+q[1],-R.d+q[2]);cam.lookAt(R.x,R.y+(q[4]||1),-R.d);cam.fov=q[3];cam.updateProjectionMatrix()}
  if(OFFEN.an){OFFEN.real(()=>{welt(OFFEN.pd,OFFEN.px,uhr);dinge(OFFEN.pd,R.weg,uhr,OFFEN.px)});P.himmel.position.set(R.x,cam.position.y,-R.d);P.rg.position.set(R.x,cam.position.y-150,-R.d);P.rgS.position.set(R.x,cam.position.y-60,-R.d);P.himmel.rotation.y=P.rg.rotation.y=P.rgS.rotation.y=OFFEN.th}else{welt(R.d,R.x,uhr);dinge(R.d,R.weg,uhr)}weltLage();motoBild();skiBild();bmxBild();meerBild(Math.min(.1,dtR||0));ragBild();sonne(R.x,g,R.d);
  if(st.flash){P.hemi.color.setHSL((uhr*.11)%1,.8,.7);P.hemi.groundColor.setHSL((uhr*.11+.4)%1,.8,.7);scene.fog.color.setHSL((uhr*.11+.2)%1,.6,.8)}
- conBild();bippBild(Math.min(.1,dtR||0));autoBild();stadtLeben();jahrBild();fahrerBild(R,Math.min(.1,dtR||0));zuerichBild(Math.min(.1,dtR||0));homeBild(R,Math.min(.1,dtR||0));if(!api.leer)zeig()}
+ conBild();bippBild(Math.min(.1,dtR||0));autoBild();gesBild(Math.min(.1,dtR||0));stadtLeben();jahrBild();fahrerBild(R,Math.min(.1,dtR||0));zuerichBild(Math.min(.1,dtR||0));homeBild(R,Math.min(.1,dtR||0));if(!api.leer)zeig()}
 // ===== Variante 11, Runde 2: Winden, Bediener, Leute am Ufer, Stirnlampe und Scheinwerfer an der Aare =====
 const HOM={w:[],p:[],s:[]};
 // Scheinwerfer am Ufer vom Homespot: vereinzelt, abwechselnd links und rechts
