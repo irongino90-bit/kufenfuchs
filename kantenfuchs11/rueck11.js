@@ -660,7 +660,8 @@ window.OBER=OBER;OBER.bereit();
 // ===== Variante 11, Runde 57 (Nero 31.12., 11:08: «gibt es ein Update von der Version 11?»): «Was ist neu» im Startmenü und Hinweis auf eine neuere Fassung =====
 // Eine offene Seite lädt auf dem Handy nie von selbst neu. Darum fragt sie nach fassung.json (nur der Name der Fassung): beim Öffnen, beim Zurückkommen und alle fünf Minuten.
 // Neu geladen wird nie während der Fahrt: Knopf in Menü, Pause und am Schluss. War die Seite über zehn Minuten im Hintergrund und steht im Startmenü, lädt sie selber
-const NEU={L:[[78,'In den Laden gehen','In Erlinsbach und neu auch in Laax: hineingehen, Brett aussuchen, Umkleide und Kasse.','oerli','oerf'],
+const NEU={L:[[79,'Haare, Schuhe, Bindungen','Fransen unter der Mütze, geschnürte Snowboardschuhe mit Riemen, schlanker Neopren beim Surfen.','rider'],
+ [78,'In den Laden gehen','In Erlinsbach und neu auch in Laax: hineingehen, Brett aussuchen, Umkleide und Kasse.','oerli','oerf'],
  [77,'Der echte Laden','Ladenfront in Erlinsbach nach Fotos, mit Blick hinein: Bretter, Kleider, Helme und zwei Elektrotöffs.','oerli','oerf'],
  [76,'Bäume und Schatten','Laubbäume mit Ästen und Blattwerk, das im Wind geht und im Gegenlicht leuchtet. Ecken und Kanten haben jetzt weiche Schatten.','aare','bhome'],
  [75,'Fahrer neu gebaut','Schlankere Figur, Falten im Stoff und richtige Hände. Nach dem Sturz steht er auf, statt zurückzuspringen.','rider'],
@@ -700,7 +701,7 @@ const NEU={L:[[78,'In den Laden gehen','In Erlinsbach und neu auch in Laax: hine
  [46,'Bahnhof Aarau','Perrons, Unterführungen und Züge.','oaarau',1],
  [44,'Jahreszeiten','Frühling, Herbst und Winter an den echten Orten, in den Einstellungen.'],
  [43,'Tagebuch','Deine echten Sessions neben denen im Spiel, in der Schweizer Karte beim Ort.','karte']],
- r:78,neu:0,t:0,weg:0,lauf:0,
+ r:79,neu:0,t:0,weg:0,lauf:0,
  gesehen(v){try{if(v){localStorage.setItem('kf11_neu',String(v));return v}return+localStorage.getItem('kf11_neu')||0}catch(e){return this.r}},
  ruhig(){return mode!=='play'&&!(typeof REISE!=='undefined'&&REISE.an)&&!WIED.an&&['menu','pausem','end'].some(i=>document.getElementById(i).classList.contains('on'))},
  async frag(){if(this.lauf||window.MPFAD||!/^http/.test(location.href))return;this.lauf=1;this.t=Date.now();try{const r=await fetch('fassung.json?n='+this.t,{cache:'no-store'});if(r.ok){const q=await r.json();this.neu=q&&typeof q.s==='string'&&q.s!==STAND?q.s:0}}catch(e){}this.lauf=0;this.zeig()},

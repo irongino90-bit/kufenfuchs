@@ -608,6 +608,23 @@ N('r3.js',[("W(o.b,o.tf/2,0,Math.PI/2);W(o.b,-o.tf/2","if(o.shop){const m=hausLo
  (" if(api.test&&api.test.p){",""" {const an=OFFEN.an&&LADN.drin();if(an!==LADI){LADI=an;C.la=null;if(api.shopF)for(const m of api.shopF.userData.weg)m.visible=!an}if(an){const z=LADN.kam(R);if(z){const y=LADN.Q.y,a=C.la||(C.la=[z[0],z[1]]),k=1-Math.exp(-dtR*7);if(Math.hypot(z[0]-a[0],z[1]-a[1])>3)a[0]=z[0],a[1]=z[1];a[0]+=(z[0]-a[0])*k;a[1]+=(z[1]-a[1])*k;cam.position.set(a[0],y+2.35,-a[1]);cam.up.set(0,1,0);cam.lookAt(R.x,y+1.45,-(R.d+1.4));cam.fov=cam.aspect>1?68:82;cam.updateProjectionMatrix()}}}
  if(api.test&&api.test.p){""")])
 N('rueck11.js',[("const NEU={L:[[77,'Der","const NEU={L:[[78,'In den Laden gehen','In Erlinsbach und neu auch in Laax: hineingehen, Brett aussuchen, Umkleide und Kasse.','oerli','oerf'],\n [77,'Der")])
+# ---- Runde 79: Schuhe, Bindung, Haare, Hals, Neopren, Eckenschatten in der Nähe schwächer
+def _zw(t,a,b):
+    i=t.index(a);j=t.index(b,i);return t[i:j]
+_m=open(P+'mensch.js').read()
+N('mensch.js',[(_zw(_m,"   add(new T.BoxGeometry(.36,.03,.15),bin,.01,.012,0);const fu=","(brett.userData.sh=brett.userData.sh||[])"),D('boot11.js')+"   "),
+ ("  const schuh=M('#8a5f38'),sohle=M('#e4dccb'),",D('schuh11.js')+"  const nah_=M('#4b3322',{roughness:.9}),schn_=M('#1f8f83',{roughness:.4,metalness:.3}),schuh=M('#8f6238',{roughness:.82}),sohle=M('#d8cdb6'),"),
+ ("schopf.visible=k===2&&ANZ.art===5;","schopf.visible=!g.userData.ko.neu&&k===2&&ANZ.art===5;"),
+ ("const q=PW(t),z=t>.1&&t<.86?.76:.95;","const q=PW(t),z=t<.1?.7:t<.86?.76:.95;"),
+ ("k===2?(ANZ.art&&t<.515?B2(t).map(v=>Math.min(v,.158-.13*t)):B2(t))","k===2?(ANZ.art===5&&t<.56?[.124-.06*t,.124-.064*t]:ANZ.art&&t<.515?B2(t).map(v=>Math.min(v,.158-.13*t)):B2(t))"),
+ ("k===2?(t<.51?(Math.abs(w-1.57)<.2?WV2","k===2?(t<.51&&ANZ.art===5?(Math.abs(w-1.57)<.24?WV:NE):t<.51?(Math.abs(w-1.57)<.2?WV2")])
+N('r3.js',[(" // Runde 83: Haarformen und Vollbart",D('haar11.js')+" // Runde 83: Haarformen und Vollbart"),
+ ("y=-.085-.17*v,r=.057+.012*v*v+.006*(1-v);return[-.022-.006*v+","y=-.085-.088*v,r=.054+.002*v*v+.006*(1-v);return[-.022-.014*v+"),
+ ("const lo=lid(0,1.2,-.02),lu=lid(2.02,1.12,.04)","const lo=lid(0,1.33,-.03),lu=lid(1.95,1.19,.04)"),
+ ("lb.position.set(.1475,0,0)","lb.position.set(.1535,0,0)"),
+ ("o.hm.color.copy(M_.stil.haar.color);","o.hm.color.copy(M_.stil.haar.color);o.sm_.color.copy(M_.stil.haar.color);"),
+ ("o.haareN.visible=!da;","o.haareN.visible=!da;o.str2N.visible=!da;o.strN.visible=!da&&helm&&M_.schnitt&&M_.schnitt()===5;")])
+N('rueck11.js',[("const NEU={L:[[78,'In ","const NEU={L:[[79,'Haare, Schuhe, Bindungen','Fransen unter der Mütze, geschnürte Snowboardschuhe mit Riemen, schlanker Neopren beim Surfen.','rider'],\n [78,'In ")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
