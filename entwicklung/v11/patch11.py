@@ -597,6 +597,17 @@ N('r3.js',[("if(api.test){const q=api.test;","if(api.test&&api.test.p){const q=a
 N('r3.js',[("c=mix(c,lf*(.75+.35*","c*=1.-.38*(1.-la)*max(hr(r-vec2(.045,-.05),vec2(a.x-.55,a.y),vec2(a.x-.03,b.y),w+.012),hr(r-vec2(.045,-.05),vec2(b.x+.03,a.y),vec2(b.x+.55,b.y),w+.012));c=mix(c,lf*(.75+.35*"),
  ("c=mix(c,mix(re,fe,in_),lb);","c=mix(c,mix(re,fe,in_),lb);{float sl=lb*(1.-hN);c*=1.-.5*sl*(1.-smoothstep(.02,.2,b.y-r.y))-.3*sl*(1.-smoothstep(.02,.13,r.x-a.x));float fb=hr(r,a-.07,b+.07,w)-lb;if(hA<.5)c=mix(c,c*1.16+.02,clamp(fb,0.,1.));}")])
 N('rueck11.js',[("const NEU={L:[[76,'Bäu","const NEU={L:[[77,'Der echte Laden','Ladenfront in Erlinsbach nach Fotos, mit Blick hinein: Bretter, Kleider, Helme und zwei Elektrotöffs.','oerli','oerf'],\n [76,'Bäu")])
+# ---- Runde 78: derselbe Laden in Laax, hineingehen, Kasse, Umkleide
+N('offen.js',[("RP.tuer=[x+Math.cos(ro)*f,d-Math.sin(ro)*f]}else if(i===2","RP.tuer=[x+Math.cos(ro)*(f-2),d-Math.sin(ro)*(f-2)];RP.haus=[x,d,ro,g[1]/2]}else if(i===2"),("shop:shop?1:0,w:1}","shop:shop?1:0,geh:shop?1:0,w:1}"),("||o.hohl)continue;","||o.hohl||o.geh)continue;")])
+open(P+'offen.js','a').write(D('ladn11.js'))
+N('hand10.js',[("if(mode!=='play')return;pause();window.RIDERVON","if(mode!=='play'||LADN.rein())return;pause();window.RIDERVON"),("b.textContent='In den Shop'","b.textContent='In den Laden'"),("s&&mode==='play'&&!s.air&&!s.lift&&s.v<4","s&&mode==='play'&&!LADN.drin()&&!s.air&&!s.lift&&s.v<4")])
+N('r3.js',[("W(o.b,o.tf/2,0,Math.PI/2);W(o.b,-o.tf/2","if(o.shop){const m=hausLoch(o.b,h,u,f,art,h,SHX.B/2+.06,SHX.H+.06);m.position.set(o.tf/2,(h-u)/2,0);m.rotation.y=Math.PI/2;m.receiveShadow=m.castShadow=true;g.add(m)}else W(o.b,o.tf/2,0,Math.PI/2);W(o.b,-o.tf/2"),
+ ("if(o.shop)shopBau(g,o);","if(o.shop)shopBau11(g,o);"),
+ (",s=a.s(x,d,r);if(s>0)",",s=LADN.zu(x,d)?0:a.s(x,d,r);if(s>0)"),("P.fall.visible=!SK&&","P.fall.visible=!LADI&&!SK&&",2),
+ ("// Aufhellung, damit der Fuchs","let LADI=false;// Aufhellung, damit der Fuchs"),
+ (" if(api.test&&api.test.p){",""" {const an=OFFEN.an&&LADN.drin();if(an!==LADI){LADI=an;C.la=null;if(api.shopF)for(const m of api.shopF.userData.weg)m.visible=!an}if(an){const z=LADN.kam(R);if(z){const y=LADN.Q.y,a=C.la||(C.la=[z[0],z[1]]),k=1-Math.exp(-dtR*7);if(Math.hypot(z[0]-a[0],z[1]-a[1])>3)a[0]=z[0],a[1]=z[1];a[0]+=(z[0]-a[0])*k;a[1]+=(z[1]-a[1])*k;cam.position.set(a[0],y+2.35,-a[1]);cam.up.set(0,1,0);cam.lookAt(R.x,y+1.45,-(R.d+1.4));cam.fov=cam.aspect>1?68:82;cam.updateProjectionMatrix()}}}
+ if(api.test&&api.test.p){""")])
+N('rueck11.js',[("const NEU={L:[[77,'Der","const NEU={L:[[78,'In den Laden gehen','In Erlinsbach und neu auch in Laax: hineingehen, Brett aussuchen, Umkleide und Kasse.','oerli','oerf'],\n [77,'Der")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
