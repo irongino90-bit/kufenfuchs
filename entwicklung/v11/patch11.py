@@ -531,7 +531,7 @@ open(P+'r3.js','a').write(D('r3meer11.js'))
 N('parks.js',[(",Foilsurfen:['ofoil']}",",Surfen:['ohoss'],Foilsurfen:['ofoil']}")])
 N('r3.js',[("if(WA()){wakeFest();","if(WA()&&!(OFFEN.an&&OFFEN.W.meer)){wakeFest();"),("skiBild();bmxBild();sonne(","skiBild();bmxBild();meerBild(Math.min(.1,dtR||0));sonne(")])
 N('mensch.js',[("if(k===2){if(t<.13)return ANZ.art?NE:WS;","if(k===2&&ANZ.art===5){const s=Math.sin(w);return t>.95?HA:t>.9?NE2:t>.66&&t<.7?WV:t>.7?NE2:Math.abs(s)>.9?NE2:NE}if(k===2){if(t<.13)return ANZ.art?NE:WS;"),
- ("(t,k)=>{if(k===2){const q=PW(t),","(t,k)=>{if(k===2&&ANZ.art===5){const q=PW(t),z=t>.1&&t<.86?.86:.97;return[q[0]*z,q[1]*z]}if(k===2){const q=PW(t),"),
+ ("(t,k)=>{if(k===2){const q=PW(t),","(t,k)=>{if(k===2&&ANZ.art===5){const q=PW(t),z=t>.1&&t<.86?.76:.95;return[q[0]*z,q[1]*z*1.06]}if(k===2){const q=PW(t),"),
  ("(t>.24?WV:NE):ANZ.art?","(t>.24&&ANZ.art!==5?WV:NE):ANZ.art?"),
  ("for(const o of helm)o.visible=k===2;","for(const o of helm)o.visible=k===2&&ANZ.art!==5;schopf.visible=k===2&&ANZ.art===5;"),
  ("helm.push(a,r,st,s2);","helm.push(a,r,st,s2);const schopf=add(new T.SphereGeometry(.15,22,14,0,6.3,0,1.45),haar,-.018,.03,0);schopf.scale.set(1.06,1.08,1);schopf.visible=false;"),
@@ -566,6 +566,18 @@ N('mensch.js',[("leg(a,m,b,V(0,.12*z,1).normalize())}\n  // Arme locker","const 
  ("return{motiv:(k,f)=>","return{poseFrei,motiv:(k,f)=>"),
  (" let an_=-1;const kleid=k=>"," // Runde 74: freie Haltung aus Gelenkpunkten (Sturz)\n function poseFrei(o){LUFT.k=.2;const y=o.N.clone().sub(o.H).normalize(),z=o.Z.clone().addScaledVector(y,-y.dot(o.Z)).normalize(),x=new T.Vector3().crossVectors(y,z),q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z)),H=o.H,an=(a,b,c)=>V(a,b,c).applyQuaternion(q).add(H);rumpf(an(0,-.1,0),an(-.035,.26,0),an(.015,.6,0),z);becken.position.copy(H);becken.quaternion.copy(q);ruecken.position.copy(H);ruecken.quaternion.copy(q);\n  [bF,bB].forEach((leg,i)=>{const b=o.B[i];leg(b[0],b[1],b[2],b[3]);if(stiefel[i].visible){stiefel[i].position.copy(b[2]);stiefel[i].quaternion.setFromUnitVectors(V(0,1,0),b[1].clone().sub(b[2]).normalize())}});[aF,aB].forEach((arm,i)=>{const b=o.A[i],h=i?hB:hF;arm(b[0],b[1],b[2],V(.3,1,0).normalize());h.position.copy(b[2]);h.quaternion.setFromUnitVectors(V(0,-1,0),b[2].clone().sub(b[1]).normalize())});griff.visible=false;kopf.position.copy(o.K);const kx=o.kx,kz=new T.Vector3().crossVectors(kx,o.ky).normalize(),ky=new T.Vector3().crossVectors(kz,kx).normalize();kopf.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(kx,ky,kz))}\n let an_=-1;const kleid=k=>")])
 N('rueck11.js',[("const NEU={L:[[73,'Hoss","const NEU={L:[[74,'Echte Stürze','Der Körper fällt frei, Skateboard, Velo oder Töff fliegt einzeln weg. Am Snowboard halten die Bindungen. In den Einstellungen unter «Stürze».'],\n [73,'Hoss")])
+# ---- Runde 75: Fahrer: Proportionen, Hände, Falten; Aufstehen nach dem Sturz
+N('mensch.js',[("[[0,.2,.245],[.05,.235,.28],[.12,.245,.29],[.4,.215,.265],[.7,.2,.265],[.85,.16,.23],[.94,.11,.14],[1,.09,.1]]","[[0,.158,.2],[.05,.182,.226],[.12,.188,.232],[.4,.166,.222],[.7,.162,.24],[.85,.138,.216],[.94,.1,.134],[1,.084,.094]]"),
+ ("[[0,.225,.27],[.06,.24,.285],[.35,.215,.265],[.66,.198,.268],[.8,.182,.272],[.88,.158,.232],[.95,.115,.145],[1,.09,.095]]","[[0,.18,.226],[.06,.192,.238],[.35,.174,.226],[.66,.168,.244],[.8,.16,.254],[.88,.14,.222],[.95,.108,.14],[1,.088,.094]]"),
+ ("B0=prof([[0,.165,.165],[.25,.155,.15],[.5,.135,.13],[.8,.135,.135],[.94,.15,.15],[1,.135,.14]]),B1=prof([[0,.165,.165],[.25,.15,.148],[.5,.128,.125],[.8,.125,.128],[.9,.138,.142],[.96,.128,.13],","B0=prof([[0,.14,.14],[.25,.13,.126],[.5,.11,.106],[.8,.112,.112],[.94,.128,.128],[1,.118,.122]]),B1=prof([[0,.14,.14],[.25,.127,.124],[.5,.106,.103],[.8,.106,.108],[.9,.119,.122],[.96,.113,.115],"),
+ ("A0=prof([[0,.1,.105],[.1,.118,.118],[.25,.106,.106],[.45,.094,.094],[.55,.095,.095],[.86,.082,.082],[.95,.088,.088],[1,.05,.05]]),A1=prof([[0,.09,.09],[.1,.112,.112],[.45,.1,.1],[.55,.1,.1],[.84,.088,.088],[.9,.062,.062],[.95,.058,.058],[1,.04,.04]])","A0=prof([[0,.085,.09],[.1,.1,.1],[.25,.089,.089],[.45,.078,.078],[.55,.08,.08],[.86,.068,.068],[.95,.072,.072],[1,.042,.042]]),A1=prof([[0,.078,.078],[.1,.094,.094],[.45,.081,.081],[.55,.082,.082],[.84,.073,.073],[.9,.052,.052],[.95,.048,.048],[1,.036,.036]])"),
+ ("becken=kug(.2,beckM,1,.8,1.12)","becken=kug(.165,beckM,1,.8,1.14)"),
+ (" const C=c=>new T.Color(c),JA=",D('falten11.js')+" const C=c=>new T.Color(c),JA="),
+ ("const ruecken=new T.Group();g.add(ruecken);","const ruecken=new T.Group();g.add(ruecken);ruecken.scale.set(.83,1,.91);"),
+ ("hF=hand(),hB=hand();","hF=hand(1),hB=hand(-1);"),("hand=()=>{const h=new T.Group(),","hand=sz=>handN(sz)||(()=>{const h=new T.Group(),"),("g.add(h);return h},hF","g.add(h);return h})(),hF"),
+ (" const handM=[],"," const handM=[];"+D('hand11.js')+" const ")])
+N('r3.js',[("seil:WA()&&!f&&","seil:WA()&&!f&&!(OFFEN.an&&OFFEN.W.surf)&&")])
+N('rueck11.js',[("const NEU={L:[[74,'Ech","const NEU={L:[[75,'Fahrer neu gebaut','Schlankere Figur, Falten im Stoff und richtige Hände. Nach dem Sturz steht er auf, statt zurückzuspringen.','rider'],\n [74,'Ech")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

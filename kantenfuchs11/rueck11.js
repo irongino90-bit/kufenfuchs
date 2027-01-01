@@ -660,7 +660,8 @@ window.OBER=OBER;OBER.bereit();
 // ===== Variante 11, Runde 57 (Nero 31.12., 11:08: «gibt es ein Update von der Version 11?»): «Was ist neu» im Startmenü und Hinweis auf eine neuere Fassung =====
 // Eine offene Seite lädt auf dem Handy nie von selbst neu. Darum fragt sie nach fassung.json (nur der Name der Fassung): beim Öffnen, beim Zurückkommen und alle fünf Minuten.
 // Neu geladen wird nie während der Fahrt: Knopf in Menü, Pause und am Schluss. War die Seite über zehn Minuten im Hintergrund und steht im Startmenü, lädt sie selber
-const NEU={L:[[74,'Echte Stürze','Der Körper fällt frei, Skateboard, Velo oder Töff fliegt einzeln weg. Am Snowboard halten die Bindungen. In den Einstellungen unter «Stürze».'],
+const NEU={L:[[75,'Fahrer neu gebaut','Schlankere Figur, Falten im Stoff und richtige Hände. Nach dem Sturz steht er auf, statt zurückzuspringen.','rider'],
+ [74,'Echte Stürze','Der Körper fällt frei, Skateboard, Velo oder Töff fliegt einzeln weg. Am Snowboard halten die Bindungen. In den Einstellungen unter «Stürze».'],
  [73,'Hossegor wie heute','In den Einstellungen «Wellen in Hossegor»: Höhe und Tide wie gerade dort. Neu sind auch andere Surfer, der Ton der Brandung und dein Bus hinter der Düne.','ohoss',1],
  [72,'Surfen in Hossegor','Der erste Spot im Meer. Die Welle bricht dort, wo die Sandbank es will, und läuft links und rechts. Mit Tube, Airs und vom Strand hinauspaddeln.','ohoss',0],
  [71,'Betonoase richtig herum','Schiff, Wal und die Quarterpipes schauen jetzt in den Park. Der Grat bei den Fichten macht einen Bogen und geht auf beiden Seiten.','obeton',0],
@@ -696,7 +697,7 @@ const NEU={L:[[74,'Echte Stürze','Der Körper fällt frei, Skateboard, Velo ode
  [46,'Bahnhof Aarau','Perrons, Unterführungen und Züge.','oaarau',1],
  [44,'Jahreszeiten','Frühling, Herbst und Winter an den echten Orten, in den Einstellungen.'],
  [43,'Tagebuch','Deine echten Sessions neben denen im Spiel, in der Schweizer Karte beim Ort.','karte']],
- r:74,neu:0,t:0,weg:0,lauf:0,
+ r:75,neu:0,t:0,weg:0,lauf:0,
  gesehen(v){try{if(v){localStorage.setItem('kf11_neu',String(v));return v}return+localStorage.getItem('kf11_neu')||0}catch(e){return this.r}},
  ruhig(){return mode!=='play'&&!(typeof REISE!=='undefined'&&REISE.an)&&!WIED.an&&['menu','pausem','end'].some(i=>document.getElementById(i).classList.contains('on'))},
  async frag(){if(this.lauf||window.MPFAD||!/^http/.test(location.href))return;this.lauf=1;this.t=Date.now();try{const r=await fetch('fassung.json?n='+this.t,{cache:'no-store'});if(r.ok){const q=await r.json();this.neu=q&&typeof q.s==='string'&&q.s!==STAND?q.s:0}}catch(e){}this.lauf=0;this.zeig()},
@@ -1041,7 +1042,7 @@ try{const q=JSON.parse(localStorage.getItem(MEER.KEY)||'null');if(q&&+q.t<=Date.
  const h0=ECHT.hol;ECHT.hol=function(){const p=h0.apply(this,arguments);if(CFG.wellen===1||typeof document!=='undefined'&&document.querySelector('#spotm.on'))if(!(Date.now()-MEER.h.t<18e5)&&!MEER.hl)return Promise.all([p,MEER.holM()]).then(q=>q[0]);return p};
  const u0=MEER.upd;MEER.upd=function(s,dt){const r=u0.call(this,s,dt);if(this.sagH===s&&s.t>.4){this.sagH=null;toast('Heute dort: '+this.h.H.toFixed(1).replace('.',',')+' m, '+Math.round(this.h.T)+' s'+(this.tide>1.1?', Flut: bricht erst am Strand':''),1)}if(S===s&&mode==='play')MITS.tick(dt);return r}}
 // Andere Surfer: warten hinter der Bank, nehmen freie Wellen, paddeln zurück. Dem Spieler fahren sie nie hinein
-const MITS={L:[],neu(){const X=[-46,-22,31,58];this.L=X.map((x,i)=>({i,x0:x,x,d:0,a:'sitz',ps:0,t:2+i*3.1,sg:x<0?-1:1,u:11.4,w:null,k:0}));for(const m of this.L){const w=MEER.wn[0];m.d=MEER.db(w,m.x)+11}},
+const MITS={L:[],neu(){const X=[-58,-36,40,66];this.L=X.map((x,i)=>({i,x0:x,x,d:0,a:'sitz',ps:0,t:2+i*3.1,sg:x<0?-1:1,u:11.4,w:null,k:0}));for(const m of this.L){const w=MEER.wn[0];m.d=MEER.db(w,m.x)+11}},
  tick(dt){const E=MEER,M=S.me,o=this.o=this.o||{};for(const m of this.L){m.t-=dt;if(m.a==='sitz'){let w=null,q=1e9;for(const v of E.wn)if(v.d>m.d-2&&v.d-m.d<q){q=v.d-m.d;w=v}if(!w)continue;const z=E.db(w,m.x)+11;m.d+=klem(z-m.d,-.8*dt,.8*dt);E.spalte(w,m.x,o);
    const frei=w!==M.w&&!(M.a==='paddel'&&(M.an>0||Math.abs(M.x-m.x)<40&&M.d>E.db(w,M.x)-6))&&!this.L.some(n=>n!==m&&n.w===w&&n.sg===m.sg);if(q<3.4&&o.k>-5.4&&o.k<-1&&m.t<0){if(frei&&ih(m.i*7+1,w.n)<.62){m.a='ritt';m.w=w;m.rt=0}else m.t=3}}
   else if(m.a==='ritt'){m.rt+=dt;E.spalte(m.w,m.x,o);m.k=o.k;m.H=o.H;m.x+=m.sg*klem(6.6+(o.k+1.7)*3.2,1.5,11)*Math.min(1,m.rt/.8)*dt;m.d=m.w.d;m.u=11.3+.9*Math.sin(m.rt*1.7+m.i);if(o.k>2.6||m.w===M.w||m.w.d<122||!E.wn.includes(m.w)||Math.abs(m.x)>200){m.a='pad';m.d=m.w.d-3;m.w=null;m.t=8}}
@@ -1096,15 +1097,15 @@ const RAG={R:null,ld:0,w:null,T:{schnee:.3,hart:.62},
   // Brett oder Rad: am Snowboard halten die Bindungen, alles andere fliegt weg
   const br=J.br,fest=!SK&&!OFFEN.W.mx,rad=OFFEN.W.mx||typeof BMX!=='undefined'&&BMX.an(),cb=rad?[fuss[0],fuss[1]+.35*k,fuss[2]]:[fuss[0],fuss[1]-.06*k,fuss[2]],q=br.q;
   const bi=teil(cb,cb,.1,fest?4:rad?(OFFEN.W.mtb?14:OFFEN.W.mx?70:11):2.6,{box:rad?[.09*k,.42*k,.8*k]:[(fest?.13:.1)*k,.035*k,(fest?.74:.38)*k],q:{x:q[0],y:q[1],z:q[2],w:q[3]},lose:fest?0:1,mu:fest?.1:rad?.4:.12,ad:fest?1.2:.5,vy:fest?0:.6+Math.random()*1.2+(wand?1:0),wx:fest?0:(Math.random()-.3)*(rad?3:9),wy:fest?0:(Math.random()-.5)*(rad?3:8)});if(fest)for(const i of [0,1])kug(US[i],bi,p['f'+i]);
-  this.zeit=0;this.ruhe=0;this.rest=0;f.kind='rag';f.R0={p:J.p,B:B.map(q=>q.c),W:J.W,O:J.O,mg:J.mg,Q:J.Q};f.prall=wand?1:0;f.y0=s.y;this.schreib(f);return true},
+  this.zeit=0;this.ruhe=0;this.rest=0;f.kind='rag';f.R0={s:[s.x,s.y,s.d],p:J.p,B:B.map(q=>q.c),W:J.W,O:J.O,mg:J.mg,Q:J.Q};f.prall=wand?1:0;f.y0=s.y;this.schreib(f);return true},
  schreib(f){const A=new Float32Array(this.B.length*7);this.B.forEach((q,i)=>{const t=q.b.translation(),r=q.b.rotation();A.set([t.x,t.y,t.z,r.x,r.y,r.z,r.w],i*7)});f.P=A},
  schritt(){const B=this.B,T=B[0].b.rotation();for(const [i,m] of this.lim){const q=B[i].b.rotation(),a=q,b={x:-T.x,y:-T.y,z:-T.z,w:T.w},x=a.w*b.x+a.x*b.w+a.y*b.z-a.z*b.y,y=a.w*b.y-a.x*b.z+a.y*b.w+a.z*b.x,z=a.w*b.z+a.x*b.y-a.y*b.x+a.z*b.w,w=a.w*b.w-a.x*b.x-a.y*b.y-a.z*b.z,g=w<0?-1:1,l=Math.hypot(x,y,z),an=2*Math.atan2(l,Math.abs(w));if(an>m&&l>1e-4){const k=-g*Math.min(.9,(an-m)*1.1)/l*(i===1?.35:1);B[i].b.applyTorqueImpulse({x:x*k,y:y*k,z:z*k},true);B[0].b.applyTorqueImpulse({x:-x*k,y:-y*k,z:-z*k},true)}}this.w.step()},
- upd(dt){const s=S,f=s.fall;f.t+=dt;s.t+=dt;this.zeit+=dt;this.rest+=dt;let n=0;while(this.rest>=1/60&&n++<4){this.schritt();this.rest-=1/60}if(n>4)this.rest=0;this.schreib(f);const t=this.B[0].b.translation(),v=this.B[0].b.linvel(),l=Math.hypot(v.x,v.y,v.z);
+ upd(dt){const s=S,f=s.fall;f.t+=dt;s.t+=dt;if(f.auf>0){f.auf+=dt/.62;s.v2=s.vx=0;f.sp=0;s.y+=(surf(s.x,s.d)-s.y)*Math.min(1,dt*12);if(f.auf>=1&&mode==='fall')this.aus();return}this.zeit+=dt;this.rest+=dt;let n=0;while(this.rest>=1/60&&n++<4){this.schritt();this.rest-=1/60}if(n>4)this.rest=0;this.schreib(f);const t=this.B[0].b.translation(),v=this.B[0].b.linvel(),l=Math.hypot(v.x,v.y,v.z);
   if(!isFinite(t.x+t.y+t.z)||t.y<surf(t.x,-t.z)-3){this.frei();f.kind=f.prall?'prall':'rutsch';STURZ.los(s,3,0);return}
   if(Math.hypot(t.x-this.bx,t.z-this.bz)>7)this.boden(t.x+v.x*.4,t.z+v.z*.4);
   s.x=t.x;s.d=-t.z;const g=surf(s.x,s.d);s.y=Math.max(g,t.y-.35);s.v2=Math.max(0,-v.z);s.vx=v.x;s.lean=0;const P=OFFEN.v2r(s.x,s.d);OFFEN.px=P[0];OFFEN.pd=P[1];f.sp=t.y-g<.6?klem(l/7,0,1.4):0;this.ruhe=l<.55?this.ruhe+dt:0;
-  if(mode==='fall'&&(this.zeit>1.15&&this.ruhe>.35||this.zeit>3.6))this.aus()},
- aus(){const s=S,f=s.fall,pr=f.prall,v=Math.hypot(s.v2,s.vx),innen=OFFEN.W.innen;this.frei();if(s.E.session)return start(s.ev,s.at);if(innen&&!innen(OFFEN.px,OFFEN.pd)&&OFFEN.lp){const q=OFFEN.r2v(OFFEN.lp[0],OFFEN.lp[1]);s.x=q[0];s.d=q[1]}if(CFG.hand){HAND.z=HAND.zt=0;HAND.zr=0;yaw=yawZero}crashEnd();if(pr)OFFEN.rot(Math.PI,s);s.vx=0;s.v=pr?1.6:klem(v,2,6);if(OFFEN.W.mx)s.v=Math.min(s.v,2.2);s.sa=0;s.dw=0;s.df=0;s.kl=0;s.safe=1.6},
+  if(mode==='fall'&&(this.zeit>1.15&&this.ruhe>.35||this.zeit>3.6)){f.auf=.001;f.v1=Math.hypot(s.v2,s.vx)}},
+ aus(){const s=S,f=s.fall,pr=f.prall,v=f.v1||0,innen=OFFEN.W.innen;this.frei();if(s.E.session)return start(s.ev,s.at);if(innen&&!innen(OFFEN.px,OFFEN.pd)&&OFFEN.lp){const q=OFFEN.r2v(OFFEN.lp[0],OFFEN.lp[1]);s.x=q[0];s.d=q[1]}if(CFG.hand){HAND.z=HAND.zt=0;HAND.zr=0;yaw=yawZero}crashEnd();if(pr)OFFEN.rot(Math.PI,s);s.vx=0;s.v=pr?1.6:klem(v,2,6);if(OFFEN.W.mx)s.v=Math.min(s.v,2.2);s.sa=0;s.dw=0;s.df=0;s.kl=0;s.safe=1.6},
  frei(){if(this.w){this.w.free();this.w=null;this.B=[];this.bod=null}}};
 window.RAG=RAG;
 {const c0=crash;crash=function(m){const s=S,ja=RAG.an()&&!(s.safe>0)&&!s.fall&&mode==='play',v=ja?s.v2||s.v||0:0,vx=ja?s.vx||0:0,vy=ja&&s.air?s.vy||0:0,x=ja?[s.x,s.d,s.y]:0;const r=c0.apply(this,arguments);if(ja&&S===s&&s.fall&&mode==='fall')try{RAG.los(v,vx,klem(vy,-7,5),String(m))}catch(e){console.error('Sturz',e);RAG.frei();RAG.R=null}return r};
