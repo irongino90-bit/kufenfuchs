@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2001.01.%2005%3A39%20Belag';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2001.01.%2005%3A39%20Belag';
-import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2001.01.%2005%3A39%20Belag';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2001.01.%2005%3A39%20Belag';
+import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2001.01.%2005%3A57%20Wasser';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2001.01.%2005%3A57%20Wasser';
+import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2001.01.%2005%3A57%20Wasser';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2001.01.%2005%3A57%20Wasser';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten
@@ -228,11 +228,11 @@ let ST=new Map(),snowM,stadtM,WK='',ST9=null;const teile=()=>ST9||(ST9=stadtTeil
 function stueck(k){
  const nx=COLX.length,nr=CR+1,h=new Float32Array((nr+2)*nx),st=CL/CR,pos=new Float32Array(nr*nx*3),nor=new Float32Array(nr*nx*3),uv=new Float32Array(nr*nx*2),ag=new Float32Array(nr*nx),ar=new Float32Array(nr*nx*2),RI=OFFEN.an&&OFFEN.W.rille,col=new Float32Array(nr*nx*3).fill(1),bo=SK?new Float32Array(nr*nx*4):null;
  const H=(x,d)=>{let y=bergY(x,d,1);for(const p of PIPES)if(Math.abs(x-p.x)<p.R+1.2&&d>p.a-1&&d<p.b+1)y-=9;return y};
- for(let r=-1;r<=nr;r++){const d=k*CL+r*st;for(let i=0;i<nx;i++)h[(r+1)*nx+i]=H(COLX[i],d)}
- for(let r=0;r<nr;r++){const d=k*CL+r*st;for(let i=0;i<nx;i++){const o=r*nx+i,x=COLX[i],y=h[(r+1)*nx+i],a=Math.max(0,i-1),b=Math.min(nx-1,i+1);
-   const gx=(h[(r+1)*nx+b]-h[(r+1)*nx+a])/(COLX[b]-COLX[a]),gd=(h[(r+2)*nx+i]-h[r*nx+i])/(2*st),l=1/Math.hypot(gx,1,gd);
+ const UK=WE==='aare'&&!OFFEN.an,XR=[];for(let r=-1;r<=nr;r++){const d=k*CL+r*st,X=UK?COLX.slice():COLX;if(UK)for(const s of [-1,1]){const u=aareUfer(d,s);let b=-1,m=1e9;for(let i=3;i<nx-3;i++){const q=Math.abs(COLX[i]-s*u);if(q<m){m=q;b=i}}if(m<3){X[b]=s*(u+.06);X[b-s]=s*(u-.3)}}XR.push(X);for(let i=0;i<nx;i++)h[(r+1)*nx+i]=H(X[i],d)}
+ for(let r=0;r<nr;r++){const d=k*CL+r*st,CX=XR[r+1];for(let i=0;i<nx;i++){const o=r*nx+i,x=CX[i],y=h[(r+1)*nx+i],a=Math.max(0,i-1),b=Math.min(nx-1,i+1);
+   const gx=(h[(r+1)*nx+b]-h[(r+1)*nx+a])/(CX[b]-CX[a]),gd=(h[(r+2)*nx+i]-h[r*nx+i])/(2*st),l=1/Math.hypot(gx,1,gd);
    pos.set([x,y,-d],o*3);nor.set([-gx*l,l,gd*l],o*3);uv.set([x,d],o*2);if(bo)bo.set(boden9(x,d),o*4);else if(WE==='grotte'){const v=vnoise(x/3,d/4),u=Math.min(1,Math.abs(x)/14);col.set([.42-.25*u+.1*v,.68-.2*u+.12*v,.95],o*3)}else{const e=spalteAn(x,d);if(e>.05)col.set([1-.92*e,1-.55*e,1-.1*e],o*3)}{const q=RI?RI(x,d):null;ar[o*2]=q?q[0]:x;ar[o*2+1]=q?q[1]:d}ag[o]=praep(x,d)*(1-Math.min(1,Math.abs(formY(x,d))*.05))}}
- const idx=[];for(let r=0;r<CR;r++)for(let i=0;i<nx-1;i++){const a=r*nx+i,b=a+1,c=a+nx,e=c+1;if(OFFEN.an&&OFFEN.W.unten&&UNT.rampe((pos[a*3]+pos[e*3])/2,-(pos[a*3+2]+pos[e*3+2])/2,1.2))continue;idx.push(a,b,c,b,e,c)}
+ const idx=[];for(let r=0;r<CR;r++)for(let i=0;i<nx-1;i++){const a=r*nx+i,b=a+1,c=a+nx,e=c+1;if(OFFEN.an&&OFFEN.W.unten&&UNT.rampe((pos[a*3]+pos[e*3])/2,-(pos[a*3+2]+pos[e*3+2])/2,1.2))continue;if(UK&&Math.abs(pos[a*3+1]-pos[e*3+1])<Math.abs(pos[b*3+1]-pos[c*3+1]))idx.push(a,b,e,a,e,c);else idx.push(a,b,c,b,e,c)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(nor,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setAttribute('aG',new T.BufferAttribute(ag,1));g.setAttribute('aR',new T.BufferAttribute(ar,2));g.setAttribute('color',new T.BufferAttribute(col,3));if(bo)g.setAttribute('aB',new T.BufferAttribute(bo,4));g.setIndex(idx);
  const m=new T.Mesh(g,SK?stadtM:snowM);m.receiveShadow=true;const G=new T.Group();G.add(m);
  // Bäume dieses Stücks: nahe Fassung mit Schnee und Nadeln, ferne Fassung aus wenigen Flächen

@@ -685,6 +685,19 @@ N('optik.js',[("float hoch(vec2 p,vec4 b,float na){",D('belag11.glsl')+"float ho
  ("o_r=-.12*b.w-.1*b.y*smoothstep(.55,.75,o_f(p*.15));","o_r=-.12*b.w-b.y*(.1*smoothstep(.55,.75,o_f(p*.15))+.19*min(1.,fleck));"),
  ("h+=b.x*fg*(o_n(p*7.)*.09+o_n(p*21.)*.05);","h+=b.x*fg*(o_n(p*7.)*.035+o_n(p*21.)*.04);")])
 N('rueck11.js',[("const NEU={L:[[82,'Richtiger","const NEU={L:[[83,'Asphalt und Beton wie draussen','Risse mit Teer, geflickte Stellen, Ölflecken und Rollenspuren an den Skate-Orten. Die Wiese neben den Bike-Trails ist ruhiger.','ogross',0],\n [82,'Richtiger")])
+# ---- Runde 84: Wasser: laufende Wellen mit Kämmen, Schaumnetz, feine Riffel nahe, Sonnenstrasse in der Ferne
+_ow=open(P+'optik.js').read();_wa=_ow[_ow.index("// Wellen und Schaum einmal vorgerechnet"):_ow.index("export function wasserMat")]
+N('optik.js',[(_wa,D('well11.js')),
+ ("vec4 A=texture2D(wt,p*vec2(.11,.04)-vec2(0.,fract(t*.29))),C=texture2D(wt,p*vec2(.29,.1)+vec2(.37-fract(t*.03),-fract(t*.51)))","vec4 A=texture2D(wt,p*vec2(.071,.046)-vec2(0.,fract(t*.27))),C=texture2D(wt,mat2(.96,.28,-.28,.96)*p*vec2(.19,.15)+vec2(.37-fract(t*.03),-fract(t*.61)))"),
+ ("vec2 gr=((A.rg-.5)*.62+(C.rg-.5)*.5)*vec2(1.,.5)*na;","float wd=length(vViewPosition),wn=1.-smoothstep(7.,30.,wd);vec2 gr=((A.rg-.5)*.78+(C.rg-.5)*.6)*vec2(.9,.72)*na;if(wn>0.)gr+=(texture2D(wt,mat2(.8,-.6,.6,.8)*p*.62+vec2(fract(t*.21),-fract(t*.83))).rg-.5)*.34*wn;"),
+ ("roughnessFactor=mix(roughnessFactor,.8,o_s);","roughnessFactor=mix(roughnessFactor+.16*smoothstep(25.,220.,length(vViewPosition)),.8,o_s);")])
+# Uferkante an der Aare ohne Zacken: je Zeile rückt ein Punkt genau auf die Kante und einer knapp davor ins Wasser; die Diagonale folgt der Kante
+N('r3.js',[("for(let r=-1;r<=nr;r++){const d=k*CL+r*st;for(let i=0;i<nx;i++)h[(r+1)*nx+i]=H(COLX[i],d)}",
+ "const UK=WE==='aare'&&!OFFEN.an,XR=[];for(let r=-1;r<=nr;r++){const d=k*CL+r*st,X=UK?COLX.slice():COLX;if(UK)for(const s of [-1,1]){const u=aareUfer(d,s);let b=-1,m=1e9;for(let i=3;i<nx-3;i++){const q=Math.abs(COLX[i]-s*u);if(q<m){m=q;b=i}}if(m<3){X[b]=s*(u+.06);X[b-s]=s*(u-.3)}}XR.push(X);for(let i=0;i<nx;i++)h[(r+1)*nx+i]=H(X[i],d)}"),
+ ("for(let r=0;r<nr;r++){const d=k*CL+r*st;for(let i=0;i<nx;i++){const o=r*nx+i,x=COLX[i],","for(let r=0;r<nr;r++){const d=k*CL+r*st,CX=XR[r+1];for(let i=0;i<nx;i++){const o=r*nx+i,x=CX[i],"),
+ ("/(COLX[b]-COLX[a]),gd=","/(CX[b]-CX[a]),gd="),
+ ("idx.push(a,b,c,b,e,c)}","if(UK&&Math.abs(pos[a*3+1]-pos[e*3+1])<Math.abs(pos[b*3+1]-pos[c*3+1]))idx.push(a,b,e,a,e,c);else idx.push(a,b,c,b,e,c)}")])
+N('rueck11.js',[("const NEU={L:[[83,'Asphalt","const NEU={L:[[84,'Wasser mit echten Wellen','Kleine Wellen mit Kämmen, Schaum als Netz und ein sauberes Ufer ohne Zacken an der Aare.','aare','bhome'],\n [83,'Asphalt")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
