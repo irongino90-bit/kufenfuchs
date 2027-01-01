@@ -658,6 +658,33 @@ N('r3.js',[("float fW=0.,fE=1.;","float fW=0.,fE=1.,fWd=0.;vec2 fKr=vec2(0.);"),
  ("+(fr(q+vec2(0.,e*.011))-h0)*normalize(fZ))*k/e);}","+(fr(q+vec2(0.,e*.011))-h0)*normalize(fZ))*k/e);normal=normalize(normal+(fKr.x*normalize(fX)+fKr.y*normalize(fZ))*fWd*.9);}")])
 N('r3.js',[("if(a.w!==BAU){a.w=BAU;a.id.fill('');a.da.fill(0)}if(a.m.parent","if(a.n==='stein'&&a.sk!==SK){if(a.sk!==undefined){a.m.geometry.dispose();a.m.geometry=a.geo()}a.sk=SK}if(a.w!==BAU){a.w=BAU;a.id.fill('');a.da.fill(0)}if(a.m.parent")])
 N('rueck11.js',[("const NEU={L:[[81,'Schnee","const NEU={L:[[82,'Richtiger Wald in Laax','Tannen mit Schneepolstern auf den Ästen, im Inneren dichter, und auch am Talhang gegenüber stehen jetzt Bäume statt grauer Flächen.','laax',0],\n [81,'Schnee")])
+import re
+# ---- Runde 83: Asphalt und Beton der Skate-Orte, Wiese ruhiger
+_ok=open(P+'optik.js').read()
+_as=re.search(r" \{float r=abs\(o_f\(p\*\.42\+3\.\)-\.5\);as\*=[^\n]*\n",_ok).group(0)
+_bc="float r=abs(o_f(p*.31+13.)-.5);float cr=(1.-smoothstep(0.,.0045,r))*na*smoothstep(.68,.78,o_n(p*.09+2.));be*=1.-.45*cr*step(uE,.5);"
+N('optik.js',[("float hoch(vec2 p,vec4 b,float na){",D('belag11.glsl')+"float hoch(vec2 p,vec4 b,float na){"),
+ (_as,""" float fp=(fwidth(p.x)+fwidth(p.y))*.5,nr=1.-smoothstep(.012,.05,fp),fleck=0.;
+ if(b.y>.02){as*=mix(vec3(1.5,1.46,1.4),vec3(.92,.95,1.),smoothstep(.3,.68,o_f(p*.047+61.)));
+  // Splitt: helle und dunkle Körner, nur ganz nah
+  float ko=1.-smoothstep(.003,.012,fp);if(ko>0.){float z=o_h(floor(p*92.)),z2=o_h(floor(p*41.)+3.);as*=1.+ko*(.5*step(.9,z)-.28*step(z,.2)+.3*step(.93,z2));}
+  // Risse: grosse mit Teer vergossen, kleine offen und nur an müden Stellen
+  float tg=smoothstep(.5,.56,o_n(p*.05+31.))*(1.-smoothstep(.06,.2,fp)),te=0.;if(tg>0.)te=(1.-smoothstep(.022,.03+fp,riss(p,5.2,3.)+.018*o_n(p*3.)))*tg;as=mix(as,vec3(.028,.029,.033),te*.85);fleck+=te*.9;
+  float mu=smoothstep(.6,.72,o_n(p*.085+77.))*nr;if(mu>0.){float r2=riss(p,.62,11.);as*=1.-mu*.62*(1.-smoothstep(.003,.006+fp,r2));}
+  // Ölflecken
+  {vec2 zc=floor(p/5.5),zf=(fract(p/5.5)-.3-.4*vec2(o_h(zc+2.),o_h(zc+8.)))*5.5;float oe=step(.72,o_h(zc+19.))*(1.-smoothstep(.1,.42+.25*o_h(zc),length(zf)+.35*(o_n(p*4.)-.5)));as*=1.-.5*oe;fleck+=oe*.7;}
+  // Belag geflickt: Rechteck mit Teernaht
+  {vec2 q=p/vec2(11.3,7.9),zc=floor(q),f=abs(fract(q)-.5)*vec2(11.3,7.9),H=vec2(1.4+2.6*o_h(zc+4.),.7+1.6*o_h(zc+6.));float an=step(.8,o_h(zc+33.)),k=max(f.x-H.x,f.y-H.y);as=mix(as,as*vec3(.66,.68,.72),an*smoothstep(fp+.01,-fp,k)*mi);as*=1.-.55*an*(1.-smoothstep(.02,.035+fp,abs(k)))*mi;}}
+"""),
+ (_bc,"""if(b.w>.02&&uE<.5){float g=smoothstep(.58,.66,o_n(p*.06+2.))*(1.-smoothstep(.02,.09,fp));if(g>0.)be*=1.-.6*g*(1.-smoothstep(.0025,.005+fp,riss(p,4.3,23.)));
+  // Schmutz an den Fugen, Poren, schwarze Rollenspuren, Rostfahnen
+  vec2 f=abs(fract(p/3.6)-.5);be*=1.-.16*smoothstep(.44,.5,max(f.x,f.y))*smoothstep(.3,.6,o_n(p*1.3+5.))*mi;
+  float ko=1.-smoothstep(.003,.011,fp);if(ko>0.)be*=1.-ko*(.3*step(.965,o_h(floor(p*46.)))-.1*step(.9,o_h(floor(p*83.))));
+  float s1=o_n(vec2(dot(p,vec2(.94,.34))*7.,dot(p,vec2(-.34,.94))*.22)+3.),s2=o_n(vec2(dot(p,vec2(.5,-.866))*8.,dot(p,vec2(.866,.5))*.26)+41.),sm=max(smoothstep(.8,.87,s1),smoothstep(.82,.89,s2))*smoothstep(.42,.62,o_n(p*.14+15.))*(1.-smoothstep(.04,.16,fp));be*=1.-.34*sm;
+  be=mix(be,be*vec3(1.14,.9,.7),.5*smoothstep(.72,.84,o_n(vec2(p.x*.9,p.y*.16)+71.)));}"""),
+ ("o_r=-.12*b.w-.1*b.y*smoothstep(.55,.75,o_f(p*.15));","o_r=-.12*b.w-b.y*(.1*smoothstep(.55,.75,o_f(p*.15))+.19*min(1.,fleck));"),
+ ("h+=b.x*fg*(o_n(p*7.)*.09+o_n(p*21.)*.05);","h+=b.x*fg*(o_n(p*7.)*.035+o_n(p*21.)*.04);")])
+N('rueck11.js',[("const NEU={L:[[82,'Richtiger","const NEU={L:[[83,'Asphalt und Beton wie draussen','Risse mit Teer, geflickte Stellen, Ölflecken und Rollenspuren an den Skate-Orten. Die Wiese neben den Bike-Trails ist ruhiger.','ogross',0],\n [82,'Richtiger")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

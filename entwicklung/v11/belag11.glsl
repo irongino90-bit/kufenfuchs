@@ -1,0 +1,2 @@
+// Runde 83: Risse aus gebrochenen Platten statt Kringeln. riss = Abstand zur nächsten Bruchkante in Metern
+float riss(vec2 p,float g,float s){vec2 w=p+(vec2(o_n(p*1.7/g+s),o_n(p*1.7/g+s+9.))-.5)*g*.42+(vec2(o_n(p*11.+s),o_n(p*11.+s+5.))-.5)*.07;vec2 q=w/g,i=floor(q),f=fract(q);float a=9.,b=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=vec2(float(x),float(y)),c=i+o+s;vec2 e=o+.1+.8*vec2(o_h(c),o_h(c+17.3))-f;float l=dot(e,e);if(l<a){b=a;a=l;}else if(l<b)b=l;}return (sqrt(b)-sqrt(a))*g*.55;}
