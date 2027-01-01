@@ -294,7 +294,7 @@ N('r3.js',[("const api={ok:false,",D('r3jahr11.js')+"const api={jahrT,ok:false,"
  ("function ulStoff(){const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.9});","function ulStoff(){const m=jt(new T.MeshStandardMaterial({vertexColors:true,roughness:.9}),'fern');"),
  (" const m=new T.MeshStandardMaterial({color:'#ffffff',roughness:1,transparent:true,side:T.DoubleSide});m.onBeforeCompile=q=>{Object.assign(q.uniforms,FERN.u);"," const m=jt(new T.MeshStandardMaterial({color:'#ffffff',roughness:1,transparent:true,side:T.DoubleSide}),'fern');m.onBeforeCompile=q=>{Object.assign(q.uniforms,FERN.u);")])
 # ---- Runde 42: Hinfahrt von Spot zu Spot
-open(P+'rueck11.js','a').write(D('reisedaten11.js')+D('reise11.js'))
+open(P+'rueck11.js','a').write(D('europa11.js')+D('reisedaten11.js')+D('reise11.js'))
 N('spots10.js',[("const los=(w,i)=>{","const los=(w,i)=>{if(typeof REISE==='undefined'||!REISE.vor(w,()=>los2(w,i)))los2(w,i)},los2=(w,i)=>{"),("typeof ECHT!=='undefined'?ECHT.bericht(o.id):'',","typeof REISE!=='undefined'?REISE.knopf(o,mal):'',typeof ECHT!=='undefined'?ECHT.bericht(o.id):'',")])
 # ---- Runde 43: Tagebuch
 open(P+'rueck11.js','a').write(D('tage11.js'))
@@ -625,6 +625,8 @@ N('r3.js',[(" // Runde 83: Haarformen und Vollbart",D('haar11.js')+" // Runde 83
  ("o.hm.color.copy(M_.stil.haar.color);","o.hm.color.copy(M_.stil.haar.color);o.sm_.color.copy(M_.stil.haar.color);"),
  ("o.haareN.visible=!da;","o.haareN.visible=!da;o.str2N.visible=!da;o.strN.visible=!da&&helm&&M_.schnitt&&M_.schnitt()===5;")])
 N('rueck11.js',[("const NEU={L:[[78,'In ","const NEU={L:[[79,'Haare, Schuhe, Bindungen','Fransen unter der Mütze, geschnürte Snowboardschuhe mit Riemen, schlanker Neopren beim Surfen.','rider'],\n [78,'In ")])
+# ---- Runde 80: Fahrt nach Hossegor (europa11.js, reisedaten11.js, reise11.js oben)
+N('rueck11.js',[("const NEU={L:[[79,'Haa","const NEU={L:[[80,'Mit dem Bus ans Meer','Hossegor auf der Karte antippen und die Hinfahrt wählen: 1107 Kilometer ab Erlinsbach, im Zeitraffer bis zur Düne.','karte'],\n [79,'Haa")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
