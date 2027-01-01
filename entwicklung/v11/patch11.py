@@ -734,6 +734,8 @@ _r=open(P+'r3.js').read();_pa=_zw(_r," person:v=>{const t=new Teile()"," // Fang
 N('r3.js',[(_pa," person:v=>menschG(v>7?24+v:v),mensch:v=>menschG(v),menschL:v=>menschG(v,1),\n"),(_gr,D('leute11.js')),
  ("aug.push(e,lo,lu,wi,br)}o.augN=aug;","aug.push(e,lo,lu,wi,br);(o.lid||(o.lid=[])).push({lo,lu,wi})}o.augN=aug;mundStoff(gm);"),("autoBild();stadtLeben();","autoBild();gesBild(Math.min(.1,dtR||0));stadtLeben();")])
 N('rueck11.js',[("const NEU={L:[[89,'Bremgarten","const NEU={L:[[90,'Leute am Rand','Zuschauer mit richtigem Körperbau, Kleidern und Bewegung, am Surfspot im Neopren mit Brett. Der Fahrer blinzelt, lächelt und macht beim Sturz den Mund auf.','osurf1',0],\n [89,'Bremgarten")])
+# Runde 91: andere Fahrer in Laax
+N('rueck11.js',[("const NEU={L:[[90,'Leute am Rand","const NEU={L:[[91,'Fahrer am Berg in Laax','Die anderen Fahrer haben richtigen Körperbau, Helme und Brillen. Ein Drittel fährt Ski mit Stöcken. Sie gehen in die Knie, legen sich in den Bogen und wirbeln Schnee auf. Es sind auch mehr unterwegs.','laax',0],[90,'Leute am Rand")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
