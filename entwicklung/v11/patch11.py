@@ -724,6 +724,8 @@ N('rueck11.js',[("const NEU={L:[[86,'Daheim","const NEU={L:[[87,'Selber nach Aar
 N('r3.js',[("const api={",D('r3strecke11.js')+"const api={"),("onagens|osegnes|oaarau)$/.test(WE)?1:0","onagens|osegnes|oaarau|ostrecke)$/.test(WE)?1:0"),("oaarau:'aaraustadt'}","oaarau:'aaraustadt',ostrecke:'strecke'}"),("segnes:[2735940,1189720,3800,3800],","segnes:[2735940,1189720,3800,3800],strecke:[2642550,1247950,3500,3500],"),
  (" erlinsbach:{E0:2643000,"," strecke:{E0:2644300,N0:1249700,MS:1,H0:365,E1:2643000,N1:1249800,x1:0,d1:0,ux:[1,0],g:[80,250],V:[[2643000,1249900,900],[2645700,1249150,900],[2648300,1248800,900],[2645700,1251800,700],[2641000,1248300,600],[2642600,1246900,800],[2646300,1245300,900],[2648700,1250700,700],[2638500,1246500,600],[2650300,1252000,500],[2636500,1245000,1200],[2644500,1253500,400]]},\n erlinsbach:{E0:2643000,"),
  ("const G_=[];if(LI)for(const q of AAR.T)","const G_=[];if(LI&&WE==='oaarau')for(const q of AAR.T)"),("T_.z?(REISE.weg(REISE.ort(WE),REISE.ort(T_.z))||{km:6}).km+' km'","T_.km?T_.km:T_.z?(REISE.weg(REISE.ort(WE),REISE.ort(T_.z))||{km:6}).km+' km'")])
+# ---- Runde 88: Unterführung an der Aare (unter11.js), Uferweg unter dem Pont Neuf durch (aarau11.js), Auto vor dem Tor daheim (r3heim11.js)
+N('rueck11.js',[("const NEU={L:[[87,'Selber","const NEU={L:[[88,'Unterführung an der Aare','In Aarau vom Parkplatz unter der Flösserstrasse durch ans Ufer und unter dem Pont Neuf weiter. Daheim steht das Tor offen, davor dein Auto.','oaarau','oaaf'],\n [87,'Selber")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
