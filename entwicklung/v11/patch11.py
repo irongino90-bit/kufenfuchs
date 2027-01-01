@@ -698,6 +698,20 @@ N('r3.js',[("for(let r=-1;r<=nr;r++){const d=k*CL+r*st;for(let i=0;i<nx;i++)h[(r
  ("/(COLX[b]-COLX[a]),gd=","/(CX[b]-CX[a]),gd="),
  ("idx.push(a,b,c,b,e,c)}","if(UK&&Math.abs(pos[a*3+1]-pos[e*3+1])<Math.abs(pos[b*3+1]-pos[c*3+1]))idx.push(a,b,e,a,e,c);else idx.push(a,b,c,b,e,c)}")])
 N('rueck11.js',[("const NEU={L:[[83,'Asphalt","const NEU={L:[[84,'Wasser mit echten Wellen','Kleine Wellen mit Kämmen, Schaum als Netz und ein sauberes Ufer ohne Zacken an der Aare.','aare','bhome'],\n [83,'Asphalt")])
+# ---- Runde 85: Gesicht, Turnschuhe
+from gesicht11 import machen as _ge
+_r=open(P+'r3.js').read();open(P+'r3.js','w').write(_ge(_r))
+_m=open(P+'mensch.js').read();N('mensch.js',[(_zw(_m," const schuhe=[];{const ob=M(","\n let w=0;\n"),D('turn11.js').rstrip('\n'))])
+# Gischt auf dem Wasser: Tropfen statt Rauch, zwei Fächer neben dem Brett, deutlichere Kielspur
+N('r3.js',[("wo:{value:wo||0}}","wo:{value:wo||0},wa:{value:0}}"),("varying float vA,vR;uniform vec3 c;uniform float wo;float hh(","varying float vA,vR;uniform vec3 c;uniform float wo,wa;float hh("),
+ ("float a=vA*(1.-.36*wo)*(1.-smoothstep(.2,1.,r+(n-.4)*wo));","float a=vA*(1.-.36*wo)*(1.-smoothstep(.2,1.,r+(n-.4)*wo));if(wa>.5){float m=0.;for(int k=0;k<3;k++){float z=3.5+3.1*float(k);vec2 w=gl_PointCoord*z+vR*vec2(31.,17.)*float(k+1),j=floor(w),g=fract(w)-.5;float h=hh(j+3.1),h2=hh(j+9.7),ra=.1+.24*h*h;g-=(vec2(h2,hh(j+5.3))-.5)*.5;m=max(m,smoothstep(ra,ra*.55,length(g*vec2(1.15,.85)))*step(.42,h2));}a=vA*(1.-smoothstep(.45,1.,r))*(1.35*m+.2*n);}"),
+ ("const NSP=620,SP=[];let spI=0;","const NSP=620,SP=[];let spI=0,NASS=0;"),
+ ("q.vy-=(q.k?.9:6)*dt;","q.vy-=(q.k?.9:NASS?9:6)*dt;"),("a.s[i]=q.s*(q.k?.7+2.6*Math.sqrt(t):.6+2.1*t);","a.s[i]=q.s*(q.k?.7+2.6*Math.sqrt(t):NASS?.75+1.5*t:.6+2.1*t);"),
+ ("else if(nassJ)cS.setRGB(.8,.92,.97);","else if(nassJ)cS.setRGB(.86,.95,1).multiplyScalar(1-.45*P.nacht);"),(" const cS=P.sprayP.material.uniforms.c.value;"," P.sprayP.material.uniforms.wa.value=NASS=nassJ?1:0;const cS=P.sprayP.material.uniforms.c.value;"),
+ ("(nassJ?(WA()?.38:R.hover?.1:.4)","(nassJ?(WA()?.62:R.hover?.1:.4)"),
+ (" if(!SK&&!S.air&&!S.grind&&!f&&QL.lv<3){const wa=",""" if(nassJ&&!S.air&&!S.grind&&!f&&!R.hover&&(R.v2||0)>3.5&&QL.lv<4&&!(OFFEN.an&&OFFEN.W.surf)){const k=Math.min(1,(R.v2-3.5)/9),r=Math.random;last.kg=(last.kg||0)+(34+70*k)*dtR;while(last.kg>1){last.kg--;const s=r()<.5+.28*dir?1:-1,l=r();spray(fx+s*(.14+.16*l),R.y+.04,R.d+.35-.9*l,s*(1.1+2.1*r())*(.4+k)+R.vx*.3,(.9+1.7*r())*(.35+k),R.v2*(.5+.25*r()),.16+.3*r(),.32+.34*r())}}
+ if(!SK&&!S.air&&!S.grind&&!f&&QL.lv<3){const wa=""")])
+N('rueck11.js',[("const NEU={L:[[84,'Wasser","const NEU={L:[[85,'Gesicht, Schuhe, Gischt','Neue Gesichter mit Augen, Mund und Haut, richtige Turnschuhe und Wassertropfen hinter dem Brett.','rider'],\n [84,'Wasser")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

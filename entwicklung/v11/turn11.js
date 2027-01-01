@@ -1,0 +1,12 @@
+ const schuhe=[];{const ob=M('#262b33',{roughness:.92}),ob2=M('#343a44',{roughness:.96}),so=M('#eee8da',{roughness:.7}),st=M('#c98a1e',{roughness:.75}),sn=M('#f4efe2',{roughness:.85}),PO=.8;
+  // Runde 85: flacher Skateschuh aus Querschnitten: Sohle mit Farbstreifen, Zehenkappe, Zunge, Schnürung, eigene Welle an der Seite
+  const hu=(S,n=26)=>{const P=[],I=[],m=S.length;S.forEach((s,i)=>{for(let k=0;k<=n;k++){const a=k/n*6.2832,c=Math.cos(a),q=Math.sin(a),l=s[3]*(c>0?1-.1*c*c:1-.16*c*c);P.push(s[0]+Math.sign(c)*Math.pow(Math.abs(c),PO)*s[2],s[1]+(s[4]||0)*c,Math.sign(q)*Math.pow(Math.abs(q),PO)*l);if(i<m-1&&k<n){const u=i*(n+1)+k,v=u+n+1;I.push(u,v,u+1,u+1,v,v+1)}}});const t=S[m-1],o=P.length/3;P.push(t[0],t[1],0);for(let k=0;k<n;k++)I.push((m-1)*(n+1)+k,o,(m-1)*(n+1)+k+1);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g};
+  const U=[[.03,.026,.15,.053],[.029,.045,.151,.057],[.02,.062,.142,.057,-.004],[.0,.08,.117,.054,-.016],[-.024,.1,.086,.05,-.022],[-.043,.121,.064,.046,-.012],[-.049,.14,.061,.045,-.002],[-.049,.149,.058,.043],[-.049,.15,.046,.033]];
+  const rand=(x,y)=>{let i=0;while(i<U.length-2&&U[i+1][1]<y)i++;const a=U[i],b=U[i+1],f=Math.max(0,Math.min(1,(y-a[1])/(b[1]-a[1]))),q=k=>(a[k]||0)*(1-f)+(b[k]||0)*f,t=Math.min(.98,Math.abs((x-q(0))/q(2)));return q(3)*Math.pow(1-Math.pow(t,2/PO),PO/2)};
+  for(const z of [-1,1]){const b=new T.Group();g.add(b);schuhe.push(b);const add=(geo,m,x,y,q,rz)=>{const o=new T.Mesh(geo,m);o.position.set(x||0,y||0,q||0);o.rotation.z=rz||0;o.castShadow=o.receiveShadow=true;b.add(o);return o};
+   add(hu([[.032,-.006,.148,.05],[.032,0,.157,.058],[.032,.026,.159,.06],[.032,.031,.152,.055]]),so);add(hu([[.032,.0165,.1602,.0612],[.032,.0205,.1602,.0612]]),st);add(hu(U),ob);
+   add(hu([[.104,.03,.0795,.0568],[.104,.0475,.0805,.0604],[.1,.062,.0735,.058,-.003],[.094,.0725,.06,.052,-.009],[.09,.0775,.035,.034,-.011]]),ob2);
+   const zu=add(new T.CapsuleGeometry(.03,.07,6,12),ob2,.012,.122,0,.62);zu.scale.set(.3,1,1.02);
+   for(let i=0;i<5;i++){const t=i/4,l=add(new T.CapsuleGeometry(.0034,.05-.006*t,3,6),sn,.062-.056*t,.0835+.041*t,0);l.rotation.set(Math.PI/2+(i%2?.2:-.2),0,0)}
+   for(const s of [-1,1]){const P=[];for(let i=0;i<=14;i++){const t=i/14,x=-.082+.15*t,y=.056+.022*(1-t)+.011*Math.sin(t*9.5);P.push(new T.Vector3(x,y,s*(rand(x,y)+.0006)))}const w=add(new T.TubeGeometry(new T.CatmullRomCurve3(P),24,.0036,6),st);w.castShadow=false}
+   add(new T.BoxGeometry(.006,.034,.03),st,-.108,.112,0,.06)}}
