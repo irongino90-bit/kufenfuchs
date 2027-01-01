@@ -766,6 +766,11 @@ N('index.html',[("nach vorn lehnen bremst. Nach hinten lehnen: Gas gibt es nur, 
 N('menu10.js',[("// ---- Blättern: Kopf mit Zurück","window.ZEILE=zeile;\n// ---- Blättern: Kopf mit Zurück")])
 open(P+'rueck11.js','a').write(D('hilfe11.js'))
 N('rueck11.js',[("const NEU={L:[[92,'Hauswände","const NEU={L:[[93,'Hilfe neu','Zeigt mit Bild, wie du mit deiner Spielart und deiner Sportart fährst. Prüft, ob Bewegung und Mikrofon ankommen, und hat zu jedem Problem gleich den passenden Regler.','modus'],[92,'Hauswände")])
+# Runde 94: Homespot und Pont Neuf direkt mit Strasse und Stadt verbunden (Abzweig in strecke11*, strfahrt11.js)
+open(P+'rueck11.js','a').write(D('homezu11.js'))
+N('rueck11.js',[("z.textContent=TUER.vw==='oaarau'?'Zurück nach Aarau':","z.textContent=TUER.vw==='ostrecke'?'Zurück auf den Dammweg':TUER.vw==='oaarau'?'Zurück nach Aarau':")],) if "z.textContent=TUER.vw==='oaarau'" in open(P+'rueck11.js').read() else N('offen.js',[("z.textContent=TUER.vw==='oaarau'?'Zurück nach Aarau':","z.textContent=TUER.vw==='ostrecke'?'Zurück auf den Dammweg':TUER.vw==='oaarau'?'Zurück nach Aarau':"),("TUER.von&&(TUER.vw==='oaarau'?","TUER.von&&(TUER.vw==='ostrecke'?WE==='aare':TUER.vw==='oaarau'?")])
+N('rueck11.js',[("const NEU={L:[[93,'Hilfe neu","const NEU={L:[[94,'Direkt zum Homespot fahren','Von der Strasse nach Aarau zweigt der Dammweg ab, 1,2 km dem Kanal entlang bis zur Brücke. Aussteigen, surfen, wieder einsteigen. Vom Pont Neuf geht es zu Fuss nach Aarau.','ostrecke','osth'],[93,'Hilfe neu"),
+ ("'Lenken wie mit dem Brett, nach vorn schneller,","'Zwischen Erlinsbach und Aarau zweigt der Dammweg zum Homespot ab. Der Knopf «Zum Homespot» biegt für dich ab.','Lenken wie mit dem Brett, nach vorn schneller,")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

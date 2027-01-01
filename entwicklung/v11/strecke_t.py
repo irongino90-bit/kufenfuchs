@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 srv=subprocess.Popen(['python3','-m','http.server','8887'],cwd=sys.argv[1],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.7)
 JS=r"""async()=>{window.TEST=1;const O=[];let f=0;const ok=(b,...t)=>{if(!b)f++;O.push((b?'ok ':'FEHLER')+' '+t.join(' '))};S=null;CFG.hand=0;KB.an=0;pressDeg=()=>0;steerDeg=()=>0;CFG.bleute=2;keyTilt=0;const F=FAHR,o=OFFEN,L=STRA.W.l;
 const fahr=(z,max)=>{let n=0,st=0,ab=0,ha=0;const w0=WE;for(;n<max&&WE===w0;n++){const w=STRA.weg(F.x,F.d),u=z>0?w.u:L-w.u,p=STRA.an(Math.min(L,u+4+F.v*.55),z,1.85);let e=Math.atan2(p[0]-F.x,p[1]-F.d)-F.h;e-=Math.round(e/6.283185)*6.283185;keyTilt=klem(e*1.7,-1,1);upd(1/60);if(WE!==w0)break;if(F.zu(F.x,F.d,F.h,F.y,1))st++;ab=Math.max(ab,w.r);if(F.v<.5)ha++;if(S.fall)break}keyTilt=0;return{n,st,ab,ha,fall:!!S.fall}};
-weltStart('ostrecke');ok(EVENTS.length===3,'drei Starts');start(0);ok(F.an&&F.vs===0&&STRA.weg(F.x,F.d).u<60,'sitzt im Auto in Erlinsbach');
+weltStart('ostrecke');ok(EVENTS.length===4,'vier Starts');start(0);ok(F.an&&F.vs===0&&STRA.weg(F.x,F.d).u<60,'sitzt im Auto in Erlinsbach');
 let r=fahr(1,20000);ok(WE==='oaarau'&&F.an&&r.st===0&&!r.fall&&r.ha<60,'selber nach Aarau gefahren',(r.n/60).toFixed(0)+' s','Abstand max '+r.ab.toFixed(1),'steht '+r.ha,WE,F.x.toFixed(0),F.d.toFixed(0));
 ok(F.y-AAR.y(F.x,F.d)>4,'auf dem Pont Neuf');
 weltStart('ostrecke');start(1);CFG.bleute=1;r=fahr(-1,24000);ok(WE==='oerli'&&F.an&&r.st===0&&!r.fall,'mit Verkehr zurück nach Erlinsbach',(r.n/60).toFixed(0)+' s','steht '+r.ha,WE);
