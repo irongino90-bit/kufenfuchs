@@ -551,6 +551,21 @@ N('index.html',[(" fahrw:{l:'Fahrphysik'"," wellen:{l:'Wellen in Hossegor',v:[['
 N('offen.js',[("Math.sign(tl)*(gx>0?-1:1))*3.4*dt}","Math.sign(tl)*(gx>0?-1:1))*(SK?3.4:1.9)*dt}"),("const e=Math.atan2(-h[0],-h[1]),q=klem(e,-1.9*dt,1.9*dt);if(Math.abs(e)>.12)OFFEN.rot(q,s);else this.r=0;","const e=Math.atan2(-h[0],-h[1]);this.w=(this.w||0)+(klem(e*2.4,-1.5,1.5)-(this.w||0))*Math.min(1,dt*5);const q=this.w*dt;if(Math.abs(e)>.12)OFFEN.rot(Math.abs(q)>Math.abs(e)?e:q,s);else{this.r=0;this.w=0}"),
  ("||s.bt||Math.abs(offDeg())>42&&!(this.r>0)){this.t=0;return}","||s.bt||Math.abs(offDeg())>42&&!(this.r>0)){this.t=0;this.w=0;return}")])
 N('rueck11.js',[("const NEU={L:[[72,'Surf","const NEU={L:[[73,'Hossegor wie heute','In den Einstellungen «Wellen in Hossegor»: Höhe und Tide wie gerade dort. Neu sind auch andere Surfer, der Ton der Brandung und dein Bus hinter der Düne.','ohoss',1],\n [72,'Surf")])
+# ---- Runde 74: Stürze mit Gliederpuppe (Rapier)
+_sh.copytree(os.path.dirname(os.path.abspath(__file__))+'/rap',P+'rap',dirs_exist_ok=True)
+open(P+'rueck11.js','a').write(D('rag11.js'))
+open(P+'r3.js','a').write(D('r3rag11.js'))
+N('r3.js',[("meerBild(Math.min(.1,dtR||0));sonne(","meerBild(Math.min(.1,dtR||0));ragBild();sonne(")])
+N('index.html',[(" fahrw:{l:'Fahrphysik'"," sturz:{l:'Stürze',v:[['Gliederpuppe',1],['wie bisher',0]]},\n fahrw:{l:'Fahrphysik'"),(",['Steuerung',['fahrw',",",['Steuerung',['fahrw','sturz',"),("gbrd:'Mit dem","sturz:'Der Körper fällt frei, das Brett oder Velo fliegt weg. Lädt beim ersten Mal rund 1,5 Megabyte nach.',gbrd:'Mit dem")])
+N('mensch.js',[("leg(a,m,b,V(0,.12*z,1).normalize())}\n  // Arme locker","const tz=V(0,.12*z,1).normalize();leg(a,m,b,tz);J_.B.push([a,m,b,tz])}\n  // Arme locker"),
+ ("function pose(o){const {f,","function pose(o){const J_={A:[],B:[]};const {f,"),
+ ("arm(a,m,b,V(.3,1,0).normalize());h.position.copy(b);h.quaternion.setFromUnitVectors(V(0,-1,0),b.clone().sub(m).normalize())}\n  kopf.position","arm(a,m,b,V(.3,1,0).normalize());J_.A.push([a,m,b]);h.position.copy(b);h.quaternion.setFromUnitVectors(V(0,-1,0),b.clone().sub(m).normalize())}J_.H=H;J_.N=hals;J_.Z=quer;J_.kq=kopf.quaternion;J_.K=kopf.position.clone();g.userData.J=J_;\n  kopf.position"),
+ ("function poseMoto(o){const st=","function poseMoto(o){const J_={A:[],B:[]};const st="),
+ ("leg(a,m,b,V(0,.12*z,1).normalize());bt.position","const tz=V(0,.12*z,1).normalize();leg(a,m,b,tz);J_.B.push([a,m,b,tz]);bt.position"),
+ ("arm(a,m,b,V(.3,1,0).normalize());h.position.copy(b);h.quaternion.setFromUnitVectors(V(0,-1,0),b.clone().sub(m).normalize())}\n  griff.visible=false;kopf","arm(a,m,b,V(.3,1,0).normalize());J_.A.push([a,m,b]);h.position.copy(b);h.quaternion.setFromUnitVectors(V(0,-1,0),b.clone().sub(m).normalize())}J_.H=H;J_.N=an(.015,.6,0);J_.Z=quer;J_.kq=kopf.quaternion;J_.K=an(.045,.738,0);g.userData.J=J_;\n  griff.visible=false;kopf"),
+ ("return{motiv:(k,f)=>","return{poseFrei,motiv:(k,f)=>"),
+ (" let an_=-1;const kleid=k=>"," // Runde 74: freie Haltung aus Gelenkpunkten (Sturz)\n function poseFrei(o){LUFT.k=.2;const y=o.N.clone().sub(o.H).normalize(),z=o.Z.clone().addScaledVector(y,-y.dot(o.Z)).normalize(),x=new T.Vector3().crossVectors(y,z),q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z)),H=o.H,an=(a,b,c)=>V(a,b,c).applyQuaternion(q).add(H);rumpf(an(0,-.1,0),an(-.035,.26,0),an(.015,.6,0),z);becken.position.copy(H);becken.quaternion.copy(q);ruecken.position.copy(H);ruecken.quaternion.copy(q);\n  [bF,bB].forEach((leg,i)=>{const b=o.B[i];leg(b[0],b[1],b[2],b[3]);if(stiefel[i].visible){stiefel[i].position.copy(b[2]);stiefel[i].quaternion.setFromUnitVectors(V(0,1,0),b[1].clone().sub(b[2]).normalize())}});[aF,aB].forEach((arm,i)=>{const b=o.A[i],h=i?hB:hF;arm(b[0],b[1],b[2],V(.3,1,0).normalize());h.position.copy(b[2]);h.quaternion.setFromUnitVectors(V(0,-1,0),b[2].clone().sub(b[1]).normalize())});griff.visible=false;kopf.position.copy(o.K);const kx=o.kx,kz=new T.Vector3().crossVectors(kx,o.ky).normalize(),ky=new T.Vector3().crossVectors(kz,kx).normalize();kopf.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(kx,ky,kz))}\n let an_=-1;const kleid=k=>")])
+N('rueck11.js',[("const NEU={L:[[73,'Hoss","const NEU={L:[[74,'Echte Stürze','Der Körper fällt frei, Skateboard, Velo oder Töff fliegt einzeln weg. Am Snowboard halten die Bindungen. In den Einstellungen unter «Stürze».'],\n [73,'Hoss")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
@@ -559,7 +574,7 @@ for n in os.listdir(P):
         s=open(P+n).read();t=s.replace(ALT,STAND).replace(a,b)
         if t!=s:open(P+n,'w').write(t)
 open(P+'fassung.json','w').write(json.dumps({'s':STAND},ensure_ascii=False)+'\n')
-L=sorted(os.path.relpath(os.path.join(d,f),P) for d,_,F in os.walk(P) for f in F if f not in('sw.js','fassung.json'))
+L=sorted(os.path.relpath(os.path.join(d,f),P) for d,_,F in os.walk(P) for f in F if f not in('sw.js','fassung.json') and os.path.basename(d)!='rap')
 s=open(R+'entwicklung/v10/sw10.js').read().replace("/*STAND*/''",json.dumps(STAND,ensure_ascii=False)).replace('/*DATEIEN*/[]',json.dumps(L)).replace("'kf10-","'kf11-");open(P+'sw.js','w').write(s)
 assert ALT not in open(P+'index.html').read()
 print('V11 gebaut:',STAND)

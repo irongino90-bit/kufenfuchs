@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2001.01.%2000%3A38%20Hossegor%20heute';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2001.01.%2000%3A38%20Hossegor%20heute';
-import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2001.01.%2000%3A38%20Hossegor%20heute';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2001.01.%2000%3A38%20Hossegor%20heute';
+import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2001.01.%2001%3A24%20St%C3%BCrze';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2001.01.%2001%3A24%20St%C3%BCrze';
+import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2001.01.%2001%3A24%20St%C3%BCrze';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2001.01.%2001%3A24%20St%C3%BCrze';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten
@@ -1702,7 +1702,7 @@ function render(R,st,film){
   if(last.film!==film){last.film=film;const a=film[Math.floor(film.length*.6)].s,sd=a.x>8?-1:1,x=a.x+sd*15,d=a.d+3;C.fp=[x,surf(x,d)+3,d]}
   const q=C.fp;cam.position.set(q[0],q[1],-q[2]);cam.up.set(0,1,0);cam.lookAt(R.x,R.y+.25,-R.d);const ab=Math.hypot(q[0]-R.x,q[1]-R.y,q[2]-R.d);cam.fov=klem(2*Math.atan(3/ab)*57.3,14,62);cam.updateProjectionMatrix()}
  if(api.test){const q=api.test;cam.position.set(R.x+q[0],R.y+q[1],-R.d+q[2]);cam.lookAt(R.x,R.y+(q[4]||1),-R.d);cam.fov=q[3];cam.updateProjectionMatrix()}
- if(OFFEN.an){OFFEN.real(()=>{welt(OFFEN.pd,OFFEN.px,uhr);dinge(OFFEN.pd,R.weg,uhr,OFFEN.px)});P.himmel.position.set(R.x,cam.position.y,-R.d);P.rg.position.set(R.x,cam.position.y-150,-R.d);P.rgS.position.set(R.x,cam.position.y-60,-R.d);P.himmel.rotation.y=P.rg.rotation.y=P.rgS.rotation.y=OFFEN.th}else{welt(R.d,R.x,uhr);dinge(R.d,R.weg,uhr)}weltLage();motoBild();skiBild();bmxBild();meerBild(Math.min(.1,dtR||0));sonne(R.x,g,R.d);
+ if(OFFEN.an){OFFEN.real(()=>{welt(OFFEN.pd,OFFEN.px,uhr);dinge(OFFEN.pd,R.weg,uhr,OFFEN.px)});P.himmel.position.set(R.x,cam.position.y,-R.d);P.rg.position.set(R.x,cam.position.y-150,-R.d);P.rgS.position.set(R.x,cam.position.y-60,-R.d);P.himmel.rotation.y=P.rg.rotation.y=P.rgS.rotation.y=OFFEN.th}else{welt(R.d,R.x,uhr);dinge(R.d,R.weg,uhr)}weltLage();motoBild();skiBild();bmxBild();meerBild(Math.min(.1,dtR||0));ragBild();sonne(R.x,g,R.d);
  if(st.flash){P.hemi.color.setHSL((uhr*.11)%1,.8,.7);P.hemi.groundColor.setHSL((uhr*.11+.4)%1,.8,.7);scene.fog.color.setHSL((uhr*.11+.2)%1,.6,.8)}
  conBild();bippBild(Math.min(.1,dtR||0));autoBild();stadtLeben();jahrBild();fahrerBild(R,Math.min(.1,dtR||0));zuerichBild(Math.min(.1,dtR||0));homeBild(R,Math.min(.1,dtR||0));if(!api.leer)zeig()}
 // ===== Variante 11, Runde 2: Winden, Bediener, Leute am Ufer, Stirnlampe und Scheinwerfer an der Aare =====
@@ -2840,3 +2840,17 @@ function mitBild(){if(!MB.mi){const G=MB.mi=new T.Group(),F=['#f4f2ea','#f2b632'
  const G=MB.mi;if(G.parent!==world)world.add(G);G.visible=true;const E=MEER,Q=typeof WIED!=='undefined'&&WIED.an&&S&&S.mt||MITS.L,X=E.X4=E.X4||new Float32Array(17),Y=E.Y4=E.Y4||new Float32Array(17),o=MB.o5=MB.o5||{},p=MB.p5=MB.p5||{};G.userData.L.forEach((g,i)=>{const m=Q[i];if(!m){g.visible=false;return}g.visible=true;const a=m.a==='pad'?'pad':m.a;for(const k in g.userData.h)g.userData.h[k].visible=k===a;const w=m.w||(m.n>=0?E.wn.find(v=>v.n===m.n):null);
   if(a==='ritt'&&w){E.spalte(w,m.x,o);E.form(o.k,X,Y);E.punkt(X,Y,m.u,p);const l=Math.hypot(p.dx,p.dy)||1,ty=-p.dy/l,td=p.dx/l,F=new T.Vector3(m.sg,0,0).multiplyScalar(.88).add(new T.Vector3(0,ty,-td).multiplyScalar(-.42)).normalize(),U=new T.Vector3().crossVectors(new T.Vector3(1,0,0),new T.Vector3(0,ty,-td)).normalize(),R=new T.Vector3().crossVectors(F,U).normalize();g.position.set(m.x,E.tide+p.y*o.H,-(w.d-p.x*o.H));g.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(R,U,F.negate()));g.scale.x=m.sg<0?-1.12:1.12}
   else{const y=E.hoch(m.x,m.d),y2=E.hoch(m.x,m.d+1);g.scale.x=1.12;g.position.set(m.x,y,-m.d);g.rotation.set(klem(y2-y,-.7,.7),a==='pad'?-m.ps:0,0)}})}
+// ===== Variante 11, Runde 74: Gliederpuppe im Bild =====
+const RGB_={v:null,ob:[]};
+// Was gerade am Fahrer hängt und wegfliegen kann
+function ragObj(){const M_=P.mensch,L=[];if(!M_)return L;if(OFFEN.an&&OFFEN.W.mtb){if(MTR.g)L.push(MTR.g.G)}else if(OFFEN.an&&OFFEN.W.mx){if(P.moto)L.push(P.moto)}else if(!SK){if(SKI.an()&&SKB.g)L.push(SKB.g.alle);else L.push(M_.brett)}else if(BMX.an()&&BXB.g)L.push(BXB.g.alle);else if(P.rollen)L.push(P.rollen.g);return L}
+// Haltung des letzten Bilds vor dem Sturz merken, im Raum
+function ragMerk(){const M_=P.mensch,J=M_&&M_.g.userData.J;if(!J||!M_.g.visible||mode!=='play'||!S||S.fall){return}foxP.updateMatrixWorld(true);RGB_.v={J,m:M_.g.matrixWorld.clone(),k:foxG.scale.x,x:foxP.position.clone(),q:foxT.getWorldQuaternion(new T.Quaternion()),kq:J.kq.clone(),ob:ragObj().map(o=>({o,W:o.matrixWorld.clone(),p:o.position.clone(),q:o.quaternion.clone(),s:o.scale.clone()}))}}
+window.RAGJ=()=>{const v=RGB_.v;if(!v||!S)return null;const d=new T.Vector3(S.x,S.y,-S.d).sub(v.x);if(d.length()>6)return null;const D=new T.Matrix4().makeTranslation(d.x,d.y,d.z),m=D.clone().multiply(v.m),w=a=>{const q=a.clone().applyMatrix4(m);return[q.x,q.y,q.z]},J=v.J,p={H:w(J.H),N:w(J.N),K:w(J.K)};J.B.forEach((b,i)=>{p['b'+i]=w(b[0]);p['k'+i]=w(b[1]);p['f'+i]=w(b[2])});J.A.forEach((b,i)=>{p['a'+i]=w(b[0]);p['e'+i]=w(b[1]);p['h'+i]=w(b[2])});
+ const ri=a=>{const q=a.clone().transformDirection(m);return[q.x,q.y,q.z]};p.Z=ri(J.Z);p.kx=ri(new T.Vector3(1,0,0).applyQuaternion(v.kq));p.ky=ri(new T.Vector3(0,1,0).applyQuaternion(v.kq));p.t0=ri(J.B[0][3]);p.t1=ri(J.B[1][3]);RGB_.ob=v.ob.map(q=>({o:q.o,p:q.p,q:q.q,s:q.s}));return{p,k:v.k,br:{q:[v.q.x,v.q.y,v.q.z,v.q.w]},O:v.ob.map(q=>D.clone().multiply(q.W).elements.slice())}};
+function ragBild(){const f=S&&S.fall,M_=P.mensch;if(!f||f.kind!=='rag'||!f.P||!M_){if(RGB_.an){RGB_.an=0;for(const q of RGB_.ob){q.o.position.copy(q.p);q.o.quaternion.copy(q.q);q.o.scale.copy(q.s)}}if(mode==='play'&&!(typeof WIED!=='undefined'&&WIED.an))ragMerk();return}
+ RGB_.an=1;const R0=f.R0,A=f.P,t=[],tr=i=>t[i]||(t[i]=new T.Matrix4().makeTranslation(A[i*7],A[i*7+1],A[i*7+2]).multiply(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion(A[i*7+3],A[i*7+4],A[i*7+5],A[i*7+6]))).multiply(new T.Matrix4().makeTranslation(-R0.B[i][0],-R0.B[i][1],-R0.B[i][2])));
+ foxP.position.set(S.x,S.y,-S.d);foxP.rotation.set(0,0,0);foxG.position.set(0,0,0);foxG.rotation.set(0,0,0);foxG.visible=true;foxT.rotation.set(0,0,0);foxT.position.set(0,0,0);M_.g.position.set(0,0,0);M_.g.rotation.set(0,0,0);M_.g.visible=true;foxP.updateMatrixWorld(true);const iv=M_.g.matrixWorld.clone().invert(),
+  w=(a,i)=>new T.Vector3(...a).applyMatrix4(tr(i)).applyMatrix4(iv),r=(a,i)=>new T.Vector3(...a).transformDirection(tr(i)).transformDirection(iv),p=R0.p;
+ M_.poseFrei({H:w(p.H,0),N:w(p.N,0),Z:r(p.Z,0),K:w(p.K,1),kx:r(p.kx,1),ky:r(p.ky,1),A:[[w(p.a0,0),w(p.e0,2),w(p.h0,3)],[w(p.a1,0),w(p.e1,4),w(p.h1,5)]],B:[[w(p.b0,0),w(p.k0,6),w(p.f0,7),r(p.t0,7)],[w(p.b1,0),w(p.k1,8),w(p.f1,9),r(p.t1,9)]]});
+ RGB_.ob.forEach((q,i)=>{const e=R0.O&&R0.O[i];if(!e||!q.o.parent)return;q.o.visible=true;const m=q.o.parent.matrixWorld.clone().invert().multiply(tr(10)).multiply(new T.Matrix4().fromArray(e));m.decompose(q.o.position,q.o.quaternion,q.o.scale)})}

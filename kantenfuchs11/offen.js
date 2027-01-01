@@ -2975,11 +2975,11 @@ Object.assign(MEER,{D:{kd:.0165,kl:7,g:1.55,R:2.1},p1:{},p2:{},
   if(s.pop){s.pop=0;if(weiss&&ab<16&&see>.2)M.tau=1.7;else M.an=7}if(pr>7&&weiss&&ab<13&&see>.2&&!(M.tau>0))M.tau=1.7;
   const wo=nah?this.db(nah,M.x):215,raus=M.an>0&&ab>17&&M.d<wo+5;if(raus)M.an=Math.max(M.an,3);
   if(M.an>0){let e=(raus?0:Math.PI)-M.ps;e-=Math.round(e/6.2832)*6.2832;M.ps+=klem(e,-2.6*dt,2.6*dt)}else M.ps+=k*1.35*dt;M.ps-=Math.round(M.ps/6.2832)*6.2832;
-  const z=raus?3:M.an>0?(ab<9||!nah||M.d>wo+7?3.1:.3):pr<-6?0:pr>5?2.8:see>.2&&M.d<wo+9?1.9:0; // ohne Druck paddelt er bis hinter den Brechpunkt und wartet dort. Beim Anpaddeln hält er sich dort, wo die Welle gerade steil wird
+  const z=raus?3:M.an>0?(ab<9||!nah||M.d>wo+7?3.1:.3):pr<-6?0:pr>5?2.8:see>.2&&M.d<wo+9?2.4:0; // ohne Druck paddelt er bis hinter den Brechpunkt und wartet dort. Beim Anpaddeln hält er sich dort, wo die Welle gerade steil wird
   M.v+=(z-M.v)*Math.min(1,dt*1.6);M.ph=(M.ph||0)+M.v*dt*2.1;M.x+=Math.sin(M.ps)*M.v*dt;M.d+=see*M.v*dt;
   // Strömung: neben der Bank zieht es hinaus, auf der Bank zum Strand
   {const tief=glatt((Math.abs(M.x-this.bx)-88)/30);M.d+=(tief*.9-.12)*dt*(M.d<235?1:0)}
-  if(o){const xi=ab/o.H;if(weiss&&xi<2.1&&xi>-1&&!(M.tau>0)){const f=glatt((xi+1)/1)*(o.H/this.H);M.d-=5.2*f*dt;M.v*=1-dt*2;s.wob=.4;if(!M.hit){M.hit=1;toast('Weisswasser: vorher abtauchen')}}else if(M.hit&&xi<-1)M.hit=0;if(M.tau>0&&weiss&&xi<0&&!M.du){M.du=1;s.score+=20;toast('Durchgetaucht +20')}if(!weiss)M.du=0;
+  if(o){const xi=ab/o.H;if(weiss&&xi<2.1&&xi>-1&&!(M.tau>0)){const f=glatt((xi+1)/1)*(o.H/this.H);M.d-=3.4*f*dt;M.v*=1-dt*2;s.wob=.4;if(!M.hit){M.hit=1;toast('Weisswasser: vorher abtauchen')}}else if(M.hit&&xi<-1)M.hit=0;if(M.tau>0&&weiss&&xi<0&&!M.du){M.du=1;s.score+=20;toast('Durchgetaucht +20')}if(!weiss)M.du=0;
    // die Welle nehmen
    if(draussen&&see<-.35&&xi>.1&&xi<2.3&&o.k>-4.6&&M.t>.6){const b=this.bx,sd=Math.abs(M.x-b)>4?Math.sign(M.x-b):(Math.sin(M.ps)>=0?1:-1);return this.auf(s,nah,sd)}
    if(draussen&&ab<34&&ab>9&&o.k<-1&&!(M.an>0)&&M.d>this.db(nah,M.x)-9&&M.d<this.db(nah,M.x)+26&&s.t>(M.hT||0)){M.hT=s.t+6;toast('Welle kommt: '+(CFG.hand?'Sprung':'klatschen')+' zum Anpaddeln',1)}}

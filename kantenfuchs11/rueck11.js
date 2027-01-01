@@ -660,7 +660,8 @@ window.OBER=OBER;OBER.bereit();
 // ===== Variante 11, Runde 57 (Nero 31.12., 11:08: «gibt es ein Update von der Version 11?»): «Was ist neu» im Startmenü und Hinweis auf eine neuere Fassung =====
 // Eine offene Seite lädt auf dem Handy nie von selbst neu. Darum fragt sie nach fassung.json (nur der Name der Fassung): beim Öffnen, beim Zurückkommen und alle fünf Minuten.
 // Neu geladen wird nie während der Fahrt: Knopf in Menü, Pause und am Schluss. War die Seite über zehn Minuten im Hintergrund und steht im Startmenü, lädt sie selber
-const NEU={L:[[73,'Hossegor wie heute','In den Einstellungen «Wellen in Hossegor»: Höhe und Tide wie gerade dort. Neu sind auch andere Surfer, der Ton der Brandung und dein Bus hinter der Düne.','ohoss',1],
+const NEU={L:[[74,'Echte Stürze','Der Körper fällt frei, Skateboard, Velo oder Töff fliegt einzeln weg. Am Snowboard halten die Bindungen. In den Einstellungen unter «Stürze».'],
+ [73,'Hossegor wie heute','In den Einstellungen «Wellen in Hossegor»: Höhe und Tide wie gerade dort. Neu sind auch andere Surfer, der Ton der Brandung und dein Bus hinter der Düne.','ohoss',1],
  [72,'Surfen in Hossegor','Der erste Spot im Meer. Die Welle bricht dort, wo die Sandbank es will, und läuft links und rechts. Mit Tube, Airs und vom Strand hinauspaddeln.','ohoss',0],
  [71,'Betonoase richtig herum','Schiff, Wal und die Quarterpipes schauen jetzt in den Park. Der Grat bei den Fichten macht einen Bogen und geht auf beiden Seiten.','obeton',0],
  [70,'Absteigen von Bike und Töff','Bremsen, bis er steht, dann «Absteigen». Das Rad bleibt stehen, du läufst zu Fuss weiter und holst es später.'],
@@ -695,7 +696,7 @@ const NEU={L:[[73,'Hossegor wie heute','In den Einstellungen «Wellen in Hossego
  [46,'Bahnhof Aarau','Perrons, Unterführungen und Züge.','oaarau',1],
  [44,'Jahreszeiten','Frühling, Herbst und Winter an den echten Orten, in den Einstellungen.'],
  [43,'Tagebuch','Deine echten Sessions neben denen im Spiel, in der Schweizer Karte beim Ort.','karte']],
- r:73,neu:0,t:0,weg:0,lauf:0,
+ r:74,neu:0,t:0,weg:0,lauf:0,
  gesehen(v){try{if(v){localStorage.setItem('kf11_neu',String(v));return v}return+localStorage.getItem('kf11_neu')||0}catch(e){return this.r}},
  ruhig(){return mode!=='play'&&!(typeof REISE!=='undefined'&&REISE.an)&&!WIED.an&&['menu','pausem','end'].some(i=>document.getElementById(i).classList.contains('on'))},
  async frag(){if(this.lauf||window.MPFAD||!/^http/.test(location.href))return;this.lauf=1;this.t=Date.now();try{const r=await fetch('fassung.json?n='+this.t,{cache:'no-store'});if(r.ok){const q=await r.json();this.neu=q&&typeof q.s==='string'&&q.s!==STAND?q.s:0}}catch(e){}this.lauf=0;this.zeig()},
@@ -1065,3 +1066,47 @@ if(typeof document!=='undefined'&&typeof addEventListener==='function')addEventL
   B.tief.g.gain.setTargetAtTime(an?.1+.42*la_:0,t,.18);B.tief.b.frequency.setTargetAtTime(un?120:190+130*la_,t,.1);B.mit.g.gain.setTargetAtTime(an?(.035+.2*la_)*(1-.85*un):0,t,.15);B.mit.b.frequency.setTargetAtTime(560+320*la_,t,.2);
   B.zisch.g.gain.setTargetAtTime(rt?.035+.07*v+.1*Math.min(1,M.sp||0):an&&M.a==='paddel'?.018:0,t,.06);B.hall.g.gain.setTargetAtTime(ro*.55,t,.1);
   if(ro>.5&&!B.ro){B.ro=1;thump(95,.6,.8);thump(420,.3,.3)}else if(ro<.2)B.ro=0;if(an&&M.a==='wasch'&&!B.wa){B.wa=1;thump(150,.7,.9)}else if(M&&M.a!=='wasch')B.wa=0}});
+
+// ===== Variante 11, Runde 74 (Nero 31.12.: Stürze): der Körper fällt als Gliederpuppe, Brett oder Velo fliegt einzeln weg. Gerechnet mit Rapier 0.21 (Dimforge, Apache-Lizenz 2.0, Text in rap/LICENSE.txt), geladen erst einige Sekunden nach dem Start =====
+// Ohne Rapier, im Lift, unter dem Schirm, am Seil und auf der Welle gilt der bisherige Sturz
+const RAG={R:null,ld:0,w:null,T:{schnee:.3,hart:.62},
+ an(){return !!this.R&&CFG.sturz!==0&&OFFEN.an&&!OFFEN.W.flieg&&!OFFEN.W.surf&&!OFFEN.W.halle&&!WA()&&!!window.RAGJ&&!!S&&!S.zuFuss&&!S.lift},
+ async lade(){if(this.ld||CFG.sturz===0)return;this.ld=1;try{const m=await import('./rap/rapier.mjs'),l=console.warn;console.warn=()=>{};try{await m.init()}finally{console.warn=l}this.R=m;this.warm()}catch(e){this.ld=2}},
+ // einmal leer rechnen, damit der erste echte Sturz nicht ruckelt
+ warm(){const R=this.R,w=new R.World({x:0,y:-9.81,z:0}),L=[];for(let i=0;i<11;i++){const b=w.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(0,i*.5+.6,0));w.createCollider(R.ColliderDesc.capsule(.2,.1).setMass(5),b);if(i)w.createImpulseJoint(i%2?R.JointData.spherical({x:0,y:.25,z:0},{x:0,y:-.25,z:0}):R.JointData.revolute({x:0,y:.25,z:0},{x:0,y:-.25,z:0},{x:1,y:0,z:0}),L[i-1],b,true);L.push(b)}w.createCollider(R.ColliderDesc.trimesh(new Float32Array([-9,0,-9,9,0,-9,-9,0,9,9,0,9]),new Uint32Array([0,2,1,1,2,3])));for(let i=0;i<40;i++)w.step();w.free()},
+ WAND:/Haus|Station|Mast|Pisten|Lieferwagen|Auto|Skist|Hütte|Tanne|Baum|Felsen|Bühne|Zelt|Scheune|Container|Zuschauer/,
+ // Boden rund um eine Stelle als Netz
+ boden(x,z){const R=this.R,n=36,h=.75,V=new Float32Array((n+1)*(n+1)*3),I=new Uint32Array(n*n*6),x0=Math.round(x/h)*h-n*h/2,z0=Math.round(z/h)*h-n*h/2;let q=0,k=0;for(let i=0;i<=n;i++)for(let j=0;j<=n;j++){const X=x0+i*h,Z=z0+j*h;V[q++]=X;V[q++]=surf(X,-Z);V[q++]=Z;if(i<n&&j<n){const a=i*(n+1)+j,b=a+n+1;I[k++]=a;I[k++]=a+1;I[k++]=b;I[k++]=b;I[k++]=a+1;I[k++]=b+1}}
+  const c=this.w.createCollider(R.ColliderDesc.trimesh(V,I).setFriction(this.mu).setRestitution(SK?.12:.04).setCollisionGroups(0x0001ffff));if(this.bod)this.w.removeCollider(this.bod,false);this.bod=c;this.bx=x;this.bz=z},
+ los(v,vx,vy,msg){const R=this.R,J=RAGJ();if(!J)return false;this.frei();const s=S,f=s.fall,wand=this.WAND.test(msg),k=J.k,w=this.w=new R.World({x:0,y:-9.81,z:0});w.timestep=1/60;this.mu=SK?this.T.hart:this.T.schnee+.12*(1-klem(praep(s.x,s.d),0,1));this.bod=null;this.boden(J.p.H[0],J.p.H[2]);
+  const V=(a,b,q=1)=>({x:(a[0]-b[0])*q,y:(a[1]-b[1])*q,z:(a[2]-b[2])*q}),mi=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],p=J.p,B=this.B=[],fuss=mi(p.f0,p.f1);
+  // Hindernis genau in Fahrtrichtung: ein Stamm oder eine Wand
+  if(wand&&v>1){const l=Math.hypot(v,vx)||1,nx=vx/l,nz=-v/l,baum=/Tanne|Baum|Mast/.test(msg),ab=(baum?.55:.5)*k,b=w.createRigidBody(R.RigidBodyDesc.fixed().setTranslation(p.H[0]+nx*(ab+.35),p.H[1]+1,p.H[2]+nz*(ab+.35)).setRotation({x:0,y:Math.sin(Math.atan2(nx,nz)/2),z:0,w:Math.cos(Math.atan2(nx,nz)/2)}));w.createCollider((baum?R.ColliderDesc.cylinder(4,.3):R.ColliderDesc.cuboid(6,4,.3)).setFriction(.5).setRestitution(.1).setCollisionGroups(0x0001ffff),b)}
+  // Ein Teil: Kapsel zwischen zwei Punkten. Drehung am Anfang null, dadurch passen Gelenkachsen ohne Umrechnen
+  const dreh=(a,b)=>{const d=V(b,a),l=Math.hypot(d.x,d.y,d.z)||1,y=d.y/l;if(y<-.9999)return{x:1,y:0,z:0,w:0};const x=d.z/l,z=-d.x/l,W=1+y,n=Math.hypot(x,z,W);return{x:x/n,y:0,z:z/n,w:W/n}};
+  const wx=wand?0:-Math.min(5.2,.42*v)-.4,wy=(Math.random()-.5)*(wand?1.5:3),wz=(vx||0)*-.25;
+  const teil=(a,b,r,m,o={})=>{const c=mi(a,b),l=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]),e=[c[0]-fuss[0],c[1]-fuss[1],c[2]-fuss[2]],g=o.lose?0:1,B_=w.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(...c).setLinvel((vx||0)+(wy*e[2]-wz*e[1])*g,(vy||0)+(wz*e[0]-wx*e[2])*g+(o.vy||0),-v+(wx*e[1]-wy*e[0])*g).setAngvel({x:wx*g+(o.wx||0),y:wy*g+(o.wy||0),z:wz*g}).setLinearDamping(.05).setAngularDamping(o.ad||1.1).setCcdEnabled(!!o.ccd));
+   w.createCollider((o.box?R.ColliderDesc.cuboid(...o.box).setRotation(o.q||{x:0,y:0,z:0,w:1}):o.ball?R.ColliderDesc.ball(r):R.ColliderDesc.capsule(Math.max(.02,l/2-r*.4),r).setRotation(dreh(a,b))).setMass(m).setFriction(o.mu===undefined?this.mu:o.mu).setRestitution(.08).setCollisionGroups(0x00020001),B_);B.push({b:B_,c});return B.length-1};
+  const kug=(i,j,x)=>{const g=w.createImpulseJoint(R.JointData.spherical(V(x,B[i].c),V(x,B[j].c)),B[i].b,B[j].b,true);g.setContactsEnabled(false);return g};
+  // Scharnier: Knie und Ellbogen beugen nur in ihre Richtung
+  const schar=(i,j,x,a,b)=>{const u=V(x,a),q=V(b,x),n=[u.y*q.z-u.z*q.y,u.z*q.x-u.x*q.z,u.x*q.y-u.y*q.x],l=Math.hypot(...n),lu=Math.hypot(u.x,u.y,u.z),lq=Math.hypot(q.x,q.y,q.z);if(l<1e-4)return kug(i,j,x);const w0=Math.atan2(l,u.x*q.x+u.y*q.y+u.z*q.z),D=R.JointData.revolute(V(x,B[i].c),V(x,B[j].c),{x:n[0]/l,y:n[1]/l,z:n[2]/l});D.limitsEnabled=true;D.limits=[-w0+.05,Math.max(.1,2.35-w0)];const g=w.createImpulseJoint(D,B[i].b,B[j].b,true);g.setContactsEnabled(false);return g};
+  const ru=teil(p.H,p.N,.19*k,38,{ccd:1}),ko=teil(p.K,p.K,.15*k,5,{ball:1,ad:2.5});kug(ru,ko,p.N);this.lim=[[ko,.55]];
+  for(const i of [0,1]){const o=teil(p['a'+i],p['e'+i],.055*k,2.4,{ad:2}),u=teil(p['e'+i],p['h'+i],.05*k,2,{ad:2});kug(ru,o,p['a'+i]);schar(o,u,p['e'+i],p['a'+i],p['h'+i]);this.lim.push([o,1.7])}
+  const US=[];for(const i of [0,1]){const o=teil(p['b'+i],p['k'+i],.085*k,8,{ad:1.6}),u=teil(p['k'+i],p['f'+i],.07*k,4.5,{ad:1.6});kug(ru,o,p['b'+i]);schar(o,u,p['k'+i],p['b'+i],p['f'+i]);this.lim.push([o,1.05]);US.push(u)}
+  // Brett oder Rad: am Snowboard halten die Bindungen, alles andere fliegt weg
+  const br=J.br,fest=!SK&&!OFFEN.W.mx,rad=OFFEN.W.mx||typeof BMX!=='undefined'&&BMX.an(),cb=rad?[fuss[0],fuss[1]+.35*k,fuss[2]]:[fuss[0],fuss[1]-.06*k,fuss[2]],q=br.q;
+  const bi=teil(cb,cb,.1,fest?4:rad?(OFFEN.W.mtb?14:OFFEN.W.mx?70:11):2.6,{box:rad?[.09*k,.42*k,.8*k]:[(fest?.13:.1)*k,.035*k,(fest?.74:.38)*k],q:{x:q[0],y:q[1],z:q[2],w:q[3]},lose:fest?0:1,mu:fest?.1:rad?.4:.12,ad:fest?1.2:.5,vy:fest?0:.6+Math.random()*1.2+(wand?1:0),wx:fest?0:(Math.random()-.3)*(rad?3:9),wy:fest?0:(Math.random()-.5)*(rad?3:8)});if(fest)for(const i of [0,1])kug(US[i],bi,p['f'+i]);
+  this.zeit=0;this.ruhe=0;this.rest=0;f.kind='rag';f.R0={p:J.p,B:B.map(q=>q.c),W:J.W,O:J.O,mg:J.mg,Q:J.Q};f.prall=wand?1:0;f.y0=s.y;this.schreib(f);return true},
+ schreib(f){const A=new Float32Array(this.B.length*7);this.B.forEach((q,i)=>{const t=q.b.translation(),r=q.b.rotation();A.set([t.x,t.y,t.z,r.x,r.y,r.z,r.w],i*7)});f.P=A},
+ schritt(){const B=this.B,T=B[0].b.rotation();for(const [i,m] of this.lim){const q=B[i].b.rotation(),a=q,b={x:-T.x,y:-T.y,z:-T.z,w:T.w},x=a.w*b.x+a.x*b.w+a.y*b.z-a.z*b.y,y=a.w*b.y-a.x*b.z+a.y*b.w+a.z*b.x,z=a.w*b.z+a.x*b.y-a.y*b.x+a.z*b.w,w=a.w*b.w-a.x*b.x-a.y*b.y-a.z*b.z,g=w<0?-1:1,l=Math.hypot(x,y,z),an=2*Math.atan2(l,Math.abs(w));if(an>m&&l>1e-4){const k=-g*Math.min(.9,(an-m)*1.1)/l*(i===1?.35:1);B[i].b.applyTorqueImpulse({x:x*k,y:y*k,z:z*k},true);B[0].b.applyTorqueImpulse({x:-x*k,y:-y*k,z:-z*k},true)}}this.w.step()},
+ upd(dt){const s=S,f=s.fall;f.t+=dt;s.t+=dt;this.zeit+=dt;this.rest+=dt;let n=0;while(this.rest>=1/60&&n++<4){this.schritt();this.rest-=1/60}if(n>4)this.rest=0;this.schreib(f);const t=this.B[0].b.translation(),v=this.B[0].b.linvel(),l=Math.hypot(v.x,v.y,v.z);
+  if(!isFinite(t.x+t.y+t.z)||t.y<surf(t.x,-t.z)-3){this.frei();f.kind=f.prall?'prall':'rutsch';STURZ.los(s,3,0);return}
+  if(Math.hypot(t.x-this.bx,t.z-this.bz)>7)this.boden(t.x+v.x*.4,t.z+v.z*.4);
+  s.x=t.x;s.d=-t.z;const g=surf(s.x,s.d);s.y=Math.max(g,t.y-.35);s.v2=Math.max(0,-v.z);s.vx=v.x;s.lean=0;const P=OFFEN.v2r(s.x,s.d);OFFEN.px=P[0];OFFEN.pd=P[1];f.sp=t.y-g<.6?klem(l/7,0,1.4):0;this.ruhe=l<.55?this.ruhe+dt:0;
+  if(mode==='fall'&&(this.zeit>1.15&&this.ruhe>.35||this.zeit>3.6))this.aus()},
+ aus(){const s=S,f=s.fall,pr=f.prall,v=Math.hypot(s.v2,s.vx),innen=OFFEN.W.innen;this.frei();if(s.E.session)return start(s.ev,s.at);if(innen&&!innen(OFFEN.px,OFFEN.pd)&&OFFEN.lp){const q=OFFEN.r2v(OFFEN.lp[0],OFFEN.lp[1]);s.x=q[0];s.d=q[1]}if(CFG.hand){HAND.z=HAND.zt=0;HAND.zr=0;yaw=yawZero}crashEnd();if(pr)OFFEN.rot(Math.PI,s);s.vx=0;s.v=pr?1.6:klem(v,2,6);if(OFFEN.W.mx)s.v=Math.min(s.v,2.2);s.sa=0;s.dw=0;s.df=0;s.kl=0;s.safe=1.6},
+ frei(){if(this.w){this.w.free();this.w=null;this.B=[];this.bod=null}}};
+window.RAG=RAG;
+{const c0=crash;crash=function(m){const s=S,ja=RAG.an()&&!(s.safe>0)&&!s.fall&&mode==='play',v=ja?s.v2||s.v||0:0,vx=ja?s.vx||0:0,vy=ja&&s.air?s.vy||0:0,x=ja?[s.x,s.d,s.y]:0;const r=c0.apply(this,arguments);if(ja&&S===s&&s.fall&&mode==='fall')try{RAG.los(v,vx,klem(vy,-7,5),String(m))}catch(e){console.error('Sturz',e);RAG.frei();RAG.R=null}return r};
+ const f0=fallUpd;fallUpd=function(dt){const f=S&&S.fall;if(f&&f.kind==='rag'){if(!RAG.w){f.kind='rutsch';STURZ.los(S,2,0);return}return RAG.upd(dt*STURZ.lupe(f,dt))}return f0(dt)}}
+if(typeof document!=='undefined'&&typeof setInterval==='function')setInterval(()=>{if(!RAG.ld&&mode==='play'&&S&&S.t>5&&OFFEN.an)RAG.lade()},1500);
