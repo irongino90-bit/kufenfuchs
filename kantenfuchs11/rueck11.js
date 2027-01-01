@@ -666,7 +666,8 @@ window.OBER=OBER;OBER.bereit();
 // ===== Variante 11, Runde 57 (Nero 31.12., 11:08: «gibt es ein Update von der Version 11?»): «Was ist neu» im Startmenü und Hinweis auf eine neuere Fassung =====
 // Eine offene Seite lädt auf dem Handy nie von selbst neu. Darum fragt sie nach fassung.json (nur der Name der Fassung): beim Öffnen, beim Zurückkommen und alle fünf Minuten.
 // Neu geladen wird nie während der Fahrt: Knopf in Menü, Pause und am Schluss. War die Seite über zehn Minuten im Hintergrund und steht im Startmenü, lädt sie selber
-const NEU={L:[[81,'Schnee mit Struktur','Verwehungen und Rinnen bis in die Ferne, Felsbänder mit Schnee darin und feines Glitzern in der Sonne.','laax',2],
+const NEU={L:[[82,'Richtiger Wald in Laax','Tannen mit Schneepolstern auf den Ästen, im Inneren dichter, und auch am Talhang gegenüber stehen jetzt Bäume statt grauer Flächen.','laax',0],
+ [81,'Schnee mit Struktur','Verwehungen und Rinnen bis in die Ferne, Felsbänder mit Schnee darin und feines Glitzern in der Sonne.','laax',2],
  [80,'Mit dem Bus ans Meer','Hossegor auf der Karte antippen und die Hinfahrt wählen: 1107 Kilometer ab Erlinsbach, im Zeitraffer bis zur Düne.','karte'],
  [79,'Haare, Schuhe, Bindungen','Fransen unter der Mütze, geschnürte Snowboardschuhe mit Riemen, schlanker Neopren beim Surfen.','rider'],
  [78,'In den Laden gehen','In Erlinsbach und neu auch in Laax: hineingehen, Brett aussuchen, Umkleide und Kasse.','oerli','oerf'],
@@ -709,7 +710,7 @@ const NEU={L:[[81,'Schnee mit Struktur','Verwehungen und Rinnen bis in die Ferne
  [46,'Bahnhof Aarau','Perrons, Unterführungen und Züge.','oaarau',1],
  [44,'Jahreszeiten','Frühling, Herbst und Winter an den echten Orten, in den Einstellungen.'],
  [43,'Tagebuch','Deine echten Sessions neben denen im Spiel, in der Schweizer Karte beim Ort.','karte']],
- r:81,neu:0,t:0,weg:0,lauf:0,
+ r:82,neu:0,t:0,weg:0,lauf:0,
  gesehen(v){try{if(v){localStorage.setItem('kf11_neu',String(v));return v}return+localStorage.getItem('kf11_neu')||0}catch(e){return this.r}},
  ruhig(){return mode!=='play'&&!(typeof REISE!=='undefined'&&REISE.an)&&!WIED.an&&['menu','pausem','end'].some(i=>document.getElementById(i).classList.contains('on'))},
  async frag(){if(this.lauf||window.MPFAD||!/^http/.test(location.href))return;this.lauf=1;this.t=Date.now();try{const r=await fetch('fassung.json?n='+this.t,{cache:'no-store'});if(r.ok){const q=await r.json();this.neu=q&&typeof q.s==='string'&&q.s!==STAND?q.s:0}}catch(e){}this.lauf=0;this.zeig()},

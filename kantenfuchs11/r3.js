@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2001.01.%2004%3A40%20Schnee';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2001.01.%2004%3A40%20Schnee';
-import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2001.01.%2004%3A40%20Schnee';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2001.01.%2004%3A40%20Schnee';
+import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2001.01.%2005%3A22%20Wald';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2001.01.%2005%3A22%20Wald';
+import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2001.01.%2005%3A22%20Wald';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2001.01.%2005%3A22%20Wald';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten
@@ -238,11 +238,11 @@ function stueck(k){
  // Bäume dieses Stücks: nahe Fassung mit Schnee und Nadeln, ferne Fassung aus wenigen Flächen
  const L=[[],[],[]],d4=new T.Object3D();for(const o of OBJ)if(o.t==='baum'&&!o.leer&&o.d>=k*CL&&o.d<(k+1)*CL&&(TKX===null||o.x>=TKX*CL&&o.x<(TKX+1)*CL))L[o.k].push(o);
  const nah=new T.Group(),fern=new T.Group(),R=BERG.rand+4,nadel=SK&&OFFEN.an&&!!OFFEN.W.nadel;
- L.forEach((l,q)=>{if(!l.length)return;const mk=(geo,mt,li,gr,sh)=>{if(!li.length)return;const im=new T.InstancedMesh(geo,mt,li.length);li.forEach((o,i)=>{d4.position.set(o.x,bergY(o.x,o.d)-.3,-o.d);d4.rotation.set(0,o.x*2.3+o.d,0);if(SK&&nadel&&q<2)d4.scale.set(o.s*1.35,o.s*(2.1+.6*((o.i*37%10)/10)),o.s*1.35);else if(SK)d4.scale.setScalar(o.s*1.15*(nadel?1.35:1));else d4.scale.set(o.s*.95,o.s*(1.1+.35*((o.i*37%10)/10)),o.s*.95);d4.updateMatrix();im.setMatrixAt(i,d4.matrix);const v=ih(o.i*3+7,5),w=ih(o.i*5+1,9);im.setColorAt(i,SK?TON.setRGB(.8+.5*v,.84+.3*w,.7+.35*v*w):TON.setRGB(.86+.2*v,.88+.18*w,.9+.16*v))});im.castShadow=sh;im.receiveShadow=sh;im.computeBoundingSphere();gr.add(im)};
+ L.forEach((l,q)=>{if(!l.length)return;const mk=(geo,mt,li,gr,sh)=>{if(!li.length)return;const im=new T.InstancedMesh(geo,mt,li.length);li.forEach((o,i)=>{d4.position.set(o.x,bergY(o.x,o.d)-.3,-o.d);d4.rotation.set(0,o.x*2.3+o.d,0);if(SK&&nadel&&q<2)d4.scale.set(o.s*1.35,o.s*(2.1+.6*((o.i*37%10)/10)),o.s*1.35);else if(SK)d4.scale.setScalar(o.s*1.15*(nadel?1.35:1));else d4.scale.set(o.s*.95,o.s*(1.1+.35*((o.i*37%10)/10)),o.s*.95);d4.updateMatrix();im.setMatrixAt(i,d4.matrix);const v=ih(o.i*3+7,5),w=ih(o.i*5+1,9);im.setColorAt(i,SK?TON.setRGB(.8+.5*v,.84+.3*w,.7+.35*v*w):TON.setRGB(.8+.24*v+.04*w,.82+.24*v,.84+.24*v-.03*w))});im.castShadow=sh===true;im.receiveShadow=!!sh;im.computeBoundingSphere();gr.add(im)};
   if(nadel&&q<2){if(!stammG)stammG=(()=>{const c=new T.CylinderGeometry(.012,.19,5.2,8).toNonIndexed();c.translate(0,2.4,0);c.deleteAttribute('uv');return c})();if(!treeG[q])treeG[q]=tanneGeo(q+1);const fb=sommerWald();mk(treeG[q],SFM,l,nah,true);mk(stammG,stammM,l,nah,false);mk(fb,fernS,l,fern,false);return}
   if(SK){const t=teile(),b=t.laub(q),bei=o=>Math.abs(o.x)<(WE==='aare'?aareUfer(o.d,o.x)+20:R+22),nl=l.filter(bei);mk(b.g,b.lm,nl,nah,false);mk(b.s,b.sm,nl,nah,false);mk(t.laubFern(q),schatM,nl,nah,true);mk(t.laubFern(q),treeM,l.filter(o=>!bei(o)),nah,false);mk(t.laubFern(q),treeM,l,fern,false);return}
   if(!astM.map){astM.map=tannenTex();astM.vertexColors=true}if(!stammG)stammG=(()=>{const c=new T.CylinderGeometry(.012,.19,5.2,8).toNonIndexed();c.translate(0,2.4,0);c.deleteAttribute('uv');return c})();
-  if(!treeG[q])treeG[q]=tanneGeo(q+1);const fb=fernBild();const nl=l.filter(o=>Math.abs(o.x)<R);mk(treeG[q],astM,nl,nah,true);mk(stammG,stammM,nl,nah,false);mk(fb,fernM,l.filter(o=>Math.abs(o.x)>=R),nah,false);mk(fb,fernM,l,fern,false)});
+  if(!treeG[q])treeG[q]=tanneGeo(q+1);const fb=fernBild();const nl=l.filter(o=>Math.abs(o.x)<R);mk(treeG[q],astM,nl,nah,2);mk(tanneSchatten(),schatM,nl,nah,true);mk(stammG,stammM,nl,nah,false);mk(fb,fernM,l.filter(o=>Math.abs(o.x)>=R),nah,false);mk(fb,fernM,l,fern,false)});
  if(SK&&(TKX===null||TKX===0)){const t=teile().stueckTeile(k*CL,(k+1)*CL);G.add(t)}
  G.add(nah,fern);G.userData={nah:nah,fern:fern};world.add(G);return G}
 // Untergrund an einem Punkt; gebaute Rampen und Wellen sind aus Beton, im Hafen aus Asphalt
@@ -531,7 +531,7 @@ function weltO(d,x,t){const W=OFFEN.W,N=Math.max(1,(W.kacheln||2)-(QL.lv>=3?1:0)
  for(let r=0;r<=N&&neu<max;r++)for(let a=-r;a<=r&&neu<max;a++)for(let b=-r;b<=r&&neu<max;b++){if(Math.max(Math.abs(a),Math.abs(b))!==r)continue;const i=kd+a,j=kx+b,key=i+','+j;if(ST.has(key))continue;
    if((i+1)*CL<G[2]-sm||i*CL>G[3]+sm||(j+1)*CL<G[0]-sm||j*CL>G[1]+sm)continue;
    COLX=[];for(let q=0;q<=CR;q++)COLX.push(j*CL+q*CL/CR);TKX=j;let g;OFFEN.grob=W.ramp||W.unten?1:0;try{g=stueck(i)}finally{OFFEN.grob=0;TKX=null;COLX=sv}g.userData.ki=i;g.userData.kj=j;ST.set(key,g);neu++}
- for(const [k,g] of ST){const a=Math.abs(g.userData.ki-kd),b=Math.abs(g.userData.kj-kx);if(a>N||b>N){world.remove(g);g.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.isMesh)o.geometry.dispose()});ST.delete(k)}else{g.visible=true;const n=a<=1&&b<=1&&QL.lv<4;g.userData.nah.visible=n;g.userData.fern.visible=!n}}
+ for(const [k,g] of ST){const a=Math.abs(g.userData.ki-kd),b=Math.abs(g.userData.kj-kx);if(a>N||b>N){world.remove(g);g.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.isMesh)o.geometry.dispose()});ST.delete(k)}else{g.visible=true;const n=a<=1&&b<=1&&QL.lv<4&&(SK||Math.hypot(Math.max(g.userData.kj*CL-x,x-(g.userData.kj+1)*CL,0),Math.max(g.userData.ki*CL-d,d-(g.userData.ki+1)*CL,0))<56);g.userData.nah.visible=n;g.userData.fern.visible=!n}}
  fernWald84(d,x,N);WU.t.value=t;P.himmel.position.set(x,cam.position.y,-d);P.himmel.material.uniforms.t.value=t;P.rg.position.set(x*.9,cam.position.y-150,-d);P.rgS.position.set(x*.9,cam.position.y-60,-d);licht(W.lichtD===undefined?d:W.lichtD)}
 function weltLage(){if(OFFEN.an){world.rotation.y=OFFEN.th;world.position.set(-(OFFEN.ax*OFFEN.c-OFFEN.ad*OFFEN.s),0,OFFEN.ax*OFFEN.s+OFFEN.ad*OFFEN.c)}else if(world.rotation.y||world.position.x||world.position.z){world.rotation.y=0;world.position.set(0,0,0)}}
 // Motocross: eine einfache Maschine statt des Bretts, der Fahrer schaut nach vorn
@@ -1049,7 +1049,7 @@ const stM4=new T.Matrix4(),stQ=new T.Quaternion(),stE=new T.Euler(),stV=new T.Ve
 function streuBild(){const L=streuArten(),px=OFFEN.an?OFFEN.px:S.x,pd=OFFEN.an?OFFEN.pd:S.d;STU.uV.value.set(px,-pd);
  for(const a of L){const an=a.an()&&QL.lv<3&&!window.OHNES;if(!an){if(a.m)a.m.visible=false;continue}const M=a.M,n=M*M;
   if(!a.m){a.m=new T.InstancedMesh(a.geo(),streuM(M*a.c*.5,a.wind||0),n);if(a.n==='gras'||a.n==='schilf')a.m.material.userData.jahr='halm';a.m.frustumCulled=false;a.m.receiveShadow=true;a.id=new Array(n).fill('');a.pm=new Float32Array(n*16);a.pc=new Float32Array(n*3);a.da=new Uint8Array(n);a.m.instanceMatrix.setUsage(T.DynamicDrawUsage);a.m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3);world.add(a.m)}
-  if(a.w!==BAU){a.w=BAU;a.id.fill('');a.da.fill(0)}if(a.m.parent!==world)world.add(a.m);a.m.visible=a.m.count>0;
+  if(a.n==='stein'&&a.sk!==SK){if(a.sk!==undefined){a.m.geometry.dispose();a.m.geometry=a.geo()}a.sk=SK}if(a.w!==BAU){a.w=BAU;a.id.fill('');a.da.fill(0)}if(a.m.parent!==world)world.add(a.m);a.m.visible=a.m.count>0;
   const ci=Math.floor(px/a.c),cj=Math.floor(pd/a.c);if(a.ci===ci&&a.cj===cj&&a.voll&&a.w2===BAU){continue}a.ci=ci;a.cj=cj;a.w2=BAU;let rest=a.neu?260:900;a.neu=1;a.voll=1;const H=M>>1;
   OFFEN.real(()=>{for(let j=-H;j<M-H&&rest>0;j++)for(let i=-H;i<M-H;i++){const I=ci+i,J=cj+j,k=((I%M)+M)%M+(((J%M)+M)%M)*M,id=I*65536+J;if(a.id[k]===id)continue;if(rest--<=0){a.voll=0;break}a.id[k]=id;
    const r=ih(I*7+a.M,J*13+3),r2=ih(I*5+11,J*3+a.M),x=(I+.1+.8*r2)*a.c,d=(J+.1+.8*ih(I+77,J*9))*a.c,s=LADN.zu(x,d)?0:a.s(x,d,r);if(s>0){stE.set(0,r2*6.283,0);stM4.compose(stV.set(x,bergY(x,d),-d),stQ.setFromEuler(stE),stS.setScalar(s));if(a.herbst)stC.copy(HERBST[Math.floor(r2*4.99)]);else{const f=a.f(r2,x,d);stC.setRGB(f[0],f[1],f[2])}stC.toArray(a.pc,k*3);stM4.toArray(a.pm,k*16);a.da[k]=1}else a.da[k]=0}});
@@ -1089,14 +1089,14 @@ function kette(R,H,sd,fels,schnee,dunst){const nx=720,ny=46,pos=new Float32Array
   if(gruen&&R<1800)c.lerp(cD,.3+.55*(1-glatt(ht[i]/(H*.5))));col[i*4]=c.r;col[i*4+1]=c.g;col[i*4+2]=c.b;col[i*4+3]=glatt(ht[i]/(H*.14))}
  g.setAttribute('color',new T.BufferAttribute(col,4));const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,transparent:true,roughness:1,fog:false}));if(!gruen)bergMat(m.material,H,R>1800?.34:.12,cS,cD);else if(R>1800)bergMat(m.material,H*.72,.62,new T.Color('#f3f6fb'),cD);m.frustumCulled=false;m.renderOrder=-4;return m}
 // Tannenast: Mittelrippe, Seitenzweige mit dichten Nadeln, der Schnee liegt den Zweigen entlang, an den Spitzen schauen die Nadeln heraus
-function tannenTex(sommer){return canv(512,512,(x,w,h)=>{const r=zz(4711);x.clearRect(0,0,w,h);x.lineCap='round';const Z=[];
+function tannenTexA(sommer){return canv(512,512,(x,w,h)=>{const r=zz(4711);x.clearRect(0,0,w,h);x.lineCap='round';const Z=[];
  for(let i=0;i<17;i++){const y=14+i*28.5,t=i/16,l=Math.max(34,(1-Math.pow(Math.abs(t-.42)*1.35,2.1))*236);for(const s of [-1,1]){const a=s>0?.62+.16*r():Math.PI-.62-.16*r();Z.push([256,y+r()*9,a,l*(.86+.22*r())])}}Z.push([256,2,Math.PI/2,500]);
  for(const [x0,y0,a,l] of Z){const n=Math.floor(l/2.1);for(let i=0;i<n;i++){const t=i/n,px=x0+Math.cos(a)*l*t,py=y0+Math.sin(a)*l*t+t*t*8;for(const s of [-1,1]){const b=a+s*(.55+.5*r()),q=(1-t*.45)*(17+11*r()),g=sommer?62+r()*78:30+r()*r()*62;x.strokeStyle=sommer?`rgb(${g*.62|0},${g|0},${g*.42|0})`:`rgb(${g*.55|0},${g|0},${g*.58|0})`;x.lineWidth=1.7+r();x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.cos(b)*q,py+Math.sin(b)*q);x.stroke()}}}
  if(!sommer)for(const [x0,y0,a,l] of Z){if(r()<.13)continue;const st=a===Math.PI/2,L=st?l*.9:l*(.62+.26*r()),P=[];for(let i=0;i<=14;i++){const t=i/14;P.push([x0+Math.cos(a)*L*t+(r()-.5)*5,y0+Math.sin(a)*L*t+t*t*8+(r()-.5)*4,(st?25:21)*(1-t*.62)*(.72+.5*r())])}
   for(const [dx,dy,k,f] of [[2,5,1.12,'rgba(128,150,186,.75)'],[0,0,1,'rgba(214,226,243,.95)'],[-1,-3,.62,'rgba(250,252,255,.96)']])for(let i=0;i<14;i++){const A=P[i],B=P[i+1];x.strokeStyle=f;x.lineWidth=Math.max(1.5,A[2]*k);x.beginPath();x.moveTo(A[0]+dx,A[1]+dy);x.lineTo(B[0]+dx,B[1]+dy);x.stroke()}}
  })}
 // Tanne: schlank, 17 Etagen, Äste hängen unter der Last, die Spitzen heben sich. ao = dunkel am Stamm
-function tanneGeo(sd){const p=[],n=[],uv=[],co=[],v=new T.Vector3(),ax=new T.Vector3(0,1,0),r=zz(sd*331+19),K=23;
+function tanneGeoA(sd){const p=[],n=[],uv=[],co=[],v=new T.Vector3(),ax=new T.Vector3(0,1,0),r=zz(sd*331+19),K=23;
  for(let k=0;k<K;k++){const h=k/(K-1),y=.55+h*4.75,R=(1.46*Math.pow(1-h,.88)+.15)*(.88+.22*r()),m=k>18?3:k>13?4:k>6?5:6,o=k*2.4+r()*1.2;for(let i=0;i<m;i++){const a=o+(i+.4*r())/m*6.2832,l=R*(.8+.34*r()),br=l*.62+.13,hg=(.62-.5*h)*(.8+.4*r()),st=.5*h*h,ne=k>9?1:2;
    const q=(u,w)=>{v.set(u*l,y+st*u*l-hg*l*(u-.62*u*u*u)-Math.abs(w)*br*.34*(.35+u),w*br).applyAxisAngle(ax,a);return[v.x,v.y,v.z]};
    for(let e=0;e<ne;e++)for(const s of [-1,1]){const u0=e/ne,u1=(e+1)/ne,A=q(u0,0),B=q(u1,0),C=q(u1,s),D=q(u0,s),V=[[A,.5,u0],[B,.5,u1],[C,.5+s*.5,u1],[A,.5,u0],[C,.5+s*.5,u1],[D,.5+s*.5,u0]];for(const g of s<0?V:[V[0],V[2],V[1],V[3],V[5],V[4]]){p.push(...g[0]);uv.push(g[1],1-g[2]);const f=.34+.66*Math.min(1,g[2]*1.35+h*.35);co.push(f,f*(1.01),f*1.05);v.set(g[0][0]*.75,.72,g[0][2]*.75).normalize();n.push(v.x,v.y,v.z)}}}}
@@ -1106,19 +1106,64 @@ function tanneGeo(sd){const p=[],n=[],uv=[],co=[],v=new T.Vector3(),ax=new T.Vec
 // Ferne Tannen: die nahe Tanne wird einmal fotografiert und steht dann als zwei gekreuzte Bilder in der Landschaft
 let FERNB=null;const fernM=new T.MeshStandardMaterial({alphaTest:.42,alphaToCoverage:true,side:T.DoubleSide,roughness:.95});
 fernM.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.a=min(1.,diffuseColor.a*(1.+min(1.6,length(fwidth(vMapUv*vec2(256.,512.)))*.35)));')};
-function fernBild(){if(FERNB)return FERNB;const W=6.6,B=3.9,g=new T.BufferGeometry(),p=[],n=[],uv=[],ix=[];for(let i=0;i<2;i++){const a=i*1.5708,c=Math.cos(a)*B/2,s=Math.sin(a)*B/2,o=i*4;for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]]){const k=u*2-1;p.push(c*k,v*W-.15,s*k);const nx=c*k*.45,nz=s*k*.45,l=Math.hypot(nx,.75,nz);n.push(nx/l,.75/l,nz/l);uv.push(u,v)}ix.push(o,o+1,o+2,o,o+2,o+3)}
+function fernBildA(){if(FERNB)return FERNB;const W=6.6,B=3.9,g=new T.BufferGeometry(),p=[],n=[],uv=[],ix=[];for(let i=0;i<2;i++){const a=i*1.5708,c=Math.cos(a)*B/2,s=Math.sin(a)*B/2,o=i*4;for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]]){const k=u*2-1;p.push(c*k,v*W-.15,s*k);const nx=c*k*.45,nz=s*k*.45,l=Math.hypot(nx,.75,nz);n.push(nx/l,.75/l,nz/l);uv.push(u,v)}ix.push(o,o+1,o+2,o,o+2,o+3)}
  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);
  const sc=new T.Scene(),bm=new T.MeshBasicMaterial({map:astM.map,vertexColors:true,alphaTest:.3,side:T.DoubleSide}),t=new T.Mesh(treeG[0]||(treeG[0]=tanneGeo(1)),bm),st=new T.Mesh(new T.CylinderGeometry(.012,.17,5.2,8).translate(0,2.4,0),new T.MeshBasicMaterial({color:'#3a2c22'}));sc.add(t,st);
  // Licht von oben: unten etwas dunkler, oben hell
  const cam2=new T.OrthographicCamera(-B/2,B/2,W-.15,-.15,.1,20);cam2.position.set(0,0,8);const rt=new T.WebGLRenderTarget(256,512,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,anisotropy:4}),a0=rn.getRenderTarget(),c0=rn.getClearColor(new T.Color()),al=rn.getClearAlpha(),tm=rn.toneMapping,sh=rn.shadowMap.autoUpdate;
  rn.toneMapping=T.NoToneMapping;rn.setRenderTarget(rt);rn.setClearColor('#6f7d80',0);rn.clear();rn.render(sc,cam2);rn.setRenderTarget(a0);rn.setClearColor(c0,al);rn.toneMapping=tm;fernM.map=rt.texture;fernM.needsUpdate=true;return FERNB=g}
+// ===== Variante 11, Runde 82: Tannen neu. Zweig mit Seitentrieben und Schneepolstern, dichte Krone mit dunklem Kern, ferne Bäume drehen sich zur Kamera =====
+function tannenTex(sommer){return canv(512,512,(x,w,h)=>{const r=zz(8231);x.clearRect(0,0,w,h);x.lineCap='round';x.lineJoin='round';
+ const nad=(ax,ay,bx,by,l,dk)=>{const L=Math.hypot(bx-ax,by-ay),a=Math.atan2(by-ay,bx-ax),n=Math.ceil(L/1.5);for(let i=0;i<n;i++){const t=i/n,px=ax+(bx-ax)*t,py=ay+(by-ay)*t;for(const s of [-1,1]){const b=a+s*(.5+.55*r()),q=l*(.7+.55*r()),g=(sommer?50+r()*r()*92:26+r()*r()*74)*dk;x.strokeStyle=sommer?`rgb(${g*.6|0},${g|0},${g*.4|0})`:`rgb(${g*.52|0},${g|0},${g*.55|0})`;x.lineWidth=1.3+r()*1.2;x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.cos(b)*q,py+Math.sin(b)*q);x.stroke()}}};
+ // Schneepolster: viele weiche Ballen, unten blau im Schatten, oben hell
+ const pol=(ax,ay,bx,by,d,lo)=>{if(sommer)return;const L=Math.hypot(bx-ax,by-ay),n=Math.ceil(L/5),P=[];for(let i=0;i<=n;i++){if(r()<lo)continue;const t=i/n;P.push([ax+(bx-ax)*t+(r()-.5)*d*.7,ay+(by-ay)*t+(r()-.5)*d*.7,d*(1-t*.45)*(.55+.75*r())])}
+  for(const [dx,dy,k,f] of [[1.5,5,1.05,'rgba(112,134,172,.8)'],[.5,2,.98,'rgba(186,203,228,.95)'],[-.5,-1,.8,'rgba(226,235,248,.95)'],[-1.5,-3,.45,'rgba(252,253,255,.95)']])for(const p of P){x.fillStyle=f;x.beginPath();x.ellipse(p[0]+dx,p[1]+dy,p[2]*.5*k,p[2]*.42*k,r()*3,0,6.3);x.fill()}};
+ // Seitentriebe von der Spitze zum Stamm, damit die inneren oben liegen; jeder mit eigenen kleinen Trieben
+ x.strokeStyle='#3b2c20';x.lineWidth=7;x.beginPath();x.moveTo(256,506);x.lineTo(256,60);x.stroke();nad(256,506,256,8,24,1);
+ for(let i=0;i<15;i++){const y=26+i*31,t=i/14,l=Math.max(40,(1-Math.pow(Math.abs(t-.5)*1.5,2.2))*246);for(const s of [-1,1]){const a=(s>0?.34:Math.PI-.34)+s*(-.18+.34*r())+s*.35*(1-t),q=l*(.78+.3*r()),y0=y+(r()-.5)*16,ex=256+Math.cos(a)*q,ey=Math.min(506,y0+Math.sin(a)*q),mx=(256+ex)/2,my=(y0+ey)/2-9;
+   nad(256,y0,mx,my,21,.9);nad(mx,my,ex,ey,18,1.1);for(let k=1;k<5;k++){const u=k/5,px=256+(ex-256)*u,py=y0+(ey-y0)*u-8*Math.sin(u*3.1);for(const v of [-1,1]){const b=a+v*(.6+.3*r()),z=(1-u*.6)*(30+22*r());nad(px,py,px+Math.cos(b)*z,py+Math.sin(b)*z,12,1.15);if(r()<.55)pol(px,py,px+Math.cos(b)*z*.75,py+Math.sin(b)*z*.75,15,.2)}}
+   pol(256,y0,mx,my,31,.08);pol(mx,my,256+(ex-256)*.86,y0+(ey-y0)*.86,24,.14)}}
+ pol(256,490,256,40,34,.06)})}
+// Tanne: Äste in Kränzen, breiter und dichter als vorher, hängen unter der Last; Normalen rund um den Baum, innen dunkel
+function tanneGeo(sd){const p=[],n=[],uv=[],co=[],v=new T.Vector3(),ax=new T.Vector3(0,1,0),r=zz(sd*331+19),K=22;
+ for(let k=0;k<K;k++){const h=k/(K-1),y=.5+h*4.85,R=(1.5*Math.pow(1-h,.82)+.13)*(.84+.3*r()),m=k>18?3:k>12?4:k>5?5:6,o=k*2.4+r()*1.4;for(let i=0;i<m;i++){const a=o+(i+.45*r())/m*6.2832,l=R*(.76+.42*r()),br=l*.54+.17,hg=(.7-.52*h)*(.7+.55*r()),yo=(r()-.5)*.16,ro=(r()-.5)*.5,ne=k>5?1:2,hell=.9+.16*r();
+   const q=(u,w)=>{w*=.34+.66*Math.min(1,u*2);const s=Math.abs(w);v.set(u*l,y+yo+.3*u*l*h-hg*l*(u-.55*u*u*u)-(s*(.27+.34*u)+w*ro)*br,w*br).applyAxisAngle(ax,a);return[v.x,v.y,v.z]};
+   for(let e=0;e<ne;e++)for(const s of [-1,1]){const u0=e/ne,u1=(e+1)/ne,A=q(u0,0),B=q(u1,0),C=q(u1,s),D=q(u0,s),V=[[A,.5,u0],[B,.5,u1],[C,.5+s*.5,u1],[A,.5,u0],[C,.5+s*.5,u1],[D,.5+s*.5,u0]];
+    for(const g of s<0?V:[V[0],V[2],V[1],V[3],V[5],V[4]]){p.push(...g[0]);uv.push(g[1],1-g[2]);const f=hell*(.2+.8*Math.min(1,g[2]*1.3+h*.3))*(g[1]===.5?1:.86);co.push(f*.985,f,f*1.05);v.set(g[0][0],0,g[0][2]);const q=v.length()||1;v.multiplyScalar(.72*Math.min(1,q*2)/q);v.y=.66;v.normalize();n.push(v.x,v.y,v.z)}}}}
+ // dunkler Kern: nimmt den Blick durch den Baum und auf den nackten Stamm
+ const ke=[[.7,.3],[1.5,.5],[3.2,.27],[4.7,.03]];for(let j=0;j<3;j++)for(let i=0;i<6;i++){const a=i*1.0472,b=a+1.0472,P=(q,w)=>[Math.cos(w)*q[1],q[0],Math.sin(w)*q[1]],A=P(ke[j],a),B=P(ke[j],b),C=P(ke[j+1],b),D=P(ke[j+1],a);const U=[.2+.3*(i%3)*.5,.2+.3*(i%3)*.5+.3],Vv=[.25+j*.1,.55+j*.1],M=new Map([[A,[U[0],Vv[0]]],[B,[U[1],Vv[0]]],[C,[U[1],Vv[1]]],[D,[U[0],Vv[1]]]]);for(const g of [A,C,B,A,D,C]){p.push(...g);uv.push(...M.get(g));co.push(.2,.24,.25);const l=Math.hypot(g[0],g[2])||1;n.push(g[0]/l,.2,g[2]/l)}}
+ for(const a of [0,1.571]){const c=Math.cos(a)*.11,s=Math.sin(a)*.11,Q=[[-c,5.1,-s,.3,.05],[c,5.1,s,.7,.05],[0,5.85,0,.5,.6]];for(const g of Q){p.push(g[0],g[1],g[2]);uv.push(g[3],g[4]);co.push(.9,.95,1);n.push(0,1,0)}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',new T.Float32BufferAttribute(co,3));return g}
+// Ferne Tannen: ein Blatt statt zwei gekreuzte, es dreht sich zur Kamera und wird rund beleuchtet. Zwei verschiedene Bäume im Bild, dazu gespiegelt
+{const v=fernM.onBeforeCompile;fernM.onBeforeCompile=q=>{v(q);q.vertexShader=q.vertexShader.replace('#include <project_vertex>',`vec4 mvPosition=vec4(transformed,1.);
+#ifdef USE_INSTANCING
+{vec3 c=instanceMatrix[3].xyz;float w=length(instanceMatrix[0].xyz),hh=length(instanceMatrix[1].xyz),z=fract(c.x*.731+c.z*.417);vec3 m=(modelViewMatrix*vec4(c,1.)).xyz,U=normalize((modelViewMatrix*vec4(0.,1.,0.,0.)).xyz),Z=normalize(-m);float st=abs(dot(U,Z));vec3 R=normalize(cross(U,Z)),O=normalize(mix(U,cross(Z,R),smoothstep(.25,.95,st)*.75));
+mvPosition=vec4(m+R*transformed.x*w+O*transformed.y*hh,1.);if(transformed.y<-8.)mvPosition=vec4(0.,0.,9.,1.);
+vNormal=normalize(Z*.34+U*.62+R*transformed.x*.42);
+#ifdef USE_MAP
+{float u=vMapUv.x;if(fract(z*7.)>.5)u=1.-u;vMapUv.x=(u+step(.5,z))*.5;}
+#endif
+}
+#else
+mvPosition=modelViewMatrix*mvPosition;
+#endif
+gl_Position=projectionMatrix*mvPosition;`)}}
+function fernBild(){if(FERNB)return FERNB;const W=6.6,B=3.9,g=new T.PlaneGeometry(B,W).translate(0,W/2-.15,0);
+ const sc=new T.Scene(),bm=new T.MeshBasicMaterial({map:astM.map,vertexColors:true,alphaTest:.3,side:T.DoubleSide}),sm=new T.MeshBasicMaterial({color:'#3a2c22'});for(const i of [0,1]){const t=new T.Mesh(treeG[i]||(treeG[i]=tanneGeo(i+1)),bm),st=new T.Mesh(new T.CylinderGeometry(.012,.17,5.2,8).translate(0,2.4,0),sm);t.position.x=st.position.x=(i-.5)*B;sc.add(t,st)}
+ const cam2=new T.OrthographicCamera(-B,B,W-.15,-.15,.1,20);cam2.position.set(0,0,8);const rt=new T.WebGLRenderTarget(512,512,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,anisotropy:4}),a0=rn.getRenderTarget(),c0=rn.getClearColor(new T.Color()),al=rn.getClearAlpha(),tm=rn.toneMapping;
+ rn.toneMapping=T.NoToneMapping;rn.setRenderTarget(rt);rn.setClearColor('#3c4a4c',0);rn.clear();rn.render(sc,cam2);rn.setRenderTarget(a0);rn.setClearColor(c0,al);rn.toneMapping=tm;fernM.map=rt.texture;fernM.needsUpdate=true;return FERNB=g}
+// Blätter, auf deren Kante man schaut, verschwinden: sonst stehen sie als lange Streifen im Baum
+const tanneKante=q=>{q.fragmentShader=q.fragmentShader.replace('#include <alphatest_fragment>','{vec3 gn=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));diffuseColor.a*=smoothstep(.1,.36,abs(dot(gn,normalize(vViewPosition))));}\n#include <alphatest_fragment>')};
+astM.onBeforeCompile=tanneKante;astM.customProgramCacheKey=()=>'tanne82';
+// Schatten: einfacher gezackter Baum statt aller Äste
+let TSG=null;function tanneSchatten(){if(TSG)return TSG;const p=[];for(const [R,a,b] of [[1.5,.35,2.3],[1.2,1.5,3.5],[.8,2.9,4.7],[.42,4.1,5.7]])for(let i=0;i<7;i++){const w=i/7*6.2832+a,d=.62,f=(u,r)=>[Math.cos(u)*r,a+(R-r)*.25,Math.sin(u)*r];p.push(...f(w-d,R*.45),...f(w,R),0,b,0,...f(w,R),...f(w+d,R*.45),0,b,0)}TSG=new T.BufferGeometry();TSG.setAttribute('position',new T.Float32BufferAttribute(p,3));TSG.computeVertexNormals();return TSG}
 // Der ganze Wald in die Ferne: alle Tannen der Welt als Bilder in einem Stück. Wo Kacheln stehen, bleiben sie unsichtbar. Aufgebaut wird nach und nach
 const WAF={k:'',im:null,L:null,i:0,u:{wA:{value:new T.Vector4(1e9,1e9,1e9,1e9)}}};let fernW=null;
 function fernWald84(d,x,N){const W=OFFEN.W;if(SK||!W.fernWald){if(WAF.im){world.remove(WAF.im);WAF.im.dispose();WAF.im=null;WAF.k=''}return}
  if(WAF.k!==BAU){if(WAF.im){world.remove(WAF.im);WAF.im.dispose();WAF.im=null}WAF.k=BAU;WAF.i=0;WAF.L=OBJ.filter(o=>o.t==='baum'&&!o.leer);if(!astM.map||!WAF.L.length){WAF.k=astM.map?BAU:'';return}
   if(!fernW){fernW=fernM.clone();fernW.map=fernM.map;fernW.onBeforeCompile=q=>{fernM.onBeforeCompile(q);Object.assign(q.uniforms,WAF.u);q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nuniform vec4 wA;').replace('#include <begin_vertex>','#include <begin_vertex>\n{vec3 o=instanceMatrix[3].xyz;if(o.x>wA.x&&o.x<wA.y&&-o.z>wA.z&&-o.z<wA.w)transformed=vec3(0.,-9.,0.);}')};fernW.customProgramCacheKey=()=>'wald84'}
   const im=WAF.im=new T.InstancedMesh(fernBild(),fernW,WAF.L.length);im.count=0;im.frustumCulled=false;im.castShadow=im.receiveShadow=false;im.setColorAt(0,TON.setRGB(1,1,1));world.add(im)}
- const im=WAF.im;if(!im)return;if(!im.parent)world.add(im);const L=WAF.L;if(WAF.i<L.length){const q=WAF.d4||(WAF.d4=new T.Object3D()),bis=Math.min(L.length,WAF.i+700),a=WAF.i;const re=OFFEN.re;OFFEN.re=true;try{for(;WAF.i<bis;WAF.i++){const o=L[WAF.i];q.position.set(o.x,bergY(o.x,o.d)-.3,-o.d);q.rotation.set(0,o.x*2.3+o.d,0);q.scale.set(o.s*.95,o.s*(1.1+.35*((o.i*37%10)/10)),o.s*.95);q.updateMatrix();im.setMatrixAt(WAF.i,q.matrix);const v=ih(o.i*3+7,5),w=ih(o.i*5+1,9);im.setColorAt(WAF.i,TON.setRGB(.86+.2*v,.88+.18*w,.9+.16*v))}}finally{OFFEN.re=re}im.count=WAF.i;im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true}
+ const im=WAF.im;if(!im)return;if(!im.parent)world.add(im);const L=WAF.L;if(WAF.i<L.length){const q=WAF.d4||(WAF.d4=new T.Object3D()),bis=Math.min(L.length,WAF.i+700),a=WAF.i;const re=OFFEN.re;OFFEN.re=true;try{for(;WAF.i<bis;WAF.i++){const o=L[WAF.i];q.position.set(o.x,bergY(o.x,o.d)-.3,-o.d);q.rotation.set(0,o.x*2.3+o.d,0);q.scale.set(o.s*.95,o.s*(1.1+.35*((o.i*37%10)/10)),o.s*.95);q.updateMatrix();im.setMatrixAt(WAF.i,q.matrix);const v=ih(o.i*3+7,5),w=ih(o.i*5+1,9);im.setColorAt(WAF.i,TON.setRGB(.8+.24*v+.04*w,.82+.24*v,.84+.24*v-.03*w))}}finally{OFFEN.re=re}im.count=WAF.i;im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true}
  const kd=Math.floor(d/CL),kx=Math.floor(x/CL);WAF.u.wA.value.set((kx-N)*CL,(kx+N+1)*CL,(kd-N)*CL,(kd+N+1)*CL)}
 // ===== Runde 85 (Nero 30.12.: Betonoase und Aarau «viel besser»): Fassaden, Sommerfichten, Hügel =====
 // Fassade je Bildpunkt gerechnet: Fenster mit Laibung, Rahmen, Sims, Glas mit Raum dahinter und Himmel im Glas, dazu Putz, Holz, Backstein oder Beton. uv = Meter an der Wand
@@ -2053,7 +2098,7 @@ function fernNetz(ort,grob){const O=FERNO[ort],vz=ort==='laax'?-1:1;const D=LAAX
    // Tiefe ohne hintere Grenze: bis 2 km wie die Kamera des Spiels, dahinter gestaucht
    .replace('#include <fog_vertex>','#include <fog_vertex>\n{float w=gl_Position.w;if(w>0.)gl_Position.z=w*(w<2000.?1.00014-.6/w:1.-.32/w);}');
   q.fragmentShader=q.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 fP,fN,fX,fZ;uniform vec4 fR,fA;uniform float fO,fL,fBa,fWa;uniform sampler2D fW2;uniform sampler2D fB;uniform vec3 fV[12];float fS;float fW=0.,fE=1.;
+varying vec3 fP,fN,fX,fZ;uniform vec4 fR,fA;uniform float fO,fL,fBa,fWa;uniform sampler2D fW2;uniform sampler2D fB;uniform vec3 fV[12];float fS;float fW=0.,fE=1.,fWd=0.;vec2 fKr=vec2(0.);
 float fh(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y);}
 float fn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fh(i),fh(i+vec2(1,0)),f.x),mix(fh(i+vec2(0,1)),fh(i+vec2(1,1)),f.x),f.y);}
 float fr(vec2 p){float s=0.,k=.55;for(int i=0;i<4;i++){float v=1.-abs(fn(p)*2.-1.);s+=v*v*k;k*=.5;p=mat2(1.62,1.22,-1.22,1.62)*p+3.7;}return s;}`)
@@ -2066,11 +2111,11 @@ fS=smoothstep(.56,.72,ny+(n1-.45)*.34+(n2-.5)*.14);
 vec3 c=mix(fe,vec3(.93,.95,.99)*(.95+.06*n1),fS);
 // Wald bis rund 1950 m, mit Lichtungen, an sehr steilen Wänden keiner
 float wg=1950.+(n3-.5)*320.+(n2-.5)*120.,wa=(1.-smoothstep(wg-110.,wg+40.,mu))*smoothstep(.44,.56,fn(fP.xz*.009+11.)*.55+n2*.2+(1.-ny)*.85+.14)*smoothstep(.45,.6,ny)*smoothstep(.0,.35,(1.-ny)*6.+smoothstep(590.,760.,mu)+(n2-.62)*2.);
-${ort==='laax'&&!grob?`vec3 um=vec3(0.);float ua=0.;if(fWa>.5){vec2 bu=vec2((5500.-2.*fP.x)/12000.,(13100.+2.*fP.z)/13600.);vec2 bi=min(bu,1.-bu);ua=smoothstep(0.,.012,min(bi.x,bi.y));if(ua>0.){um=texture2D(fW2,bu).rgb;wa=mix(wa,smoothstep(.3,.6,um.r+(n2-.5)*.3)*(.88+.12*n3),ua);um*=ua;fE=1.-ua;}}`:''}float n4=fn(fP.xz*.16)*(1.-smoothstep(1500.,6000.,D));c=mix(c,vec3(.045,.07,.055)*(.55+.7*n2+.9*n4),wa*(.95-.18*n4));
+${ort==='laax'&&!grob?`vec3 um=vec3(0.);float ua=0.;if(fWa>.5){vec2 bu=vec2((5500.-2.*fP.x)/12000.,(13100.+2.*fP.z)/13600.);vec2 bi=min(bu,1.-bu);ua=smoothstep(0.,.012,min(bi.x,bi.y));if(ua>0.){um=texture2D(fW2,bu).rgb;wa=mix(wa,smoothstep(.3,.6,um.r+(n2-.5)*.3)*(.88+.12*n3),ua);um*=ua;fE=1.-ua;}}`:''}float n4=fn(fP.xz*.16)*(1.-smoothstep(1500.,6000.,D));if(${O.so?'false&&':''}wa>.05&&D<2600.){vec2 kp=fP.xz/5.2,ki=floor(kp),kf=fract(kp);float kd=9.,kz=0.;vec2 kv=vec2(0.);for(int a=-1;a<=1;a++)for(int b=-1;b<=1;b++){vec2 o=vec2(float(a),float(b));float z=fh(ki+o+.5);vec2 e=o+.15+.7*vec2(z,fract(z*57.3))-kf;float l=length(e)*(1.25-.5*fract(z*13.));if(l<kd){kd=l;kv=e;kz=z;}}float ka=1.-smoothstep(900.,2600.,D);fKr=-kv*ka;fWd=wa;float kf2=fn(fP.xz*1.9)*.3;vec3 kc=mix(vec3(.46,.52,.6),vec3(.026,.045,.04),smoothstep(.02,.5,kd+(kz-.5)*.3+kf2-.06));c=mix(c,mix(vec3(.075,.1,.095)*(.55+.7*n2+.9*n4),kc*(.72+.5*fract(kz*31.)),ka),wa*(.95-.12*n4));}else c=mix(c,vec3(.075,.1,.095)*(.55+.7*n2+.9*n4),wa*(.95-.18*n4));
 // Felder und Hecken im Talboden, dazwischen der Rhein
 float tb=(1.-smoothstep(760.,900.,mu))*(1.-wa);c*=1.-tb*(.1+.22*step(.55,fn(floor(fP.xz*.018)+.5))*fn(fP.xz*.05)+.3*smoothstep(.62,.7,fn(fP.xz*.05+31.)));fS*=1.-wa;${ort==='laax'&&!grob?`c=mix(c,vec3(.27,.275,.29),smoothstep(.22,.6,um.g)*.85);{float wz=smoothstep(.45,.75,um.b);c=mix(c,vec3(.07,.14,.16),wz);fW=wz;}`:''}${O.so?FERNS:''}${O.see?`if(mu<${(O.see+.35).toFixed(2)}&&mu>${(O.see-.5).toFixed(2)}&&fP.y+${((O.H0-O.see)/O.MS).toFixed(2)}<.5&&ny>.9995${O.seeN?`&&fP.z>${((O.N0-O.seeN)/O.MS).toFixed(1)}`:''}){c=vec3(.045,.115,.155)*(.9+.2*n3);fS=1.1;fW=1.;}`:''}${BILDK[ort]?`if(fBa>.5){vec2 bu=vec2((fP.x*${O.MS.toFixed(5)}+${(O.E0-BILDK[ort][0]).toFixed(1)})/${BILDK[ort][2]}.,(${(O.N0-BILDK[ort][1]).toFixed(1)}-fP.z*${O.MS.toFixed(5)})/${BILDK[ort][3]}.);if(bu.x>0.&&bu.x<1.&&bu.y>0.&&bu.y<1.){vec4 b=texture2D(fB,bu);b.a*=1.-fW;float wd=1.-smoothstep(.035,.075,b.g),wb=smoothstep(.02,.08,b.b-b.g*.9)*step(b.r,b.g*.5);c=mix(c,b.rgb*mix(.86+.2*n2,.55+.5*n1+.5*n4,wd),b.a);fS=mix(fS,mix(1.06,.45,wd),b.a);fW=max(fW,wb*b.a);fE=1.-b.a;}}`:''}diffuseColor.rgb=c;diffuseColor.a=mix(1.,fO,smoothstep(-10.,90.,fP.y-cameraPosition.y));}`)
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-{float D=length(vViewPosition),e=clamp(D*.004,2.,30.),k=24.*(1.-.86*fS)*(1.-smoothstep(3000.,14000.,D)*.6);vec2 q=fP.xz*.011;float h0=fr(q);normal=normalize(normal*sign(dot(normal,fX)+2.)-((fr(q+vec2(e*.011,0.))-h0)*normalize(fX)+(fr(q+vec2(0.,e*.011))-h0)*normalize(fZ))*k/e);}`)
+{float D=length(vViewPosition),e=clamp(D*.004,2.,30.),k=24.*(1.-.86*fS)*(1.-.9*fWd)*(1.-smoothstep(3000.,14000.,D)*.6);vec2 q=fP.xz*.011;float h0=fr(q);normal=normalize(normal*sign(dot(normal,fX)+2.)-((fr(q+vec2(e*.011,0.))-h0)*normalize(fX)+(fr(q+vec2(0.,e*.011))-h0)*normalize(fZ))*k/e);normal=normalize(normal+(fKr.x*normalize(fX)+fKr.y*normalize(fZ))*fWd*.9);}`)
   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.16,fW);')
   .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
 if(fL>.01){float v=0.;for(int i=0;i<12;i++){float d=length(fP.xz-fV[i].xy)/fV[i].z;v=max(v,1.-d);}if(v>0.){vec2 q=fP.xz/18.,c=floor(q),f=fract(q)-.5;float l=step(1.-v*.55,fh(c+3.))*smoothstep(.34,.08,length(f));totalEmissiveRadiance+=vec3(1.,.72,.36)*fL*(l*4.5*fE+v*v*mix(.12,.5,fE));}}`)

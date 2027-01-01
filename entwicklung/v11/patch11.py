@@ -642,6 +642,22 @@ if(sD>6.&&uS>.5){vec2 c2=floor(vSn*4.6);float h2=h21(c2+9.),t2=fract(h2*47.+dot(
 #include <opaque_fragment>""")])
 N('optik.js',[("c=max(c+(c-n)*.32*(1.-smoothstep(1.2,3.,max(c.r,c.g))),0.);","c=max(c+max(c-n,-.22*c)*.32*(1.-smoothstep(1.2,3.,max(c.r,c.g))),0.);")])
 N('rueck11.js',[("const NEU={L:[[80,'Mit","const NEU={L:[[81,'Schnee mit Struktur','Verwehungen und Rinnen bis in die Ferne, Felsbänder mit Schnee darin und feines Glitzern in der Sonne.','laax',2],\n [80,'Mit")])
+# ---- Runde 82: Wald
+N('r3.js',[("function tannenTex(","function tannenTexA("),("function tanneGeo(","function tanneGeoA("),("function fernBild(){","function fernBildA(){"),("// Der ganze Wald in die Ferne: alle Tannen",D('tanne11.js')+"// Der ganze Wald in die Ferne: alle Tannen")])
+N('r3.js',[("im.castShadow=sh;im.receiveShadow=sh;im.computeBoundingSphere();gr.add(im)};\n  if(nadel","im.castShadow=sh===true;im.receiveShadow=!!sh;im.computeBoundingSphere();gr.add(im)};\n  if(nadel"),
+ ("mk(treeG[q],astM,nl,nah,true);","mk(treeG[q],astM,nl,nah,2);mk(tanneSchatten(),schatM,nl,nah,true);"),
+ ("TON.setRGB(.86+.2*v,.88+.18*w,.9+.16*v)","TON.setRGB(.8+.24*v+.04*w,.82+.24*v,.84+.24*v-.03*w)",2)])
+N('r3.js',[("const n=a<=1&&b<=1&&QL.lv<4;","const n=a<=1&&b<=1&&QL.lv<4&&(SK||Math.hypot(Math.max(g.userData.kj*CL-x,x-(g.userData.kj+1)*CL,0),Math.max(g.userData.ki*CL-d,d-(g.userData.ki+1)*CL,0))<56);")])
+# Dichter im Inneren: eigene Zufallszahlen, damit alles andere am Platz bleibt. Waldrand und Pisten bleiben frei
+N('offen.js',[("O({t:'baum',x:X,d:Dd,s:.8+r()*.9,k:Math.floor(r()*3)})}}};}","O({t:'baum',x:X,d:Dd,s:.8+r()*.9,k:Math.floor(r()*3)})}\n   {let z=77123;const q=()=>{z=z*16807%2147483647;return z/2147483647},zu=OW.laax.hut;for(let d=30;d<LEN-20;d+=9)for(let x=-LX+30;x<=LX-30;x+=9){const X=x+(q()-.5)*8,Dd=d+(q()-.5)*8,g=q(),s=.9+q()*1.1,k=Math.floor(q()*2);if(!umWald(X,Dd)||waldD(X,Dd)*.9<g||UZ.has(Math.round(X/8)*2000+Math.round(Dd/8)))continue;let n=0;for(const [a,b] of [[26,0],[-26,0],[0,26],[0,-26]])if(waldD(X+a,Dd+b)>.3)n++;if(n<4||!zu.every(h=>Math.hypot(h[0]-X,h[1]-Dd)>14))continue;O({t:'baum',x:X,d:Dd,s,k})}}}};}")])
+# Wald am Talhang: Kronen statt glatter Beulen
+N('r3.js',[("float fW=0.,fE=1.;","float fW=0.,fE=1.,fWd=0.;vec2 fKr=vec2(0.);"),
+ ("c=mix(c,vec3(.045,.07,.055)*(.55+.7*n2+.9*n4),wa*(.95-.18*n4));",
+  "if(${O.so?'false&&':''}wa>.05&&D<2600.){vec2 kp=fP.xz/5.2,ki=floor(kp),kf=fract(kp);float kd=9.,kz=0.;vec2 kv=vec2(0.);for(int a=-1;a<=1;a++)for(int b=-1;b<=1;b++){vec2 o=vec2(float(a),float(b));float z=fh(ki+o+.5);vec2 e=o+.15+.7*vec2(z,fract(z*57.3))-kf;float l=length(e)*(1.25-.5*fract(z*13.));if(l<kd){kd=l;kv=e;kz=z;}}float ka=1.-smoothstep(900.,2600.,D);fKr=-kv*ka;fWd=wa;float kf2=fn(fP.xz*1.9)*.3;vec3 kc=mix(vec3(.46,.52,.6),vec3(.026,.045,.04),smoothstep(.02,.5,kd+(kz-.5)*.3+kf2-.06));c=mix(c,mix(vec3(.075,.1,.095)*(.55+.7*n2+.9*n4),kc*(.72+.5*fract(kz*31.)),ka),wa*(.95-.12*n4));}else c=mix(c,vec3(.075,.1,.095)*(.55+.7*n2+.9*n4),wa*(.95-.18*n4));"),
+ ("k=24.*(1.-.86*fS)*(1.-smoothstep(3000.,14000.,D)*.6)","k=24.*(1.-.86*fS)*(1.-.9*fWd)*(1.-smoothstep(3000.,14000.,D)*.6)"),
+ ("+(fr(q+vec2(0.,e*.011))-h0)*normalize(fZ))*k/e);}","+(fr(q+vec2(0.,e*.011))-h0)*normalize(fZ))*k/e);normal=normalize(normal+(fKr.x*normalize(fX)+fKr.y*normalize(fZ))*fWd*.9);}")])
+N('r3.js',[("if(a.w!==BAU){a.w=BAU;a.id.fill('');a.da.fill(0)}if(a.m.parent","if(a.n==='stein'&&a.sk!==SK){if(a.sk!==undefined){a.m.geometry.dispose();a.m.geometry=a.geo()}a.sk=SK}if(a.w!==BAU){a.w=BAU;a.id.fill('');a.da.fill(0)}if(a.m.parent")])
+N('rueck11.js',[("const NEU={L:[[81,'Schnee","const NEU={L:[[82,'Richtiger Wald in Laax','Tannen mit Schneepolstern auf den Ästen, im Inneren dichter, und auch am Talhang gegenüber stehen jetzt Bäume statt grauer Flächen.','laax',0],\n [81,'Schnee")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]
