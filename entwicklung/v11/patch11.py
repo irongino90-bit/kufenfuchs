@@ -627,6 +627,21 @@ N('r3.js',[(" // Runde 83: Haarformen und Vollbart",D('haar11.js')+" // Runde 83
 N('rueck11.js',[("const NEU={L:[[78,'In ","const NEU={L:[[79,'Haare, Schuhe, Bindungen','Fransen unter der Mütze, geschnürte Snowboardschuhe mit Riemen, schlanker Neopren beim Surfen.','rider'],\n [78,'In ")])
 # ---- Runde 80: Fahrt nach Hossegor (europa11.js, reisedaten11.js, reise11.js oben)
 N('rueck11.js',[("const NEU={L:[[79,'Haa","const NEU={L:[[80,'Mit dem Bus ans Meer','Hossegor auf der Karte antippen und die Hinfahrt wählen: 1107 Kilometer ab Erlinsbach, im Zeitraffer bis zur Düne.','karte'],\n [79,'Haa")])
+# ---- Runde 81: Schnee mit Verwehungen und Rinnen bis in die Ferne, Felsbänder mit Schnee, mehr Glitzern
+N('r3.js',[("// Runde 53. spur: zwei","""// Runde 81: Rauschen mit Ableitung (x = Wert, yz = Gefälle). gros: Verwehungen von 7, 19 und 52 m, quer zum Wind gestreckt, jede nur solange sie grösser ist als ein Bildpunkt
+vec3 vd(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f),d=6.*f*(1.-f);float a=h21(i),b=h21(i+vec2(1,0)),c=h21(i+vec2(0,1)),e=h21(i+vec2(1,1));return vec3(mix(mix(a,b,u.x),mix(c,e,u.x),u.y),d.x*mix(b-a,e-c,u.y),d.y*mix(c-a,e-b,u.x));}
+vec3 gros(vec2 p,float fw){vec3 s=vec3(0.);float w=1.,g=1.;mat2 M=mat2(.94,.34,-.34,.94);vec2 q=p;for(int i=0;i<3;i++){float L=i==0?52.:i==1?19.:7.;vec2 S=vec2(1./L,1.7/L),u=q*S;vec3 n=vd(u+float(i)*7.3);float t=n.x*2.-1.,r=1.-abs(t),k=(1.-smoothstep(.12,.5,fw/L))*g;vec2 d=-2.*sign(t)*n.yz*S*2.*r;s.x+=r*r*w*k;s.yz+=d*w*L*.1*k;g*=.35+.65*clamp(r*1.5,0.,1.);w*=.62;q+=d*L*.35;}return s;}
+// Runde 53. spur: zwei"""),
+ ("vec3(.9,.935,.985),(1.-sG)*smoothstep(.45,.75,ri)*(1.-smoothstep(30.,120.,sD))*.8);}","vec3(.9,.935,.985),(1.-sG)*smoothstep(.45,.75,ri)*(1.-smoothstep(30.,120.,sD))*.8);}\nfloat fwS=max(length(dFdx(vSn)),length(dFdy(vSn)));vec3 gS=sG<.98?gros(vSn,fwS)*(1.-sG)*mix(.55,1.,smoothstep(.995,.9,vSt)):vec3(0.);diffuseColor.rgb*=mix(vec3(1.),vec3(.86,.915,1.),clamp(.62-gS.x*.9,0.,.55)*(1.-sG));"),
+ ("vec3 rk=mix(vec3(.2,.195,.21)","sR*=1.-.85*smoothstep(.52,.72,vn(vec2(vSn.x*.42+rA*5.,vSt*58.+rC)))*(.45+.55*smoothstep(.5,.72,vSt));sR*=1.-.8*smoothstep(.6,.78,vn(vec2(vSn.x*.17+vn(vSn*.05)*3.,vSn.y*.021)));vec3 rk=mix(vec3(.2,.195,.21)"),
+ (",.735-vSt+(rA-.55)*.42",",.765-vSt+(rA-.55)*.42"),
+ ("if(uS>.5){float nk=1.-smoothstep(18.,60.,sD);","gx-=gS.y*.62;gz-=gS.z*.62;\nif(uS>.5){float nk=1.-smoothstep(18.,60.,sD);"),
+ (_zw(open(P+'r3.js').read(),"{vec2 c=floor(vSn*17.);","`)};\n return m}"),"""float gli=0.;{vec2 c=floor(vSn*26.);float h=h21(c),t=fract(h*61.+dot(normalize(vViewPosition),vec3(5.,9.,4.))*1.7);gli=step(.955,h)*smoothstep(.9,1.,t)*(1.-smoothstep(.12,.38,length(fract(vSn*26.)-.5)))*smoothstep(1.,3.,sD)*(1.-smoothstep(9.,30.,sD))*1.9;
+if(sD>6.&&uS>.5){vec2 c2=floor(vSn*4.6);float h2=h21(c2+9.),t2=fract(h2*47.+dot(normalize(vViewPosition),vec3(4.,7.,5.))*1.3);gli+=step(.95,h2)*smoothstep(.92,1.,t2)*(1.-smoothstep(.03,.16,length(fract(vSn*4.6)-.5)))*smoothstep(8.,18.,sD)*(1.-smoothstep(50.,110.,sD))*2.;}gli*=1.-sR;}`)
+   .replace('#include <opaque_fragment>',`outgoingLight+=uGl*gli*smoothstep(.25,.75,reflectedLight.directDiffuse.g);
+#include <opaque_fragment>""")])
+N('optik.js',[("c=max(c+(c-n)*.32*(1.-smoothstep(1.2,3.,max(c.r,c.g))),0.);","c=max(c+max(c-n,-.22*c)*.32*(1.-smoothstep(1.2,3.,max(c.r,c.g))),0.);")])
+N('rueck11.js',[("const NEU={L:[[80,'Mit","const NEU={L:[[81,'Schnee mit Struktur','Verwehungen und Rinnen bis in die Ferne, Felsbänder mit Schnee darin und feines Glitzern in der Sonne.','laax',2],\n [80,'Mit")])
 #ENDE
 # ---- Stand in allen Dateien, dann die Liste für ohne Netz
 a,b=[quote(x,safe="!'()*-._~").replace("'","%27") for x in (ALT,STAND)]

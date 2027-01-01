@@ -2,10 +2,10 @@
 import * as T from './three.module.min.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
-import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2001.01.%2004%3A23%20Meer';
-import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2001.01.%2004%3A23%20Meer';
-import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2001.01.%2004%3A23%20Meer';
-import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2001.01.%2004%3A23%20Meer';
+import {menschBau,brettBau} from './mensch.js?v=V11%20%C2%B7%2001.01.%2004%3A40%20Schnee';
+import {oberfl,BU,stadtMat,WU,wasserMat,Film,astTex,canv,zz,RAUSCH} from './optik.js?v=V11%20%C2%B7%2001.01.%2004%3A40%20Schnee';
+import {stadtTeile} from './stadtbild.js?v=V11%20%C2%B7%2001.01.%2004%3A40%20Schnee';
+import {schild,wort,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2001.01.%2004%3A40%20Schnee';
 let rn,scene,cam,world,sun,foxP,foxG,foxT,P={},last={},G0={x:0,d:0,vy:0,v2:0};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0},o||{}));
 // Plüsch: samtiger Glanz an den Kanten
@@ -156,6 +156,9 @@ varying vec2 vSn;varying vec2 vRi;varying float vG,vSt;uniform vec3 uGl;uniform 
 float h21(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float pw(vec2 p){return vn(p*vec2(.55,.32))*.62+vn(p*vec2(1.7,.9)+7.)*.26;}
+// Runde 81: Rauschen mit Ableitung (x = Wert, yz = Gefälle). gros: Verwehungen von 7, 19 und 52 m, quer zum Wind gestreckt, jede nur solange sie grösser ist als ein Bildpunkt
+vec3 vd(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f),d=6.*f*(1.-f);float a=h21(i),b=h21(i+vec2(1,0)),c=h21(i+vec2(0,1)),e=h21(i+vec2(1,1));return vec3(mix(mix(a,b,u.x),mix(c,e,u.x),u.y),d.x*mix(b-a,e-c,u.y),d.y*mix(c-a,e-b,u.x));}
+vec3 gros(vec2 p,float fw){vec3 s=vec3(0.);float w=1.,g=1.;mat2 M=mat2(.94,.34,-.34,.94);vec2 q=p;for(int i=0;i<3;i++){float L=i==0?52.:i==1?19.:7.;vec2 S=vec2(1./L,1.7/L),u=q*S;vec3 n=vd(u+float(i)*7.3);float t=n.x*2.-1.,r=1.-abs(t),k=(1.-smoothstep(.12,.5,fw/L))*g;vec2 d=-2.*sign(t)*n.yz*S*2.*r;s.x+=r*r*w*k;s.yz+=d*w*L*.1*k;g*=.35+.65*clamp(r*1.5,0.,1.);w*=.62;q+=d*L*.35;}return s;}
 // Runde 53. spur: zwei Skispuren je Bahn von w Metern, als Schlangenlinie. riff: vom Wind gefräste Rippen im Tiefschnee
 float spur(vec2 p,float w,float s){float k=floor(p.x/w),r=h21(vec2(k,s)),a=(p.x/w-k-.5)*w-sin(p.y*(.16+.2*r)+r*40.)*w*.27;float an=smoothstep(.35,.6,vn(vec2(k*3.7+s,p.y*.013+r*9.)));float b=fwidth(p.x)+fwidth(p.y)*.3+.02;return an*(1.-smoothstep(.05,.05+b,abs(abs(a)-.16)));}
 float riff(vec2 p){vec2 q=vec2(p.x*.42+p.y*.16,p.y*1.15-p.x*.3);q.y+=vn(q*vec2(.8,.35))*2.4;float a=abs(fract(q.y*.5+vn(q*.6)*.7)-.5)*2.;return a*a*vn(p*.21+5.);}`)
@@ -163,12 +166,13 @@ float riff(vec2 p){vec2 q=vec2(p.x*.42+p.y*.16,p.y*1.15-p.x*.3);q.y+=vn(q*vec2(.
 float sD=length(vViewPosition),sG=vG;
 diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.93,.955,.99),vec3(1.),smoothstep(-.12,.12,sin(vRi.y*.21))),sG*.85);
 diffuseColor.rgb*=mix(vec3(1.),vec3(.94,.962,1.)+.06*vn(vSn*.09),1.-sG);{float nk=1.-smoothstep(5.,30.,sD);diffuseColor.rgb*=1.-(.05*vn(vSn*60.)+.05*vn(vSn*23.))*nk;float ri=vn(vSn*vec2(.5,2.6)+vn(vSn*.7)*2.);diffuseColor.rgb*=mix(vec3(1.),vec3(.9,.935,.985),(1.-sG)*smoothstep(.45,.75,ri)*(1.-smoothstep(30.,120.,sD))*.8);}
+float fwS=max(length(dFdx(vSn)),length(dFdy(vSn)));vec3 gS=sG<.98?gros(vSn,fwS)*(1.-sG)*mix(.55,1.,smoothstep(.995,.9,vSt)):vec3(0.);diffuseColor.rgb*=mix(vec3(1.),vec3(.86,.915,1.),clamp(.62-gS.x*.9,0.,.55)*(1.-sG));
 if(uS>.5){float na=1.-smoothstep(25.,95.,sD),fe=1.-smoothstep(120.,420.,sD);vec3 c=diffuseColor.rgb;
  float gw=vn(vSn*.021)*.6+vn(vSn*.057+3.)*.4;c*=mix(vec3(.87,.915,.985),vec3(.985,.98,.965),smoothstep(.3,.7,gw));
  {float b=vRi.x/5.2,k=floor(b),f=fract(b);c*=1.-sG*fe*(.035*mod(k,2.)+.13*(1.-smoothstep(.01,.03+fwidth(vRi.x)*.3,min(f,1.-f)))*(1.-smoothstep(.2,.9,fwidth(vRi.x))));}
  if(na>.01)c*=1.-na*(.2*sG*max(spur(vRi,3.1,1.),spur(vRi+vec2(1.3,0.),4.7,2.))+.24*(1.-sG)*spur(vSn,17.,3.));
  if(na>.01&&sG<.95)c*=mix(vec3(1.),vec3(.8,.87,.97),(1.-sG)*na*.55*smoothstep(.45,.9,riff(vSn)));diffuseColor.rgb=c;}
-float rA=vn(vSn*.09)*.5+vn(vSn*.31)*.3+vn(vSn*1.3)*.2,rB=abs(vn(vSn*.23+4.)*2.-1.),rC=vn(vSn*3.7),rD=vn(vSn*11.);float sR=vSt>.86?0.:(1.-smoothstep(.5,.8,vG))*smoothstep(-.015,.035,.735-vSt+(rA-.55)*.42-(1.-rB)*.05+(rC-.5)*.05);vec3 rk=mix(vec3(.2,.195,.21),vec3(.47,.43,.39),vn(vec2(vSn.x*.16+vSn.y*.09+rA*3.,vSt*46.))*.7+.3*rC)*(.58+.42*rB+.3*(rD-.5));diffuseColor.rgb=mix(diffuseColor.rgb,rk,sR);
+float rA=vn(vSn*.09)*.5+vn(vSn*.31)*.3+vn(vSn*1.3)*.2,rB=abs(vn(vSn*.23+4.)*2.-1.),rC=vn(vSn*3.7),rD=vn(vSn*11.);float sR=vSt>.86?0.:(1.-smoothstep(.5,.8,vG))*smoothstep(-.015,.035,.765-vSt+(rA-.55)*.42-(1.-rB)*.05+(rC-.5)*.05);sR*=1.-.85*smoothstep(.52,.72,vn(vec2(vSn.x*.42+rA*5.,vSt*58.+rC)))*(.45+.55*smoothstep(.5,.72,vSt));sR*=1.-.8*smoothstep(.6,.78,vn(vec2(vSn.x*.17+vn(vSn*.05)*3.,vSn.y*.021)));vec3 rk=mix(vec3(.2,.195,.21),vec3(.47,.43,.39),vn(vec2(vSn.x*.16+vSn.y*.09+rA*3.,vSt*46.))*.7+.3*rC)*(.58+.42*rB+.3*(rD-.5));diffuseColor.rgb=mix(diffuseColor.rgb,rk,sR);
 if(uN>.01){float i0=floor((vSn.y-4950.)/84.+.5),li=0.;for(float j=-1.;j<=1.;j+=1.){float i=i0+j,sd=mod(i,2.)<.5?-1.:1.;if(i>=0.&&i<15.){vec2 q=(vSn-vec2(4.+sd*32.,4950.+i*84.+4.))/vec2(50.,48.);li+=exp(-dot(q,q)*1.5);}}diffuseColor.rgb*=mix(vec3(1.),vec3(.17,.23,.4)+vec3(1.25,1.1,.86)*min(li,1.1),uN);}`)
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 {vec3 sX=dFdx(-vViewPosition),sY=dFdy(-vViewPosition),R1=cross(sY,normal),R2=cross(normal,sX);float dt=dot(sX,R1),di=1./(abs(dt)+1e-7)*sign(dt);
@@ -178,13 +182,16 @@ float gx=0.,gz=0.;
 float fp=(1.-sG*.9)*(1.-smoothstep(16.,75.,sD)*.8)*.72;float e=.22,p0=pw(vSn);
 gx-=(pw(vSn+vec2(e,0.))-p0)/e*.62*fp;gz-=(pw(vSn+vec2(0.,e))-p0)/e*.62*fp;
 {float nk=1.-smoothstep(6.,26.,sD);if(nk>.02){float e2=.03,k0=vn(vSn*22.)+.5*vn(vSn*51.);gx-=(vn((vSn+vec2(e2,0.))*22.)+.5*vn((vSn+vec2(e2,0.))*51.)-k0)*.16*nk;gz-=(vn((vSn+vec2(0.,e2))*22.)+.5*vn((vSn+vec2(0.,e2))*51.)-k0)*.16*nk;}}
+gx-=gS.y*.62;gz-=gS.z*.62;
 if(uS>.5){float nk=1.-smoothstep(18.,60.,sD);if(nk>.02){float e3=.05;
  if(sG<.95){float r0=riff(vSn);gx-=(riff(vSn+vec2(e3,0.))-r0)/e3*.17*nk*(1.-sG);gz-=(riff(vSn+vec2(0.,e3))-r0)/e3*.17*nk*(1.-sG);}
  float t0=max(spur(vRi,3.1,1.),spur(vRi+vec2(1.3,0.),4.7,2.))*sG,t1=max(spur(vRi+vec2(.04,0.),3.1,1.),spur(vRi+vec2(1.34,0.),4.7,2.))*sG,t2=spur(vSn,17.,3.),t3=spur(vSn+vec2(.04,0.),17.,3.);gr+=clamp((t1-t0)*.5,-.4,.4)*nk;gx+=clamp((t3-t2)*.8*(1.-sG),-.4,.4)*nk;}}
 normal=normalize(normal+ax*gx+az*gz+ar*gr);}`)
    .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-{vec2 c=floor(vSn*17.);float h=h21(c),t=fract(h*61.+dot(normalize(vViewPosition),vec3(5.,9.,4.))*1.7);
-totalEmissiveRadiance+=uGl*step(.962,h)*smoothstep(.9,1.,t)*(1.-smoothstep(9.,34.,sD))*.9*(1.-sR);}`)};
+float gli=0.;{vec2 c=floor(vSn*26.);float h=h21(c),t=fract(h*61.+dot(normalize(vViewPosition),vec3(5.,9.,4.))*1.7);gli=step(.955,h)*smoothstep(.9,1.,t)*(1.-smoothstep(.12,.38,length(fract(vSn*26.)-.5)))*smoothstep(1.,3.,sD)*(1.-smoothstep(9.,30.,sD))*1.9;
+if(sD>6.&&uS>.5){vec2 c2=floor(vSn*4.6);float h2=h21(c2+9.),t2=fract(h2*47.+dot(normalize(vViewPosition),vec3(4.,7.,5.))*1.3);gli+=step(.95,h2)*smoothstep(.92,1.,t2)*(1.-smoothstep(.03,.16,length(fract(vSn*4.6)-.5)))*smoothstep(8.,18.,sD)*(1.-smoothstep(50.,110.,sD))*2.;}gli*=1.-sR;}`)
+   .replace('#include <opaque_fragment>',`outgoingLight+=uGl*gli*smoothstep(.25,.75,reflectedLight.directDiffuse.g);
+#include <opaque_fragment>`)};
  return m}
 // Bergketten am Horizont: gefaltete Grate mit Fels und Schnee, unten im Dunst
 function ketteAlt(R,H,sd,fels,schnee,dunst){const nx=220,ny=26,pos=[],col=[],idx=[],cF=new T.Color(fels),cS=new T.Color(schnee),cD=new T.Color(dunst),c=new T.Color();

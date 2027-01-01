@@ -89,7 +89,7 @@ export class Film{
   this.blur=mk(`varying vec2 v;uniform sampler2D a;uniform vec2 d;void main(){vec3 c=texture2D(a,v).rgb*.227;c+=(texture2D(a,v+d*1.385).rgb+texture2D(a,v-d*1.385).rgb)*.316;c+=(texture2D(a,v+d*3.231).rgb+texture2D(a,v-d*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}`,{a:{value:null},d:{value:new T.Vector2()}});
   this.aus=mk(`varying vec2 v;uniform sampler2D a,b,ao;uniform float aa;uniform vec2 px;uniform vec3 so,sf;uniform float sr,te;
 vec3 ok(vec3 k){return vec3(k.r>0.?min(k.r,90.):0.,k.g>0.?min(k.g,90.):0.,k.b>0.?min(k.b,90.):0.);}
-void main(){vec3 c=ok(texture2D(a,v).rgb);vec3 n=(ok(texture2D(a,v+vec2(px.x,0.)).rgb)+ok(texture2D(a,v-vec2(px.x,0.)).rgb)+ok(texture2D(a,v+vec2(0.,px.y)).rgb)+ok(texture2D(a,v-vec2(0.,px.y)).rgb))*.25;c=max(c+(c-n)*.32*(1.-smoothstep(1.2,3.,max(c.r,c.g))),0.);
+void main(){vec3 c=ok(texture2D(a,v).rgb);vec3 n=(ok(texture2D(a,v+vec2(px.x,0.)).rgb)+ok(texture2D(a,v-vec2(px.x,0.)).rgb)+ok(texture2D(a,v+vec2(0.,px.y)).rgb)+ok(texture2D(a,v-vec2(0.,px.y)).rgb))*.25;c=max(c+max(c-n,-.22*c)*.32*(1.-smoothstep(1.2,3.,max(c.r,c.g))),0.);
 if(aa>.5){float k=texture2D(ao,v).r;c*=mix(vec3(1.),vec3(k*.94,k*.96,k),1.-.45*smoothstep(.5,1.6,dot(c,vec3(.33))));}c+=texture2D(b,v).rgb*.62;vec2 q=(v-so.xy)*vec2(sr,1.);c+=sf*so.z*(.1*exp(-dot(q,q)*3.2)+.07*exp(-dot(q,q)*22.));
 vec2 w=v-.5;c*=1.-dot(w,w)*.42;float l=dot(c,vec3(.21,.72,.07));c=mix(vec3(l),c,1.09);c*=mix(vec3(.965,.99,1.05),vec3(1.035,1.,.955),smoothstep(.04,.9,l));
 gl_FragColor=vec4(c,1.);
