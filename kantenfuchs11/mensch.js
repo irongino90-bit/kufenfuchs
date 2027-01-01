@@ -1,6 +1,6 @@
 // Mika, der menschliche Fahrer. Kleidung aus weichen Schläuchen, die jedes Bild neu durch Hüfte, Knie, Schulter und Ellbogen gelegt werden: so knicken Stoff und Gelenke ohne Nähte.
-import {oberfl} from './optik.js?v=V11%20%C2%B7%2001.01.%2012%3A54%20Runde%2097';
-import {wort,zeichen,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2001.01.%2012%3A54%20Runde%2097';
+import {oberfl} from './optik.js?v=V11%20%C2%B7%2001.01.%2013%3A57%20Runde%2098';
+import {wort,zeichen,HOCH,MINT,DUNKEL,PETROL} from './logo.js?v=V11%20%C2%B7%2001.01.%2013%3A57%20Runde%2098';
 export function menschBau(T,fill){
  const g=new T.Group(),V=(x,y,z)=>new T.Vector3(x,y,z);
  const M=(c,o)=>{const m=new T.MeshStandardMaterial(Object.assign({color:c,roughness:.92},o||{}));fill(m);return m};
@@ -125,7 +125,9 @@ export function menschBau(T,fill){
  const E=new T.Euler(),q=new T.Quaternion(),X1=V(1,0,0),Z1=V(0,0,1);
  function gelenk(a,b,bend,len){const d=b.clone().sub(a);let l=d.length();if(l>len*.995){d.multiplyScalar(len*.995/l);l=len*.995;b.copy(a).add(d)}const u=d.clone().divideScalar(l||1),h=bend.clone().addScaledVector(u,-bend.dot(u)).normalize();return a.clone().addScaledVector(d,.5).addScaledVector(h,Math.sqrt(Math.max(0,len*len-l*l))/2)}
  // Standbreite je Sport [vorn, hinten]
- const STAND_=st=>st.brett?[.27,.31]:an_===2?(surf.visible?[.24,.38]:[.35,.35]):[.34,.34];
+ const STAND_=st=>st.brett?[.27,.31]:an_===2?(surf.visible?[.24,.38]:[.29,.29]):[.269,.269];
+ // Masse in echt: Länge, Breite. Schuhe und Bindungen bleiben so gross wie die Füsse
+ for(const [b,x,z,f] of [[brett,.82,.79,.9],[wake,.75,.83,.94],[surf,.88,1,1]]){b.userData.gr=[x,1,z];b.scale.set(x,1,z);for(const c of b.children)if(c.isGroup)c.scale.set(f/x,f<1?.95:1,f/z)}
  function pose(o){const J_={A:[],B:[]};const {f,roll,prs,vxn,spinR,crouch,S,st,k,G,cl,spr}=o,t=S.t;LUFT.k=(o.wind||0)*(f?.4:1);LUFT.t=t;const foot=st.foot,gk=G?k:0,toe=G!=='Stalefish'&&G!=='Melon'&&G!=='Method',first=S.air&&S.airT<.35?1:0;
   // Grundhaltung: Knie weich, Oberkörper leicht über den Zehen, Blick talwärts. Alles federt.
   const kan=(!S.air&&!S.grind&&!f)?cl(o.edge||0,-1,1):0,ka=Math.abs(kan); // Kante: tief in den Bogen, hoch beim Wechsel
@@ -152,7 +154,7 @@ export function menschBau(T,fill){
   // Stil: die Arme schwingen dem Bogen nach, und nach einem starken Trick reisst er die Arme hoch
   if(!f){const b=spr('sb',vxn+vo*.8,34,8.5);if(BR){const a=eT+eH;zF.x+=.16*eH-.1*eT;zF.y-=.1*a;zF.z-=.12*a;zB.x-=.14*eT;zB.y+=.14*eT+.05*eH;zB.z+=.16*a}zF.x+=b*.1*foot;zF.y+=Math.abs(b)*.1;zB.y+=Math.abs(b)*.16;zB.z+=Math.abs(b)*.06}
   {const j=spr('ju',o.jubel?1:0,60,11);if(j>.02&&!gk){const w=Math.sin(t*9)*.05*j;if(!o.seil)zF.lerp(an(.18,1.02+w,-.42),Math.min(1,j));zB.lerp(an(.1,1.05-w,.46),Math.min(1,j)*(o.seil?.9:1))}}
-  if(gk){const w={Indy:[zB,.27,.08],Stalefish:[zB,-.27,.1],Mute:[zF,.27,-.08],Melon:[zF,-.27,-.08],Method:[zF,-.28,.02],Nosegrab:[zF,.03,-.93],Tailgrab:[zB,.03,.93]}[G]||[zB,.27,.08];w[0].lerp(V(w[1],Math.abs(w[2])>.5?.2:.11,w[2]),gk);
+  if(gk){const w={Indy:[zB,.22,.07],Stalefish:[zB,-.22,.09],Mute:[zF,.22,-.07],Melon:[zF,-.22,-.07],Method:[zF,-.23,.02],Nosegrab:[zF,.03,st.brett?-.5:-.73],Tailgrab:[zB,.03,st.brett?.5:.73]}[G]||[zB,.22,.07];w[0].lerp(V(w[1],Math.abs(w[2])>.45?.2:.11,w[2]),gk);
    if(o.seil);else if(w[0]===zB)zF.lerp(an(.05,.62,-.62),gk*.8);else zB.lerp(an(-.1,.66,.6),gk*.8)} // freier Arm geht hoch und hält das Gleichgewicht
   if(!f&&!gk&&!o.seil&&!S.grind&&!S.sf&&!S.fl&&!S.zuFuss&&!S.sw&&!S.lift&&window.ARMST)ARMST.mix(zF,zB,an,S,1-ka*1.5-qs-wo*3-(o.jubel?1:0)-(st.sq>.25?.6:0));
   const KA=(z,b)=>{const K=typeof KAM!=='undefined'&&typeof CFG!=='undefined'&&(CFG.kam||CFG.tv&&!CFG.hand)&&kamArm(z<0?0:1);return K?b.clone().lerp(an(K[1],.47-K[2],.185*z+(z<0?-1:1)*0-K[0]*1),.95*K[3]):b};for(const [arm,h,z,b] of [[aF,hF,-1,KA(-1,zF)],[aB,hB,1,KA(1,zB)]]){const a=an(-.004,.468,.158*z),m=gelenk(a,b,V(-.55,-.55,.6*z),.68+.1*gk);arm(a,m,b,V(.3,1,0).normalize());J_.A.push([a,m,b]);h.position.copy(b);h.quaternion.setFromUnitVectors(V(0,-1,0),b.clone().sub(m).normalize())}J_.H=H;J_.N=hals;J_.Z=quer;J_.kq=kopf.quaternion;J_.K=kopf.position.clone();g.userData.J=J_;
@@ -188,7 +190,7 @@ export function brettBau(T,fill){
   const LZ=.64,hw=z=>{const a=Math.abs(z),e=z<0?.4:.43,n=z<0?2.75:2.35;return a<e?.158-(z>0?.003*(a/e)**2:0):(z<0?.158:.155)*Math.pow(Math.max(0,1-((a-e)/(LZ-e))**n),1/2.05)},hy=z=>{const a=Math.max(0,Math.abs(z)-.4);return .122+a*.33*Math.min(1,a*9)};deck(LZ,hw,hy,.016,.018,grip,holz,M('#b9874c'),skate);skate.userData.deck=skate.children.slice();for(const m of skate.userData.deck){m.geometry.translate(0,-.1,0);m.position.y=.1}skate.userData.achs=[];
   const alu=M('#b9c0c8',{metalness:.85,roughness:.32}),rolle=M('#f1ead8',{roughness:.4}),lager=M('#b5462c',{roughness:.5}),gummi=M('#c98a1e');skate.userData.rad=[];
   for(const z of [-.32,.32]){const a=new T.Group();a.position.z=z;skate.add(a);skate.userData.achs.push(a);const add=(geo,m,x,y,q,rz,rx)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,q);o.rotation.set(rx||0,0,rz||0);o.castShadow=true;a.add(o);return o};add(new T.BoxGeometry(.085,.014,.13),alu,0,.113,0);add(new T.CylinderGeometry(.024,.03,.04,12),gummi,0,.09,0);add(new T.CylinderGeometry(.017,.017,.2,10),alu,0,.062,0,Math.PI/2);add(new T.BoxGeometry(.1,.03,.045),alu,0,.07,0);
-   for(const x of [-.128,.128]){const r=add(new T.CylinderGeometry(.047,.047,.05,22),rolle,x,.05,0,Math.PI/2);const l=add(new T.CylinderGeometry(.02,.02,.053,6),lager,x,.05,0,Math.PI/2);skate.userData.rad.push(r,l)}}}
+   for(const x of [-.128,.128]){const r=add(new T.CylinderGeometry(.047,.047,.05,22),rolle,x,.05,0,Math.PI/2);const l=add(new T.CylinderGeometry(.02,.02,.053,6),lager,x,.05,0,Math.PI/2);skate.userData.rad.push(r,l)}}skate.userData.gr=[.72,.72,.72];skate.scale.setScalar(.72);skate.position.y=.0392}
  // Schwebebrett «Stromer»: breiter Rochen mit offenem Ring in der Mitte, zwei Heckfinnen und Leuchtband. Petrol und Kupfer
  const schwebe=new T.Group();g.add(schwebe);const glut=new T.MeshStandardMaterial({color:'#0a3a3c',emissive:'#36e6c8',emissiveIntensity:3.4}),schein=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{a:{value:.6}},vertexShader:'varying vec2 v;void main(){v=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;uniform float a;void main(){float r=length(v)*2.;gl_FragColor=vec4(vec3(.1,.85,.7)*a*pow(max(0.,1.-r),2.),1.);}'});{
   const oben=M('#ffffff',{roughness:.6,map:bild(1024,384,(x,w,h)=>{const v=x.createLinearGradient(0,0,w,0);v.addColorStop(0,'#c8683a');v.addColorStop(.3,'#13474c');v.addColorStop(.75,'#0e3437');v.addColorStop(1,'#c8683a');x.fillStyle=v;x.fillRect(0,0,w,h);x.strokeStyle='rgba(240,225,200,.7)';x.lineWidth=5;for(let i=0;i<5;i++){x.beginPath();x.ellipse(512,192,150+i*60,60+i*34,0,0,7);x.globalAlpha=.75-.14*i;x.stroke()}x.globalAlpha=1;x.fillStyle='#16191d';for(const cx of [280,744]){x.beginPath();x.ellipse(cx,192,92,120,0,0,7);x.fill()}x.fillStyle='#f0e1c8';x.font='900 60px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('STROMER',512,180);wort(x,512-62,216,124,'#f0e1c8',MINT)})}),unten=M('#1a2226',{roughness:.35,metalness:.5});
@@ -211,7 +213,7 @@ export function brettBau(T,fill){
    add(new T.BoxGeometry(.006,.034,.03),st,-.108,.112,0,.06)}}
  let w=0;
  function setz(o){const {st,S,R,uhr,edge}=o,hov=!!R.hover,bf=st.bf,p=bf?bf.p:0,B=hov?schwebe:skate;skate.visible=!hov;schwebe.visible=li.visible=hov;
-  const e=p*p*(3-2*p),lift=bf?Math.sin(p*Math.PI):0;st.hebe=lift*.2;B.rotation.set(0,0,0);B.position.set(0,bf?-.03-.06*lift:0,0);const mi=.13;
+  const e=p*p*(3-2*p),lift=bf?Math.sin(p*Math.PI):0;st.hebe=lift*.2;B.rotation.set(0,0,0);B.position.set(0,(hov?0:.0392)+(bf?-.03-.06*lift:0),0);const mi=.13;
   if(bf){B.rotation.order='YXZ';B.rotation.set(Math.sin(p*6.28)*.12,bf.s*e*6.2832,bf.r*e*6.2832);const a=B.rotation.z;B.position.x=Math.sin(a)*mi;B.position.y+=mi-Math.cos(a)*mi}
   else if(o.achs&&!hov){const e2=edge*Math.cos(st.th)*st.foot,w=skate.userData;for(const m of w.deck)m.rotation.z=-e2*.19;w.achs[0].rotation.y=-e2*.3;w.achs[1].rotation.y=e2*.3}else B.rotation.z=-edge*(hov?.3:.16)*Math.cos(st.th);
  if(bf||!o.achs){const w=skate.userData;for(const m of w.deck)m.rotation.z=0;w.achs[0].rotation.y=w.achs[1].rotation.y=0}
